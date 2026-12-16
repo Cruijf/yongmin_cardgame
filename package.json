@@ -1,0 +1,1 @@
+{ "name": "yongmin-cardgame", "private": true, "type": "module", "scripts": { "build:cards": "node tools/build_cards.mjs ../dice-formation-war/src", "test": "node --test test/*.test.mjs" } }

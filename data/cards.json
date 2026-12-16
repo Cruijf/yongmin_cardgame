@@ -1,0 +1,3547 @@
+[
+ {
+  "id": "shu_000",
+  "name": "마대",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [
+   "서량의 마씨"
+  ],
+  "years": [
+   214,
+   240
+  ]
+ },
+ {
+  "id": "wei_001",
+  "name": "방덕",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   216,
+   220
+  ]
+ },
+ {
+  "id": "qun_002",
+  "name": "한수",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   184,
+   215
+  ]
+ },
+ {
+  "id": "wei_003",
+  "name": "조홍",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   190,
+   230
+  ]
+ },
+ {
+  "id": "shu_004",
+  "name": "유봉",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   200,
+   220
+  ]
+ },
+ {
+  "id": "wu_005",
+  "name": "주치",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   190,
+   215
+  ]
+ },
+ {
+  "id": "qun_006",
+  "name": "안량",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [
+   "하북의 쌍웅"
+  ],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "wei_007",
+  "name": "호열",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   255,
+   264
+  ]
+ },
+ {
+  "id": "shu_008",
+  "name": "마초",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1
+  },
+  "bond": [
+   "오호대장군",
+   "서량의 마씨"
+  ],
+  "years": [
+   214,
+   222
+  ]
+ },
+ {
+  "id": "qun_009",
+  "name": "공손찬",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.6
+  },
+  "bond": [
+   "반동탁 연합"
+  ],
+  "years": [
+   184,
+   199
+  ]
+ },
+ {
+  "id": "wei_010",
+  "name": "조창",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   200,
+   220
+  ]
+ },
+ {
+  "id": "wu_011",
+  "name": "손권",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 0.6
+  },
+  "bond": [
+   "강동 삼대"
+  ],
+  "years": [
+   200,
+   252
+  ]
+ },
+ {
+  "id": "wei_012",
+  "name": "등애",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1.2
+  },
+  "bond": [
+   "촉 정벌"
+  ],
+  "years": [
+   249,
+   264
+  ]
+ },
+ {
+  "id": "wei_013",
+  "name": "전위",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [
+   "악래와 호치"
+  ],
+  "years": [
+   192,
+   197
+  ]
+ },
+ {
+  "id": "wu_014",
+  "name": "태사자",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   195,
+   206
+  ]
+ },
+ {
+  "id": "wu_015",
+  "name": "감녕",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [],
+  "years": [
+   208,
+   220
+  ]
+ },
+ {
+  "id": "wei_016",
+  "name": "조인",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   190,
+   220
+  ]
+ },
+ {
+  "id": "wu_017",
+  "name": "조무",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "shu_018",
+  "name": "관평",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [
+   "관씨 일가"
+  ],
+  "years": [
+   200,
+   219
+  ]
+ },
+ {
+  "id": "shu_019",
+  "name": "요화",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   219,
+   264
+  ]
+ },
+ {
+  "id": "qun_020",
+  "name": "고람",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "wei_021",
+  "name": "위관",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   240,
+   264
+  ]
+ },
+ {
+  "id": "wei_022",
+  "name": "장료",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [
+   "오자양장",
+   "합비의 수호"
+  ],
+  "years": [
+   199,
+   226
+  ]
+ },
+ {
+  "id": "shu_023",
+  "name": "관우",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 12,
+  "immune": true,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1.5
+  },
+  "bond": [
+   "도원결의",
+   "오호대장군",
+   "관씨 일가"
+  ],
+  "years": [
+   184,
+   219
+  ]
+ },
+ {
+  "id": "qun_024",
+  "name": "여포",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 15,
+  "immune": true,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1.5
+  },
+  "bond": [
+   "함진영"
+  ],
+  "years": [
+   187,
+   198
+  ]
+ },
+ {
+  "id": "wu_025",
+  "name": "여몽",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [
+   "도독의 계보"
+  ],
+  "years": [
+   200,
+   220
+  ]
+ },
+ {
+  "id": "wu_026",
+  "name": "주태",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   225
+  ]
+ },
+ {
+  "id": "wu_027",
+  "name": "능통",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   200,
+   220
+  ]
+ },
+ {
+  "id": "wei_028",
+  "name": "하후돈",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   190,
+   220
+  ]
+ },
+ {
+  "id": "wu_029",
+  "name": "황개",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [
+   "고육지계"
+  ],
+  "years": [
+   184,
+   215
+  ]
+ },
+ {
+  "id": "wei_030",
+  "name": "악진",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "오자양장",
+   "합비의 수호"
+  ],
+  "years": [
+   196,
+   218
+  ]
+ },
+ {
+  "id": "shu_031",
+  "name": "진도",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   205,
+   230
+  ]
+ },
+ {
+  "id": "qun_032",
+  "name": "순우경",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "wei_033",
+  "name": "사찬",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [],
+  "years": [
+   255,
+   264
+  ]
+ },
+ {
+  "id": "qun_034",
+  "name": "화웅",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   184,
+   190
+  ]
+ },
+ {
+  "id": "wu_035",
+  "name": "손책",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [
+   "강동의 쌍벽",
+   "강동 삼대"
+  ],
+  "years": [
+   194,
+   200
+  ]
+ },
+ {
+  "id": "wei_036",
+  "name": "허저",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 3
+  },
+  "bond": [
+   "악래와 호치"
+  ],
+  "years": [
+   196,
+   230
+  ]
+ },
+ {
+  "id": "wei_037",
+  "name": "조조",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 11,
+  "immune": true,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.3
+  },
+  "bond": [
+   "반동탁 연합"
+  ],
+  "years": [
+   184,
+   220
+  ]
+ },
+ {
+  "id": "wu_038",
+  "name": "손견",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2.5
+  },
+  "bond": [
+   "강동 삼대",
+   "반동탁 연합"
+  ],
+  "years": [
+   184,
+   191
+  ]
+ },
+ {
+  "id": "shu_039",
+  "name": "유비",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.3
+  },
+  "bond": [
+   "도원결의",
+   "삼고초려",
+   "반동탁 연합"
+  ],
+  "years": [
+   184,
+   223
+  ]
+ },
+ {
+  "id": "shu_040",
+  "name": "위연",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   211,
+   234
+  ]
+ },
+ {
+  "id": "wu_041",
+  "name": "육손",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [
+   "도독의 계보"
+  ],
+  "years": [
+   219,
+   245
+  ]
+ },
+ {
+  "id": "wei_042",
+  "name": "사마소",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.3
+  },
+  "bond": [
+   "사마씨의 야망"
+  ],
+  "years": [
+   240,
+   265
+  ]
+ },
+ {
+  "id": "shu_043",
+  "name": "왕평",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [],
+  "years": [
+   219,
+   248
+  ]
+ },
+ {
+  "id": "shu_044",
+  "name": "마충",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   214,
+   222
+  ]
+ },
+ {
+  "id": "shu_045",
+  "name": "진식",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   221,
+   231
+  ]
+ },
+ {
+  "id": "wei_046",
+  "name": "이전",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "합비의 수호"
+  ],
+  "years": [
+   190,
+   220
+  ]
+ },
+ {
+  "id": "wu_047",
+  "name": "여범",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   190,
+   228
+  ]
+ },
+ {
+  "id": "qun_048",
+  "name": "국의",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   189,
+   191
+  ]
+ },
+ {
+  "id": "shu_049",
+  "name": "마량",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   208,
+   222
+  ]
+ },
+ {
+  "id": "wu_050",
+  "name": "노숙",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "도독의 계보"
+  ],
+  "years": [
+   200,
+   217
+  ]
+ },
+ {
+  "id": "wei_051",
+  "name": "곽가",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "조조의 모사"
+  ],
+  "years": [
+   196,
+   207
+  ]
+ },
+ {
+  "id": "wei_052",
+  "name": "전속",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   250,
+   264
+  ]
+ },
+ {
+  "id": "shu_053",
+  "name": "강유",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [
+   "스승과 제자"
+  ],
+  "years": [
+   228,
+   264
+  ]
+ },
+ {
+  "id": "shu_054",
+  "name": "제갈량",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 11,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 2
+  },
+  "bond": [
+   "삼고초려",
+   "와룡봉추",
+   "스승과 제자",
+   "손유 동맹"
+  ],
+  "years": [
+   207,
+   234
+  ]
+ },
+ {
+  "id": "wu_055",
+  "name": "주유",
+  "faction": "wu",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.5
+  },
+  "bond": [
+   "강동의 쌍벽",
+   "고육지계",
+   "손유 동맹",
+   "도독의 계보"
+  ],
+  "years": [
+   195,
+   210
+  ]
+ },
+ {
+  "id": "wei_056",
+  "name": "가후",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [
+   "조조의 모사"
+  ],
+  "years": [
+   199,
+   223
+  ]
+ },
+ {
+  "id": "wei_057",
+  "name": "사마의",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [
+   "조조의 모사",
+   "사마씨의 야망"
+  ],
+  "years": [
+   215,
+   251
+  ]
+ },
+ {
+  "id": "qun_058",
+  "name": "고순",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.25
+  },
+  "bond": [
+   "함진영"
+  ],
+  "years": [
+   190,
+   198
+  ]
+ },
+ {
+  "id": "qun_059",
+  "name": "문추",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [
+   "하북의 쌍웅"
+  ],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "wei_060",
+  "name": "장합",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "오자양장"
+  ],
+  "years": [
+   190,
+   231
+  ]
+ },
+ {
+  "id": "wei_061",
+  "name": "우금",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "오자양장"
+  ],
+  "years": [
+   190,
+   219
+  ]
+ },
+ {
+  "id": "wu_062",
+  "name": "정보",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   184,
+   215
+  ]
+ },
+ {
+  "id": "wu_063",
+  "name": "반장",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   216,
+   234
+  ]
+ },
+ {
+  "id": "qun_064",
+  "name": "장수",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "wei_065",
+  "name": "제갈서",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   255,
+   264
+  ]
+ },
+ {
+  "id": "qun_066",
+  "name": "황조",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   184,
+   208
+  ]
+ },
+ {
+  "id": "wei_067",
+  "name": "곽회",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   228,
+   255
+  ]
+ },
+ {
+  "id": "qun_068",
+  "name": "맹획",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [
+   "남만 연합"
+  ],
+  "years": [
+   225,
+   226
+  ]
+ },
+ {
+  "id": "wei_069",
+  "name": "서황",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1.2
+  },
+  "bond": [
+   "오자양장"
+  ],
+  "years": [
+   199,
+   227
+  ]
+ },
+ {
+  "id": "shu_070",
+  "name": "장비",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 11,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [
+   "도원결의",
+   "오호대장군",
+   "장판의 장수"
+  ],
+  "years": [
+   184,
+   221
+  ]
+ },
+ {
+  "id": "shu_071",
+  "name": "조운",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 11,
+  "immune": true,
+  "ability": {
+   "key": "breakthrough",
+   "val": 1.5
+  },
+  "bond": [
+   "오호대장군",
+   "장판의 장수"
+  ],
+  "years": [
+   200,
+   229
+  ]
+ },
+ {
+  "id": "shu_072",
+  "name": "엄안",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   212,
+   220
+  ]
+ },
+ {
+  "id": "wu_073",
+  "name": "정봉",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   208,
+   250
+  ]
+ },
+ {
+  "id": "shu_074",
+  "name": "손상향",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   209,
+   240
+  ]
+ },
+ {
+  "id": "wu_075",
+  "name": "한당",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   190,
+   227
+  ]
+ },
+ {
+  "id": "wei_076",
+  "name": "조휴",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   190,
+   228
+  ]
+ },
+ {
+  "id": "qun_077",
+  "name": "심배",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   190,
+   204
+  ]
+ },
+ {
+  "id": "wei_078",
+  "name": "채모",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   200,
+   208
+  ]
+ },
+ {
+  "id": "wei_079",
+  "name": "등충",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   255,
+   264
+  ]
+ },
+ {
+  "id": "qun_080",
+  "name": "축융",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [
+   "남만 연합"
+  ],
+  "years": [
+   225,
+   226
+  ]
+ },
+ {
+  "id": "wei_081",
+  "name": "하후연",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   190,
+   219
+  ]
+ },
+ {
+  "id": "shu_082",
+  "name": "황충",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 10,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 3
+  },
+  "bond": [
+   "오호대장군",
+   "정군산의 계책"
+  ],
+  "years": [
+   208,
+   220
+  ]
+ },
+ {
+  "id": "wei_083",
+  "name": "종회",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [
+   "촉 정벌"
+  ],
+  "years": [
+   250,
+   264
+  ]
+ },
+ {
+  "id": "shu_084",
+  "name": "미축",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   184,
+   220
+  ]
+ },
+ {
+  "id": "shu_085",
+  "name": "관흥",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   222,
+   264
+  ]
+ },
+ {
+  "id": "wu_086",
+  "name": "주환",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   200,
+   238
+  ]
+ },
+ {
+  "id": "wu_087",
+  "name": "서성",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [],
+  "years": [
+   200,
+   234
+  ]
+ },
+ {
+  "id": "shu_088",
+  "name": "오반",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   221,
+   260
+  ]
+ },
+ {
+  "id": "qun_089",
+  "name": "원소",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.3
+  },
+  "bond": [
+   "반동탁 연합"
+  ],
+  "years": [
+   190,
+   202
+  ]
+ },
+ {
+  "id": "shu_090",
+  "name": "손건",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   184,
+   215
+  ]
+ },
+ {
+  "id": "shu_091",
+  "name": "방통",
+  "faction": "shu",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "와룡봉추"
+  ],
+  "years": [
+   209,
+   214
+  ]
+ },
+ {
+  "id": "shu_092",
+  "name": "법정",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "정군산의 계책"
+  ],
+  "years": [
+   212,
+   220
+  ]
+ },
+ {
+  "id": "shu_093",
+  "name": "미방",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   184,
+   219
+  ]
+ },
+ {
+  "id": "shu_094",
+  "name": "장익",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   222,
+   264
+  ]
+ },
+ {
+  "id": "shu_095",
+  "name": "간옹",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   184,
+   220
+  ]
+ },
+ {
+  "id": "qun_096",
+  "name": "마등",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [
+   "서량의 마씨"
+  ],
+  "years": [
+   184,
+   212
+  ]
+ },
+ {
+  "id": "wei_097",
+  "name": "조진",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   200,
+   231
+  ]
+ },
+ {
+  "id": "wei_098",
+  "name": "하후패",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [
+   "조씨·하후씨"
+  ],
+  "years": [
+   228,
+   262
+  ]
+ },
+ {
+  "id": "qun_099",
+  "name": "원담",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   190,
+   205
+  ]
+ },
+ {
+  "id": "shu_100",
+  "name": "주창",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [
+   "관씨 일가"
+  ],
+  "years": [
+   200,
+   219
+  ]
+ },
+ {
+  "id": "wei_101",
+  "name": "만총",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [],
+  "years": [
+   190,
+   242
+  ]
+ },
+ {
+  "id": "wu_102",
+  "name": "주연",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.15
+  },
+  "bond": [],
+  "years": [
+   200,
+   250
+  ]
+ },
+ {
+  "id": "wu_103",
+  "name": "장흠",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   195,
+   220
+  ]
+ },
+ {
+  "id": "qun_104",
+  "name": "이각",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   189,
+   198
+  ]
+ },
+ {
+  "id": "qun_105",
+  "name": "곽사",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   189,
+   198
+  ]
+ },
+ {
+  "id": "qun_106",
+  "name": "원술",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "반동탁 연합"
+  ],
+  "years": [
+   189,
+   199
+  ]
+ },
+ {
+  "id": "qun_107",
+  "name": "포신",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   189,
+   192
+  ]
+ },
+ {
+  "id": "qun_108",
+  "name": "황보숭",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "황건 토벌군"
+  ],
+  "years": [
+   184,
+   195
+  ]
+ },
+ {
+  "id": "wei_109",
+  "name": "순욱",
+  "faction": "wei",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "조조의 모사"
+  ],
+  "years": [
+   190,
+   212
+  ]
+ },
+ {
+  "id": "wei_110",
+  "name": "순유",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "조조의 모사"
+  ],
+  "years": [
+   196,
+   214
+  ]
+ },
+ {
+  "id": "wei_111",
+  "name": "정욱",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "조조의 모사"
+  ],
+  "years": [
+   190,
+   220
+  ]
+ },
+ {
+  "id": "wei_112",
+  "name": "서서",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   207,
+   220
+  ]
+ },
+ {
+  "id": "qun_113",
+  "name": "진궁",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   189,
+   198
+  ]
+ },
+ {
+  "id": "qun_114",
+  "name": "허유",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "qun_115",
+  "name": "저수",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "qun_116",
+  "name": "노식",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "황건 토벌군"
+  ],
+  "years": [
+   184,
+   192
+  ]
+ },
+ {
+  "id": "wu_117",
+  "name": "장소",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   195,
+   235
+  ]
+ },
+ {
+  "id": "shu_118",
+  "name": "장완",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   214,
+   246
+  ]
+ },
+ {
+  "id": "shu_119",
+  "name": "비의",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   220,
+   253
+  ]
+ },
+ {
+  "id": "wei_120",
+  "name": "학소",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   225,
+   230
+  ]
+ },
+ {
+  "id": "shu_121",
+  "name": "장억",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   220,
+   264
+  ]
+ },
+ {
+  "id": "qun_122",
+  "name": "주준",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "황건 토벌군"
+  ],
+  "years": [
+   184,
+   195
+  ]
+ },
+ {
+  "id": "qun_123",
+  "name": "올돌골",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.25
+  },
+  "bond": [
+   "남만 연합"
+  ],
+  "years": [
+   225,
+   226
+  ]
+ },
+ {
+  "id": "qun_124",
+  "name": "고간",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   195,
+   206
+  ]
+ },
+ {
+  "id": "qun_125",
+  "name": "타사대왕",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [
+   "남만 연합"
+  ],
+  "years": [
+   225,
+   226
+  ]
+ },
+ {
+  "id": "qun_126",
+  "name": "동탁",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 9,
+  "immune": true,
+  "ability": {
+   "key": "desperate",
+   "val": 2
+  },
+  "bond": [],
+  "years": [
+   189,
+   192
+  ]
+ },
+ {
+  "id": "qun_127",
+  "name": "장각",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "firestrike",
+   "val": 1.2
+  },
+  "bond": [],
+  "years": [
+   184,
+   184
+  ]
+ },
+ {
+  "id": "qun_128",
+  "name": "이유",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.25
+  },
+  "bond": [],
+  "years": [
+   189,
+   192
+  ]
+ },
+ {
+  "id": "qun_129",
+  "name": "장보",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "firestrike",
+   "val": 1
+  },
+  "bond": [],
+  "years": [
+   184,
+   184
+  ]
+ },
+ {
+  "id": "qun_130",
+  "name": "장량",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   184,
+   184
+  ]
+ },
+ {
+  "id": "shu_131",
+  "name": "마속",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   221,
+   228
+  ]
+ },
+ {
+  "id": "shu_132",
+  "name": "장포",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   222,
+   234
+  ]
+ },
+ {
+  "id": "shu_133",
+  "name": "등지",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   221,
+   251
+  ]
+ },
+ {
+  "id": "shu_134",
+  "name": "황권",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   214,
+   222
+  ]
+ },
+ {
+  "id": "wei_135",
+  "name": "하후무",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   220,
+   230
+  ]
+ },
+ {
+  "id": "wei_136",
+  "name": "조상",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   238,
+   249
+  ]
+ },
+ {
+  "id": "wei_137",
+  "name": "문빙",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   208,
+   230
+  ]
+ },
+ {
+  "id": "wei_138",
+  "name": "이통",
+  "faction": "wei",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   200,
+   209
+  ]
+ },
+ {
+  "id": "qun_139",
+  "name": "곽도",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "qun_140",
+  "name": "전풍",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   200
+  ]
+ },
+ {
+  "id": "qun_141",
+  "name": "도겸",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   194
+  ]
+ },
+ {
+  "id": "qun_142",
+  "name": "유표",
+  "faction": "qun",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   190,
+   208
+  ]
+ },
+ {
+  "id": "qun_143",
+  "name": "유장",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   214,
+   220
+  ]
+ },
+ {
+  "id": "qun_144",
+  "name": "공손도",
+  "faction": "qun",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 3
+  },
+  "bond": [],
+  "years": [
+   184,
+   204
+  ]
+ },
+ {
+  "id": "wu_145",
+  "name": "육적",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   195,
+   219
+  ]
+ },
+ {
+  "id": "wu_146",
+  "name": "제갈각",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": {
+   "key": "desperate",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   240,
+   253
+  ]
+ },
+ {
+  "id": "wu_147",
+  "name": "육항",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   246,
+   274
+  ]
+ },
+ {
+  "id": "wu_148",
+  "name": "제갈근",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   200,
+   241
+  ]
+ },
+ {
+  "id": "wu_149",
+  "name": "보즐",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   200,
+   247
+  ]
+ },
+ {
+  "id": "wu_150",
+  "name": "고옹",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   200,
+   243
+  ]
+ },
+ {
+  "id": "wu_151",
+  "name": "우번",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   195,
+   233
+  ]
+ },
+ {
+  "id": "wu_152",
+  "name": "감택",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   200,
+   243
+  ]
+ },
+ {
+  "id": "wu_153",
+  "name": "하제",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 7,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   195,
+   250
+  ]
+ },
+ {
+  "id": "wu_154",
+  "name": "전종",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   200,
+   250
+  ]
+ },
+ {
+  "id": "wu_155",
+  "name": "손환",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 1,
+  "row": [
+   "front",
+   "ranged"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   200,
+   250
+  ]
+ },
+ {
+  "id": "shu_156",
+  "name": "곽준",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   214,
+   228
+  ]
+ },
+ {
+  "id": "shu_157",
+  "name": "부융",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [],
+  "years": [
+   220,
+   222
+  ]
+ },
+ {
+  "id": "shu_158",
+  "name": "풍습",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   215,
+   222
+  ]
+ },
+ {
+  "id": "shu_159",
+  "name": "장남",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 4,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [],
+  "years": [
+   215,
+   222
+  ]
+ },
+ {
+  "id": "shu_160",
+  "name": "동윤",
+  "faction": "shu",
+  "tier": "B",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [],
+  "years": [
+   220,
+   246
+  ]
+ }
+]

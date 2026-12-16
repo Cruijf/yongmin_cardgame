@@ -1,0 +1,41 @@
+// 짭국지 roster.js / game.js → data/cards.json 변환. 사용: node tools/build_cards.mjs <짭국지 src 경로>
+import fs from 'fs';
+import path from 'path';
+const src = process.argv[2] || '../cruijf/dice-formation-war/src';
+const roster = fs.readFileSync(path.join(src, 'roster.js'), 'utf8');
+const game = fs.readFileSync(path.join(src, 'game.js'), 'utf8');
+
+const raw = [...roster.matchAll(/const X?RAW=`([\s\S]*?)`/g)].flatMap(m => m[1].trim().split('\n'));
+const hsyn = new Function('return ' + game.match(/const HSYN=(\[[\s\S]*?\n \{[^\n]*\}\]);/)[1])();
+
+const ABIL = { guard: 'ironwall', first: 'vanguard', rage: 'desperate', buff: 'morale', aoe: 'firestrike', pierce: 'breakthrough' };
+const BASE = { S: 9, A: 6, B: 3 };
+const TIER = { S: 'S', A: 'A', B: 'B' };
+const OVERRIDE = { 여포: 15, 관우: 12, 조조: 11, 제갈량: 11, 조운: 11, 장비: 11, 유비: 10 };
+const pinyin = {};
+
+const faction = t => t.includes('W') ? 'wei' : t.includes('S') ? 'shu' : t.includes('O') ? 'wu' : 'qun';
+const rows = (f, sk, tier) => f === 1 ? ['front', 'ranged'] : f === 4 && tier !== 'B' && (sk === 'aoe' || sk === 'buff') ? ['tactic'] : [2, 3, 5].includes(f) ? ['front'] : ['ranged'];
+const power = (tier, sk, val, name) => {
+  if (OVERRIDE[name]) return OVERRIDE[name];
+  let p = BASE[tier];
+  if (['first', 'rage', 'pierce'].includes(sk) && val >= 2.5 || sk === 'pierce' && val >= 1.5) p += 1;
+  if (['buff', 'aoe', 'guard'].includes(sk)) p -= 1; // 능력 가치가 전력 대신 붙는 유형
+  return Math.max(2, p);
+};
+
+const cards = raw.map((l, i) => {
+  const [name, f, tier, tags, y0, y1, w, sk, val] = l.split('|');
+  const fi = +f, v = +val;
+  return {
+    id: `${faction(tags)}_${String(i).padStart(3, '0')}`, name, faction: faction(tags), tier: TIER[tier],
+    troop: fi, row: rows(fi, sk, tier), power: power(tier, sk, v, name), immune: tier === 'S',
+    ability: { key: ABIL[sk], val: v }, bond: hsyn.filter(z => z.who.includes(name)).map(z => z.n),
+    years: [+y0, +y1],
+  };
+});
+fs.mkdirSync('data', { recursive: true });
+fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
+fs.writeFileSync('data/bonds.json', JSON.stringify(hsyn.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
+const c = {}; cards.forEach(x => c[x.faction + x.tier] = (c[x.faction + x.tier] || 0) + 1);
+console.log(cards.length, 'cards,', hsyn.length, 'bonds', c);
