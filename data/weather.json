@@ -1,0 +1,7 @@
+[
+ {"id":"w_fire","name":"화공","type":"weather","kind":"fire","row":["tactic"],"tier":"SP","text":"책략열 일반 유닛 전력 1"},
+ {"id":"w_flood","name":"수공","type":"weather","kind":"flood","row":["front"],"tier":"SP","text":"전열 일반 유닛 전력 1"},
+ {"id":"w_fog","name":"안개","type":"weather","kind":"fog","row":["ranged"],"tier":"SP","text":"후열 일반 유닛 전력 1"},
+ {"id":"w_rain","name":"폭우","type":"weather","kind":"rain","row":["front"],"tier":"SP","text":"양측 필드 최고 일반 유닛 1장씩 -3"},
+ {"id":"w_wind","name":"동남풍","type":"weather","kind":"clear","row":["front"],"tier":"SP","text":"모든 날씨 해제"}
+]

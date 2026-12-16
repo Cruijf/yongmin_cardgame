@@ -1,23 +1,92 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score } from '../src/engine.js';
-const cards = JSON.parse(fs.readFileSync(new URL('../data/cards.json', import.meta.url)));
-const bonds = JSON.parse(fs.readFileSync(new URL('../data/bonds.json', import.meta.url)));
-const deck = f => cards.filter(c => c.faction === f || c.faction === 'qun').slice(0, 25);
-const mk = seed => newGame({ decks: [deck('shu'), deck('wei')], bonds, seed });
+import { newGame, apply, legalMoves, mulligan, score, unitPower } from '../src/engine.js';
+import { starterDeck, validateDeck } from '../src/deck.js';
+const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
+const cards = J('cards.json'), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
+const F = ['wei', 'shu', 'wu', 'qun'];
+const deck = f => starterDeck(cards, weather, f);
+const mk = (a, b, seed = 1, la = null, lb = null) => newGame({ decks: [deck(a), deck(b)], factions: [a, b], leaders: [la, lb], bonds, seed });
+const card = n => cards.find(c => c.name === n);
+const fixture = (a, b, ha, hb, la, lb) => { // 손패 고정
+  const s = mk(a, b, 1, la && leaders.find(l => l.id === la), lb && leaders.find(l => l.id === lb));
+  const put = (p, names) => { const P = s.players[p]; P.deck.push(...P.hand.splice(0)); for (const n of names) { const i = P.deck.findIndex(u => u.card.name === n || u.card.id === n); if (i < 0) { const c = card(n) || weather.find(w => w.id === n); P.hand.push({ uid: ++s.uid, card: c, power: c.power || 0, row: null, owner: p }); } else P.hand.push(...P.deck.splice(i, 1)); } };
+  put(0, ha); put(1, hb); s.turn = 0; return s;
+};
+const play = (s, p, name, row) => { const u = s.players[p].hand.find(x => x.card.name === name || x.card.id === name); apply(s, p, { type: 'play', uid: u.uid, row: row || u.card.row[0] }); return u; };
+const passTurn = (s, p) => { if (s.phase === 'play' && s.turn === p && !s.players[p].passed) apply(s, p, { type: 'pass' }); };
+const finish = s => { let k = 0; while (s.phase === 'play' && s.round === 1 && k++ < 20) apply(s, s.turn, { type: 'pass' }); };
 
-test('시작: 10장 드로우, 생명 2', () => { const s = mk(1); assert.equal(s.players[0].hand.length, 10); assert.equal(s.players[1].lives, 2); });
-test('멀리건 2회까지', () => { const s = mk(1); const h = s.players[0].hand; mulligan(s, 0, h[0].uid); mulligan(s, 0, h[1].uid); assert.throws(() => mulligan(s, 0, h[2].uid)); });
-test('카드 내기·패스·라운드 종료', () => {
-  const s = mk(2); const p = s.turn; const mv = legalMoves(s, p).find(m => m.type === 'play');
-  apply(s, p, mv); assert.ok(score(s, p) > 0);
-  apply(s, s.turn, { type: 'pass' }); apply(s, s.turn, { type: 'pass' });
-  assert.equal(s.round, 2); assert.equal(s.history.length, 1);
+test('시작: 10장 드로우, 생명 2', () => { const s = mk('shu', 'wei'); assert.equal(s.players[0].hand.length, 10); assert.equal(s.players[1].lives, 2); });
+test('멀리건 2회까지', () => { const s = mk('shu', 'wei'); const h = s.players[0].hand; mulligan(s, 0, h[0].uid); mulligan(s, 0, h[1].uid); assert.throws(() => mulligan(s, 0, h[2].uid)); });
+test('차례 위반은 에러', () => { const s = mk('shu', 'wei', 3); assert.throws(() => apply(s, 1 - s.turn, { type: 'pass' })); });
+test('시작 덱이 규칙을 만족', () => { for (const f of F) assert.deepEqual(validateDeck(deck(f), f), [], f); });
+
+test('유재시거: 위는 동점에서 이긴다', () => {
+  const s = fixture('wei', 'qun', ['조인'], ['조인']); s.players[1].hand[0].power = s.players[0].hand[0].power; // 동일 전력
+  s.players[0].hand[0].card = s.players[1].hand[0].card = { ...card('조인'), kw: [], ability: { key: 'none', val: 0 } };
+  play(s, 0, '조인'); play(s, 1, '조인'); finish(s);
+  assert.equal(s.history[0].winner, 0); assert.equal(s.players[1].lives, 1);
 });
-test('차례 위반은 에러', () => { const s = mk(3); assert.throws(() => apply(s, 1 - s.turn, { type: 'pass' })); });
-test('랜덤 플레이가 항상 종료', () => {
-  for (let seed = 1; seed <= 200; seed++) { const s = mk(seed); let n = 0;
-    while (s.phase === 'play' && n++ < 500) { const m = legalMoves(s, s.turn); apply(s, s.turn, m[(seed * 7 + n) % m.length]); }
-    assert.equal(s.phase, 'over', 'seed ' + seed); }
+test('인덕: 촉이 라운드를 이기면 1장 드로우', () => {
+  const s = fixture('shu', 'wei', ['관우'], []); const n = s.players[0].deck.length;
+  play(s, 0, '관우'); finish(s);
+  assert.equal(s.history[0].winner, 0); assert.equal(s.players[0].deck.length, n - 1);
+});
+test('할거: 군웅 유닛 1장이 라운드 후 필드에 남는다', () => {
+  const s = fixture('qun', 'wei', ['안량'], []); play(s, 0, '안량'); finish(s);
+  assert.equal(s.players[0].board.front.length + s.players[0].board.ranged.length + s.players[0].board.tactic.length, 1);
+});
+test('남만 정벌: 촉이 후열을 내면 군웅의 잔류가 무효', () => {
+  const s = fixture('shu', 'qun', ['황충'], ['안량']); play(s, 0, '황충', 'ranged'); play(s, 1, '안량'); finish(s);
+  assert.equal(s.players[1].board.front.length + s.players[1].board.ranged.length, 0);
+});
+test('장강: 오 책략열은 화공 날씨 면역', () => {
+  const s = fixture('wu', 'wei', ['주유'], ['w_fire']); const u = play(s, 0, '주유', 'tactic');
+  apply(s, 1, { type: 'play', uid: s.players[1].hand[0].uid, row: 'tactic' });
+  assert.ok(unitPower(s, 0, u) > 1);
+});
+test('날씨: 일반 유닛 전력 1, S급은 면역, 동남풍이 해제', () => {
+  const s = fixture('wei', 'qun', ['장합', '조조'], ['w_flood', 'w_wind', '안량']);
+  const a = play(s, 0, '장합', 'front'); play(s, 1, 'w_flood'); play(s, 0, '조조', 'front');
+  assert.equal(unitPower(s, 0, a), 1); assert.ok(unitPower(s, 0, s.players[0].board.front.find(u => u.card.name === '조조')) >= 9);
+  play(s, 1, 'w_wind'); assert.ok(unitPower(s, 0, a) > 1);
+});
+test('적벽대전: 오가 책략열을 내면 위 책략열 -1', () => {
+  const s = fixture('wei', 'wu', ['순유'], ['노숙']); const t = play(s, 0, '순유', 'tactic');
+  play(s, 1, '노숙', 'tactic'); assert.equal(t.power, card('순유').power - 1);
+});
+test('이릉대전은 라운드당 1회', () => {
+  const s = fixture('shu', 'wu', ['마속', '엄안'], ['한당', '정봉']);
+  const a = play(s, 0, '마속', 'ranged'); play(s, 1, '한당', 'ranged'); const after1 = a.power;
+  play(s, 0, '엄안', 'ranged'); play(s, 1, '정봉', 'ranged'); assert.equal(a.power, after1);
+});
+test('모략: 위 책략열 카드가 상대 손패 1장을 공개', () => {
+  const s = fixture('wei', 'qun', ['곽가'], ['안량']); play(s, 0, '곽가', 'tactic'); assert.equal(s.players[0].revealed.length, 1);
+});
+test('의형제: 덱에서 결속 상대 1장을 손패로', () => {
+  const s = fixture('shu', 'wei', ['관평'], []); const n = s.players[0].hand.length; play(s, 0, '관평');
+  assert.equal(s.players[0].hand.length, n - 1 + 1);
+});
+test('용병: 상대 필드에 놓이고 드로우 1장', () => {
+  const s = fixture('qun', 'wei', ['이각'], []); const n = s.players[0].hand.length; play(s, 0, '이각');
+  assert.equal(s.players[1].board.front.length, 1); assert.equal(s.players[0].hand.length, n);
+});
+test('지도자: 제갈량 -3, 원소 +5, 1회만 사용', () => {
+  const s = fixture('shu', 'qun', ['마량', '미축'], ['황보숭'], 'shu_zhuge', null); play(s, 0, '마량', 'tactic');
+  const t = play(s, 1, '황보숭', 'front'); const before = t.power;
+  apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(t.power, Math.max(1, before - 3));
+  assert.throws(() => apply(s, 0, { type: 'leader', arg: 'front' }));
+  const y = fixture('qun', 'wei', ['안량', '문추'], ['조인', '조홍'], 'qun_yuanshao'); const sc = score(y, 0); apply(y, 0, { type: 'leader', arg: null }); assert.equal(score(y, 0), sc + 5);
+});
+test('모든 진영 매치업 랜덤 플레이가 종료(지도자 포함)', () => {
+  let n = 0;
+  for (const a of F) for (const b of F) for (let seed = 1; seed <= 25; seed++) {
+    const L = f => leaders.filter(l => l.faction === f)[seed % 3];
+    const s = mk(a, b, seed, L(a), L(b)); let k = 0;
+    while (s.phase === 'play' && k++ < 800) { const m = legalMoves(s, s.turn); assert.ok(m.length); apply(s, s.turn, m[(seed * 7 + k * 13) % m.length]); }
+    assert.equal(s.phase, 'over', `${a}-${b} seed ${seed}`); n++;
+  }
+  assert.equal(n, 400);
 });

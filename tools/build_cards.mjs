@@ -34,6 +34,16 @@ const cards = raw.map((l, i) => {
     years: [+y0, +y1],
   };
 });
+const MERC = ['이각', '곽사', '순우경', '포신'];
+for (const c of cards) {
+  const kw = [];
+  if (c.faction === 'wei') { if (c.tier !== 'S') kw.push('jeongbyeong'); if (c.row.includes('tactic')) kw.push('mojak'); }
+  if (c.faction === 'shu' && c.bond.length) { kw.push('chungui'); if (c.tier !== 'S') kw.push('uihyeongje'); }
+  if (c.faction === 'wu' && c.tier !== 'S') kw.push('yeonhwan');
+  if (c.name === '여포') kw.push('baesin');
+  if (MERC.includes(c.name)) kw.push('yongbyeong');
+  c.kw = kw;
+}
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
 fs.writeFileSync('data/bonds.json', JSON.stringify(hsyn.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
