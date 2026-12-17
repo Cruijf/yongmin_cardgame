@@ -108,3 +108,21 @@ test('병종: 창병은 상대 기병이 있으면 +2', () => {
   s.turn = 0; apply(s, 0, { type: 'play', uid: a.uid, row: 'front' }); const before = unitPower(s, 0, a);
   apply(s, 1, { type: 'play', uid: b.uid, row: 'front' }); assert.equal(unitPower(s, 0, a), before + 2);
 });
+
+test('S스킬: 장비 호통은 상대 차례 1번을 넘긴다', () => {
+  const s = fixture('shu', 'wei', ['장비', '조운'], ['조인']); s.turn = 0;
+  play(s, 0, '장비'); assert.equal(s.turn, 0);
+});
+test('S스킬: 동탁 폭정은 양측 최약 일반 유닛을 파괴', () => {
+  const s = fixture('qun', 'wei', ['조인', '동탁'], ['조인']); play(s, 0, '조인'); s.turn = 1; play(s, 1, '조인'); s.turn = 0;
+  play(s, 0, '동탁'); assert.equal(s.players[0].grave.length, 1); assert.equal(s.players[1].grave.length, 1);
+});
+test('S스킬: 초선 이간은 상대 최강 일반 유닛을 가져온다', () => {
+  const s = fixture('qun', 'wei', ['초선', '황보숭'], ['황보숭', '황보숭']); s.turn = 1; const t = play(s, 1, '황보숭', 'front'); s.turn = 0;
+  play(s, 0, '초선'); assert.equal(t.owner, 0); assert.ok(s.players[0].board[t.row].includes(t));
+});
+test('S스킬: 조운 장판파는 패배해도 최강 유닛이 잔류', () => {
+  const s = fixture('shu', 'wei', ['조운'], ['조인', '조조']); play(s, 0, '조운'); s.turn = 1; play(s, 1, '조조'); passTurn(s, 0); passTurn(s, 1);
+  while (s.phase === 'play' && s.round === 1) { passTurn(s, s.turn); }
+  assert.ok(s.players[0].board.front.length + s.players[0].board.ranged.length + s.players[0].board.tactic.length >= 1);
+});

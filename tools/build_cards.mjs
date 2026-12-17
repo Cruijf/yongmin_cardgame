@@ -39,6 +39,9 @@ const FACTION_ADJ = { wu: { A: 1, B: 1 }, qun: { B: 1 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
+// S급 고유 스킬(대표 16명). 설명은 ui/play.src.html SKKO 참고
+const SKILL = { 관우: 'yi', 유비: 'inden', 장비: 'roar', 조운: 'changban', 제갈량: 'palgin', 조조: 'tianxia', 곽가: 'sinsan', 사마의: 'hubal', 가후: 'dokssa', 주유: 'fireloop', 황개: 'goyuk', 여포: 'bijang', 동탁: 'pogjeong', 초선: 'igan', 맹획: 'mangwik', 장각: 'taiping' };
+for (const c of cards) if (SKILL[c.name] && c.tier === 'S') c.sk = SKILL[c.name];
 const MERC = ['이각', '곽사', '순우경', '포신'];
 for (const c of cards) {
   const kw = [];

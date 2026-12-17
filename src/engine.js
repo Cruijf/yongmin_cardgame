@@ -43,16 +43,19 @@ const bondBonus = (s, P, u) => {
 };
 // 날씨 영향: 일반 유닛만. 철벽 면역. 오(장강): 후열·책략열은 화공·수공 면역
 function weatherHits(s, P, u) {
-  const k = s.weather[u.row]; if (!k || u.card.immune || u.card.ability?.key === 'ironwall') return false;
+  const k = s.weather[u.row]; if (units(P).some(x => x.card.sk === 'taiping' || (x.card.sk === 'palgin' && u.row === 'tactic'))) return false;
+  if (!k || u.card.immune || u.card.ability?.key === 'ironwall') return false;
   if (P.faction === 'wu' && u.row !== 'front' && (k === 'fire' || k === 'flood')) return false;
   return true;
 }
 export function unitPower(s, p, u) {
   const P = s.players[p], row = P.board[u.row];
   const bond = bondBonus(s, P, u);
-  if (u.card.immune) return u.power + bond;
+  const aura = (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+    + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0); // 사마의 후발제인
+  if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
-  let v = u.power + bond;
+  let v = u.power + bond + aura;
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 2;
   const O = s.players[1 - p], T = u.card.troop;
@@ -106,6 +109,20 @@ function onPlay(s, p, u) {
   if (T === 2) dmg(O, pickBy(normals(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
   if (T === 4) dmg(O, pickBy(normals(O, 'any'), 'max'), 2); // 연노병 정밀사격: 상대 최강 1장 -2
   if (T === 6) [...normals(O, 'ranged'), ...normals(O, 'tactic')].forEach(t => dmg(O, t, 1, true)); // 궁병 일제사격: 상대 후방 전체 -1
+  switch (c.sk) { // S급 고유 스킬
+    case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.row = r.card.row[0]; r.power = r.card.power; P.board[r.row].push(r); } break; }
+    case 'roar': (s.skip ||= [false, false])[1 - p] = true; break;
+    case 'palgin': draw(P); break;
+    case 'tianxia': { const i = P.deck.findIndex(d => d.card.faction === 'wei' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
+    case 'sinsan': { const top = P.deck.splice(0, 3).sort((a, b) => b.power - a.power); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
+    case 'dokssa': if (O.hand.length) O.grave.push(...O.hand.splice(Math.floor(rng(s.seed + u.uid)() * O.hand.length), 1)); break;
+    case 'fireloop': applyWeather(s, p, 'fire'); break;
+    case 'goyuk': u.power = Math.max(1, u.power - 4); normals(O, 'any').forEach(t => dmg(O, t, 1)); break;
+    case 'bijang': if (behind) u.power += 3; break;
+    case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
+    case 'igan': { const t = pickBy(normals(O, 'any'), 'max'); if (t) { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } break; }
+    case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }
+  }
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
   if (hasKw(u, 'uihyeongje')) {
     const i = P.deck.findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);
@@ -163,6 +180,7 @@ export function apply(s, p, mv) {
   if (!P.passed && P.hand.length === 0 && !(P.leader && !P.leader.used)) P.passed = true;
   if (s.players.every(x => x.passed)) return endRound(s);
   s.turn = O.passed ? p : 1 - p;
+  if (s.skip?.[1 - p] && !O.passed) { s.skip[1 - p] = false; s.turn = p; } // 장비 호통: 상대 차례 건너뜀
   return s;
 }
 
@@ -184,16 +202,18 @@ function endRound(s) {
   if (w !== 1) s.players[1].lives--;
   const r = rng(s.seed + s.round * 977);
   s.players.forEach((P, i) => {
-    const stay = P.faction === 'qun' && !s.noStay[i] ? units(P).filter(u => u.owner === i)[Math.floor(r() * 99) % Math.max(1, units(P).filter(u => u.owner === i).length)] : null;
+    const stays = new Set(), own = units(P).filter(u => u.owner === i);
+    if (P.faction === 'qun' && !s.noStay[i]) { const pick = own[Math.floor(r() * 99) % Math.max(1, own.length)]; const m = own.find(u => u.card.sk === 'mangwik'); if (m || pick) stays.add(m || pick); } // 할거(맹획은 반드시 잔류)
+    if (w !== i && units(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
     for (const row of ROWS) for (const u of P.board[row]) {
-      if (u === stay) continue;
+      if (stays.has(u)) continue;
       if (hasKw(u, 'baesin') && r() < .3) { u.owner = 1 - i; u.row = null; s.players[1 - i].hand.push(u); } // 배신: 상대 손패로
       else { u.row = null; (P.grave).push(u); }
     }
-    for (const row of ROWS) P.board[row] = P.board[row].filter(u => u === stay);
+    for (const row of ROWS) P.board[row] = P.board[row].filter(u => stays.has(u));
     P.passed = false; if (s.noStay[i]) s.noStay[i] = false;
   });
-  s.weather = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}];
+  s.weather = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}]; s.skip = [false, false];
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   if (w >= 0 && s.players[w].faction === 'shu') draw(s.players[w]); // 인덕
