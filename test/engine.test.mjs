@@ -143,7 +143,7 @@ test('전선: 전위가 있으면 후위는 공격 효과 대상에서 보호', 
   assert.equal(bk.power, 5); assert.equal(fr.power <= 5, true);
 });
 test('전선: 라운드는 전선 2개를 이긴 쪽이 이긴다', () => {
-  const s = mkL('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);
+  const s = mkL('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']); s.bonus = [0, 0];
   putL(s, 0, '조인', 3, 0); putL(s, 1, '조인', 3, 0); putL(s, 0, '조인', 3, 1); putL(s, 1, '조인', 3, 1);
   const a = s.players[0].board.front.find(u => u.lane === 1); a.power = 9; const b0 = s.players[1].board.front.find(u => u.lane === 0); b0.power = 12;
   assert.equal(laneWins(s, 0), 1); assert.equal(laneWins(s, 1), 1);

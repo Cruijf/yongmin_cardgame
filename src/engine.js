@@ -16,7 +16,7 @@ const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null,
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, firstBonus = 3 }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
@@ -25,7 +25,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   });
   const s = { lanes: lanes ? LANES : 0, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
-  s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
+  s.first = s.turn; s.bonus[s.first] = firstBonus; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
@@ -223,7 +223,8 @@ export function apply(s, p, mv) {
   return s;
 }
 
-export const laneScore = (s, p, l) => units(s.players[p]).filter(u => u.lane === l).reduce((a, u) => a + unitPower(s, p, u), 0);
+// 합계 보너스(선공 보정·사건·지도자)는 전선 수로 나눠 각 전선에 균등하게 더한다(소수 허용)
+export const laneScore = (s, p, l) => units(s.players[p]).filter(u => u.lane === l).reduce((a, u) => a + unitPower(s, p, u), 0) + s.bonus[p] / s.lanes;
 export const laneWins = (s, p) => { let w = 0; for (let l = 0; l < s.lanes; l++) if (laneScore(s, p, l) > laneScore(s, 1 - p, l)) w++; return w; };
 export const margin = (s, p) => (s.lanes ? 8 * (laneWins(s, p) - laneWins(s, 1 - p)) : 0) + score(s, p) - score(s, 1 - p);
 function roundWinner(s) {

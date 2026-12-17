@@ -17,7 +17,7 @@ for (const a of F) for (const b of F) if ((a < b || a !== b) && (!ONLY || ONLY.i
   const key = a + '-' + b; res[key] = { a: 0, b: 0, d: 0 };
   for (let i = 0; i < N; i++) {
     const seed = i * 31 + SB, la = lead(a, i), lb = lead(b, i + 1);
-    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed });
+    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed, lanes: !!process.env.LANES, firstBonus: +(process.env.FB ?? 3) });
     let k = 0; while (s.phase === 'play' && k++ < 600) apply(s, s.turn, chooseMove(s, s.turn));
     if (s.winner === -1) { res[key].d++; draws++; } else { res[key][s.winner === 0 ? 'a' : 'b']++; if (s.winner === s.first) first[0]++; else first[1]++; }
     rounds += s.round; games++;
