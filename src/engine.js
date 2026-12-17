@@ -55,6 +55,13 @@ export function unitPower(s, p, u) {
   let v = u.power + bond;
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 2;
+  const O = s.players[1 - p], T = u.card.troop;
+  if (T === 5 && units(O).some(x => x.card.troop === 1)) v += 2; // 창병: 상대 기병 있으면 +2
+  if (T === 3 && row.some(x => x !== u && x.card.troop === 3)) v += 1; // 검병: 방진(같은 열 다른 검병)
+  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 1; // 위 군단
+  if (P.faction === 'shu' && T === 4) v += 1; // 촉 제갈연노
+  if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
+  if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
   if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
   return Math.max(1, v);
 }
@@ -94,6 +101,11 @@ function onPlay(s, p, u) {
   if (key === 'vanguard') dmg(O, pickBy(normals(O, orow), 'min'), Math.floor(val));
   if (key === 'firestrike') normals(O, orow).forEach(t => dmg(O, t, 1, true));
   if (key === 'breakthrough' && rowScore(s, 1 - p, orow) >= 10) { const t = pickBy(normals(O, orow), 'max'); if (t) kill(O, t); }
+  const T = c.troop; // 병종 고유효과
+  if (T === 1) dmg(O, pickBy([...normals(O, 'ranged'), ...normals(O, 'tactic')], 'min'), 1); // 기병 돌격: 상대 후방 최약 -1
+  if (T === 2) dmg(O, pickBy(normals(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
+  if (T === 4) dmg(O, pickBy(normals(O, 'any'), 'max'), 2); // 연노병 정밀사격: 상대 최강 1장 -2
+  if (T === 6) [...normals(O, 'ranged'), ...normals(O, 'tactic')].forEach(t => dmg(O, t, 1, true)); // 궁병 일제사격: 상대 후방 전체 -1
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
   if (hasKw(u, 'uihyeongje')) {
     const i = P.deck.findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);

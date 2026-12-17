@@ -74,7 +74,8 @@ const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BON
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '후열', tactic: '책략열' };
 const ABKO = { ironwall: '철벽: 날씨 면역', vanguard: '선봉: 낼 때 맞은편 최약 유닛 피해', desperate: '배수: 지고 있을 때 내면 전력 상승', morale: '사기: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 유닛 전체 -1', breakthrough: '돌파: 맞은편 열 합 10 이상이면 최강 일반 유닛 파괴' };
 const KWKO = { jeongbyeong: '정병: 같은 열에 A·S급 있으면 +2', yeonhwan: '연환: 같은 열 오 유닛 2장 이상이면 +2', chungui: '충의: 결속 보너스 +1', uihyeongje: '의형제: 낼 때 결속 동료 1장 드로우', mojak: '모작: 상대 손패 1장 공개', baesin: '배신: 라운드 후 30% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 드로우' };
-const PASSIVE = { wei: '유재시거: 동점이면 승리', shu: '인덕: 라운드 승리 시 1장 드로우', wu: '장강: 후열·책략열 화공·수공 면역', qun: '할거: 라운드 후 유닛 1장 잔류' };
+const TKO = { 1: '기병: 낼 때 상대 후열·책략열 최약 유닛 -1', 2: '극병: 낼 때 상대 전열 최강 유닛 -2 (파쇄)', 3: '검병: 같은 열에 다른 검병이 있으면 +1 (방진)', 4: '연노병: 낼 때 상대 최강 유닛 1장 -2 (정밀사격)', 5: '창병: 상대 필드에 기병이 있으면 +2 (대기병)', 6: '궁병: 낼 때 상대 후열·책략열 전체 -1 (일제사격)' };
+const PASSIVE = { wei: '유재시거: 동점이면 승리 · 군단: 같은 열 위 유닛 3장이면 +1', shu: '인덕: 라운드 승리 시 1장 드로우 · 제갈연노: 연노병 +1', wu: '장강: 후열·책략열 화공·수공 면역 · 수전: 책략열 +1', qun: '할거: 라운드 후 유닛 1장 잔류 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -105,7 +106,7 @@ function peek(c) {
   $('pkImg').style.backgroundImage = imgOf(c) || 'none';
   if (c.type === 'weather') { $('pkTxt').innerHTML = `<b>${c.name}</b> (특수)<br>${c.text}`; return; }
   const ab = c.ability ? ABKO[c.ability.key] : '', kw = (c.kw || []).map(k => KWKO[k]).filter(Boolean);
-  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}`;
+  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${TKO[c.troop] || ''}<br>${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}`;
 }
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }

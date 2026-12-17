@@ -25,7 +25,7 @@ test('시작 덱이 규칙을 만족', () => { for (const f of F) assert.deepEqu
 
 test('유재시거: 위는 동점에서 이긴다', () => {
   const s = fixture('wei', 'qun', ['조인'], ['조인']); s.bonus = [0, 0]; s.players[1].hand[0].power = s.players[0].hand[0].power; // 동일 전력
-  s.players[0].hand[0].card = s.players[1].hand[0].card = { ...card('조인'), kw: [], ability: { key: 'none', val: 0 } };
+  s.players[0].hand[0].card = s.players[1].hand[0].card = { ...card('조인'), troop: 0, kw: [], ability: { key: 'none', val: 0 } };
   play(s, 0, '조인'); play(s, 1, '조인'); finish(s);
   assert.equal(s.history[0].winner, 0); assert.equal(s.players[1].lives, 1);
 });
@@ -54,7 +54,7 @@ test('날씨: 일반 유닛 전력 1, S급은 면역, 동남풍이 해제', () =
   play(s, 1, 'w_wind'); assert.ok(unitPower(s, 0, a) > 1);
 });
 test('적벽대전: 오가 책략열을 내면 위 책략열 -1', () => {
-  const s = fixture('wei', 'wu', ['순유'], ['노숙']); const t = play(s, 0, '순유', 'tactic');
+  const s = fixture('wei', 'wu', ['순유'], ['노숙']); s.players[1].hand[0].card = { ...card('노숙'), troop: 0 }; const t = play(s, 0, '순유', 'tactic');
   play(s, 1, '노숙', 'tactic'); assert.equal(t.power, card('순유').power - 1);
 });
 test('이릉대전은 라운드당 1회', () => {
@@ -89,4 +89,22 @@ test('모든 진영 매치업 랜덤 플레이가 종료(지도자 포함)', () 
     assert.equal(s.phase, 'over', `${a}-${b} seed ${seed}`); n++;
   }
   assert.equal(n, 400);
+});
+
+test('병종: 극병은 상대 전열 최강 -2, 연노병은 최강 -2, 창병은 상대 기병 있으면 +2', () => {
+  const t = (f, n) => ({ ...card(n), faction: f, tier: 'B', immune: false, power: 5, kw: [], ability: { key: 'none', val: 0 }, bond: [] });
+  const mkc = (f, ...n) => n.map(x => t(f, x));
+  let s = fixture('wei', 'shu', ['조인'], ['조인', '조인']);
+  const [a] = s.players[0].hand, [b, c] = s.players[1].hand;
+  a.card = { ...t('wei', '조인'), troop: 2, row: ['front'] }; b.card = { ...t('shu', '조인'), troop: 3, row: ['front'] }; c.card = { ...t('shu', '조인'), troop: 4, row: ['front'] };
+  s.turn = 1; apply(s, 1, { type: 'play', uid: b.uid, row: 'front' }); apply(s, 0, { type: 'play', uid: a.uid, row: 'front' });
+  assert.equal(b.power, 3); // 극병 파쇄 -2
+});
+test('병종: 창병은 상대 기병이 있으면 +2', () => {
+  const s = fixture('wei', 'shu', ['조인', '조인'], ['조인']);
+  const [a, a2] = s.players[0].hand, [b] = s.players[1].hand;
+  a.card = { ...a.card, troop: 5, kw: [], ability: { key: 'none', val: 0 }, power: 4, immune: false }; a2.card = { ...a2.card, troop: 0, kw: [], ability: { key: 'none', val: 0 } };
+  b.card = { ...b.card, troop: 1, row: ['front'], kw: [], ability: { key: 'none', val: 0 }, immune: false };
+  s.turn = 0; apply(s, 0, { type: 'play', uid: a.uid, row: 'front' }); const before = unitPower(s, 0, a);
+  apply(s, 1, { type: 'play', uid: b.uid, row: 'front' }); assert.equal(unitPower(s, 0, a), before + 2);
 });
