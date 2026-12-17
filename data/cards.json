@@ -50,7 +50,7 @@
   ],
   "kw": [
    "jeongbyeong",
-   "nundeongi"
+   "bulsa"
   ]
  },
  {
@@ -257,7 +257,7 @@
   ],
   "kw": [
    "jeongbyeong",
-   "jeongchal"
+   "seongjang"
   ]
  },
  {
@@ -335,8 +335,7 @@
    197
   ],
   "kw": [
-   "jeongbyeong",
-   "manseong"
+   "jeongbyeong"
   ]
  },
  {
@@ -409,7 +408,7 @@
   ],
   "kw": [
    "jeongbyeong",
-   "bulsa"
+   "manseong"
   ]
  },
  {
@@ -421,7 +420,7 @@
   "row": [
    "front"
   ],
-  "power": 6,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -436,8 +435,7 @@
   ],
   "kw": [
    "chungui",
-   "uihyeongje",
-   "pagi"
+   "uihyeongje"
   ]
  },
  {
@@ -461,7 +459,7 @@
    264
   ],
   "kw": [
-   "jeongchal"
+   "bulsa"
   ]
  },
  {
@@ -603,7 +601,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -615,7 +613,8 @@
    225
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "bulsa"
   ]
  },
  {
@@ -702,7 +701,7 @@
   "row": [
    "front"
   ],
-  "power": 6,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -717,8 +716,7 @@
    218
   ],
   "kw": [
-   "jeongbyeong",
-   "pagi"
+   "jeongbyeong"
   ]
  },
  {
@@ -1030,7 +1028,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1042,8 +1040,7 @@
    228
   ],
   "kw": [
-   "yeonhwan",
-   "gyoche"
+   "yeonhwan"
   ]
  },
  {
@@ -1077,7 +1074,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -1088,7 +1085,9 @@
    208,
    222
   ],
-  "kw": []
+  "kw": [
+   "pagi"
+  ]
  },
  {
   "id": "wu_050",
@@ -1393,7 +1392,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -1405,7 +1404,8 @@
    215
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "manseong"
   ]
  },
  {
@@ -1453,7 +1453,7 @@
    200
   ],
   "kw": [
-   "nundeongi"
+   "bulsa"
   ]
  },
  {
@@ -1550,8 +1550,7 @@
    227
   ],
   "kw": [
-   "jeongbyeong",
-   "seongjang"
+   "jeongbyeong"
   ]
  },
  {
@@ -1632,7 +1631,7 @@
    220
   ],
   "kw": [
-   "nundeongi"
+   "manseong"
   ]
  },
  {
@@ -1644,7 +1643,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1656,8 +1655,7 @@
    250
   ],
   "kw": [
-   "yeonhwan",
-   "jeongchal"
+   "yeonhwan"
   ]
  },
  {
@@ -1691,7 +1689,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1703,8 +1701,7 @@
    227
   ],
   "kw": [
-   "yeonhwan",
-   "pagi"
+   "yeonhwan"
   ]
  },
  {
@@ -1742,7 +1739,7 @@
   "row": [
    "ranged"
   ],
-  "power": 6,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -1753,9 +1750,7 @@
    190,
    204
   ],
-  "kw": [
-   "jeongchal"
-  ]
+  "kw": []
  },
  {
   "id": "qun_080",
@@ -1766,7 +1761,7 @@
   "row": [
    "ranged"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -1779,9 +1774,7 @@
    225,
    226
   ],
-  "kw": [
-   "gyoche"
-  ]
+  "kw": []
  },
  {
   "id": "wei_081",
@@ -1845,7 +1838,7 @@
   "row": [
    "ranged"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "firestrike",
@@ -1859,7 +1852,8 @@
    264
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "nundeongi"
   ]
  },
  {
@@ -1944,7 +1938,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -1956,7 +1950,8 @@
    234
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "pagi"
   ]
  },
  {
@@ -2015,7 +2010,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2026,7 +2021,9 @@
    184,
    215
   ],
-  "kw": []
+  "kw": [
+   "jeongchal"
+  ]
  },
  {
   "id": "shu_091",
@@ -2080,7 +2077,7 @@
   "kw": [
    "chungui",
    "uihyeongje",
-   "manseong"
+   "nundeongi"
   ]
  },
  {
@@ -2115,7 +2112,7 @@
    "front",
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2128,9 +2125,7 @@
    184,
    212
   ],
-  "kw": [
-   "bulsa"
-  ]
+  "kw": []
  },
  {
   "id": "wei_097",
@@ -2169,7 +2164,7 @@
    "front",
    "ranged"
   ],
-  "power": 5,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -2183,8 +2178,7 @@
    262
   ],
   "kw": [
-   "jeongbyeong",
-   "gyoche"
+   "jeongbyeong"
   ]
  },
  {
@@ -2294,7 +2288,7 @@
   "row": [
    "front"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2306,8 +2300,7 @@
    220
   ],
   "kw": [
-   "yeonhwan",
-   "bulsa"
+   "yeonhwan"
   ]
  },
  {
@@ -2381,7 +2374,7 @@
    199
   ],
   "kw": [
-   "manseong"
+   "nundeongi"
   ]
  },
  {
@@ -2470,7 +2463,7 @@
   "row": [
    "tactic"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2485,7 +2478,8 @@
   ],
   "kw": [
    "jeongbyeong",
-   "mojak"
+   "mojak",
+   "jeongchal"
   ]
  },
  {
@@ -2497,7 +2491,7 @@
   "row": [
    "tactic"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2512,7 +2506,8 @@
   ],
   "kw": [
    "jeongbyeong",
-   "mojak"
+   "mojak",
+   "gyoche"
   ]
  },
  {
@@ -2524,7 +2519,7 @@
   "row": [
    "tactic"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2537,7 +2532,8 @@
   ],
   "kw": [
    "jeongbyeong",
-   "mojak"
+   "mojak",
+   "pagi"
   ]
  },
  {
@@ -2572,7 +2568,7 @@
   "row": [
    "ranged"
   ],
-  "power": 4,
+  "power": 3,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2583,7 +2579,9 @@
    190,
    200
   ],
-  "kw": []
+  "kw": [
+   "gyoche"
+  ]
  },
  {
   "id": "qun_115",
@@ -2594,7 +2592,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2605,7 +2603,9 @@
    190,
    200
   ],
-  "kw": []
+  "kw": [
+   "jeongchal"
+  ]
  },
  {
   "id": "qun_116",
@@ -2616,7 +2616,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2629,7 +2629,9 @@
    184,
    192
   ],
-  "kw": []
+  "kw": [
+   "manseong"
+  ]
  },
  {
   "id": "wu_117",
@@ -2896,7 +2898,7 @@
   "row": [
    "front"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2907,9 +2909,7 @@
    222,
    234
   ],
-  "kw": [
-   "bulsa"
-  ]
+  "kw": []
  },
  {
   "id": "shu_133",
@@ -3080,7 +3080,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -3092,7 +3092,8 @@
    241
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "gyoche"
   ]
  },
  {
@@ -3152,7 +3153,7 @@
   "row": [
    "ranged"
   ],
-  "power": 4,
+  "power": 3,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -3164,7 +3165,8 @@
    243
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "jeongchal"
   ]
  },
  {
@@ -3177,7 +3179,7 @@
    "front",
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -3189,8 +3191,7 @@
    250
   ],
   "kw": [
-   "yeonhwan",
-   "manseong"
+   "yeonhwan"
   ]
  },
  {

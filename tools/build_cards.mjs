@@ -71,17 +71,18 @@ for (const c of cards) {
   if (MERC.includes(c.name)) kw.push('yongbyeong');
   c.kw = kw;
 }
-// 성장·손패 간섭 키워드: 진영별 상위 전력 비S 카드 7장(순위 1~7)에 하나씩. 시작부터 약해지도록 전력 -1. 설명은 ui/play.src.html KWKO 참고
-const GKW = {
-  wei: ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa'],
-  shu: ['seongjang', 'manseong', 'bulsa', 'jeongchal', 'nundeongi', 'gyoche', 'pagi'],
-  wu: ['nundeongi', 'gyoche', 'jeongchal', 'pagi', 'seongjang', 'bulsa', 'manseong'],
-  qun: ['bulsa', 'gyoche', 'pagi', 'nundeongi', 'jeongchal', 'manseong', 'seongjang'],
+// 성장·손패 간섭 키워드(12/17 고증 정비: 전력 순위가 아니라 사적·연의 일화에 맞춰 장수별 지정). 부여 시 전력 -1. 설명은 ui/play.src.html KWKO 참고
+const GMAP = {
+  // 위: 방덕 관을 싣고 출전(불사)·조인 번성 수성(대기만성)·조창 젊은 맹장(성장)·서서 팔문금쇄진 파훼(파기)·정욱 십면매복(교체)·순유 책사 첩보(정찰)·종회 대군 지휘(눈덩이)
+  방덕: 'bulsa', 조인: 'manseong', 조창: 'seongjang', 서서: 'pagi', 정욱: 'gyoche', 순유: 'jeongchal', 종회: 'nundeongi',
+  // 촉: 관흥 젊은 장수(성장)·엄안 노익장(대기만성)·요화 끝까지 생존(불사)·손건 사자·첩보(정찰)·법정 한중 전략(눈덩이)·마속 가정 오판(교체)·마량 책사(파기)
+  관흥: 'seongjang', 엄안: 'manseong', 요화: 'bulsa', 손건: 'jeongchal', 법정: 'nundeongi', 마속: 'gyoche', 마량: 'pagi',
+  // 오: 주환 젊은 명장(성장)·정보 노장(대기만성)·주태 열두 상처(불사)·능통 소요진(눈덩이)·감택 사항서(정찰)·서성(파기)·제갈근 외교(교체)
+  주환: 'seongjang', 정보: 'manseong', 주태: 'bulsa', 능통: 'nundeongi', 감택: 'jeongchal', 서성: 'pagi', 제갈근: 'gyoche',
+  // 군웅: 장수 끈질긴 재기(불사)·허유 배반(교체)·한수 이간(파기)·원술 세력 불리기(눈덩이)·저수 점성·첩보(정찰)·노식 노장(대기만성)·황보숭 황건 토벌(성장)
+  장수: 'bulsa', 허유: 'gyoche', 한수: 'pagi', 원술: 'nundeongi', 저수: 'jeongchal', 노식: 'manseong', 황보숭: 'seongjang',
 };
-for (const f of Object.keys(GKW)) {
-  const own = cards.filter(c => c.faction === f && c.tier !== 'S' && !c.kw.includes('yongbyeong')).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id));
-  GKW[f].forEach((k, i) => { const c = own[i + 1]; if (c) { c.kw.push(k); c.power = Math.max(2, c.power - 1); } });
-}
+for (const c of cards) if (GMAP[c.name] && c.tier !== 'S') { c.kw.push(GMAP[c.name]); c.power = Math.max(2, c.power - 1); }
 for (const c of cards) c.power = Math.max(2, c.power); // 전력 하한 2: 진영 보정·성장 카드 감점이 겹쳐 1이 되지 않게
 // 12/17 JIN 요청: 위 A급 명장 상향(진영 보정·성장 감점이 겹쳐 지나치게 낮았음)
 const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6 };
