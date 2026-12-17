@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const cards = J('cards.json'), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
@@ -155,4 +155,31 @@ test('지형: 해당 병종은 그 전선에서 +2, 지형은 라운드마다 3�
   const mk2 = (lane, troop) => ({ uid: 900 + lane, card: { ...card('조인'), troop, kw: [], ability: { key: 'none', val: 0 }, immune: false, power: 5 }, power: 5, row: 'front', lane, owner: 0 });
   const a = mk2(0, 1), b = mk2(1, 1); s.players[0].board.front.push(a, b);
   assert.equal(unitPower(s, 0, a), 7); assert.equal(unitPower(s, 0, b), 5);
+});
+
+// ── 3x3 진형 모드 ──
+const mkG = (a, b, ha, hb) => { const s = fixture(a, b, ha, hb); s.grid = true; s.players.forEach(P => { P.gridMode = true; }); return s; };
+const putG = (s, p, name, troop, row, col, power = 5) => { const u = s.players[p].hand.find(x => x.card.name === name && !x.t); u.t = 1; u.card = T(name, troop, row === 'tactic' ? 'tactic' : row, power); u.power = power; s.turn = p; apply(s, p, { type: 'play', uid: u.uid, row, col }); return u; };
+const names = (s, p) => formationsOf(s.players[p]).filter(x => x.inst.length).map(x => x.f.id);
+test('진형: 전열 3칸이 보병이면 방진, 전열 +2', () => {
+  const s = mkG('shu', 'wei', ['조인', '조인', '조인', '조인'], ['조인', '조인']);
+  putG(s, 0, '조인', 3, 'front', 0); putG(s, 0, '조인', 5, 'front', 1); assert.equal(names(s, 0).includes('bangjin'), false);
+  const u = putG(s, 0, '조인', 2, 'front', 2); assert.equal(names(s, 0).includes('bangjin'), true); assert.equal(unitPower(s, 0, u), 7);
+});
+test('진형: 학익진은 전열 양끝 기병 + 후열 중앙 궁병, 기병 +3 후열 +2', () => {
+  const s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인'], ['조인', '조인']);
+  const l = putG(s, 0, '조인', 1, 'front', 0), r = putG(s, 0, '조인', 1, 'front', 2), b = putG(s, 0, '조인', 6, 'tactic', 1);
+  assert.deepEqual(names(s, 0).filter(x => x === 'hakik'), ['hakik']); assert.equal(unitPower(s, 0, l), 8); assert.equal(unitPower(s, 0, b), 7);
+});
+test('진형: 같은 칸 줄의 앞 유닛이 있으면 뒤 유닛은 공격 효과에서 보호', () => {
+  const s = mkG('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);
+  const f = putG(s, 1, '조인', 3, 'front', 0), bk = putG(s, 1, '조인', 6, 'ranged', 0), other = putG(s, 1, '조인', 6, 'ranged', 1);
+  putG(s, 0, '조인', 4, 'ranged', 0); // 연노병: 노출된 최강 일반 유닛 -2
+  assert.equal(bk.power, 5); assert.equal(other.power <= 5, true);
+});
+test('진형: 이미 찬 칸에는 낼 수 없고, 낼 수 있는 칸만 합법 수로 나온다', () => {
+  const s = mkG('wei', 'shu', ['조인', '조인'], ['조인']);
+  putG(s, 0, '조인', 3, 'front', 0); s.turn = 0;
+  const mv = legalMoves(s, 0).filter(m => m.type === 'play'); assert.equal(mv.some(m => m.row === 'front' && m.col === 0), false); assert.equal(mv.some(m => m.row === 'front' && m.col === 1), true);
+  s.turn = 0; assert.throws(() => apply(s, 0, { type: 'play', uid: s.players[0].hand[0].uid, row: 'front', col: 0 }));
 });

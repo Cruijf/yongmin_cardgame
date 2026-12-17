@@ -20,16 +20,16 @@ const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 1
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
     return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false } : null, deck, hand: deck.splice(0, HAND), grave: [],
-      board: { front: [], ranged: [], tactic: [] }, lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes };
+      board: { front: [], ranged: [], tactic: [] }, lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
   });
-  const s = { lanes: lanes ? LANES : 0, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
+  const s = { lanes: lanes ? LANES : 0, grid: !!grid, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
-  if (lanes) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
+  if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
   return s;
@@ -76,7 +76,7 @@ export function unitPower(s, p, u) {
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const aura = (s.grid ? formationBonus(s, p, u) : 0) + cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && units(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && units(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
@@ -102,7 +102,43 @@ export function unitPower(s, p, u) {
 export const rowScore = (s, p, row) => s.players[p].board[row].reduce((a, u) => a + unitPower(s, p, u), 0);
 export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p];
 
-const exposed = (Q, u) => !Q.laneMode || u.row === 'front' || !Q.board.front.some(x => x.lane === u.lane);
+// ── 3x3 진형: 필드 칸 (줄 0=전열·1=중열·2=후열) × (칸 0~2). 조건을 채우면 자동으로 시너지 ──
+const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop === 1, isRng = u => [4, 6].includes(u.card.troop);
+export const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c) || null));
+const cnt = a => a.filter(Boolean).length;
+export const FORMATIONS = [
+  { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 전열 +2',
+    have: m => m[0].filter(u => u && isInf(u)).length, find: m => (m[0].every(u => u && isInf(u)) ? [{ cells: [[0, 0], [0, 1], [0, 2]], v: 2 }] : []) },
+  { id: 'hakik', name: '학익진', shape: ['기.기', '...', '.궁.'], need: 3, desc: '전열 양끝이 기병, 후열 중앙이 궁병·연노병이면 기병 +3, 후열 +2',
+    have: m => (m[0][0] && isCav(m[0][0]) ? 1 : 0) + (m[0][2] && isCav(m[0][2]) ? 1 : 0) + (m[2][1] && isRng(m[2][1]) ? 1 : 0),
+    find: m => (m[0][0] && isCav(m[0][0]) && m[0][2] && isCav(m[0][2]) && m[2][1] && isRng(m[2][1]) ? [{ cells: [[0, 0], [0, 2]], v: 3 }, { cells: [[2, 1]], v: 2 }] : []) },
+  { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +2',
+    have: m => Math.max(0, ...[0, 1, 2].map(c => cnt([m[0][c], m[1][c], m[2][c]]))), find: m => [0, 1, 2].filter(c => m[0][c] && m[1][c] && m[2][c]).map(c => ({ cells: [[0, c], [1, c], [2, c]], v: 2 })) },
+  { id: 'eorin', name: '어린진', shape: ['.#.', '###', '...'], need: 4, desc: '전열 중앙 + 중열 3칸을 채우면 중열 +2',
+    have: m => (m[0][1] ? 1 : 0) + cnt(m[1]), find: m => (m[0][1] && m[1].every(Boolean) ? [{ cells: [[1, 0], [1, 1], [1, 2]], v: 2 }] : []) },
+  { id: 'wonjin', name: '원진', shape: ['.#.', '###', '.#.'], need: 5, desc: '중앙과 상하좌우 십자 5칸을 채우면 +1',
+    have: m => cnt([m[0][1], m[1][0], m[1][1], m[1][2], m[2][1]]), find: m => (m[0][1] && m[1][0] && m[1][1] && m[1][2] && m[2][1] ? [{ cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], v: 1 }] : []) },
+  { id: 'gundan', fac: 'wei', name: '군단진', shape: ['위위위', '...', '...'], need: 3, desc: '한 줄 3칸이 모두 위 유닛이면 그 줄 +2',
+    have: m => Math.max(...m.map(r => r.filter(u => u && u.card.faction === 'wei').length)), find: m => m.map((r, ri) => (r.every(u => u && u.card.faction === 'wei') ? { cells: [[ri, 0], [ri, 1], [ri, 2]], v: 2 } : null)).filter(Boolean) },
+  { id: 'paljin', fac: 'shu', name: '팔진도', shape: ['...', '.제.', '...'], need: 7, desc: '제갈량이 중앙에 서고 필드가 6장 이상이면 전원 +1, 제갈량 +2',
+    have: m => (m[1][1]?.card.name === '제갈량' ? 1 : 0) + Math.min(6, cnt(m.flat())), find: m => (m[1][1]?.card.name === '제갈량' && cnt(m.flat()) >= 6 ? [{ cells: m.flatMap((r, ri) => r.map((u, ci) => (u ? [ri, ci] : null)).filter(Boolean)), v: 1 }, { cells: [[1, 1]], v: 2 }] : []) },
+  { id: 'gangdong', fac: 'wu', name: '강동진', shape: ['손손.', '...', '...'], need: 2, desc: '손견·손책·손권 중 2명이 같은 줄이면 그 줄 오 유닛 +2',
+    have: m => Math.max(...m.map(r => r.filter(u => u && SUN.includes(u.card.name)).length)),
+    find: m => m.map((r, ri) => (r.filter(u => u && SUN.includes(u.card.name)).length >= 2 ? { cells: r.map((u, ci) => (u && u.card.faction === 'wu' ? [ri, ci] : null)).filter(Boolean), v: 2 } : null)).filter(Boolean) },
+  { id: 'hamjin', fac: 'qun', name: '함진영', shape: ['군여군', '...', '...'], need: 3, desc: '여포가 전열 중앙에 서고 양옆에 군웅 유닛이 있으면 여포 +3, 양옆 +2',
+    have: m => (m[0][1]?.card.name === '여포' ? 1 : 0) + (m[0][0]?.card.faction === 'qun' ? 1 : 0) + (m[0][2]?.card.faction === 'qun' ? 1 : 0),
+    find: m => (m[0][1]?.card.name === '여포' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 3 }, { cells: [[0, 0], [0, 2]], v: 2 }] : []) },
+];
+export const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
+function formationBonus(s, p, u) {
+  const P = s.players[p], ri = ROWS.indexOf(u.row); if (ri < 0 || u.col == null) return 0;
+  let b = 0; for (const { inst } of formationsOf(P)) for (const i of inst) for (const [r, c] of i.cells) if (r === ri && c === u.col) b += i.v;
+  return b;
+}
+const allowedRows = card => { const o = new Set(); for (const r of card.row) { if (r === 'front') { o.add('front'); o.add('ranged'); } else { o.add('ranged'); o.add('tactic'); } } return ROWS.filter(r => o.has(r)); };
+const emptyCols = (P, row) => [0, 1, 2].filter(c => !P.board[row].some(x => x.col === c));
+function place(P, u, rows) { for (const r of rows) { const e = emptyCols(P, r); if (e.length) { u.row = r; u.col = e[0]; P.board[r].push(u); return true; } } return false; }
+const exposed = (Q, u) => Q.gridMode ? !ROWS.slice(0, ROWS.indexOf(u.row)).some(r => Q.board[r].some(x => x.col === u.col)) : !Q.laneMode || u.row === 'front' || !Q.board.front.some(x => x.lane === u.lane);
 const normals = (P, row) => (row === 'any' ? units(P) : P.board[row]).filter(u => !u.card.immune);
 const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
@@ -143,7 +179,7 @@ function onPlay(s, p, u) {
   if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), 2); // 연노병 정밀사격: 상대 최강 1장 -2
   if (T === 6) [...foes(O, 'ranged'), ...foes(O, 'tactic')].forEach(t => dmg(O, t, 1, true)); // 궁병 일제사격: 상대 후방 전체 -1
   switch (c.sk) { // S급 고유 스킬
-    case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.row = r.card.row[0]; r.lane = u.lane; r.power = r.card.power; P.board[r.row].push(r); } break; }
+    case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.lane = u.lane; r.power = r.card.power; if (s.grid) { if (!place(P, r, allowedRows(r.card))) P.grave.push(r); } else { r.row = r.card.row[0]; P.board[r.row].push(r); } } break; }
     case 'roar': (s.skip ||= [false, false])[1 - p] = true; break;
     case 'palgin': draw(P); break;
     case 'tianxia': { const i = P.deck.findIndex(d => d.card.faction === 'wei' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
@@ -153,7 +189,7 @@ function onPlay(s, p, u) {
     case 'goyuk': u.power = Math.max(1, u.power - 4); foes(O, 'any').forEach(t => dmg(O, t, 1)); break;
     case 'bijang': if (behind) u.power += 3; break;
     case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
-    case 'igan': { const t = pickBy(foes(O, 'any'), 'max'); if (t) { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } break; }
+    case 'igan': { const t = pickBy(foes(O, 'any'), 'max'); if (t) { if (s.grid) { const e = emptyCols(P, t.row); if (!e.length) break; O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; t.col = e[0]; P.board[t.row].push(t); } else { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } } break; }
     case 'huaxiong': dmg(O, pickBy(foes(O, 'front'), 'max'), 3); break;
     case 'chen': draw(P); if (O.hand.length) P.revealed.push(O.hand[0].uid); break;
     case 'first': if (units(P).length === 1) u.power += 3; break;
@@ -187,7 +223,12 @@ export const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fi
 export function legalMoves(s, p) {
   if (s.phase !== 'play' || s.turn !== p) return [];
   const P = s.players[p], m = [{ type: 'pass' }];
-  for (const u of P.hand) for (const row of u.card.row) {
+  if (s.grid) {
+    for (const u of P.hand) {
+      if (u.card.type === 'weather') { m.push({ type: 'play', uid: u.uid, row: u.card.row[0] }); continue; }
+      for (const row of allowedRows(u.card)) for (const col of emptyCols(P, row)) m.push({ type: 'play', uid: u.uid, row, col });
+    }
+  } else for (const u of P.hand) for (const row of u.card.row) {
     if (!s.lanes || u.card.type === 'weather') m.push({ type: 'play', uid: u.uid, row });
     else for (let lane = 0; lane < s.lanes; lane++) if (units(P).filter(x => x.lane === lane).length < LANE_CAP) m.push({ type: 'play', uid: u.uid, row, lane });
   }
@@ -206,7 +247,7 @@ function useLeader(s, p, arg) {
     case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
     case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
-    case 'shu_liubei': { const i = P.grave.findIndex(u => u.card.tier === 'B' && u.owner === p); if (i >= 0) { const [u] = P.grave.splice(i, 1); u.row = u.card.row[0]; u.power = u.card.power; P.board[u.row].push(u); } break; }
+    case 'shu_liubei': { const i = P.grave.findIndex(u => u.card.tier === 'B' && u.owner === p); if (i >= 0) { const [u] = P.grave.splice(i, 1); u.power = u.card.power; if (s.grid) { if (!place(P, u, allowedRows(u.card))) P.grave.push(u); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } } break; }
     case 'shu_zhuge': dmg(O, pickBy(foes(O, arg), 'max'), 3); break;
     case 'shu_guanyu': normals(P, arg).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
@@ -226,11 +267,13 @@ export function apply(s, p, mv) {
   else if (mv.type === 'leader') useLeader(s, p, mv.arg);
   else {
     const i = P.hand.findIndex(u => u.uid === mv.uid); if (i < 0) throw new Error('손패에 없음');
-    const u = P.hand[i]; if (!u.card.row.includes(mv.row)) throw new Error('배치 불가 열');
+    const u = P.hand[i];
+    if (s.grid && u.card.type !== 'weather') { if (!allowedRows(u.card).includes(mv.row) || mv.col == null || P.board[mv.row].some(x => x.col === mv.col)) throw new Error('배치 불가 칸'); u.col = mv.col; }
+    else if (!u.card.row.includes(mv.row)) throw new Error('배치 불가 열');
     if (s.lanes && u.card.type !== 'weather') { const lane = mv.lane ?? 0; if (units(P).filter(x => x.lane === lane).length >= LANE_CAP) throw new Error('전선이 가득 참'); u.lane = lane; }
     P.hand.splice(i, 1); u.row = mv.row;
     if (u.card.type === 'weather') { P.grave.push(u); applyWeather(s, p, u.card.kind); }
-    else if (hasKw(u, 'yongbyeong')) { u.owner = 1 - p; O.board[mv.row].push(u); draw(P); } // 용병: 상대 필드에 내고 1장 드로우
+    else if (hasKw(u, 'yongbyeong')) { u.owner = 1 - p; if (s.grid) { if (!place(O, u, ROWS)) O.grave.push(u); } else O.board[mv.row].push(u); draw(P); } // 용병: 상대 필드에 내고 1장 드로우
     else { P.board[mv.row].push(u); onPlay(s, p, u); }
   }
   if (!P.passed && P.hand.length === 0 && !(P.leader && !P.leader.used)) P.passed = true;
@@ -242,7 +285,8 @@ export function apply(s, p, mv) {
 
 export const laneScore = (s, p, l) => units(s.players[p]).filter(u => u.lane === l).reduce((a, u) => a + unitPower(s, p, u), 0);
 export const laneWins = (s, p) => { let w = 0; for (let l = 0; l < s.lanes; l++) if (laneScore(s, p, l) > laneScore(s, 1 - p, l)) w++; return w; };
-export const margin = (s, p) => (s.lanes ? 8 * (laneWins(s, p) - laneWins(s, 1 - p)) : 0) + score(s, p) - score(s, 1 - p);
+const fprog = P => formationsOf(P).reduce((t, x) => t + (x.inst.length ? 0 : (x.have / x.f.need) ** 2), 0); // 진형 진행도(미완성분)
+export const margin = (s, p) => (s.lanes ? 8 * (laneWins(s, p) - laneWins(s, 1 - p)) : 0) + score(s, p) - score(s, 1 - p) + (s.grid ? 1.5 * (fprog(s.players[p]) - fprog(s.players[1 - p])) : 0);
 function roundWinner(s) {
   if (s.lanes) { const w0 = laneWins(s, 0), w1 = laneWins(s, 1); if (w0 !== w1) return w0 > w1 ? 0 : 1; }
   const a = score(s, 0), b = score(s, 1);
@@ -278,7 +322,7 @@ function endRound(s) {
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   if (w >= 0 && s.players[w].faction === 'shu') draw(s.players[w]); // 인덕
   s.players.forEach(P => { if (P.sunquan) draw(P); });
-  if (s.lanes) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
+  if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first;
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   return s;
