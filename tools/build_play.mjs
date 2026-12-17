@@ -1,0 +1,23 @@
+// 플레이 샘플 단일 HTML 빌드: 엔진·AI·데이터·카드 이미지(webp)를 ui/play.src.html 에 인라인 → dist/play.html
+// 사용: node tools/build_play.mjs   (먼저 render_cards.mjs 로 assets/cards 생성)
+import fs from 'fs';
+import path from 'path';
+import { execFileSync } from 'child_process';
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const R = f => fs.readFileSync(path.join(root, f), 'utf8');
+const engine = ['events', 'engine', 'deck', 'ai'].map(m => R(`src/${m}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const J = f => R('data/' + f).trim();
+// 카드 PNG → webp (python PIL)
+const py = `import sys,glob,io,base64,json,os
+from PIL import Image
+o={}
+for f in sorted(glob.glob(os.path.join(sys.argv[1],'*_[0-9][0-9][0-9].png'))):
+  b=io.BytesIO();Image.open(f).convert('RGB').save(b,'WEBP',quality=82);o[os.path.basename(f)[:-4]]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+print(json.dumps(o))`;
+const img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards')], { maxBuffer: 1 << 28 }).toString().trim();
+const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
+const html = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json'))
+  .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*PORT*/[]', () => port);
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist/play.html'), html);
+console.log('dist/play.html', (html.length / 1048576).toFixed(1) + 'MB');

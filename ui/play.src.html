@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>짭국지 카드전</title>
+<meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 전열·후열·책략열에 카드를 내고 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
+<style>
+:root{--cw:62px;--ch:87px;--hw:84px;--hh:118px;--bg:#1a130d;--pan:#2a1f15;--line:#5a4226;--gold:#e8c46a;--txt:#f3e6c8}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#120c07 75%);color:var(--txt);font:14px/1.4 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:var(--txt);background:linear-gradient(#6a4a26,#3e2a14);border:2px solid #a8803e;border-radius:6px;padding:6px 14px;cursor:pointer;box-shadow:0 2px 0 #000}
+button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}
+#app{display:grid;grid-template-columns:200px 1fr 240px;height:100%}
+#side{padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#0008,#0000)}
+.pl{background:var(--pan);border:2px solid var(--line);border-radius:8px;padding:10px}
+.pl h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
+.tot{font-size:34px;font-weight:800;color:var(--gold);text-shadow:0 2px 0 #000}
+.lives span{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:4px;background:#c83a2a;border:2px solid #ffd59a;box-shadow:0 0 6px #f44}
+.lives span.off{background:#333;border-color:#555;box-shadow:none}
+.meta{font-size:12px;opacity:.85}.passed{color:#ff9a6a;font-weight:700}
+.turnmark{outline:3px solid var(--gold);box-shadow:0 0 14px #e8c46a88}
+#ctl{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#log{font-size:12px;opacity:.85;max-height:150px;overflow:auto;margin-top:8px}
+#board{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 0}
+.half{display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:52px 1fr;align-items:center;min-height:calc(var(--ch) + 10px);background:#0003;border:1px solid #ffffff14;border-radius:6px;position:relative}
+.row .rs{text-align:center;font-weight:800;font-size:20px;color:var(--gold)}.row .rs small{display:block;font-size:10px;font-weight:400;opacity:.7;color:var(--txt)}
+.row .cards{display:flex;justify-content:center;gap:4px;padding:4px;flex-wrap:nowrap}
+.row.wx{background:linear-gradient(90deg,#0003,#c0502a33,#0003)}.row.wx-flood{background:linear-gradient(90deg,#0003,#2a6ac033,#0003)}.row.wx-fog{background:linear-gradient(90deg,#0003,#aaaaaa33,#0003)}
+.row .wxt{position:absolute;right:8px;top:4px;font-size:11px;padding:1px 6px;border-radius:8px;background:#000a}
+.row.target{border-color:var(--gold);background:#e8c46a22;cursor:pointer;box-shadow:inset 0 0 18px #e8c46a55}
+.mid{height:6px;border-top:2px dashed #a8803e66;margin:4px 0}
+.card{position:relative;width:var(--cw);height:var(--ch);border-radius:5px;background-size:cover;flex:none;box-shadow:0 2px 4px #000a;transition:transform .12s}
+.card .pw{position:absolute;left:1px;top:1px;width:24px;height:24px;border-radius:50%;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #000;color:#000}
+.card .pw.up{background:#8fe08a}.card .pw.dn{background:#ff7a6a}
+.card.new{animation:drop .35s ease-out}@keyframes drop{from{transform:translateY(-30px) scale(1.3);opacity:0}}
+.card.hit{animation:hit .4s}@keyframes hit{50%{filter:brightness(2) saturate(0);transform:translateX(3px)}}
+.wcard{background:linear-gradient(#3a4a6a,#1a2234);border:3px solid #8aa0d0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:11px}
+.wcard b{font-size:15px;color:#cfe0ff}
+#hand{grid-column:1/4;display:flex;justify-content:center;gap:4px;padding:6px 8px 10px;background:linear-gradient(#0000,#0009);min-height:calc(var(--hh) + 18px)}
+#hand .card{width:var(--hw);height:var(--hh);cursor:pointer}#hand .card:hover{transform:translateY(-12px)}
+#hand .card.sel{transform:translateY(-18px);outline:3px solid var(--gold)}#hand .card.dis{filter:grayscale(.6) brightness(.7);cursor:default}
+#hand .card.mul{outline:3px solid #ff7a6a}
+#ophand{display:flex;justify-content:center;gap:2px;height:30px}
+#ophand i{width:20px;height:28px;border-radius:3px;background:linear-gradient(135deg,#6a2a1a,#3a140a);border:1px solid #a8803e}
+#ophand i.rev{background-size:cover;width:20px}
+#peek{padding:12px;display:flex;flex-direction:column;gap:8px}
+#peek .big{width:216px;height:302px;border-radius:10px;background-size:cover;box-shadow:0 6px 20px #000;align-self:center}
+#peek .desc{font-size:13px;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:80px}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}
+.box{background:linear-gradient(#3a2a18,#22180e);border:3px solid #a8803e;border-radius:12px;padding:24px 28px;text-align:center;max-width:760px}
+.box h1{margin:0 0 6px;color:var(--gold);font-size:30px;letter-spacing:2px}.box h2{margin:4px 0 12px;color:var(--gold)}
+.facs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.fac{cursor:pointer;border:3px solid transparent;border-radius:10px;padding:8px;background:#0004}.fac:hover,.fac.on{border-color:var(--gold)}
+.fac .card{width:110px;height:154px;margin:0 auto 6px}
+.fac small{display:block;font-size:11px;opacity:.8;min-height:32px}
+.toast{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:var(--gold);text-shadow:0 3px 0 #000,0 0 20px #000;pointer-events:none;z-index:8;animation:tst 1.4s forwards}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-30%)}15%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+.pick{display:flex;gap:8px;justify-content:center;margin-top:10px}
+</style></head><body>
+<div id="app">
+  <div id="side">
+    <div class="pl" id="p1"></div>
+    <div><div id="ctl"><button id="bLeader"></button><button id="bPass">패스</button></div><div id="log"></div></div>
+    <div class="pl" id="p0"></div>
+  </div>
+  <div id="board">
+    <div id="ophand"></div>
+    <div class="half" id="h1"></div><div class="mid"></div><div class="half" id="h0"></div>
+  </div>
+  <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt">카드에 마우스를 올리면 자세히 보여요.</div></div>
+  <div id="hand"></div>
+</div>
+<script>
+/*ENGINE*/
+const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, PORT = /*PORT*/[];
+const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '후열', tactic: '책략열' };
+const ABKO = { ironwall: '철벽: 날씨 면역', vanguard: '선봉: 낼 때 맞은편 최약 유닛 피해', desperate: '배수: 지고 있을 때 내면 전력 상승', morale: '사기: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 유닛 전체 -1', breakthrough: '돌파: 맞은편 열 합 10 이상이면 최강 일반 유닛 파괴' };
+const KWKO = { jeongbyeong: '정병: 같은 열에 A·S급 있으면 +2', yeonhwan: '연환: 같은 열 오 유닛 2장 이상이면 +2', chungui: '충의: 결속 보너스 +1', uihyeongje: '의형제: 낼 때 결속 동료 1장 드로우', mojak: '모작: 상대 손패 1장 공개', baesin: '배신: 라운드 후 30% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 드로우' };
+const PASSIVE = { wei: '유재시거: 동점이면 승리', shu: '인덕: 라운드 승리 시 1장 드로우', wu: '장강: 후열·책략열 화공·수공 면역', qun: '할거: 라운드 후 유닛 1장 잔류' };
+const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
+const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+let S, ME = 0, AI = 1, sel = null, mode = 'play', busy = false, seen = new Set(), logs = [];
+
+function sampleDeck(f) {
+  // S급은 초상화가 있는 장수 위주 + PIN 고정
+  const pins = (PIN[f] || []).map(id => CARDS.find(c => c.id === id));
+  const pool = CARDS.filter(c => !(c.tier === 'S' && (pins.includes(c) || !PORT.includes(c.id))));
+  const d = starterDeck(pool, WEATHER, f);
+  for (const p of pins) d.splice(d.map(c => c.tier).lastIndexOf('S'), 1, p);
+  return d;
+}
+const imgOf = c => IMG[c.id] ? `url(${IMG[c.id]})` : null;
+function cardEl(u, cls = '', s, p) {
+  const c = u.card || u, el = document.createElement('div');
+  el.className = 'card ' + cls;
+  if (c.type === 'weather') { el.classList.add('wcard'); el.innerHTML = `<b>${c.name}</b><span>${c.text}</span>`; }
+  else el.style.backgroundImage = imgOf(c);
+  if (s && p != null && u.row && c.type !== 'weather') {
+    const v = unitPower(s, p, u);
+    if (v !== c.power) { const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : 'dn'); b.textContent = v; el.appendChild(b); }
+  }
+  el.onmouseenter = () => peek(c);
+  return el;
+}
+function peek(c) {
+  $('pkImg').style.backgroundImage = imgOf(c) || 'none';
+  if (c.type === 'weather') { $('pkTxt').innerHTML = `<b>${c.name}</b> (특수)<br>${c.text}`; return; }
+  const ab = c.ability ? ABKO[c.ability.key] : '', kw = (c.kw || []).map(k => KWKO[k]).filter(Boolean);
+  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}`;
+}
+function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}` : ''; };
+
+function render() {
+  for (const p of [0, 1]) {
+    const P = S.players[p], half = $('h' + p); half.innerHTML = '';
+    const rows = p === ME ? ROWS : [...ROWS].reverse();
+    for (const r of rows) {
+      const row = document.createElement('div'), wx = S.weather[r];
+      row.className = 'row' + (wx ? ' wx wx-' + wx : '');
+      row.innerHTML = `<div class="rs">${rowScore(S, p, r)}<small>${ROWKO[r]}</small></div><div class="cards"></div>${wx ? `<div class="wxt">${WXKO[wx]}</div>` : ''}`;
+      for (const u of P.board[r]) { row.querySelector('.cards').appendChild(cardEl(u, seen.has(u.uid) ? '' : 'new', S, p)); seen.add(u.uid); }
+      if (p === ME && mode === 'play' && sel && sel.rows.includes(r)) { row.classList.add('target'); row.onclick = () => doMove({ type: 'play', uid: sel.uid, row: r }); }
+      if (mode === 'leader-row' && ((sel.arg === 'oprow' && p === AI) || (sel.arg === 'myrow' && p === ME))) { row.classList.add('target'); row.onclick = () => doMove({ type: 'leader', arg: r }); }
+      half.appendChild(row);
+    }
+    const L = P.leader, el = $('p' + p);
+    el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '');
+    el.innerHTML = `<h3><span>${p === ME ? '나' : 'AI'} · ${FAC[P.faction]}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
+      <div class="tot">${score(S, p)}</div><div class="meta">손패 ${P.hand.length} · 덱 ${P.deck.length}${S.bonus[p] ? ` · 보너스 +${S.bonus[p]}` : ''}${P.passed ? ' · <span class="passed">패스</span>' : ''}</div>
+      <div class="meta">지도자 ${L.name}${L.used ? ' (사용함)' : ''}: ${L.text}</div><div class="meta">${PASSIVE[P.faction]}</div>`;
+  }
+  const O = S.players[AI], rev = new Set(S.players[ME].revealed);
+  $('ophand').innerHTML = O.hand.map(u => rev.has(u.uid) ? `<i class="rev" style="background-image:${imgOf(u.card) || 'none'}" title="${u.card.name}"></i>` : '<i></i>').join('');
+  const H = $('hand'); H.innerHTML = '';
+  const myTurn = S.phase === 'play' && S.turn === ME && !busy;
+  for (const u of S.players[ME].hand) {
+    const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && sel?.mul?.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : ''));
+    k.onclick = () => clickHand(u); H.appendChild(k);
+  }
+  const L = S.players[ME].leader;
+  $('bLeader').textContent = mode === 'mull' ? '멀리건 완료' : `지도자: ${L.name}`;
+  $('bLeader').disabled = mode === 'mull' ? false : !myTurn || L.used;
+  $('bPass').disabled = !myTurn || mode === 'mull';
+}
+function clickHand(u) {
+  if (mode === 'mull') {
+    if (S.players[ME].mulligans <= 0) return;
+    mulligan(S, ME, u.uid); log(`멀리건: ${u.card.name} 교체 (남은 ${S.players[ME].mulligans})`); render(); return;
+  }
+  if (mode === 'leader-hand') return doMove({ type: 'leader', arg: u.uid });
+  if (busy || S.turn !== ME || S.phase !== 'play') return;
+  if (sel && sel.uid === u.uid) { sel = null; return render(); }
+  sel = { uid: u.uid, rows: u.card.row }; peek(u.card);
+  if (u.card.row.length === 1 && u.card.type === 'weather') return doMove({ type: 'play', uid: u.uid, row: u.card.row[0] });
+  render();
+}
+async function doMove(mv) {
+  if (busy || S.turn !== ME || S.phase !== 'play') return;
+  const before = S.round; sel = null; mode = 'play';
+  log('나: ' + nm(ME, mv)); apply(S, ME, mv); render();
+  await after(before);
+}
+async function after(before) {
+  if (S.round !== before || S.phase === 'over') await roundEnd();
+  if (S.phase === 'over') return;
+  while (S.turn === AI && S.phase === 'play') {
+    busy = true; render(); await sleep(750);
+    const r0 = S.round, mv = chooseMove(S, AI);
+    log('AI: ' + nm(AI, mv)); apply(S, AI, mv); busy = false; render();
+    if (S.round !== r0 || S.phase === 'over') { await roundEnd(); if (S.phase === 'over') return; }
+  }
+  render();
+}
+async function roundEnd() {
+  const h = S.history[S.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
+  toast(h.winner === ME ? `라운드 승리 ${a} : ${b}` : h.winner === AI ? `라운드 패배 ${a} : ${b}` : `무승부 ${a} : ${b}`);
+  log(`— ${h.round}라운드 ${a}:${b} —`); seen.clear(); render(); await sleep(1500);
+  if (S.phase === 'over') {
+    const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
+    overlay(`<h1>${t}</h1><p>${S.history.map(x => `${x.round}R ${x.scores[ME]} : ${x.scores[AI]}`).join(' · ')}</p><button onclick="start()">다시 하기</button>`);
+  } else if (S.turn === ME) toast('내 차례');
+}
+function overlay(html) { closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(o); }
+function closeOv() { $('ov')?.remove(); }
+$('bPass').onclick = () => doMove({ type: 'pass' });
+$('bLeader').onclick = () => {
+  if (mode === 'mull') { mode = 'play'; closeOv(); render(); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); after(S.round); return; }
+  const L = S.players[ME].leader;
+  if (L.arg === 'none') return doMove({ type: 'leader', arg: null });
+  if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; toast('버릴 손패 선택'); return render(); }
+  if (L.arg === 'weather') return overlay(`<h2>발동할 날씨</h2><div class="pick">${['fire', 'flood', 'fog'].map(k => `<button onclick="closeOv();doMove({type:'leader',arg:'${k}'})">${WXKO[k]}</button>`).join('')}</div>`);
+  mode = 'leader-row'; sel = { arg: L.arg }; toast(L.arg === 'oprow' ? '상대 열 선택' : '내 열 선택'); render();
+};
+function menu() {
+  const lead = f => LEADERS.find(l => l.faction === f);
+  const face = { wei: 'wei_037', shu: 'shu_023', wu: 'wu_055', qun: 'qun_161' };
+  overlay(`<h1>짭국지 카드전</h1><div>진영을 고르세요. 상대 진영은 무작위입니다.</div>
+  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 ${lead(f).name}</small></div>`).join('')}</div>
+  <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 열을 누르세요.</div>`);
+}
+let myF = null;
+function start(f) {
+  if (f) myF = f; if (!myF) return menu();
+  const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
+  const facs = [myF, opF], lead = f => LEADERS.find(l => l.faction === f);
+  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9 });
+  logs = []; seen.clear(); sel = null; busy = false; mode = 'mull';
+  overlay(`<h2>${FAC[myF]} vs ${FAC[opF]}</h2><p>손패에서 바꿀 카드를 최대 2장 누르세요.<br>끝나면 왼쪽 <b>멀리건 완료</b>를 누르세요.</p><button onclick="closeOv()">확인</button>`);
+  render();
+}
+menu();
+</script></body></html>

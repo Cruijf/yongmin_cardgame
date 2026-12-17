@@ -37,6 +37,8 @@ const cards = raw.map((l, i) => {
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
 const FACTION_ADJ = { wu: { A: 1, B: 1 }, qun: { B: 1 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
+// 짭국지에 없는 카드게임 전용 장수
+cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
 const MERC = ['이각', '곽사', '순우경', '포신'];
 for (const c of cards) {
   const kw = [];

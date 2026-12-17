@@ -3869,5 +3869,27 @@
    246
   ],
   "kw": []
+ },
+ {
+  "id": "qun_161",
+  "name": "초선",
+  "faction": "qun",
+  "tier": "S",
+  "troop": 4,
+  "row": [
+   "tactic"
+  ],
+  "power": 8,
+  "immune": true,
+  "ability": {
+   "key": "morale",
+   "val": 1.5
+  },
+  "bond": [],
+  "years": [
+   190,
+   192
+  ],
+  "kw": []
  }
 ]
