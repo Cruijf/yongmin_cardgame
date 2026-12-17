@@ -35,7 +35,7 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wei: { S: -1, A: -1, B: -1 }, wu: { S: 1, A: 2, B: 2 }, shu: { A: 2, B: 2 }, qun: { S: 1, A: 2, B: 2 } };
+const FACTION_ADJ = { wu: { S: 1, A: 2, B: 2 }, shu: { A: 2, B: 2 }, qun: { S: 1, A: 2, B: 2 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
@@ -83,6 +83,9 @@ for (const f of Object.keys(GKW)) {
   GKW[f].forEach((k, i) => { const c = own[i + 1]; if (c) { c.kw.push(k); c.power = Math.max(2, c.power - 1); } });
 }
 for (const c of cards) c.power = Math.max(2, c.power); // 전력 하한 2: 진영 보정·성장 카드 감점이 겹쳐 1이 되지 않게
+// 12/17 JIN 요청: 위 A급 명장 상향(진영 보정·성장 감점이 겹쳐 지나치게 낮았음)
+const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6 };
+for (const c of cards) if (FIXP[c.name]) c.power = FIXP[c.name];
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
 fs.writeFileSync('data/bonds.json', JSON.stringify(bondsOut.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
