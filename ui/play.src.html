@@ -293,11 +293,11 @@ html,body{background:
 /*ENGINE*/
 const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, PORT = /*PORT*/[];
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '중열', tactic: '후열' }, RSH = { front: '전', ranged: '중', tactic: '후' };
-const ABKO = { ironwall: '철벽: 날씨 면역', vanguard: '선봉: 낼 때 맞은편 최약 유닛 피해', desperate: '배수: 지고 있을 때 내면 전력 상승', morale: '사기: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 유닛 전체 -1', breakthrough: '돌파: 맞은편 열 합 10 이상이면 최강 일반 유닛 파괴' };
-const KWKO = { jeongbyeong: '정병: 같은 열에 A·S급 있으면 +2', yeonhwan: '강동 연계: 같은 열 오 유닛 2장 이상이면 +2', chungui: '충의: 결속 보너스 +1', uihyeongje: '의형제: 낼 때 결속 동료 1장 드로우', mojak: '모작: 상대 손패 1장 공개', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 드로우', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 낼 때 상대 손패 2장 공개', pagi: '파기: 낼 때 공개된 상대 카드 중 가장 강한 1장을 버림 (없으면 무작위)', gyoche: '교체: 낼 때 상대 손패 2장(공개된 카드 우선)을 버리고 새로 뽑게 함 — 더 좋은 카드가 올 수도!' };
-const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 낼 때 묘지의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 유닛이 잔류', palgin: '팔진도: 낼 때 1장 드로우, 내 후열은 날씨 면역', tianxia: '천하: 낼 때 덱에서 위나라 유닛 1장 가져옴', sinsan: '신산: 낼 때 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 낼 때 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 낼 때 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 일반 유닛 전체 -1', bijang: '비장: 지고 있을 때 내면 +3', pogjeong: '폭정: 양측 필드 최약 일반 유닛 1장씩 파괴', igan: '이간: 상대 최강 일반 유닛 1장을 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 잔류', baima: '백마의종: 내 필드 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 낼 때 상대 전열 최강 일반 유닛 -3', xianzhen: '함진영: 여포가 내 필드에 있으면 +4', chen: '진궁의 계책: 낼 때 1장 드로우, 상대 손패 1장 공개', twin: '쌍웅: 필드에 안량·문추가 함께 있으면 +3', first: '기선: 이 라운드 첫 카드로 내면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 낼 때 상대 전력 2 이하 일반 유닛 1장 파괴', night: '백기야습: 지고 있을 때 내면 상대 일반 유닛 전체 -1', hefei: '합비 방어: 상대 필드 유닛 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 드로우', berserk: '광기: 내 필드 다른 유닛 수만큼 +1 (최대 +3)', ward: '엄호: 낼 때 같은 열 아군 일반 유닛 +1', tiger: '강동의 호랑이: 내 필드의 오 유닛 전체 +1', duel: '일기토: 낼 때 상대 최강 일반 유닛과 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 낼 때 덱에서 오 유닛 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 최강 일반 유닛 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 낼 때 묘지의 최강 일반 유닛 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 유닛 수만큼 +1 (최대 +4)', fengchu: '봉추: 낼 때 덱에서 후열 유닛 1장을 손패로', seal: '왕좌지재: 낼 때 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열이 있으면 그 최강 일반 유닛 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 유닛은 날씨 면역' };
-const TKO = { 1: '기병: 낼 때 상대 중·후열 최약 유닛 -1', 2: '극병: 낼 때 상대 전열 최강 유닛 -2 (파쇄)', 3: '검병: 같은 열에 다른 검병이 있으면 +1 (방진)', 4: '연노병: 낼 때 상대 최강 유닛 1장 -2 (정밀사격)', 5: '창병: 상대 필드에 기병이 있으면 +2 (대기병)', 6: '궁병: 낼 때 상대 중·후열 전체 -1 (일제사격)' };
-const PASSIVE = { wei: '유재시거: 동점이면 승리 · 군단: 같은 열 위 유닛 3장이면 +1', shu: '인덕: 라운드 승리 시 1장 드로우 · 제갈연노: 연노병 +1', wu: '장강: 중·후열 화공·수공 면역 · 수전: 후열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드 후 유닛 1장 잔류 · 경기병: 기병 +1' };
+const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 낼 때 맞은편 가장 약한 장수에게 피해', desperate: '역전: 지고 있을 때 내면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '불공격: 맞은편 열 일반 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 가장 강한 일반 장수 파괴' };
+const KWKO = { jeongbyeong: '정예: 같은 열에 A·S급 장수가 있으면 +1', yeonhwan: '강동 연계: 같은 열 오 장수 2장 이상이면 +2', chungui: '결속 강화: 결속 보너스 +1', uihyeongje: '동료 부름: 낼 때 결속 동료 1장 뽑기', mojak: '염탐: 낼 때 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 판에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '끈기: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '부활: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 낼 때 상대 손패 2장을 봐요', pagi: '손패 파괴: 낼 때 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '손패 교체: 낼 때 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
+const SKKO = { yi: '의리: 유비·장비가 판에 있으면 내 전열 전체 +1', inden: '인덕: 낼 때 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수이 남음', palgin: '팔진도: 낼 때 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 낼 때 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 낼 때 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 낼 때 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 낼 때 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 판 일반 장수 전체 -1', bijang: '비장: 지고 있을 때 내면 +3', pogjeong: '폭정: 양측 판 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 최강 일반 장수 1장을 내 판로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 판에 남음', baima: '백마의종: 내 판 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 낼 때 상대 전열 최강 일반 장수 -3', xianzhen: '함진영: 여포가 내 판에 있으면 +4', chen: '진궁의 계책: 낼 때 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 판에 안량·문추가 함께 있으면 +3', first: '기선: 이 라운드 첫 카드로 내면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 낼 때 상대 전력 2 이하 일반 장수 1장 파괴', night: '백기야습: 지고 있을 때 내면 상대 일반 장수 전체 -1', hefei: '합비 방어: 상대 판 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 판 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 낼 때 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 판의 오 장수 전체 +1', duel: '일기토: 낼 때 상대 최강 일반 장수과 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 낼 때 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 판 합 15 이상이면 최강 일반 장수 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 낼 때 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 판에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 판 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 낼 때 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 낼 때 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열이 있으면 그 최강 일반 장수 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수은 날씨 면역' };
+const TKO = { 1: '기병: 낼 때 상대 중·후열 최약 장수 -1', 2: '극병: 낼 때 상대 전열 최강 장수 -2 (파쇄)', 3: '검병: 같은 열에 다른 검병이 있으면 +1 (방진)', 4: '연노병: 낼 때 상대 최강 장수 1장 -2 (정밀사격)', 5: '창병: 상대 판에 기병이 있으면 +2 (대기병)', 6: '궁병: 낼 때 상대 중·후열 전체 -1 (일제사격)' };
+const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +1', shu: '인덕: 라운드에 이기면 1장 뽑기 · 연노 강화: 연노병 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
 const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
@@ -361,7 +361,7 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   o.push({ sec: '배치', cls: 'k-row', html: `<span class="rowp">${ROWS.map(r => `<i class="${al.includes(r) ? 'on' : ''}">${RSH[r]}</i>`).join('')}</span>`, tt: '배치 가능한 줄', ds: `${al.map(r => ROWKO[r]).join('·')}에 놓을 수 있어요. 칸 위치에 따라 진형이 만들어져요.` });
   if (c.ability && ABKO[c.ability.key]) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d }); }
   for (const k of c.kw || []) if (KWKO[k]) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', html: n, tt: n, ds: d }); }
-  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '결속', cls: 'k-bond', html: '♥ ' + n, tt: '결속 · ' + n, ds: `${z.who.join('·')} 중 ${z.k}명이 내 필드에 있으면 이 카드 +${z.bonus}${(c.kw || []).includes('chungui') ? ' (충의로 +1 더)' : ''}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
+  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '결속', cls: 'k-bond', html: '♥ ' + n, tt: '결속 · ' + n, ds: `${z.who.join('·')} 중 ${z.k}명이 내 판에 있으면 이 카드 +${z.bonus}${(c.kw || []).includes('chungui') ? ' (충의로 +1 더)' : ''}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
   return o;
 }
@@ -432,8 +432,8 @@ function causes(c) {
 }
 const FACPAS = (f, c, r) => f === 'qun' && c.troop === 1 ? '경기병' : f === 'wu' && r === 'tactic' ? '수전' : f === 'shu' && c.troop === 4 ? '제갈연노' : f === 'wei' ? '군단·정병' : '';
 function buffCause(c, isSelf, sameRow, fac, row) {
-  if (isSelf) return c.sk ? '★ ' + SKN(c.sk) : c.ability?.key === 'desperate' ? '배수' : FACPAS(fac, c, row) || '결속·진영 효과';
-  if (c.ability?.key === 'morale' && sameRow) return '사기';
+  if (isSelf) return c.sk ? '★ ' + SKN(c.sk) : c.ability?.key === 'desperate' ? '역전' : FACPAS(fac, c, row) || '결속·진영 효과';
+  if (c.ability?.key === 'morale' && sameRow) return '응원';
   if (c.sk && !DMGSK.has(c.sk)) return '★ ' + SKN(c.sk);
   return '결속·진영 효과';
 }
@@ -633,7 +633,7 @@ function render() {
     pb.innerHTML = `<span class="pt">미리보기</span>` + (i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
       ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') +
       (i.fm[0].up.length ? `<span class="pc up">${i.fm[0].up.join('·')} 완성</span>` : '') + (i.fm[0].dn.length ? `<span class="pc dn">내 ${i.fm[0].dn.join('·')} 붕괴</span>` : '') + (i.fm[1].dn.length ? `<span class="pc up">상대 ${i.fm[1].dn.join('·')} 붕괴</span>` : '') +
-      (i.kills ? `<span class="pc up">격파 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 ? `<span class="pc up">드로우 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
+      (i.kills ? `<span class="pc up">격파 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
       i.wx.map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
       `<button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button>`;
   }
@@ -644,7 +644,7 @@ function render() {
   beastCheck(); applyHints();
 }
 
-// ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
+// ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·판·진형 칸을 표시 ──
 let beastSeen = [0, 0];
 function beastCheck() {
   const n = [0, 1].map(p => beastsOf(S.players[p]).length);
@@ -698,14 +698,14 @@ function applyHints() {
   const hu = hintUnit();
   if (!hu) { bar.innerHTML = `<span class="sh0">카드를 누르면 <b class="hp">♥</b> 함께 쓰면 좋은 손패와 <b class="hg">★</b> 진형이 완성되는 칸이 표시돼요</span>`; return; }
   const X = hu.card;
-  if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 유닛은 안전해요</span>`; return; }
+  if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 장수은 안전해요</span>`; return; }
   const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
   if (R.beastAdd) chips.push(`<span class="sy bd">남만 연합: 야수 ${R.beastAdd}마리 출현 (합 +${R.beastPow})</span>`);
   for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 결속 ${b.z.name} ${Math.min(b.have, b.z.k)}/${b.z.k}${b.have >= b.z.k ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
   const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
   if (hn.length) chips.push(`<span class="sy bd">손패 ${hn.slice(0, 3).join('·')}${hn.length > 3 ? ' 외' : ''}와 시너지</span>`);
   if (R.weak && !R.hand.size) chips.push(`<span class="sy">같은 줄에 내면 서로 +1 (${R.weak}장)</span>`);
-  if (R.board.size) chips.push(`<span class="sy up">필드 ${R.board.size}장 강화 (합 +${R.boardSum})</span>`);
+  if (R.board.size) chips.push(`<span class="sy up">판 ${R.board.size}장 강화 (합 +${R.boardSum})</span>`);
   if (R.gainX > 0) chips.push(`<span class="sy up">이 카드 +${R.gainX}</span>`);
   const dn = [...new Set([...R.cells.values()].flatMap(v => v.done))];
   if (dn.length) chips.push(`<span class="sy gl">★ ${dn.join('·')} 완성 가능한 칸</span>`);
@@ -901,19 +901,19 @@ function wheelSVG() {
 }
 function dgFormations(body) {
   body.innerHTML = `<div class="pg"><h3>진형 상성</h3><p>화살표는 "이긴다"는 뜻이에요. 나와 상대의 진형이 둘 다 완성돼 있고 내 진형이 이기면 상성 우위!</p>${wheelSVG()}
-  <ul><li><b style="color:#ff8a5a">공격형</b> (안행진·어린진·장사진): 우위면 내 진형 칸 유닛 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 유닛 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=안행형, 함진영=어린형, 팔진도=원진형.</li></ul>
+  <ul><li><b style="color:#ff8a5a">공격형</b> (안행진·어린진·장사진): 우위면 내 진형 칸 장수 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 장수 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=안행형, 함진영=어린형, 팔진도=원진형.</li></ul>
   <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''}<small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgWeather(body) {
   const lw = LEADERS.map(l => `<div class="wxi"><i class="fc f-${l.faction}" style="flex:none">${FAC[l.faction]}</i><div><b>${l.name}</b><br><small>${l.text}</small></div></div>`).join('');
-  body.innerHTML = `<div class="pg"><h3>날씨 카드</h3><p>날씨는 내가 낼 때 <b>상대</b> 쪽 줄에만 영향을 줘요. 내 유닛은 안전해요.</p><div class="wxl" id="wxl"></div><h3>남만 연합의 야수</h3><p>맹획·축융·타사대왕·올돌골 중 2명이 내 필드에 있으면 야수가 나타나요. 2명 코끼리, 3명 +호랑이, 4명 +독사(야수 전력 +2). 3명부터 남만 장수는 +1이에요. 진형 칸은 쓰지 않아요.</p><div class="wxl" id="bzl"></div><h3>지도자 (한 판에 1번)</h3><div class="wxl">${lw}</div></div>`;
+  body.innerHTML = `<div class="pg"><h3>날씨 카드</h3><p>날씨는 내가 낼 때 <b>상대</b> 쪽 줄에만 영향을 줘요. 내 장수은 안전해요.</p><div class="wxl" id="wxl"></div><h3>남만 연합의 야수</h3><p>맹획·축융·타사대왕·올돌골 중 2명이 내 판에 있으면 야수가 나타나요. 2명 코끼리, 3명 +호랑이, 4명 +독사(야수 전력 +2). 3명부터 남만 장수는 +1이에요. 진형 칸은 쓰지 않아요.</p><div class="wxl" id="bzl"></div><h3>지도자 (한 판에 1번)</h3><div class="wxl">${lw}</div></div>`;
   for (const b of BEAST_DEF) { const d = document.createElement('div'); d.className = 'wxi'; d.innerHTML = `<div class="beast big" ${IMG[b.id] ? `style="background-image:url(${IMG[b.id]})"` : ''}>${IMG[b.id] ? '' : `<svg viewBox="0 0 100 90">${BART[b.id]}</svg>`}</div><small><b>${b.name}</b> · 전력 ${b.power}</small>`; $('bzl').append(d); }
   for (const w of WEATHER) { const d = document.createElement('div'); d.className = 'wxi'; const k = cardEl(w, ''); k.onmouseenter = null; d.append(k); d.insertAdjacentHTML('beforeend', `<small><b>${w.name}</b><br>${w.text}</small>`); $('wxl').append(d); }
 }
 function howto() {
   const body = scr('게임 방법', [], 0, () => { });
-  body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 필드 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 3라운드를 버텨야 하니, 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
-  <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>정해진 모양으로 칸을 채우면 진형 완성! 보너스가 붙어요.</li><li>같은 줄에서 앞 유닛이 뒤 유닛을 지켜 줘요.</li><li>상대 진형과의 <b>상성</b>이 있어요. (도감 → 진형·상성)</li></ul>
+  body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 판 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 3라운드를 버텨야 하니, 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
+  <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>정해진 모양으로 칸을 채우면 진형 완성! 보너스가 붙어요.</li><li>같은 줄에서 앞 장수이 뒤 장수을 지켜 줘요.</li><li>상대 진형과의 <b>상성</b>이 있어요. (도감 → 진형·상성)</li></ul>
   <h3>반전 요소</h3><ul><li><b>성장·눈덩이·대기만성·불사</b> 카드는 시간이 갈수록 강해져요.</li><li><b>정찰·파기·교체</b> 카드는 상대 손패를 보고 버리게 해요.</li><li>라운드가 끝나면 카드 3장 중 1장을 영입해요. 진 쪽은 영웅(S급)이 나올 수도 있어요.</li><li>날씨 카드 한 장이 상대 줄 하나를 무너뜨려요.</li></ul>
   <h3>지도자</h3><ul><li>진영마다 지도자가 있고, 한 판에 한 번 강력한 능력을 써요.</li></ul></div>`;
 }

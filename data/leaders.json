@@ -4,7 +4,7 @@
   "name": "조조",
   "faction": "wei",
   "arg": "hand",
-  "text": "손패 1장을 버리고 1장 드로우"
+  "text": "손패 1장을 버리고 1장 뽑기"
  },
  {
   "id": "wei_simayi",
@@ -25,49 +25,49 @@
   "name": "유비",
   "faction": "shu",
   "arg": "none",
-  "text": "묘지의 B급 1장을 부활시켜 필드에 냄"
+  "text": "버린 더미의 B급 1장을 부활시켜 판에 냄"
  },
  {
   "id": "shu_zhuge",
   "name": "제갈량",
   "faction": "shu",
   "arg": "oprow",
-  "text": "상대 열 하나의 최고 일반 유닛 -3"
+  "text": "상대 열 하나의 최고 일반 장수 -3"
  },
  {
   "id": "shu_guanyu",
   "name": "관우",
   "faction": "shu",
   "arg": "myrow",
-  "text": "내 열 하나의 일반 유닛 +1"
+  "text": "내 열 하나의 일반 장수 +1"
  },
  {
   "id": "wu_zhouyu",
   "name": "주유",
   "faction": "wu",
   "arg": "oprow",
-  "text": "상대 열 하나의 일반 유닛 전체 -2"
+  "text": "상대 열 하나의 일반 장수 전체 -2"
  },
  {
   "id": "wu_sunquan",
   "name": "손권",
   "faction": "wu",
   "arg": "none",
-  "text": "지금부터 매 라운드 시작 시 1장 드로우"
+  "text": "지금부터 매 라운드 시작 시 1장 뽑기"
  },
  {
   "id": "wu_luxun",
   "name": "육손",
   "faction": "wu",
   "arg": "none",
-  "text": "상대 필드 합이 15 이상이면 최고 일반 유닛 1장 파괴"
+  "text": "상대 판 합이 15 이상이면 최고 일반 장수 1장 파괴"
  },
  {
   "id": "qun_dongzhuo",
   "name": "동탁",
   "faction": "qun",
   "arg": "none",
-  "text": "상대 최고 일반 유닛 -4"
+  "text": "상대 최고 일반 장수 -4"
  },
  {
   "id": "qun_yuanshao",

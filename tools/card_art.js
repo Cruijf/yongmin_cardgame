@@ -48,7 +48,7 @@ function num(r, n, cx, y, z, col, sh) {
     if (b === '1') { const x = x0 + k * 4 * z + (i % 3) * z, yy = y + ((i / 3) | 0) * z; if (pass) { r(x - 1, yy - 1, z + 2, z + 2, c); } else r(x, yy, z, z, c); } }));
 }
 const TROOP_KO = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
-const ABIL_KO = { ironwall: '철벽', vanguard: '선봉', desperate: '배수', morale: '사기', firestrike: '화공', breakthrough: '돌파' };
+const ABIL_KO = { ironwall: '면역', vanguard: '선제공격', desperate: '역전', morale: '응원', firestrike: '불공격', breakthrough: '결정타' };
 
 function px(g) { return (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); }; }
 function icon(r, k, x, y) { const b = ICON[k], c = ICOL[k]; b.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') r(x + i, y + j, 1, 1, c[+ch - 1]); })); }
