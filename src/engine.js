@@ -3,6 +3,9 @@ import { EVENTS } from './events.js';
 export const ROWS = ['front', 'ranged', 'tactic'];
 // 삼국 전선 모드(lanes): 전선 3개, 전선당 최대 4장, 병종 상성(창>기병>궁·연노>검·극>창), 후위는 같은 전선 전위가 비어야 공격받음
 export const LANES = 3, LANE_CAP = 4;
+// 지형: 라운드마다 전선 3개에 평야·산지·관문이 하나씩 배정. 평야=기병, 산지=궁·연노, 관문=창·검·극 +2
+export const TERRAINS = ['plain', 'mount', 'pass'], TERR_TROOPS = { plain: [1], mount: [4, 6], pass: [2, 3, 5] };
+export const terrBonus = (t, troop) => (t && TERR_TROOPS[t].includes(troop) ? 2 : 0);
 export const beats = (a, b) => (a === 5 && b === 1) || (a === 1 && (b === 4 || b === 6)) || ((a === 4 || a === 6) && (b === 2 || b === 3)) || ((a === 2 || a === 3) && b === 5);
 export const HAND = 10, MULLIGAN = 2, LIVES = 2;
 const WEATHER_ROW = { fire: 'tactic', flood: 'front', fog: 'ranged' };
@@ -13,6 +16,7 @@ export function rng(seed) { // mulberry32
 }
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner });
+const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
@@ -26,6 +30,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   const s = { lanes: lanes ? LANES : 0, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
+  s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
   return s;
 }
@@ -71,7 +76,7 @@ export function unitPower(s, p, u) {
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = cUp - cDn + (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const aura = cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && units(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && units(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
@@ -275,5 +280,6 @@ function endRound(s) {
   s.players.forEach(P => { if (P.sunquan) draw(P); });
   if (s.lanes) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first;
+  if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   return s;
 }

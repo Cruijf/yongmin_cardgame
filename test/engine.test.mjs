@@ -148,3 +148,11 @@ test('전선: 라운드는 전선 2개를 이긴 쪽이 이긴다', () => {
   const a = s.players[0].board.front.find(u => u.lane === 1); a.power = 9; const b0 = s.players[1].board.front.find(u => u.lane === 0); b0.power = 12;
   assert.equal(laneWins(s, 0), 1); assert.equal(laneWins(s, 1), 1);
 });
+test('지형: 해당 병종은 그 전선에서 +2, 지형은 라운드마다 3전선에 하나씩', () => {
+  const s = newGame({ decks: [starterDeck(cards, weather, 'shu'), starterDeck(cards, weather, 'wei')], factions: ['shu', 'wei'], bonds, seed: 5, lanes: true });
+  assert.deepEqual([...s.terrain].sort(), ['mount', 'pass', 'plain']);
+  s.terrain = ['plain', 'mount', 'pass'];
+  const mk2 = (lane, troop) => ({ uid: 900 + lane, card: { ...card('조인'), troop, kw: [], ability: { key: 'none', val: 0 }, immune: false, power: 5 }, power: 5, row: 'front', lane, owner: 0 });
+  const a = mk2(0, 1), b = mk2(1, 1); s.players[0].board.front.push(a, b);
+  assert.equal(unitPower(s, 0, a), 7); assert.equal(unitPower(s, 0, b), 5);
+});
