@@ -86,6 +86,11 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 @keyframes fxin{from{opacity:0;transform:translate(-50%,-14px)}}
 .spot{position:relative;z-index:7;box-shadow:0 0 0 3px #ffd36a,0 0 26px 8px #ffd36acc!important;transform:scale(1.25);transition:transform .2s}
 .fxchip{position:fixed;transform:translateX(-50%);z-index:9;background:#14100cf5;border:2px solid;border-radius:14px;padding:2px 10px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #000}
+.synring::before{content:"";position:absolute;inset:-6px;border-radius:10px;border:3px solid var(--sc,#ffd36a);box-shadow:0 0 16px var(--sc,#ffd36a);animation:synp 1.1s ease-out infinite;pointer-events:none;z-index:4}
+.synring::after{content:"";position:absolute;inset:0;border-radius:6px;background:radial-gradient(circle,#fff6,#0000 70%);mix-blend-mode:screen;animation:syng 1.1s ease-in-out infinite alternate;pointer-events:none;z-index:4}
+@keyframes synp{from{opacity:1;transform:scale(.92)}to{opacity:0;transform:scale(1.4)}}@keyframes syng{to{opacity:.2}}
+.beam{position:fixed;height:4px;transform-origin:0 50%;z-index:8;pointer-events:none;border-radius:2px}
+.spk{position:fixed;width:7px;height:7px;border-radius:50%;z-index:9;pointer-events:none}
 .fxnum{position:fixed;transform:translateX(-50%);z-index:9;font:900 30px sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;pointer-events:none}
 #wx{display:flex;gap:8px;justify-content:center;font-size:11px;min-height:16px}#wx span{background:#000a;border-radius:8px;padding:0 8px}
 #grid{display:grid;grid-template-columns:repeat(3,var(--cw)) 22px repeat(3,var(--cw));gap:5px;justify-content:center;align-content:center;padding:4px 6px;flex:1;min-height:0}
@@ -205,8 +210,8 @@ function toast(t) { const d = document.createElement('div'); d.className = 'toas
 const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
-let fxResolve = null, fxSkip = false;
-const tick = ms => new Promise(r => { if (fxSkip) return r(); const done = () => { clearTimeout(t); fxResolve = null; r(); }, t = setTimeout(done, ms); fxResolve = done; });
+let fxResolve = null, fxSkip = false; const SPD = 1.8;
+const tick = ms => new Promise(r => { if (fxSkip) return r(); const done = () => { clearTimeout(t); fxResolve = null; r(); }, t = setTimeout(done, ms * SPD); fxResolve = done; });
 const lab = t => (t || '').split(':')[0];
 const SKN = k => lab(SKKO[k]), ABN = k => lab(ABKO[k]);
 const TNAME = { 1: '기병 돌격', 2: '극병 파쇄', 4: '연노병 정밀사격', 6: '궁병 일제사격' };
@@ -238,14 +243,29 @@ function chip(el, txt, col) {
 function floatNum(el, txt, col) {
   const b = el.getBoundingClientRect(), d = document.createElement('div');
   d.className = 'fxnum'; d.textContent = txt; d.style.cssText = `left:${b.left + b.width / 2}px;top:${b.top + 4}px;color:${col}`;
-  document.body.appendChild(d); d.animate([{ opacity: 0, transform: 'translate(-50%,10px) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-6px) scale(1.2)' }, { opacity: 1, transform: 'translate(-50%,-14px) scale(1)' }], { duration: 500, fill: 'forwards' }); return d;
+  document.body.appendChild(d); d.animate([{ opacity: 0, transform: 'translate(-50%,10px) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-6px) scale(1.2)' }, { opacity: 1, transform: 'translate(-50%,-14px) scale(1)' }], { duration: 800, fill: 'forwards' }); return d;
+}
+function ring(el, col) { el.classList.add('synring'); el.style.setProperty('--sc', col); }
+function beam(a, b, col) { // 시너지 연결선
+  const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2;
+  const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, d = document.createElement('div'); d.className = 'beam';
+  d.style.cssText = `left:${x0}px;top:${y0}px;width:${len}px;transform:rotate(${ang}deg);background:linear-gradient(90deg,#0000,${col},#0000);box-shadow:0 0 10px ${col}`;
+  document.body.appendChild(d); d.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 600, fill: 'forwards', easing: 'ease-out' });
+}
+function sparks(el, col) { // 주변에 반짝이는 입자
+  const b = el.getBoundingClientRect();
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement('i'); d.className = 'spk'; const x = b.left + Math.random() * b.width, y = b.top + b.height * (.3 + Math.random() * .7);
+    d.style.cssText = `left:${x}px;top:${y}px;background:${col};box-shadow:0 0 8px ${col}`; document.body.appendChild(d);
+    d.animate([{ opacity: 0, transform: 'translateY(0) scale(.4)' }, { opacity: 1, transform: `translateY(-${20 + Math.random() * 20}px) scale(1)`, offset: .4 }, { opacity: 0, transform: `translateY(-${50 + Math.random() * 40}px) scale(.3)` }], { duration: 1500, delay: i * 90, fill: 'both' });
+  }
 }
 function shot(a, b, kind) { // 원거리 투사체
   const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), d = document.createElement('div');
   const x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2, ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   d.style.cssText = `position:fixed;left:0;top:0;width:${kind === 'fire' ? 18 : 26}px;height:${kind === 'fire' ? 18 : 3}px;border-radius:${kind === 'fire' ? '50%' : '2px'};background:${kind === 'fire' ? 'radial-gradient(#fff,#ff9a2a,#c02a0a)' : '#f3e6c8'};box-shadow:0 0 8px ${kind === 'fire' ? '#f80' : '#fff'};z-index:9;pointer-events:none`;
   document.body.appendChild(d);
-  d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 300, easing: 'ease-in' }).onfinish = () => d.remove();
+  d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
 async function playSeq(before, mv, p) {
   if (!before || (mv.type !== 'play' && mv.type !== 'leader')) return;
@@ -256,7 +276,7 @@ async function playSeq(before, mv, p) {
   const fmChg = [0, 1].map(q => { const g = [], l = []; for (const f of FORMATIONS) { const x = before.fm?.[q].get(f.id) || 0, y = after.fm[q].get(f.id) || 0; if (y > x) g.push(f.name); else if (y < x) l.push(f.name); } return { g, l }; });
   if (!hits.length && !buffs.length && !kills.length && !fmFx.length && !fmChg.some(x => x.g.length || x.l.length)) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
-  const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot')); document.querySelectorAll('.fxchip,.fxnum').forEach(e => e.remove()); };
+  const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
   let cs = c ? causes(c) : [S.players[p].leader.text];
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
@@ -268,13 +288,13 @@ async function playSeq(before, mv, p) {
     const tgt = foes.map(h => elOf(h.uid)).filter(Boolean)[0], ranged = c.troop === 4 || c.troop === 6 || c.ability?.key === 'firestrike', dir = p === ME ? -1 : 1;
     await tick(450);
     if (tgt && ranged) shot(att, tgt, c.ability?.key === 'firestrike' ? 'fire' : 'arrow');
-    else if (tgt) att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 420, easing: 'ease-out' });
+    else if (tgt) att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 700, easing: 'ease-out' });
     await tick(foes.length ? 450 : 900);
   } else await tick(900);
   const dmgLab = c ? (cs.length ? cs.join(' · ') : '피해') : cs[0];
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
-    el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 380 });
+    el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
     const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
     floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a'); await tick(900);
   }
@@ -285,18 +305,27 @@ async function playSeq(before, mv, p) {
     const t = document.createElement('div'); t.className = 'fxchip'; t.style.cssText = `left:${k.p === ME ? '62%' : '38%'};top:62%;border-color:#ff6a5a;color:#ff6a5a;font-size:16px`; t.textContent = `✖ ${k.c.name} 격파 · ${dmgLab}`; document.body.appendChild(t);
     await tick(1000); t.remove();
   }
-  for (const h of buffs) {
-    const el = elOf(h.uid); if (!el) continue; unspot(); spot(el);
-    el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 600 });
-    floatNum(el, '+' + h.d, '#8fe08a');
-    chip(el, `+${h.d} · ${buffCause(c || { ability: {} }, h.self, h.o.r === played?.r, S.players[p].faction, h.o.r)}`, '#8fe08a'); await tick(850);
+  const cause = buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front');
+  for (const h of buffs.filter(x => x.self)) {
+    const el = elOf(h.uid); if (!el) continue; unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
+    el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 });
+    floatNum(el, '+' + h.d, '#8fe08a'); chip(el, `+${h.d} · ${buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)}`, '#8fe08a'); await tick(1100);
+  }
+  const oth = buffs.filter(x => !x.self && elOf(x.uid));
+  if (oth.length) { // 같은 시너지를 받는 카드들에 한꺼번에 이펙트
+    unspot(); const src = c && elOf(mv.uid); if (src) { spot(src); ring(src, '#8fe08a'); }
+    oth.forEach((h, i) => { const el = elOf(h.uid); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a'); if (src) beam(src, el, '#8fe08a'); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 }); floatNum(el, '+' + h.d, '#8fe08a'); if (i === 0) chip(el, `+${h.d} · ${cause}${oth.length > 1 ? ` · ${oth.length}장` : ''}`, '#8fe08a'); });
+    await tick(1800);
   }
   for (const q of [0, 1]) { // 진형 완성·붕괴
     const { g, l } = fmChg[q], fx_ = fmFx.filter(x => x.o.p === q); if (!g.length && !l.length) continue;
     unspot(); bn.classList.add('on'); bn.innerHTML = `<b>${q === ME ? '나' : 'AI'}</b> <span>${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}</span>`;
-    for (const x of fx_) { const el = elOf(x.uid); if (!el) continue; spot(el); floatNum(el, (x.d > 0 ? '+' : '') + x.d, x.d > 0 ? '#ffd36a' : '#ff6a5a'); chip(el, `${x.d > 0 ? '+' : ''}${x.d} · 진형 ${x.d > 0 ? g.join('·') : '붕괴'}`, x.d > 0 ? '#ffd36a' : '#ff6a5a'); }
-    for (const cell of fmList(S, q).filter(f => g.includes(f.name)).flatMap(f => f.cells)) { const u = S.players[q].board[ROWS[cell[0]]].find(x => x.col === cell[1]); const el = u && elOf(u.uid); if (el) spot(el); }
-    await tick(1500);
+    const col = g.length ? '#ffd36a' : '#ff6a5a', mem = []; // 진형 구성 카드 전체에 이펙트 + 연결선
+    for (const cell of fmList(S, q).filter(f => g.includes(f.name)).flatMap(f => f.cells)) { const u = S.players[q].board[ROWS[cell[0]]].find(x => x.col === cell[1]); const el = u && elOf(u.uid); if (el && !mem.includes(el)) mem.push(el); }
+    for (const x of fx_) { const el = elOf(x.uid); if (el && !mem.includes(el)) mem.push(el); }
+    mem.forEach((el, i) => { spot(el); ring(el, col); sparks(el, col); if (i) beam(mem[i - 1], el, col); });
+    fx_.forEach((x, i) => { const el = elOf(x.uid); if (!el) return; floatNum(el, (x.d > 0 ? '+' : '') + x.d, col); if (i === 0) chip(el, `${x.d > 0 ? '+' : ''}${x.d} · 진형 ${x.d > 0 ? g.join('·') : '붕괴'}${fx_.length > 1 ? ` · ${fx_.length}장` : ''}`, col); });
+    await tick(2400);
   }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
@@ -430,7 +459,7 @@ async function after0(before) {
   if (S.round !== before || S.phase === 'over') await roundEnd();
   if (S.phase === 'over') return;
   while (S.turn === AI && S.phase === 'play') {
-    render(); await sleep(750);
+    render(); await sleep(1200);
     const r0 = S.round, mv = chooseMove(S, AI);
     log('AI: ' + nm(AI, mv)); const b4 = snap(); apply(S, AI, mv); render();
     if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);
