@@ -98,6 +98,23 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .tile{width:var(--cw);height:var(--ch);border:2px dashed var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);cursor:pointer;background:#e8c46a22;animation:tpl 1s infinite alternate}
 @keyframes tpl{to{background:#e8c46a55}}
 .tot small{font-size:11px;font-weight:400;opacity:.8}
+#log{display:none!important}
+.ti{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:900 13px serif;font-style:normal;color:#fff;border:1px solid #0008;margin-right:2px}
+.t1{background:#b8742a}.t2{background:#8a4a9a}.t3{background:#4a6ab8}.t4{background:#2a8a6a}.t5{background:#a8383a}.t6{background:#6a8a2a}
+.pkt{display:flex;align-items:center;gap:6px;font-size:16px}.pkt .pw2{margin-left:auto;font:900 22px sans-serif;color:var(--gold)}.pkt .hero{font:900 12px serif;font-style:normal;background:var(--gold);color:#000;border-radius:4px;padding:0 4px}
+.cnt{display:flex;gap:14px;margin:6px 0}.cnt .up{color:#8fe08a}.cnt .dn{color:#ff8a7a}
+.chs{display:flex;flex-wrap:wrap;gap:4px}.chs i{font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;background:#0006;border:1px solid #ffffff30}.chs .rc{font:700 12px serif;background:#3a4a6a}.chs .bc{border-color:#ffd36a80;color:#ffd36a}
+.sk{margin-top:6px;font-size:12px}.sk b{color:#ffd36a}.sk small{opacity:.8}
+.fc{font-style:normal;font-size:11px;border-radius:4px;padding:1px 5px;color:#fff}.f-wei{background:#3a62b8}.f-shu{background:#3a9a52}.f-wu{background:#c0443a}.f-qun{background:#b8982a}
+.ics{display:flex;align-items:center;gap:8px;margin-top:4px}.ic{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px}.ic.bn{color:#8fe08a}.ic.ps{color:#ff9a6a;font-size:12px}
+.i-hand{width:10px;height:14px;border:2px solid #e8c46a;border-radius:2px;display:inline-block;transform:rotate(-8deg)}
+.i-deck{width:10px;height:14px;border:2px solid #aaa;border-radius:2px;display:inline-block;box-shadow:2px -2px 0 -1px #aaa,4px -4px 0 -1px #777}
+.ld{margin-left:auto;width:34px;height:34px;border-radius:50%;background-size:cover;background-position:50% 18%;border:2px solid var(--gold);box-shadow:0 0 8px #e8c46a88}.ld.used{filter:grayscale(1) brightness(.5);box-shadow:none}
+.band .bl em{font-style:normal;color:#6a9ad4;margin-left:3px}
+.lk{font:800 14px serif;opacity:.8}.lk u{text-decoration:none;font:700 11px sans-serif;margin-left:3px}.lk .up{color:#8fe08a}.lk .dn{color:#ff8a7a}
+#wx span{color:#fff;font:800 12px serif}
+.wcard i{display:block}
+#peek .desc{min-height:0}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -109,9 +126,9 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
     <div id="ophand"></div>
     <div id="wx"></div><div id="lanes"></div>
   </div>
-  <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt">카드에 마우스를 올리거나 탭하면 자세히 보여요.</div></div>
+  <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt"></div></div>
   <div id="fx" onclick="fxResolve&&fxResolve()"></div><div id="fxb"></div>
-  <div id="mull"><span id="mTxt"></span><span><button id="mDo" onclick="mullDo()"></button> <button onclick="mullFinish()">이대로 시작</button></span></div>
+  <div id="mull"><span id="mTxt"></span><span><button id="mDo" onclick="mullDo()"></button> <button onclick="mullFinish()">시작</button></span></div>
   <div id="hand"></div>
 </div>
 <script>
@@ -142,7 +159,7 @@ const imgOf = c => IMG[c.id] ? `url(${IMG[c.id]})` : null;
 function cardEl(u, cls = '', s, p) {
   const c = u.card || u, el = document.createElement('div');
   el.className = 'card ' + cls;
-  if (c.type === 'weather') { el.classList.add('wcard'); el.innerHTML = `<b>${c.name}</b><span>${c.text}</span>`; }
+  if (c.type === 'weather') { el.classList.add('wcard'); const w = WHJ[c.kind] || ['天', '#888']; el.innerHTML = `<i style="font:900 34px serif;color:${w[1]};font-style:normal">${w[0]}</i><b>${c.name}</b>`; }
   else el.style.backgroundImage = imgOf(c);
   if (s && p != null && u.row && c.type !== 'weather') {
     const v = unitPower(s, p, u);
@@ -154,12 +171,18 @@ function cardEl(u, cls = '', s, p) {
 const TN = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
 function counterTxt(T) { if (!T) return ''; const st = [1, 2, 3, 4, 5, 6].filter(t => beats(T, t)).map(t => TN[t]), wk = [1, 2, 3, 4, 5, 6].filter(t => beats(t, T)).map(t => TN[t]); return `<span style="color:#9ad">상성: 같은 전선에서 ${st.join('·')}에 +2 / ${wk.join('·')}에 -2</span><br>`; }
 let pkT = 0;
+const HJ = { 1: '騎', 2: '戟', 3: '劍', 4: '弩', 5: '槍', 6: '弓' }, WHJ = { fire: ['火', '#e0562a'], flood: ['水', '#3a82d0'], fog: ['霧', '#8a94a4'], rain: ['雨', '#4a6ab0'], clear: ['風', '#5aa88a'] };
+const ti = T => `<i class="ti t${T}">${HJ[T] || '?'}</i>`;
 function peek(c) {
   $('peek').classList.add('show'); clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none';
-  if (c.type === 'weather') { $('pkTxt').innerHTML = `<b>${c.name}</b> (특수)<br>${c.text}`; return; }
-  const ab = c.ability ? ABKO[c.ability.key] : '', kw = (c.kw || []).map(k => KWKO[k]).filter(Boolean);
-  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${c.sk ? '<b style="color:#ffd36a">★ ' + SKKO[c.sk] + '</b><br>' : ''}${TKO[c.troop] || ''}<br>${counterTxt(c.troop)}${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}<br><small style="opacity:.7">낼 때 효과(★·병종)는 배치 즉시 자동 발동, "+n" 조건 효과는 필드에 있는 동안 적용돼요.</small>`;
+  if (c.type === 'weather') { const w = WHJ[c.kind] || ['天', '#888']; $('pkTxt').innerHTML = `<div class="pkt"><i class="ti" style="background:${w[1]}">${w[0]}</i><b>${c.name}</b></div><div class="sk"><small>${c.text}</small></div>`; return; }
+  const T = c.troop, st = [1, 2, 3, 4, 5, 6].filter(t => beats(T, t)), wk = [1, 2, 3, 4, 5, 6].filter(t => beats(t, T));
+  const kw = (c.kw || []).map(k => lab(KWKO[k])).filter(Boolean), ab = c.ability ? lab(ABKO[c.ability.key]) : '';
+  $('pkTxt').innerHTML = `<div class="pkt">${ti(T)}<b>${c.name}</b><span class="pw2">${c.power}</span>${c.immune ? '<i class="hero">雄</i>' : ''}</div>
+    <div class="cnt"><span class="up">▲ ${st.map(ti).join('')}</span><span class="dn">▼ ${wk.map(ti).join('')}</span></div>
+    <div class="chs">${[...new Set(c.row.map(r => (r === 'front' ? '前' : '後')))].map(x => `<i class="rc">${x}</i>`).join('')}${ab ? `<i class="kc">${ab}</i>` : ''}${kw.map(k => `<i class="kc">${k}</i>`).join('')}${c.bond.map(b => `<i class="bc">${b}</i>`).join('')}</div>
+    ${c.sk ? `<div class="sk"><b>★ ${SKN(c.sk)}</b> <small>${(SKKO[c.sk] || '').split(':').slice(1).join(':').trim()}</small></div>` : ''}`;
 }
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
@@ -225,7 +248,7 @@ async function playSeq(before, mv, p) {
   let cs = c ? causes(c) : [S.players[p].leader.text];
   const selfCnt = played && S.lanes ? [...before.values(), ...[...after.values()].filter(x => !before.has(x))].some(x => x.p !== p && x.l === played.l && (beats(c.troop, x.c.troop) || beats(x.c.troop, c.troop))) : false;
   if (selfCnt) cs = [...cs, '상성'];
-  const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>탭하면 다음 ▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">건너뛰기</u></small>`;
+  const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
   bn.classList.add('on');
   const att = c && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
   if (att) {
@@ -258,14 +281,14 @@ async function playSeq(before, mv, p) {
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
-const LN = ['좌익', '중군', '우익'];
+const LN = ['좌익', '중군', '우익'], LH = ['左', '中', '右'];
 function band(p, l, kind) {
   const P = S.players[p], d = document.createElement('div');
   const us = [...P.board.front, ...P.board.ranged, ...P.board.tactic].filter(u => u.lane === l && (kind === 'front') === (u.row === 'front'));
   d.className = 'band ' + kind;
-  const wx = kind === 'front' ? [S.weather.front && '수공'] : [S.weather.ranged && '안개', S.weather.tactic && '화공'];
+  const wx = (kind === 'front' ? [S.weather.front] : [S.weather.ranged, S.weather.tactic]).filter(Boolean);
   const guarded = kind === 'back' && us.length && P.board.front.some(x => x.lane === l);
-  d.innerHTML = `<i class="bl">${kind === 'front' ? '전위' : '후위'}${guarded ? ' · 보호' : ''}</i>${wx.filter(Boolean).map(w => `<i class="bw">${w}</i>`).join('')}`;
+  d.innerHTML = `<i class="bl">${kind === 'front' ? '前' : '後'}${guarded ? '<em>護</em>' : ''}</i>${wx.filter(Boolean).map(w => `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>`).join('')}`;
   if (guarded) d.classList.add('guarded');
   for (const u of us) { const k = cardEl(u, seen.has(u.uid) ? '' : 'new', S, p); k.dataset.uid = u.uid; d.appendChild(k); seen.add(u.uid); }
   if (p === ME && mode === 'play' && sel?.rows && busy === false && units(P).filter(x => x.lane === l).length < LANE_CAP) {
@@ -275,12 +298,13 @@ function band(p, l, kind) {
 }
 function renderLanes() {
   const el = $('lanes'); el.innerHTML = '';
-  $('wx').innerHTML = ['front', 'ranged', 'tactic'].filter(r => S.weather[r]).map(r => `<span>${WXKO[S.weather[r]]}: ${ROWKO[r]} 일반 유닛 전력 1</span>`).join('') || '<span style="opacity:.5">날씨 없음</span>';
+  $('wx').innerHTML = ['front', 'ranged', 'tactic'].filter(r => S.weather[r]).map(r => `<span style="background:${WHJ[S.weather[r]][1]}">${WHJ[S.weather[r]][0]} ${r === 'front' ? '前' : r === 'ranged' ? '後' : '策'}</span>`).join('');
   for (let l = 0; l < S.lanes; l++) {
     const sc = [laneScore(S, ME, l), laneScore(S, AI, l)], col = document.createElement('div');
     col.className = 'lane ' + (sc[0] > sc[1] ? 'win' : sc[0] < sc[1] ? 'lose' : '');
     col.appendChild(band(AI, l, 'back')); col.appendChild(band(AI, l, 'front'));
-    const mid = document.createElement('div'); mid.className = 'lmid'; mid.innerHTML = `<b class="s ai">${sc[1]}</b><span>${LN[l]}</span><b class="s me">${sc[0]}</b>`; col.appendChild(mid);
+    const mid = document.createElement('div'); mid.className = 'lmid'; const adv = (a, b) => units(S.players[a]).some(u => units(S.players[b]).some(x => x.lane === l && u.lane === l && beats(u.card.troop, x.card.troop))), mine = adv(ME, AI), theirs = adv(AI, ME);
+    mid.innerHTML = `<b class="s ai">${sc[1]}</b><span class="lk">${LH[l]}${mine ? '<u class="up">▲</u>' : ''}${theirs ? '<u class="dn">▼</u>' : ''}</span><b class="s me">${sc[0]}</b>`; col.appendChild(mid);
     col.appendChild(band(ME, l, 'front')); col.appendChild(band(ME, l, 'back'));
     el.appendChild(col);
   }
@@ -291,9 +315,11 @@ function render() {
     const P = S.players[p];
     const L = P.leader, el = $('p' + p);
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '');
-    el.innerHTML = `<h3><span>${p === ME ? '나' : 'AI'} · ${FAC[P.faction]}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
-      <div class="tot">${laneWins(S, p)}<small> 전선 · 합 ${score(S, p)}</small></div><div class="meta">손패 ${P.hand.length} · 덱 ${P.deck.length}${S.bonus[p] ? ` · 보너스 +${S.bonus[p]}` : ''}${P.passed ? ' · <span class="passed">패스</span>' : ''}</div>
-      <div class="meta">지도자 ${L.name}${L.used ? ' (사용함)' : ''}: ${L.text}</div><div class="meta">${PASSIVE[P.faction]}</div>`;
+    const lf = Object.entries(LEAD).find(([, id]) => id === L.id)?.[0], lcard = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' }[lf];
+    el.innerHTML = `<h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
+      <div class="tot">${laneWins(S, p)}<small> / 합 ${score(S, p)}</small></div>
+      <div class="ics"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">+${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">패스</span>' : ''}
+      <span class="ld ${L.used ? 'used' : ''}" title="${L.name}: ${L.text}" style="background-image:url(${IMG[lcard]})"></span></div>`;
   }
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
   $('ophand').innerHTML = O.hand.map(u => rev.has(u.uid) ? `<i class="rev" style="background-image:${imgOf(u.card) || 'none'}" title="${u.card.name}"></i>` : '<i></i>').join('');
@@ -311,8 +337,8 @@ function render() {
   $('bPass').disabled = !myTurn || mode === 'mull';
   const mp = S.players[ME].mulligans;
   $('mull').classList.toggle('show', mode === 'mull' && mullReady);
-  $('mTxt').textContent = `첫 손패 ${S.players[ME].hand.length}장 · 바꾸고 싶은 카드를 최대 ${mp}장 고르세요 (${mullSel.length}/${mp})`;
-  $('mDo').textContent = mullSel.length ? `선택한 ${mullSel.length}장 교체` : '교체할 카드 선택'; $('mDo').disabled = !mullSel.length;
+  $('mTxt').textContent = `교체 ${mullSel.length}/${mp}`;
+  $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
 }
 function clickHand(u) {
   if (mode === 'mull') {
