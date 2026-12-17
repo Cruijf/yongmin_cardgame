@@ -17,6 +17,13 @@ p.on('pageerror', e => console.error('page:', e.message));
 await p.goto('file://' + path.join(dfw, 'dist/game.html'));
 await p.waitForFunction(() => typeof heroSprite === 'function' && typeof PIX === 'object');
 await p.addScriptTag({ path: path.join(here, 'card_art.js') });
+// 외부 AI 초상화(assets/portraits/<id>.png)가 있으면 스프라이트 대신 사용
+const pdir = path.join(here, '../assets/portraits');
+const ports = fs.existsSync(pdir) ? Object.fromEntries(fs.readdirSync(pdir).filter(f => f.endsWith('.png')).map(f => [f.slice(0, -4), 'data:image/png;base64,' + fs.readFileSync(path.join(pdir, f)).toString('base64')])) : {};
+await p.evaluate(async ports => {
+  window.PORTRAITS = {};
+  await Promise.all(Object.entries(ports).map(([id, u]) => new Promise(r => { const im = new Image(); im.onload = () => { PORTRAITS[id] = im; r(); }; im.src = u; })));
+}, ports);
 const imgs = await p.evaluate(({ cards, scale }) => cards.map(c => [c.id, renderCard(c, scale).toDataURL('image/png')]), { cards, scale });
 for (const [id, url] of imgs) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
 // 진영·등급 순 한 장짜리 미리보기
