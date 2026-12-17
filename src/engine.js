@@ -57,6 +57,8 @@ export function unitPower(s, p, u) {
     + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && units(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && units(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
+    + (u.card.sk === 'baima' ? Math.min(4, 2 * units(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
+    + (u.card.sk === 'xianzhen' && units(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
     + (u.card.sk === 'ally' ? Math.min(4, units(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
     + (u.card.sk === 'dingjun' && units(s.players[1 - p]).some(x => x.card.tier === 'S') ? 4 : 0); // 황충 노장
   if (u.card.immune) return u.power + bond + aura;
@@ -127,6 +129,8 @@ function onPlay(s, p, u) {
     case 'bijang': if (behind) u.power += 3; break;
     case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
     case 'igan': { const t = pickBy(normals(O, 'any'), 'max'); if (t) { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } break; }
+    case 'huaxiong': dmg(O, pickBy(normals(O, 'front'), 'max'), 3); break;
+    case 'chen': draw(P); if (O.hand.length) P.revealed.push(O.hand[0].uid); break;
     case 'first': if (units(P).length === 1) u.power += 3; break;
     case 'yinping': if (O.board.ranged.length <= 1) u.power += 3; break;
     case 'arrow': { const t = normals(O, 'any').find(x => x.power <= 2); if (t) kill(O, t); break; }
@@ -230,7 +234,7 @@ function endRound(s) {
     if (w !== i && units(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
     for (const row of ROWS) for (const u of P.board[row]) {
       if (stays.has(u)) continue;
-      if (hasKw(u, 'baesin') && r() < .3) { u.owner = 1 - i; u.row = null; s.players[1 - i].hand.push(u); } // 배신: 상대 손패로
+      if (hasKw(u, 'baesin') && r() < .15) { u.owner = 1 - i; u.row = null; s.players[1 - i].hand.push(u); } // 배신: 상대 손패로
       else { u.row = null; (P.grave).push(u); }
     }
     for (const row of ROWS) P.board[row] = P.board[row].filter(u => stays.has(u));

@@ -35,12 +35,15 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wu: { A: 1, B: 1 }, qun: { B: 1 } };
+const FACTION_ADJ = { wu: { A: 1, B: 1 }, shu: { A: -1, B: -1 }, qun: { A: 2, B: 2 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
+// 군웅 S급 확대: A급 4명 승급(영웅 면역·전력 지정)
+const PROMOTE = { 공손찬: 8, 화웅: 9, 고순: 8, 진궁: 8 };
+for (const c of cards) if (c.faction === 'qun' && PROMOTE[c.name]) Object.assign(c, { tier: 'S', immune: true, power: PROMOTE[c.name] });
 // S급 고유 스킬(S급 전원). 설명은 ui/play.src.html SKKO 참고
-const SKILL = { 관우: 'yi', 유비: 'inden', 장비: 'roar', 조운: 'changban', 제갈량: 'palgin', 안량: 'twin', 문추: 'twin', 마초: 'first', 등애: 'yinping', 태사자: 'arrow', 감녕: 'night', 장료: 'hefei', 여몽: 'baiyi', 하후돈: 'berserk', 허저: 'ward', 손견: 'tiger', 손책: 'duel', 손권: 'prom', 육손: 'fireriver', 노숙: 'supply', 강유: 'recall', 하후연: 'swift', 황충: 'dingjun', 원소: 'ally', 방통: 'fengchu', 순욱: 'seal', 위연: 'ambush', 조조: 'tianxia', 곽가: 'sinsan', 사마의: 'hubal', 가후: 'dokssa', 주유: 'fireloop', 황개: 'goyuk', 여포: 'bijang', 동탁: 'pogjeong', 초선: 'igan', 맹획: 'mangwik', 장각: 'taiping' };
+const SKILL = { 관우: 'yi', 유비: 'inden', 장비: 'roar', 조운: 'changban', 제갈량: 'palgin', 공손찬: 'baima', 화웅: 'huaxiong', 고순: 'xianzhen', 진궁: 'chen', 안량: 'twin', 문추: 'twin', 마초: 'first', 등애: 'yinping', 태사자: 'arrow', 감녕: 'night', 장료: 'hefei', 여몽: 'baiyi', 하후돈: 'berserk', 허저: 'ward', 손견: 'tiger', 손책: 'duel', 손권: 'prom', 육손: 'fireriver', 노숙: 'supply', 강유: 'recall', 하후연: 'swift', 황충: 'dingjun', 원소: 'ally', 방통: 'fengchu', 순욱: 'seal', 위연: 'ambush', 조조: 'tianxia', 곽가: 'sinsan', 사마의: 'hubal', 가후: 'dokssa', 주유: 'fireloop', 황개: 'goyuk', 여포: 'bijang', 동탁: 'pogjeong', 초선: 'igan', 맹획: 'mangwik', 장각: 'taiping' };
 for (const c of cards) if (SKILL[c.name] && c.tier === 'S') c.sk = SKILL[c.name];
 const MERC = ['이각', '곽사', '순우경', '포신'];
 for (const c of cards) {
