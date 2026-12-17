@@ -303,6 +303,12 @@ html,body{background:
 .card.tS::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#ffffffaa 49%,transparent 60%);background-size:260% 100%;background-position:130% 0;mix-blend-mode:screen;animation:shine 3.2s ease-in-out infinite}
 @keyframes glowS{from{box-shadow:0 0 0 1px #ffe98a,0 0 7px 1px #ffd24a99,0 0 14px 2px #ffb41f44}to{box-shadow:0 0 0 1px #fff3b0,0 0 13px 3px #ffd24aff,0 0 28px 7px #ffb41f88}}
 @keyframes shine{0%,45%{background-position:130% 0}100%{background-position:-30% 0}}
+/* 시작 연출: 적 지도자 vs 내 지도자 */
+.vsx{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:min(5vw,60px);pointer-events:none;flex-wrap:wrap;align-content:center}
+.vsc{text-align:center;width:min(250px,40vw)}.vsc .lc{width:100%;aspect-ratio:330/462;border-radius:12px;background-size:cover;box-shadow:0 0 0 4px #ffd36a,0 0 36px 10px #ffd36a99,0 14px 30px #000}.vsc.ai .lc{box-shadow:0 0 0 4px #ff8a6a,0 0 36px 10px #ff6a4a99,0 14px 30px #000}
+.vsc .lt{margin-top:10px;background:#1a130df5;border:2px solid var(--gold);border-radius:14px;padding:6px 12px;box-shadow:0 5px 0 #000a}.vsc.ai .lt{border-color:#ff8a6a}.vsc .lt i{font-style:normal;font-size:11px;color:#ffd36a;display:block;letter-spacing:1px}.vsc.ai .lt i{color:#ff9a7a}.vsc .lt b{font-size:20px}.vsc .lt span{display:block;font-size:12px;opacity:.85;margin-top:3px}
+.vsv{font:900 clamp(40px,8vw,84px)/1 sans-serif;color:#fff;text-shadow:0 0 18px #ffd36a,0 0 40px #ff8a3a,0 4px 0 #000;letter-spacing:2px}
+.vsx.clash::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#fff;animation:vsflash .6s ease-out .35s both}@keyframes vsflash{0%{transform:scale(0);opacity:1}100%{transform:scale(60);opacity:0}}
 /* 카드 정보 간결 표시 */
 @media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 410px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
 .pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
@@ -5122,13 +5128,32 @@ function howto() {
   <h3>지도자</h3><ul><li>진영마다 지도자가 있고, 한 판에 한 번 강력한 능력을 써요.</li></ul></div>`;
 }
 let myF = null;
-function start(f) {
+// 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
+async function vsIntro() {
+  const mk = (p, cl) => { const L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); return `<div class="vsc ${cl}"><div class="lc${c && c.tier === 'S' ? ' tS' : ''}" style="background-image:${c ? imgOf(c) : 'none'}"></div><div class="lt"><i>${p === ME ? '내 지도자' : '적 지도자'} · ${FAC[S.players[p].faction]}</i><b>${L.name}</b><span>${L.text}</span></div></div>`; };
+  fxSkip = false; const fx = $('fx'); fx.classList.add('on');
+  const d = document.createElement('div'); d.className = 'vsx'; d.innerHTML = mk(AI, 'ai') + '<div class="vsv">VS</div>' + mk(ME, 'me'); document.body.appendChild(d);
+  const [a, v, m] = [d.querySelector('.vsc.ai'), d.querySelector('.vsv'), d.querySelector('.vsc.me')];
+  [a, v, m].forEach(e => { e.style.opacity = 0; });
+  const g = gen;
+  a.animate([{ opacity: 0, transform: 'translateX(-60vw) scale(.5) rotate(-12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  await tick(1500); if (g !== gen) { d.remove(); fx.classList.remove('on'); return; }
+  m.animate([{ opacity: 0, transform: 'translateX(60vw) scale(.5) rotate(12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  await tick(1500); if (g !== gen) { d.remove(); fx.classList.remove('on'); return; }
+  v.animate([{ opacity: 0, transform: 'scale(4)' }, { opacity: 1, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, fill: 'forwards', easing: 'ease-out' });
+  a.animate([{ transform: 'none' }, { transform: 'translateX(26px) scale(1.04)' }, { transform: 'none' }], { duration: 420, delay: 380, fill: 'forwards' });
+  m.animate([{ transform: 'none' }, { transform: 'translateX(-26px) scale(1.04)' }, { transform: 'none' }], { duration: 420, delay: 380, fill: 'forwards' });
+  d.classList.add('clash'); await tick(1400);
+  d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); await sleep(380); d.remove(); fx.classList.remove('on'); fxResolve = null;
+}
+async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
   const facs = [myF, opF], leads = facs.map(pickLeader);
   S = newGame({ decks: facs.map((f, i) => sampleDeck(f, leads[i].name)), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
-  logs = []; seen.clear(); sel = null; busy = false; mode = 'mull'; beastSeen = [0, 0];
+  logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
+  { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
   S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 150 + i * 110));
   toast(`${FAC[myF]} vs ${FAC[opF]}`); render();
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, 150 + S.players[ME].hand.length * 110 + 500);
