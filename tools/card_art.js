@@ -178,7 +178,8 @@ function artLayers(card, F, ax, ay, aw, ah, gx, fy) {
 }
 window.renderCard = function (card, scale = 3) {
   if (!window.__skinHooked) { const orig = window.HSKIN; window.HSKIN = n => skinFor(n) || (orig && orig(n)); window.__skinHooked = 1; }
-  const F = FAC[card.faction], T = TIER.B;
+  const F = FAC[card.faction], T = TIER.B, PT = window.PORTRAITS && window.PORTRAITS[card.id];
+  const noHero0 = window.__noHero; if (PT) window.__noHero = 1;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const g = base.getContext('2d'); g.imageSmoothingEnabled = false; const r = px(g);
   // 1) 등급 금속 테두리
@@ -192,29 +193,39 @@ window.renderCard = function (card, scale = 3) {
   g.save(); g.beginPath(); g.rect(ax, ay, aw, ah); g.clip();
   for (const L of Ls) { g.globalAlpha = L.a; g.globalCompositeOperation = L.op; g.drawImage(L.c, 0, 0); }
   g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  window.__noHero = noHero0;
   if (window.__layerDump) window.__layerDump.push(...Ls.map(L => [L.name, L.c]));
+  const ui = document.createElement('canvas'); ui.width = W; ui.height = H; const gU = ui.getContext('2d'); gU.imageSmoothingEnabled = false; const rU = px(gU);
   // 5) 하단 이름 띠
-  const by = H - 30; rbox(r, 5, by, W - 10, 21, F.c[0], 2); rbox(r, 6, by + 1, W - 12, 19, '#2a1c12', 2);
-  r(8, by + 2, W - 16, 1, F.c[2]); r(8, by + 17, W - 16, 1, F.c[1]);
-  PIX.drawText(g, card.name, W / 2, by + 5, '#fff6dc', '#140c08', 'center', 1, 1);
+  const by = H - 30; rbox(rU, 5, by, W - 10, 21, F.c[0], 2); rbox(rU, 6, by + 1, W - 12, 19, '#2a1c12', 2);
+  rU(8, by + 2, W - 16, 1, F.c[2]); rU(8, by + 17, W - 16, 1, F.c[1]);
+  PIX.drawText(gU, card.name, W / 2, by + 5, '#fff6dc', '#140c08', 'center', 1, 1);
   // 5-1) 정보 띠: 병종(왼쪽) · 능력(오른쪽)
-  const sy = by - 16; rbox(r, 5, sy, W - 10, 16, F.c[0], 1); rbox(r, 6, sy + 1, W - 12, 14, F.c[1], 1); r(7, sy + 1, W - 14, 1, F.c[2]);
-  rbox(r, 7, sy + 3, 10, 10, '#2a1c12', 1); icon(r, 't' + card.troop, 8, sy + 4);
-  PIX.drawText(g, TROOP_KO[card.troop], 19, sy + 4, '#ffffff', F.c[0], 'left', 1, 1);
-  rbox(r, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(r, card.ability.key, W - 16, sy + 4);
-  PIX.drawText(g, ABIL_KO[card.ability.key], W - 19, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
+  const sy = by - 16; rbox(rU, 5, sy, W - 10, 16, F.c[0], 1); rbox(rU, 6, sy + 1, W - 12, 14, F.c[1], 1); rU(7, sy + 1, W - 14, 1, F.c[2]);
+  rbox(rU, 7, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, 't' + card.troop, 8, sy + 4);
+  PIX.drawText(gU, TROOP_KO[card.troop], 19, sy + 4, '#ffffff', F.c[0], 'left', 1, 1);
+  rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, card.ability.key, W - 16, sy + 4);
+  PIX.drawText(gU, ABIL_KO[card.ability.key], W - 19, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
   // 6) 좌상단: 전력 메달 + 열·능력 아이콘
   const mc = card.immune ? TIER.S : F.c;
-  for (let j = 0; j < 20; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 9.5) / 10) ** 2) * 10); r(14 - hw, 6 + j, hw * 2, 1, mc[0]); }
-  for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); r(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
-  num(r, card.power, 14, 11, 2, '#ffffff', mc[0]);
-  let iy = 28; for (const k of card.row) { chip(r, 8, iy, F, k); iy += 13; }
+  for (let j = 0; j < 20; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 9.5) / 10) ** 2) * 10); rU(14 - hw, 6 + j, hw * 2, 1, mc[0]); }
+  for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); rU(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
+  num(rU, card.power, 14, 11, 2, '#ffffff', mc[0]);
+  let iy = 28; for (const k of card.row) { chip(rU, 8, iy, F, k); iy += 13; }
   // 7) 우상단: 진영 표식 + 등급
-  rbox(r, W - 20, 6, 14, 14, F.c[0], 2); rbox(r, W - 19, 7, 12, 12, F.c[1], 2);
-  PIX.drawText(g, F.lab, W - 13, 8, '#ffffff', F.c[0], 'center', 1, 1);
+  rbox(rU, W - 20, 6, 14, 14, F.c[0], 2); rbox(rU, W - 19, 7, 12, 12, F.c[1], 2);
+  PIX.drawText(gU, F.lab, W - 13, 8, '#ffffff', F.c[0], 'center', 1, 1);
   // 정수배 확대
   const out = document.createElement('canvas'); out.width = W * scale; out.height = H * scale;
   const og = out.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(base, 0, 0, out.width, out.height);
+  if (PT) { // AI 원화 초상화: 출력 해상도에서 정수배로 그림 영역 하단에 맞춤
+    const z = Math.max(1, Math.floor(Math.min(aw * scale / PT.width, (H - 46 - ay) * scale / PT.height)));
+    const dw = PT.width * z, dh = PT.height * z, dx = Math.round(W * scale / 2 - dw / 2), dy = (H - 46) * scale - dh;
+    og.save(); og.beginPath(); og.rect(ax * scale, ay * scale, aw * scale, ah * scale); og.clip();
+    og.globalAlpha = .35; og.fillStyle = '#000'; og.beginPath(); og.ellipse(W * scale / 2, (H - 46) * scale - 4, dw * .38, 10, 0, 0, 7); og.fill(); og.globalAlpha = 1;
+    og.drawImage(PT, dx, dy, dw, dh); og.restore();
+  }
+  og.drawImage(ui, 0, 0, out.width, out.height);
   return out;
 };
 window.CARD_ABIL_KO = ABIL_KO;
