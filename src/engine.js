@@ -32,7 +32,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
+  s.tempo = 3; s.first = s.turn; s.bonus[s.first] = s.tempo; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
@@ -133,9 +133,9 @@ export const FORMATIONS = [
   { id: 'gangdong', fac: 'wu', name: '강동진', shape: ['손손.', '...', '...'], need: 2, desc: '손견·손책·손권 중 2명이 같은 줄이면 그 줄 오 유닛 +2',
     have: m => Math.max(...m.map(r => r.filter(u => u && SUN.includes(u.card.name)).length)),
     find: m => m.map((r, ri) => (r.filter(u => u && SUN.includes(u.card.name)).length >= 2 ? { cells: r.map((u, ci) => (u && u.card.faction === 'wu' ? [ri, ci] : null)).filter(Boolean), v: 2 } : null)).filter(Boolean) },
-  { id: 'hamjin', fac: 'qun', name: '함진영', shape: ['군여군', '...', '...'], need: 3, desc: '여포가 전열 중앙에 서고 양옆에 군웅 유닛이 있으면 여포 +3, 양옆 +2',
-    have: m => (m[0][1]?.card.name === '여포' ? 1 : 0) + (m[0][0]?.card.faction === 'qun' ? 1 : 0) + (m[0][2]?.card.faction === 'qun' ? 1 : 0),
-    find: m => (m[0][1]?.card.name === '여포' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 3 }, { cells: [[0, 0], [0, 2]], v: 2 }] : []) },
+  { id: 'hamjin', fac: 'qun', name: '함진영', shape: ['군영군', '...', '...'], need: 3, desc: '군웅 영웅(S급)이 전열 중앙에 서고 양옆에 군웅 유닛이 있으면 영웅 +3, 양옆 +2',
+    have: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' ? 1 : 0) + (m[0][0]?.card.faction === 'qun' ? 1 : 0) + (m[0][2]?.card.faction === 'qun' ? 1 : 0),
+    find: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 3 }, { cells: [[0, 0], [0, 2]], v: 2 }] : []) },
 ];
 export const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
 // 진형 상성: 5형 순환(각 형이 2개를 이기고 2개에 짐). 진영 고유 진형은 닮은 형을 따른다.
@@ -368,7 +368,7 @@ function endRound(s) {
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   if (w >= 0 && s.players[w].faction === 'shu') draw(s.players[w]); // 인덕
-  s.players.forEach(P => { if (P.sunquan) draw(P); });
+  s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first;
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
