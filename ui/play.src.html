@@ -99,20 +99,20 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 @keyframes tpl{to{background:#e8c46a55}}
 .tot small{font-size:11px;font-weight:400;opacity:.8}
 #log{display:none!important}
-.ti{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:900 13px serif;font-style:normal;color:#fff;border:1px solid #0008;margin-right:2px}
+.ti{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:900 12px sans-serif;font-style:normal;color:#fff;border:1px solid #0008;margin-right:2px}
 .t1{background:#b8742a}.t2{background:#8a4a9a}.t3{background:#4a6ab8}.t4{background:#2a8a6a}.t5{background:#a8383a}.t6{background:#6a8a2a}
-.pkt{display:flex;align-items:center;gap:6px;font-size:16px}.pkt .pw2{margin-left:auto;font:900 22px sans-serif;color:var(--gold)}.pkt .hero{font:900 12px serif;font-style:normal;background:var(--gold);color:#000;border-radius:4px;padding:0 4px}
+.pkt{display:flex;align-items:center;gap:6px;font-size:16px}.pkt .pw2{margin-left:auto;font:900 22px sans-serif;color:var(--gold)}.pkt .hero{font:900 11px sans-serif;font-style:normal;background:var(--gold);color:#000;border-radius:4px;padding:0 4px}
 .cnt{display:flex;gap:14px;margin:6px 0}.cnt .up{color:#8fe08a}.cnt .dn{color:#ff8a7a}
-.chs{display:flex;flex-wrap:wrap;gap:4px}.chs i{font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;background:#0006;border:1px solid #ffffff30}.chs .rc{font:700 12px serif;background:#3a4a6a}.chs .bc{border-color:#ffd36a80;color:#ffd36a}
+.chs{display:flex;flex-wrap:wrap;gap:4px}.chs i{font-style:normal;font-size:11px;border-radius:9px;padding:0 7px;background:#0006;border:1px solid #ffffff30}.chs .rc{font:700 11px sans-serif;background:#3a4a6a}.chs .bc{border-color:#ffd36a80;color:#ffd36a}
 .sk{margin-top:6px;font-size:12px}.sk b{color:#ffd36a}.sk small{opacity:.8}
 .fc{font-style:normal;font-size:11px;border-radius:4px;padding:1px 5px;color:#fff}.f-wei{background:#3a62b8}.f-shu{background:#3a9a52}.f-wu{background:#c0443a}.f-qun{background:#b8982a}
-.ics{display:flex;align-items:center;gap:8px;margin-top:4px}.ic{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px}.ic.bn{color:#8fe08a}.ic.ps{color:#ff9a6a;font-size:12px}
+.ics{flex-wrap:nowrap;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-top:4px}.ic{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px}.ic.bn{color:#8fe08a}.ic.ps{color:#ff9a6a;font-size:12px}
 .i-hand{width:10px;height:14px;border:2px solid #e8c46a;border-radius:2px;display:inline-block;transform:rotate(-8deg)}
 .i-deck{width:10px;height:14px;border:2px solid #aaa;border-radius:2px;display:inline-block;box-shadow:2px -2px 0 -1px #aaa,4px -4px 0 -1px #777}
 .ld{margin-left:auto;width:34px;height:34px;border-radius:50%;background-size:cover;background-position:50% 18%;border:2px solid var(--gold);box-shadow:0 0 8px #e8c46a88}.ld.used{filter:grayscale(1) brightness(.5);box-shadow:none}
 .band .bl em{font-style:normal;color:#6a9ad4;margin-left:3px}
-.lk{font:800 14px serif;opacity:.8}.lk u{text-decoration:none;font:700 11px sans-serif;margin-left:3px}.lk .up{color:#8fe08a}.lk .dn{color:#ff8a7a}
-#wx span{color:#fff;font:800 12px serif}
+.lk{font:800 13px sans-serif;opacity:.8}.lk u{text-decoration:none;font:700 11px sans-serif;margin-left:3px}.lk .up{color:#8fe08a}.lk .dn{color:#ff8a7a}
+#wx span{color:#fff;font:800 12px sans-serif}
 .wcard i{display:block}
 #peek .desc{min-height:0}
 </style></head><body>
@@ -159,7 +159,7 @@ const imgOf = c => IMG[c.id] ? `url(${IMG[c.id]})` : null;
 function cardEl(u, cls = '', s, p) {
   const c = u.card || u, el = document.createElement('div');
   el.className = 'card ' + cls;
-  if (c.type === 'weather') { el.classList.add('wcard'); const w = WHJ[c.kind] || ['天', '#888']; el.innerHTML = `<i style="font:900 34px serif;color:${w[1]};font-style:normal">${w[0]}</i><b>${c.name}</b>`; }
+  if (c.type === 'weather') { el.classList.add('wcard'); const w = WHJ[c.kind] || ['특', '#888']; el.innerHTML = `<i style="font:900 30px sans-serif;color:${w[1]};font-style:normal">${w[0]}</i><b>${c.name}</b>`; }
   else el.style.backgroundImage = imgOf(c);
   if (s && p != null && u.row && c.type !== 'weather') {
     const v = unitPower(s, p, u);
@@ -171,17 +171,17 @@ function cardEl(u, cls = '', s, p) {
 const TN = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
 function counterTxt(T) { if (!T) return ''; const st = [1, 2, 3, 4, 5, 6].filter(t => beats(T, t)).map(t => TN[t]), wk = [1, 2, 3, 4, 5, 6].filter(t => beats(t, T)).map(t => TN[t]); return `<span style="color:#9ad">상성: 같은 전선에서 ${st.join('·')}에 +2 / ${wk.join('·')}에 -2</span><br>`; }
 let pkT = 0;
-const HJ = { 1: '騎', 2: '戟', 3: '劍', 4: '弩', 5: '槍', 6: '弓' }, WHJ = { fire: ['火', '#e0562a'], flood: ['水', '#3a82d0'], fog: ['霧', '#8a94a4'], rain: ['雨', '#4a6ab0'], clear: ['風', '#5aa88a'] };
+const HJ = { 1: '기', 2: '극', 3: '검', 4: '노', 5: '창', 6: '궁' }, WHJ = { fire: ['화', '#e0562a'], flood: ['수', '#3a82d0'], fog: ['안', '#8a94a4'], rain: ['우', '#4a6ab0'], clear: ['풍', '#5aa88a'] };
 const ti = T => `<i class="ti t${T}">${HJ[T] || '?'}</i>`;
 function peek(c) {
   $('peek').classList.add('show'); clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none';
-  if (c.type === 'weather') { const w = WHJ[c.kind] || ['天', '#888']; $('pkTxt').innerHTML = `<div class="pkt"><i class="ti" style="background:${w[1]}">${w[0]}</i><b>${c.name}</b></div><div class="sk"><small>${c.text}</small></div>`; return; }
+  if (c.type === 'weather') { const w = WHJ[c.kind] || ['특', '#888']; $('pkTxt').innerHTML = `<div class="pkt"><i class="ti" style="background:${w[1]}">${w[0]}</i><b>${c.name}</b></div><div class="sk"><small>${c.text}</small></div>`; return; }
   const T = c.troop, st = [1, 2, 3, 4, 5, 6].filter(t => beats(T, t)), wk = [1, 2, 3, 4, 5, 6].filter(t => beats(t, T));
   const kw = (c.kw || []).map(k => lab(KWKO[k])).filter(Boolean), ab = c.ability ? lab(ABKO[c.ability.key]) : '';
-  $('pkTxt').innerHTML = `<div class="pkt">${ti(T)}<b>${c.name}</b><span class="pw2">${c.power}</span>${c.immune ? '<i class="hero">雄</i>' : ''}</div>
+  $('pkTxt').innerHTML = `<div class="pkt">${ti(T)}<b>${c.name}</b><span class="pw2">${c.power}</span>${c.immune ? '<i class="hero">영웅</i>' : ''}</div>
     <div class="cnt"><span class="up">▲ ${st.map(ti).join('')}</span><span class="dn">▼ ${wk.map(ti).join('')}</span></div>
-    <div class="chs">${[...new Set(c.row.map(r => (r === 'front' ? '前' : '後')))].map(x => `<i class="rc">${x}</i>`).join('')}${ab ? `<i class="kc">${ab}</i>` : ''}${kw.map(k => `<i class="kc">${k}</i>`).join('')}${c.bond.map(b => `<i class="bc">${b}</i>`).join('')}</div>
+    <div class="chs">${[...new Set(c.row.map(r => (r === 'front' ? '전' : '후')))].map(x => `<i class="rc">${x}</i>`).join('')}${ab ? `<i class="kc">${ab}</i>` : ''}${kw.map(k => `<i class="kc">${k}</i>`).join('')}${c.bond.map(b => `<i class="bc">${b}</i>`).join('')}</div>
     ${c.sk ? `<div class="sk"><b>★ ${SKN(c.sk)}</b> <small>${(SKKO[c.sk] || '').split(':').slice(1).join(':').trim()}</small></div>` : ''}`;
 }
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
@@ -281,14 +281,14 @@ async function playSeq(before, mv, p) {
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
-const LN = ['좌익', '중군', '우익'], LH = ['左', '中', '右'];
+const LN = ['좌익', '중군', '우익'], LH = ['좌', '중', '우'];
 function band(p, l, kind) {
   const P = S.players[p], d = document.createElement('div');
   const us = [...P.board.front, ...P.board.ranged, ...P.board.tactic].filter(u => u.lane === l && (kind === 'front') === (u.row === 'front'));
   d.className = 'band ' + kind;
   const wx = (kind === 'front' ? [S.weather.front] : [S.weather.ranged, S.weather.tactic]).filter(Boolean);
   const guarded = kind === 'back' && us.length && P.board.front.some(x => x.lane === l);
-  d.innerHTML = `<i class="bl">${kind === 'front' ? '前' : '後'}${guarded ? '<em>護</em>' : ''}</i>${wx.filter(Boolean).map(w => `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>`).join('')}`;
+  d.innerHTML = `<i class="bl">${kind === 'front' ? '전' : '후'}${guarded ? '<em>보호</em>' : ''}</i>${wx.filter(Boolean).map(w => `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>`).join('')}`;
   if (guarded) d.classList.add('guarded');
   for (const u of us) { const k = cardEl(u, seen.has(u.uid) ? '' : 'new', S, p); k.dataset.uid = u.uid; d.appendChild(k); seen.add(u.uid); }
   if (p === ME && mode === 'play' && sel?.rows && busy === false && units(P).filter(x => x.lane === l).length < LANE_CAP) {
@@ -298,7 +298,7 @@ function band(p, l, kind) {
 }
 function renderLanes() {
   const el = $('lanes'); el.innerHTML = '';
-  $('wx').innerHTML = ['front', 'ranged', 'tactic'].filter(r => S.weather[r]).map(r => `<span style="background:${WHJ[S.weather[r]][1]}">${WHJ[S.weather[r]][0]} ${r === 'front' ? '前' : r === 'ranged' ? '後' : '策'}</span>`).join('');
+  $('wx').innerHTML = ['front', 'ranged', 'tactic'].filter(r => S.weather[r]).map(r => `<span style="background:${WHJ[S.weather[r]][1]}">${WHJ[S.weather[r]][0]} ${r === 'front' ? '전' : r === 'ranged' ? '후' : '책'}</span>`).join('');
   for (let l = 0; l < S.lanes; l++) {
     const sc = [laneScore(S, ME, l), laneScore(S, AI, l)], col = document.createElement('div');
     col.className = 'lane ' + (sc[0] > sc[1] ? 'win' : sc[0] < sc[1] ? 'lose' : '');
