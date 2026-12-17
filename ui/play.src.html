@@ -296,6 +296,8 @@ html,body{background:
 #fmpop .mm{margin-top:10px;padding-top:8px;border-top:2px dotted #ffffff22;font-size:12.5px;line-height:1.7}#fmpop .mm b{color:var(--gold)}
 .fmc.mu-up{box-shadow:0 0 0 2px #4cd06a;}.fmc.mu-dn{box-shadow:0 0 0 2px #e05a4a}
 @media(min-width:821px){#fmpop{left:calc(236px + (100vw - 476px) / 2);top:calc(48px + (3 * var(--ch) + 90px) / 2)}}
+#zoom{position:fixed;z-index:9;pointer-events:none;display:none;border-radius:10px;box-shadow:0 14px 40px #000d,0 0 0 3px #e8c46a;animation:zin .14s ease-out}@keyframes zin{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}
+#zoom .card{box-shadow:none!important;border-radius:10px}#zoom .pw{width:30px!important;height:30px!important;font-size:17px!important}
 /* 카드 정보 간결 표시 */
 @media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 360px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
 .pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
@@ -353,6 +355,16 @@ function layoutDesk() {
   }
 }
 layoutDesk(); matchMedia('(min-width:821px)').addEventListener('change', layoutDesk);
+// 돋보기: 판 위의 카드에 마우스를 올리면 크게 보여줘요(PC)
+function showZoom(el) {
+  if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
+  let z = $('zoom'); if (!z) { z = document.createElement('div'); z.id = 'zoom'; document.body.appendChild(z); }
+  const r = el.getBoundingClientRect(), W = Math.min(250, innerHeight * .42), H = W * 1.4;
+  z.innerHTML = ''; const k = el.cloneNode(true); k.removeAttribute('id'); k.className = el.className.replace(/\b(sel|dis|synh|synb)\b/g, ''); k.style.cssText = `width:${W}px;height:${H}px;transform:none;position:relative;background-image:${el.style.backgroundImage};background-size:cover`; z.appendChild(k);
+  let x = r.left + r.width / 2 - W / 2, y = r.top + r.height / 2 - H / 2; x = Math.max(8, Math.min(innerWidth - W - 8, x)); y = Math.max(8, Math.min(innerHeight - H - 8, y));
+  z.style.cssText = `display:block;left:${x}px;top:${y}px;width:${W}px;height:${H}px`;
+}
+function hideZoom() { const z = $('zoom'); if (z) z.style.display = 'none'; }
 function sampleDeck(f, ln) {
   // S급은 초상화가 있는 장수 위주 + PIN 고정. 지도자로 뽑힌 장수는 덱에서 제외
   const pins = (PIN[f] || []).map(id => CARDS.find(c => c.id === id)).filter(c => c && c.name !== ln);
@@ -384,8 +396,8 @@ function cardEl(u, cls = '', s, p) {
     const v = unitPower(s, p, u);
     if (v !== c.power) { const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : 'dn'); b.textContent = v; el.appendChild(b); }
   }
-  el.onmouseenter = () => { const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
-  el.onmouseleave = () => { const pc = pinnedCard(); if (pc && pc !== c) peek(pc); };
+  el.onmouseenter = () => { if (el.closest('.cell')) showZoom(el); const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
+  el.onmouseleave = () => { hideZoom(); const pc = pinnedCard(); if (pc && pc !== c) peek(pc); };
   let lp = null, fired = false, p0 = null;
   el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; fired = false; p0 = [e.clientX, e.clientY]; lp = setTimeout(() => { fired = true; peek(c, true); navigator.vibrate?.(12); }, 420); });
   el.addEventListener('pointermove', e => { if (lp && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) { clearTimeout(lp); lp = null; } });
@@ -660,6 +672,7 @@ function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
 }
 function fmClose() { $('fmpop').classList.remove('show'); $('fmbg').classList.remove('show'); }
 function render() {
+  hideZoom();
   if (pinShown && !pinnedCard()) { pinShown = false; clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 2500); }
   renderGrid(); renderFmp();
   for (const p of [0, 1]) {
