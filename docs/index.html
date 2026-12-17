@@ -315,6 +315,7 @@ html,body{background:
 .vsc .lt{margin-top:10px;background:#1a130df5;border:2px solid var(--gold);border-radius:14px;padding:6px 12px;box-shadow:0 5px 0 #000a}.vsc.ai .lt{border-color:#ff8a6a}.vsc .lt i{font-style:normal;font-size:11px;color:#ffd36a;display:block;letter-spacing:1px}.vsc.ai .lt i{color:#ff9a7a}.vsc .lt b{font-size:20px}.vsc .lt span{display:block;font-size:12px;opacity:.85;margin-top:3px}
 .vsv{font:900 clamp(40px,8vw,84px)/1 sans-serif;color:#fff;text-shadow:0 0 18px #ffd36a,0 0 40px #ff8a3a,0 4px 0 #000;letter-spacing:2px}
 .vsx.clash::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#fff;animation:vsflash .6s ease-out .35s both}@keyframes vsflash{0%{transform:scale(0);opacity:1}100%{transform:scale(60);opacity:0}}
+#mute{position:fixed;right:8px;top:8px;z-index:200;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px;line-height:1;background:#1a130dcc;border:2px solid #a8803e;box-shadow:0 2px 0 #000a;cursor:pointer;opacity:.8}#mute:hover{opacity:1}
 /* 카드 정보 간결 표시 */
 @media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 410px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
 .pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
@@ -4509,10 +4510,40 @@ function showZoom(el) {
   z.style.cssText = `display:block;left:${x}px;top:${y}px;width:${W}px;height:${H}px`;
 }
 function hideZoom() { const z = $('zoom'); if (z) z.style.display = 'none'; }
-function thud(f = 90, g = .18) { try { const A = thud.a || (thud.a = new (window.AudioContext || window.webkitAudioContext)()), o = A.createOscillator(), v = A.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, A.currentTime); o.frequency.exponentialRampToValueAtTime(f / 2.2, A.currentTime + .1); v.gain.setValueAtTime(g, A.currentTime); v.gain.exponentialRampToValueAtTime(.001, A.currentTime + .13); o.connect(v); v.connect(A.destination); o.start(); o.stop(A.currentTime + .14); } catch (e) { } }
+// ── 효과음: 외부 파일 없이 Web Audio로 합성 ──
+const SFX = (() => {
+  let A = null, M = null, NB = null; const st = { muted: localStorage.getItem('jjg_mute') === '1' };
+  const ctx = () => { if (!A) { try { A = new (window.AudioContext || window.webkitAudioContext)(); M = A.createGain(); M.gain.value = st.muted ? 0 : .55; M.connect(A.destination); const n = A.sampleRate; NB = A.createBuffer(1, n, n); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { return null; } } if (A.state === 'suspended') A.resume(); return A; };
+  const tone = (f, d, type = 'sine', g = .2, t0 = 0, f2 = null) => { const a = ctx(); if (!a || st.muted) return; const t = a.currentTime + t0, o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + .008); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(M); o.start(t); o.stop(t + d + .02); };
+  const noise = (d, g = .2, f = 1500, t0 = 0, type = 'bandpass', f2 = null, q = 1) => { const a = ctx(); if (!a || st.muted) return; const t = a.currentTime + t0, s = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain(); s.buffer = NB; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(v); v.connect(M); s.start(t, Math.random() * .5); s.stop(t + d + .02); };
+  const arp = (fs, step = .07, type = 'triangle', g = .16, d = .22) => fs.forEach((f, i) => tone(f, d, type, g, i * step));
+  const S = {
+    deal: () => { tone(120 + Math.random() * 30, .13, 'sine', .38, 0, 50); noise(.06, .22, 2600, 0, 'highpass'); },
+    place: () => { noise(.07, .3, 1700, 0, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, 0, 70); },
+    hit: () => { noise(.16, .4, 1200, 0, 'lowpass', 300); tone(240, .16, 'sawtooth', .22, 0, 70); },
+    kill: () => { S.hit(); tone(95, .45, 'sawtooth', .26, .05, 35); noise(.35, .32, 500, .05, 'lowpass', 120); },
+    buff: () => arp([523, 659, 784], .07, 'sine', .15, .2),
+    formation: () => { arp([523, 659, 784, 1047, 1319], .075, 'triangle', .17, .3); noise(.5, .08, 6000, .1, 'highpass'); },
+    brk: () => arp([392, 330, 262, 196], .09, 'sawtooth', .1, .25),
+    leader: () => { tone(130, .8, 'sawtooth', .17, 0, 160); tone(196, .8, 'sawtooth', .13, 0, 240); tone(262, .7, 'square', .06, .1, 300); noise(.7, .15, 300, 0, 'bandpass', 2200, 2); },
+    whoosh: () => noise(.55, .28, 300, 0, 'bandpass', 2600, 1.2),
+    boom: () => { tone(80, .7, 'sine', .55, 0, 28); noise(.45, .35, 400, 0, 'lowpass', 90); },
+    vs: () => { S.boom(); tone(523, .5, 'sawtooth', .1, .05); tone(784, .5, 'sawtooth', .08, .05); },
+    win: () => arp([523, 659, 784, 1047], .11, 'triangle', .19, .4),
+    lose: () => arp([392, 349, 294, 262], .17, 'triangle', .15, .4),
+    victory: () => { arp([523, 523, 523, 659, 784, 1047], .14, 'square', .1, .35); arp([262, 330, 392, 523], .3, 'triangle', .14, .9); noise(1, .1, 5000, .8, 'highpass'); },
+    defeat: () => arp([262, 247, 220, 196, 147], .3, 'sawtooth', .09, .8),
+    coin: () => { tone(1319, .09, 'square', .09); tone(1760, .22, 'square', .09, .07); },
+    turn: () => { tone(880, .12, 'sine', .13); tone(1175, .16, 'sine', .13, .1); },
+    weather: () => { noise(.9, .3, 250, 0, 'bandpass', 1800, .8); tone(70, .8, 'sine', .2, 0, 45); },
+    click: () => tone(620, .05, 'square', .06),
+  };
+  return { play: n => { try { S[n]?.(); } catch (e) { console.warn('sfx', n, e.message); } }, get muted() { return st.muted; }, toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); if (M) M.gain.value = st.muted ? 0 : .55; if (!st.muted) S.click(); return st.muted; }, init: ctx };
+})();
+(() => { const b = document.createElement('button'); b.id = 'mute'; const up = () => { b.textContent = SFX.muted ? '🔇' : '🔊'; b.title = SFX.muted ? '소리 켜기' : '소리 끄기'; }; up(); b.onclick = () => { SFX.toggle(); up(); }; document.body.appendChild(b); document.addEventListener('pointerdown', () => SFX.init(), { once: true }); })();
 function landFx(k) { // 카드가 손패에 '탁' 하고 놓이는 타격감
   const r = k.getBoundingClientRect(); const i = document.createElement('i'); i.className = 'landfx'; i.style.left = r.left + r.width / 2 + 'px'; i.style.top = r.bottom - 4 + 'px'; document.body.appendChild(i); setTimeout(() => i.remove(), 520);
-  $('hand').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 140 }); thud(80 + Math.random() * 30);
+  $('hand').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 140 }); SFX.play('deal');
 }
 function sampleDeck(f, ln) {
   // S급은 초상화가 있는 장수 위주 + PIN 고정. 지도자로 뽑힌 장수는 덱에서 제외
@@ -4610,7 +4641,7 @@ function peekLeader(p) {
 }
 async function leaderReveal(p) { // 지도자 카드가 나타나는 연출
   const P = S.players[p], L = P.leader, c = CARDS.find(x => x.id === lcardOf(L)); if (!L || !c) return;
-  fxSkip = false; const fx = $('fx'); fx.classList.add('on');
+  SFX.play('leader'); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lrev'; d.innerHTML = `<div class="lc" style="background-image:${imgOf(c)}"></div><div class="lt"><i>${p === ME ? '내' : '상대'} 지도자</i><b>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
   d.animate([{ opacity: 0, transform: 'translate(-50%,-30%) scale(.4) rotate(-10deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.06) rotate(1deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 650, fill: 'forwards', easing: 'ease-out' });
@@ -4713,30 +4744,30 @@ async function playSeq(before, mv, p) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
     const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
-    floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a'); await tick(900);
+    SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a'); await tick(900);
   }
   for (const k of kills) {
     unspot(); if (att) spot(att);
     const g = document.createElement('div'); g.className = 'card ghost'; g.style.backgroundImage = imgOf(k.c) || 'none'; g.style.cssText += `position:fixed;left:${k.p === ME ? '62%' : '38%'};top:44%;--cw:84px;width:84px;height:118px;transform:translate(-50%,-50%);z-index:9;margin:0`;
-    document.body.appendChild(g); g.animate([{ opacity: 1, filter: 'none' }, { opacity: 1, filter: 'brightness(2.4) saturate(0)' }, { opacity: 0, transform: 'translate(-50%,-70%) scale(.6) rotate(12deg)' }], { duration: 900, fill: 'forwards' }).onfinish = () => g.remove();
+    SFX.play('kill'); document.body.appendChild(g); g.animate([{ opacity: 1, filter: 'none' }, { opacity: 1, filter: 'brightness(2.4) saturate(0)' }, { opacity: 0, transform: 'translate(-50%,-70%) scale(.6) rotate(12deg)' }], { duration: 900, fill: 'forwards' }).onfinish = () => g.remove();
     const t = document.createElement('div'); t.className = 'fxchip'; t.style.cssText = `left:${k.p === ME ? '62%' : '38%'};top:62%;border-color:#ff6a5a;color:#ff6a5a;font-size:16px`; t.textContent = `✖ ${k.c.name} 격파 · ${dmgLab}`; document.body.appendChild(t);
     await tick(1000); t.remove();
   }
   const cause = buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front');
   for (const h of buffs.filter(x => x.self)) {
-    const el = elOf(h.uid); if (!el) continue; unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
+    const el = elOf(h.uid); if (!el) continue; SFX.play('buff'); unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
     el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 });
     floatNum(el, '+' + h.d, '#8fe08a'); chip(el, `+${h.d} · ${buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)}`, '#8fe08a'); await tick(1100);
   }
   const oth = buffs.filter(x => !x.self && elOf(x.uid));
   if (oth.length) { // 같은 시너지를 받는 카드들에 한꺼번에 이펙트
-    unspot(); const src = c && elOf(mv.uid); if (src) { spot(src); ring(src, '#8fe08a'); }
+    SFX.play('buff'); unspot(); const src = c && elOf(mv.uid); if (src) { spot(src); ring(src, '#8fe08a'); }
     oth.forEach((h, i) => { const el = elOf(h.uid); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a'); if (src) beam(src, el, '#8fe08a'); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 }); floatNum(el, '+' + h.d, '#8fe08a'); if (i === 0) chip(el, `+${h.d} · ${cause}${oth.length > 1 ? ` · ${oth.length}장` : ''}`, '#8fe08a'); });
     await tick(1800);
   }
   for (const q of [0, 1]) { // 진형 완성·붕괴
     const { g, l } = fmChg[q], fx_ = fmFx.filter(x => x.o.p === q); if (!g.length && !l.length) continue;
-    unspot(); bn.classList.add('on'); bn.innerHTML = `<b>${q === ME ? '나' : 'AI'}</b> <span>${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}</span>`;
+    SFX.play(g.length ? 'formation' : 'brk'); unspot(); bn.classList.add('on'); bn.innerHTML = `<b>${q === ME ? '나' : 'AI'}</b> <span>${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}</span>`;
     const col = g.length ? '#ffd36a' : '#ff6a5a', mem = []; // 진형 구성 카드 전체에 이펙트 + 연결선
     for (const cell of fmList(S, q).filter(f => g.includes(f.name)).flatMap(f => f.cells)) { const u = S.players[q].board[ROWS[cell[0]]].find(x => x.col === cell[1]); const el = u && elOf(u.uid); if (el && !mem.includes(el)) mem.push(el); }
     for (const x of fx_) { const el = elOf(x.uid); if (el && !mem.includes(el)) mem.push(el); }
@@ -4972,11 +5003,12 @@ function clickHand(u) {
   if (u.card.row.length === 1 && u.card.type === 'weather') return setPv({ type: 'play', uid: u.uid, row: u.card.row[0] });
   render();
 }
+function sfxMove(mv, p) { if (mv.type !== 'play') return; const u = S.players[p].board.front.concat(S.players[p].board.ranged, S.players[p].board.tactic).find(x => x.uid === mv.uid); const c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card; SFX.play(c?.type === 'weather' || mv.row && !u ? 'weather' : 'place'); }
 async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   const before = S.round; sel = null; mode = 'play'; busy = true;
   if (mv.type === 'leader') await leaderReveal(ME);
-  log('나: ' + nm(ME, mv)); const b4 = snap(); apply(S, ME, mv); render();
+  log('나: ' + nm(ME, mv)); const b4 = snap(); apply(S, ME, mv); sfxMove(mv, ME); render();
   if (S.round === before && S.phase === 'play') await playSeq(b4, mv, ME);
   await after(before);
 }
@@ -4992,7 +5024,7 @@ async function after0(before) {
     const r0 = S.round, mv = chooseMove(S, AI);
     if (mv.type === 'leader') await leaderReveal(AI);
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(); apply(S, AI, mv); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(); apply(S, AI, mv); sfxMove(mv, AI); render();
     if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);
     if (g0 !== gen) return;
     if (S.round !== r0 || S.phase === 'over') { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; }
@@ -5002,18 +5034,18 @@ async function after0(before) {
 async function roundEnd() {
   const h = S.history[S.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
   const ln = h.lanes ? ` · 전선 ${h.lanes[ME]}:${h.lanes[AI]}` : '';
-  toast(h.winner === ME ? `라운드 승리${ln}` : h.winner === AI ? `라운드 패배${ln}` : `무승부${ln}`);
+  toast(h.winner === ME ? `라운드 승리${ln}` : h.winner === AI ? `라운드 패배${ln}` : `무승부${ln}`); if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
   log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); seen.clear(); render(); await sleep(1500);
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
-    const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
+    const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
     overlay(`<h1>${t}</h1><p>${S.history.map(x => `${x.round}R ${x.scores[ME]} : ${x.scores[AI]}`).join(' · ')}</p><button onclick="start()">다시 하기</button> <button onclick="lobby()">로비로</button>`);
-  } else if (S.turn === ME) toast('내 차례');
+  } else if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); }
 }
 function rewardPick() {
   return new Promise(res => {
     const offs = S.offers[ME], loser = h => h?.winner !== ME, h = S.history[S.history.length - 1];
-    overlay(`<h2>카드 영입</h2><div class="meta">${loser(h) ? '졌지만 기회예요! ' : ''}3장 중 1장을 손패로 데려와요. (+강화 포함)</div><div class="rw"></div><div class="rwi" id="rwi"></div>`);
+    SFX.play('turn'); overlay(`<h2>카드 영입</h2><div class="meta">${loser(h) ? '졌지만 기회예요! ' : ''}3장 중 1장을 손패로 데려와요. (+강화 포함)</div><div class="rw"></div><div class="rwi" id="rwi"></div>`);
     const box = document.querySelector('#ov .rw');
     offs.forEach((o, i) => {
       const w = document.createElement('div'); w.className = 'rwc';
@@ -5021,7 +5053,7 @@ function rewardPick() {
       const cs = chipsOf(o.card).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('');
       w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwp">전력 ${o.card.power}${o.bonus ? ` <b>+${o.bonus}</b>` : ''} <small>${o.card.tier}급</small></div><div class="rwk2">${cs}</div>`);
       w.onmouseenter = () => { const kw = (o.card.kw || []).map(x => KWKO[x]).filter(Boolean).join(' / '); $('rwi').textContent = `${o.card.name}${kw ? ' — ' + kw : ''}`; };
-      w.onclick = () => { pickReward(S, ME, i); log('영입: ' + o.card.name); closeOv(); res(); };
+      w.onclick = () => { SFX.play('coin'); pickReward(S, ME, i); log('영입: ' + o.card.name); closeOv(); res(); };
       box.append(w);
     });
   });
@@ -5147,11 +5179,11 @@ async function vsIntro() {
   const [a, v, m] = [d.querySelector('.vsc.ai'), d.querySelector('.vsv'), d.querySelector('.vsc.me')];
   [a, v, m].forEach(e => { e.style.opacity = 0; });
   const g = gen;
-  a.animate([{ opacity: 0, transform: 'translateX(-60vw) scale(.5) rotate(-12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  SFX.play('whoosh'); a.animate([{ opacity: 0, transform: 'translateX(-60vw) scale(.5) rotate(-12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
   await tick(1500); if (g !== gen) { d.remove(); fx.classList.remove('on'); return; }
-  m.animate([{ opacity: 0, transform: 'translateX(60vw) scale(.5) rotate(12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  SFX.play('whoosh'); m.animate([{ opacity: 0, transform: 'translateX(60vw) scale(.5) rotate(12deg)' }, { opacity: 1, transform: 'translateX(0) scale(1.08) rotate(-2deg)' }, { opacity: 1, transform: 'none' }], { duration: 1100, fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
   await tick(1500); if (g !== gen) { d.remove(); fx.classList.remove('on'); return; }
-  v.animate([{ opacity: 0, transform: 'scale(4)' }, { opacity: 1, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, fill: 'forwards', easing: 'ease-out' });
+  setTimeout(() => SFX.play('vs'), 380); v.animate([{ opacity: 0, transform: 'scale(4)' }, { opacity: 1, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, fill: 'forwards', easing: 'ease-out' });
   a.animate([{ transform: 'none' }, { transform: 'translateX(26px) scale(1.04)' }, { transform: 'none' }], { duration: 420, delay: 380, fill: 'forwards' });
   m.animate([{ transform: 'none' }, { transform: 'translateX(-26px) scale(1.04)' }, { transform: 'none' }], { duration: 420, delay: 380, fill: 'forwards' });
   d.classList.add('clash'); await tick(1400);
