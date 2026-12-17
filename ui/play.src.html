@@ -124,7 +124,7 @@ const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전
 const TKO = { 1: '기병: 낼 때 상대 후열·책략열 최약 유닛 -1', 2: '극병: 낼 때 상대 전열 최강 유닛 -2 (파쇄)', 3: '검병: 같은 열에 다른 검병이 있으면 +1 (방진)', 4: '연노병: 낼 때 상대 최강 유닛 1장 -2 (정밀사격)', 5: '창병: 상대 필드에 기병이 있으면 +2 (대기병)', 6: '궁병: 낼 때 상대 후열·책략열 전체 -1 (일제사격)' };
 const PASSIVE = { wei: '유재시거: 동점이면 승리 · 군단: 같은 열 위 유닛 3장이면 +1', shu: '인덕: 라운드 승리 시 1장 드로우 · 제갈연노: 연노병 +1', wu: '장강: 후열·책략열 화공·수공 면역 · 수전: 책략열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드 후 유닛 1장 잔류 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
-const LEAD = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunce', qun: 'qun_dongzhuo' };
+const LEAD = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' };
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 let mullSel = [], mullReady = false; const dealSet = new Map();
@@ -384,7 +384,7 @@ async function mullDo() {
 function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); render(); after(S.round); }
 function menu() {
   const lead = f => LEADERS.find(l => l.id === LEAD[f]);
-  const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_035', qun: 'qun_126' };
+  const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>짭국지 카드전</h1><div>진영을 고르세요. 상대 진영은 무작위입니다.</div>
   <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 ${lead(f).name}</small></div>`).join('')}</div>
   <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 열을 누르세요.</div>`);

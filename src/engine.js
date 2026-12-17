@@ -193,7 +193,6 @@ function useLeader(s, p, arg) {
     case 'shu_guanyu': normals(P, arg).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
     case 'wu_sunquan': P.sunquan = true; break;
-    case 'wu_sunce': { const mine = pickBy(normals(P, 'any'), 'max'), t = pickBy(foes(O, 'any'), 'max'); if (mine && t) { if (mine.power >= t.power) kill(O, t); else mine.power = Math.max(1, mine.power - 2); } break; }
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
     case 'qun_dongzhuo': dmg(O, pickBy(foes(O, 'any'), 'max'), 4); break;
     case 'qun_yuanshao': s.bonus[p] += 5; break;

@@ -82,12 +82,5 @@
   "faction": "qun",
   "arg": "weather",
   "text": "날씨 1개를 즉시 발동"
- },
- {
-  "id": "wu_sunce",
-  "name": "손책",
-  "faction": "wu",
-  "arg": "none",
-  "text": "소패왕: 내 최강 일반 유닛이 상대 최강 일반 유닛과 일기토. 전력이 같거나 높으면 상대 파괴, 지면 -2"
  }
 ]
