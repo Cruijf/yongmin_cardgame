@@ -2,12 +2,12 @@
 import { spawn } from 'child_process';
 import fs from 'fs';
 const N = +process.argv[2] || 200, SWEEPS = +process.argv[3] || 3, SB = process.env.SB || '7';
-const F = ['wei', 'shu', 'wu', 'qun'], K = ['S', 'A', 'B', 'front', 'ranged', 'tactic'];
+const F = ['wei', 'shu', 'wu', 'qun'], K = ['S', 'A', 'B'];
 let cur = fs.existsSync('/tmp/tune_best.json') ? JSON.parse(fs.readFileSync('/tmp/tune_best.json')) : { adj: {} };
 const run = cfg => new Promise(res => { let out = ''; const p = spawn('node', ['tools/sim.mjs', String(N)], { env: { ...process.env, CFG: JSON.stringify(cfg), SB } }); p.stdout.on('data', d => out += d); p.on('close', () => res(JSON.parse(out))); });
 const loss = o => Object.values(o.pairs).reduce((a, v) => a + (v.aRate * 100 - 50) ** 2, 0) + 2 * ((o.first * 100 - 50) ** 2) + 3 * Object.values(o.factionAvg).reduce((a, v) => a + (v * 100 - 50) ** 2, 0);
 const EV = ['gaejeong','jeonggunsan','hapi','chibi','gwando','baekma','yeongneung','dandobuhoe','dokcheon','gangdong','nakyang'];
-const mut = (cfg, f, k, d) => { const c = JSON.parse(JSON.stringify(cfg)); if (f === 'ev') { c.ev = c.ev || {}; c.ev[k] = (c.ev[k] || 0) + d; return Math.abs(c.ev[k]) > 2 ? null : c; } c.adj[f] = c.adj[f] || {}; c.adj[f][k] = (c.adj[f][k] || 0) + d; if (Math.abs(c.adj[f][k]) > 3) return null; return c; };
+const mut = (cfg, f, k, d) => { const c = JSON.parse(JSON.stringify(cfg)); if (f === 'ev') { c.gd = c.gd || {}; c.gd[k] = (c.gd[k] || 0) + d; return Math.abs(c.gd[k]) > 4 ? null : c; } c.adj[f] = c.adj[f] || {}; c.adj[f][k] = (c.adj[f][k] || 0) + d; if (Math.abs(c.adj[f][k]) > 3) return null; return c; };
 let best = await run(cur), bl = loss(best);
 console.log('start', bl.toFixed(1));
 for (let sw = 0; sw < SWEEPS; sw++) {
