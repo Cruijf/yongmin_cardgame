@@ -10,7 +10,7 @@ export const EVENTS = [
   { id: 'baekma', name: '백마·연진', owner: 'qun', vs: 'wei', when: c => c.tier === 'S', hit: { row: 'front', pick: 'max', n: 2 } },
   { id: 'yeongneung', name: '이릉대전', owner: 'wu', vs: 'shu', when: (c, r) => r === 'ranged', hit: { row: 'ranged', pick: 'max', n: 2 } },
   { id: 'dandobuhoe', name: '단도부회', owner: 'shu', vs: 'wu', when: c => c.tier === 'S', hit: { row: 'front', pick: 'min', n: 2 } },
-  { id: 'namman', name: '남만 정벌', owner: 'shu', vs: 'qun', when: (c, r) => r === 'ranged', hit: { stay: true } },
+  { id: 'namman', name: '남만 정벌', owner: 'shu', vs: 'qun', when: (c, r) => r === 'ranged' && c.tier === 'S', hit: { stay: true } },
   { id: 'dokcheon', name: '독천·밀림', owner: 'qun', vs: 'shu', when: (c, r) => r === 'front', hit: { row: 'ranged', pick: 'min', n: 2 } },
   { id: 'gangdong', name: '강동 평정', owner: 'wu', vs: 'qun', when: (c, r) => r === 'front', hit: { row: 'front', pick: 'max', n: 2 } },
   { id: 'nakyang', name: '낙양 약탈', owner: 'qun', vs: 'wu', when: (c, r) => r === 'tactic', hit: { row: 'ranged', pick: 'min', n: 2 } },

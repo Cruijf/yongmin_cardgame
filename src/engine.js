@@ -22,7 +22,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   });
   const s = { players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
-  s.first = s.turn;
+  s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
@@ -54,8 +54,8 @@ export function unitPower(s, p, u) {
   if (weatherHits(s, P, u)) return 1;
   let v = u.power + bond;
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
-  if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 1;
-  if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 3) v += 1;
+  if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 2;
+  if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
   return Math.max(1, v);
 }
 export const rowScore = (s, p, row) => s.players[p].board[row].reduce((a, u) => a + unitPower(s, p, u), 0);

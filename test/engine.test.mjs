@@ -24,7 +24,7 @@ test('차례 위반은 에러', () => { const s = mk('shu', 'wei', 3); assert.th
 test('시작 덱이 규칙을 만족', () => { for (const f of F) assert.deepEqual(validateDeck(deck(f), f), [], f); });
 
 test('유재시거: 위는 동점에서 이긴다', () => {
-  const s = fixture('wei', 'qun', ['조인'], ['조인']); s.players[1].hand[0].power = s.players[0].hand[0].power; // 동일 전력
+  const s = fixture('wei', 'qun', ['조인'], ['조인']); s.bonus = [0, 0]; s.players[1].hand[0].power = s.players[0].hand[0].power; // 동일 전력
   s.players[0].hand[0].card = s.players[1].hand[0].card = { ...card('조인'), kw: [], ability: { key: 'none', val: 0 } };
   play(s, 0, '조인'); play(s, 1, '조인'); finish(s);
   assert.equal(s.history[0].winner, 0); assert.equal(s.players[1].lives, 1);
