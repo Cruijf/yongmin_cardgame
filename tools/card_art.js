@@ -142,10 +142,6 @@ window.renderCard = function (card, scale = 3) {
   g.fillStyle = glow; g.fillRect(ax, ay, aw, ah);
   // 바닥 그림자
   const fy = 104; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
-  // 3-1) 진영 군기(인물 뒤)
-  { const bx = 30, top = 22; r(bx, top - 3, 2, 104 - top + 3, '#4a2a12'); r(bx, top - 3, 1, 104 - top + 3, '#8a5a2c'); r(bx - 1, top - 6, 4, 3, F.c[3]);
-    for (let y = 0; y < 26; y++) { const wv = Math.round(Math.sin(y * .35) * 1.5), w = y > 20 ? 18 - (y - 20) * 3 : 18; r(bx + 2 + wv, top + y, w, 1, y < 2 || y > 23 ? F.c[0] : y % 6 === 0 ? F.c[2] : F.c[1]); r(bx + 2 + wv, top + y, 1, 1, F.c[3]); }
-    PIX.drawText(g, F.lab, bx + 11, top + 7, '#fff6dc', F.c[0], 'center', 1, 1); }
   // 4) 인물(짭국지 장수 스프라이트, 2배, 발 기준 정렬)
   const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z;
   const dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
