@@ -93,6 +93,10 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .cell{width:var(--cw);height:var(--ch);border-radius:6px;border:1px dashed #ffffff26;background:#0002;position:relative;display:flex;align-items:center;justify-content:center}
 .cell.guard{box-shadow:0 0 0 2px #6a9ad488}.cell.guard::after{content:"";position:absolute;right:2px;bottom:2px;width:9px;height:11px;border-radius:2px 2px 6px 6px;background:#6a9ad4;z-index:2;opacity:.9}
 .cell.fm{border-color:#ffd36a;background:#ffd36a1a}.cell.fm .card{box-shadow:0 0 0 2px #ffd36a,0 0 14px 3px #ffd36aaa}
+.sd{grid-column:span 3;text-align:center;font:800 13px sans-serif;border-radius:8px;padding:2px 0;letter-spacing:1px}.sd.ai{background:#c8483a44;color:#ffb0a0}.sd.me{background:#3a72c444;color:#a8c8ff}
+.cell.ai{background:#c8483a16;border-color:#c8483a55}.cell.me{background:#3a72c418;border-color:#4a82d466}
+.gh.ai{color:#ff9a8a}.gh.me{color:#8ab4ff}
+.cell.ai.fm{border-color:#ff8a6a;background:#ff8a6a22}.cell.ai.fm .card{box-shadow:0 0 0 2px #ff8a6a,0 0 14px 3px #ff8a6aaa}.fmn.ai{background:#ff8a6a}
 .cell.fmpv{border:2px solid #6a9ad4;background:#6a9ad433}
 .fmn{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--gold);color:#000;font:800 10px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:3;pointer-events:none}
 .gmid{border-left:2px dashed #a8803e66;margin:0 auto;width:0}
@@ -298,7 +302,7 @@ async function playSeq(before, mv, p) {
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
 function cellEl(p, r, c, hl, tag) {
-  const P = S.players[p], d = document.createElement('div'); d.className = 'cell'; const key = ROWS.indexOf(r) * 3 + c;
+  const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c;
   const u = P.board[r].find(x => x.col === c);
   if (hl[p].has(key)) d.classList.add('fm');
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv');
@@ -311,7 +315,7 @@ function cellEl(p, r, c, hl, tag) {
     if (isPv) { t.classList.add('pvt'); const hu = S.players[ME].hand.find(x => x.uid === sel.uid), g = cardEl(hu, 'pvghost'); Object.assign(g.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0' }); const bd = document.createElement('div'); bd.className = 'pw ' + (pvInfo.ghost > hu.card.power ? 'up' : pvInfo.ghost < hu.card.power ? 'dn' : 'eq'); bd.textContent = pvInfo.ghost ?? '?'; g.appendChild(bd); t.textContent = ''; t.appendChild(g); }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
-  if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn'; n.textContent = tag[p].get(key).join('·'); d.appendChild(n); }
+  if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai'); n.textContent = tag[p].get(key).join('·'); d.appendChild(n); }
   return d;
 }
 function renderGrid() {
@@ -319,8 +323,10 @@ function renderGrid() {
   const hl = [new Set(), new Set()], tag = [new Map(), new Map()];
   for (const p of [0, 1]) for (const x of fmList(S, p)) { x.cells.forEach(([r, c]) => hl[p].add(r * 3 + c)); const k = x.cells[0][0] * 3 + x.cells[0][1]; tag[p].set(k, [...(tag[p].get(k) || []), x.name]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
-  const head = r => { const d = document.createElement('div'); d.className = 'gh'; const w = S.weather[r]; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
-  oA.forEach(r => el.appendChild(head(r))); el.appendChild(document.createElement('div')); oM.forEach(r => el.appendChild(head(r)));
+  const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w = S.weather[r]; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
+  const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
+  el.appendChild(lb('ai', `상대 · ${FAC[S.players[AI].faction]}`)); el.appendChild(document.createElement('div')); el.appendChild(lb('me', `나 · ${FAC[S.players[ME].faction]}`));
+  oA.forEach(r => el.appendChild(head(r, 'ai'))); el.appendChild(document.createElement('div')); oM.forEach(r => el.appendChild(head(r, 'me')));
   for (let c = 0; c < 3; c++) { oA.forEach(r => el.appendChild(cellEl(AI, r, c, hl, tag))); const m = document.createElement('div'); m.className = 'gmid'; el.appendChild(m); oM.forEach(r => el.appendChild(cellEl(ME, r, c, hl, tag))); }
 }
 let fmSel = null;
