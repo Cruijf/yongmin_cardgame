@@ -71,6 +71,7 @@ function fireEvents(s, p, u) {
   for (const e of EVENTS) {
     if (e.owner !== P.faction || e.vs !== O.faction || s.eventUsed[p][e.id] || u.owner !== p || !e.when(u.card, u.row)) continue;
     s.eventUsed[p][e.id] = true;
+    if (e.gain) s.bonus[p] += e.gain; // 사건 발동 시 아군 사기(합계 보너스)
     if (e.hit.stay) { s.noStay[1 - p] = true; continue; }
     const pool = normals(O, e.hit.row);
     if (e.hit.pick === 'all') pool.forEach(t => dmg(O, t, e.hit.n));
