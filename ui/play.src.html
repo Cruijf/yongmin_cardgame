@@ -298,11 +298,9 @@ html,body{background:
 @media(min-width:821px){#fmpop{left:calc(236px + (100vw - 476px) / 2);top:calc(48px + (3 * var(--ch) + 90px) / 2)}}
 #zoom{position:fixed;z-index:9;pointer-events:none;display:none;border-radius:10px;box-shadow:0 14px 40px #000d,0 0 0 3px #e8c46a;animation:zin .14s ease-out}@keyframes zin{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}
 #zoom .card{box-shadow:none!important;border-radius:10px}#zoom .pw{width:30px!important;height:30px!important;font-size:17px!important}
-/* 등급 효과: S 금빛 광채+반짝임, A 은빛 광택 */
+/* 등급 효과: S 금빛 광채+반짝임(A·B는 효과 없음) */
 .card.tS{box-shadow:0 0 0 1px #ffe98a,0 0 9px 2px #ffd24acc,0 0 20px 4px #ffb41f77;animation:glowS 1.8s ease-in-out infinite alternate}
-.card.tA{box-shadow:0 0 0 1px #e4ecff,0 0 8px 1px #b8c8ffaa}
-.card.tS::after,.card.tA::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#ffffffaa 49%,transparent 60%);background-size:260% 100%;background-position:130% 0;mix-blend-mode:screen;animation:shine 3.2s ease-in-out infinite}
-.card.tA::after{opacity:.55;animation-duration:4.6s;background:linear-gradient(115deg,transparent 40%,#dfe9ffaa 50%,transparent 60%);background-size:260% 100%}
+.card.tS::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#ffffffaa 49%,transparent 60%);background-size:260% 100%;background-position:130% 0;mix-blend-mode:screen;animation:shine 3.2s ease-in-out infinite}
 @keyframes glowS{from{box-shadow:0 0 0 1px #ffe98a,0 0 7px 1px #ffd24a99,0 0 14px 2px #ffb41f44}to{box-shadow:0 0 0 1px #fff3b0,0 0 13px 3px #ffd24aff,0 0 28px 7px #ffb41f88}}
 @keyframes shine{0%,45%{background-position:130% 0}100%{background-position:-30% 0}}
 /* 카드 정보 간결 표시 */
@@ -398,7 +396,7 @@ function cardEl(u, cls = '', s, p) {
   const c = u.card || u, el = document.createElement('div');
   el.className = 'card ' + cls;
   if (c.type === 'weather') { el.classList.add('wcard', 'wk-' + c.kind); el.innerHTML = wxHTML(c); }
-  else { el.style.backgroundImage = imgOf(c); if (c.tier === 'S' || c.tier === 'A') el.classList.add('t' + c.tier); }
+  else { el.style.backgroundImage = imgOf(c); if (c.tier === 'S') el.classList.add('tS'); }
   if (s && p != null && u.row && c.type !== 'weather') {
     const v = unitPower(s, p, u);
     if (v !== c.power) { const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : 'dn'); b.textContent = v; el.appendChild(b); }
