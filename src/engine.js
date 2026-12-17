@@ -25,10 +25,23 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   });
   const s = { lanes: lanes ? LANES : 0, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
+  if (lanes) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
+// 첫 손패 보정: A급 이상 4장·S급 1장 이상을 보장(덱에 있을 때). 가장 약한 일반 카드를 덱의 강한 카드와 교환
+const strongU = u => u.card.tier === 'S' || u.card.tier === 'A';
+function fairHand(P, r) {
+  const swap = (pred) => {
+    const di = P.deck.map((u, i) => [u, i]).filter(([u]) => pred(u)).map(([, i]) => i); if (!di.length) return false;
+    const cand = P.hand.map((u, i) => [u, i]).filter(([u]) => !strongU(u)).sort((a, b) => (a[0].card.type === 'weather') - (b[0].card.type === 'weather') || a[0].power - b[0].power);
+    if (!cand.length) return false;
+    const [, hi] = cand[0], dj = di[Math.floor(r() * di.length)]; [P.hand[hi], P.deck[dj]] = [P.deck[dj], P.hand[hi]]; return true;
+  };
+  if (!P.hand.some(u => u.card.tier === 'S')) swap(u => u.card.tier === 'S');
+  while (P.hand.filter(strongU).length < 4 && swap(strongU));
+}
 export function mulligan(s, p, uid) {
   const P = s.players[p];
   if (s.round !== 1 || P.mulligans <= 0) throw new Error('멀리건 불가');
@@ -75,7 +88,7 @@ export function unitPower(s, p, u) {
   if (T === 5 && !s.lanes && units(O).some(x => x.card.troop === 1)) v += 2; // 창병: 상대 기병 있으면 +2(전선 모드는 상성으로 대체)
   if (T === 3 && row.some(x => x !== u && x.card.troop === 3)) v += 1; // 검병: 방진(같은 열 다른 검병)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 1; // 위 군단
-  if (P.faction === 'shu' && T === 4) v += 1; // 촉 제갈연노
+  if (P.faction === 'shu' && T === 4 && !s.lanes) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
   if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
   if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
@@ -260,6 +273,7 @@ function endRound(s) {
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   if (w >= 0 && s.players[w].faction === 'shu') draw(s.players[w]); // 인덕
   s.players.forEach(P => { if (P.sunquan) draw(P); });
+  if (s.lanes) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first;
   return s;
 }
