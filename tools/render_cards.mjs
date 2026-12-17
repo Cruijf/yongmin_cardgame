@@ -16,6 +16,7 @@ const p = await b.newPage();
 p.on('pageerror', e => console.error('page:', e.message));
 await p.goto('file://' + path.join(dfw, 'dist/game.html'));
 await p.waitForFunction(() => typeof heroSprite === 'function' && typeof PIX === 'object');
+await p.addScriptTag({ path: path.join(here, 'portrait.js') });
 await p.addScriptTag({ path: path.join(here, 'card_art.js') });
 const imgs = await p.evaluate(({ cards, scale }) => cards.map(c => [c.id, renderCard(c, scale).toDataURL('image/png')]), { cards, scale });
 for (const [id, url] of imgs) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
