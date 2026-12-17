@@ -207,10 +207,20 @@ window.renderCard = function (card, scale = 3) {
   rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, card.ability.key, W - 16, sy + 4);
   PIX.drawText(gU, ABIL_KO[card.ability.key], W - 19, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
   // 6) 좌상단: 전력 메달 + 열·능력 아이콘
-  const mc = card.immune ? TIER.S : F.c;
-  for (let j = 0; j < 20; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 9.5) / 10) ** 2) * 10); rU(14 - hw, 6 + j, hw * 2, 1, mc[0]); }
-  for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); rU(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
-  num(rU, card.power, 14, 11, 2, '#ffffff', mc[0]);
+  const mc = F.c;
+  if (card.immune) { // 영웅: 별 모양 + 진영색과 겹치지 않는 보라 메달
+    const star = (cx, cy, R, r) => { const v = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; v.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); } return v; };
+    const inside = (v, x, y) => { let o = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i][1] > y) !== (v[j][1] > y) && x < (v[j][0] - v[i][0]) * (y - v[i][1]) / (v[j][1] - v[i][1]) + v[i][0]) o = !o; return o; };
+    const so = star(15.5, 17.5, 13.6, 8.2), si = star(15.5, 17.5, 11.3, 6.9);
+    for (let y = 0; y < 34; y++) for (let x = 0; x < 30; x++) {
+      if (inside(so, x + .5, y + .5)) rU(x, y, 1, 1, inside(si, x + .5, y + .5) ? (y < 14 ? '#e07aff' : y < 22 ? '#a838e0' : '#7a1fb4') : '#fff3b0');
+    }
+    for (let y = 0; y < 34; y++) for (let x = 0; x < 30; x++) if (inside(so, x + .5, y + .5) && !inside(star(15.5, 17.5, 14.6, 8.9), x + .5, y + .5)) rU(x, y, 1, 1, '#3a0a5a');
+  } else {
+    for (let j = 0; j < 20; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 9.5) / 10) ** 2) * 10); rU(14 - hw, 6 + j, hw * 2, 1, mc[0]); }
+    for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); rU(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
+  }
+  num(rU, card.power, card.immune ? 15 : 14, card.immune ? 12 : 11, 2, '#ffffff', card.immune ? '#3a0a5a' : mc[0]);
   let iy = 28; for (const k of card.row) { chip(rU, 8, iy, F, k); iy += 13; }
   // 7) 우상단: 진영 표식 + 등급
   rbox(rU, W - 20, 6, 14, 14, F.c[0], 2); rbox(rU, W - 19, 7, 12, 12, F.c[1], 2);
