@@ -25,7 +25,7 @@
   "name": "유비",
   "faction": "shu",
   "arg": "none",
-  "text": "버린 더미의 B급 1장을 부활시켜 판에 냄"
+  "text": "버린 더미의 B급 1장을 부활시켜 필드에 냄"
  },
  {
   "id": "shu_zhuge",
@@ -60,7 +60,7 @@
   "name": "육손",
   "faction": "wu",
   "arg": "none",
-  "text": "상대 판 합이 15 이상이면 최고 일반 장수 1장 파괴"
+  "text": "상대 필드 합이 15 이상이면 최고 일반 장수 1장 파괴"
  },
  {
   "id": "qun_dongzhuo",
