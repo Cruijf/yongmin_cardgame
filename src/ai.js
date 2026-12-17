@@ -1,6 +1,6 @@
 // 규칙 기반 AI: 복제 상태에서 각 수의 점수차 변화를 평가한다.
-import { legalMoves, apply, score } from './engine.js';
-const diff = (s, p) => score(s, p) - score(s, 1 - p);
+import { legalMoves, apply, margin } from './engine.js';
+const diff = (s, p) => margin(s, p);
 const cost = u => (u ? (u.card.power || 3) + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0) : 0);
 
 export function chooseMove(s, p, opt = {}) {
