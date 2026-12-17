@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -245,4 +245,13 @@ test('날씨: 낸 사람 유닛은 영향 없고 상대 열만 전력 1', () => 
   const ua = s.players[0].board.front[0], pa = unitPower(s, 0, ua), pb = unitPower(s, 1, ub);
   const h = s.players[0].hand.find(x => x.card.type === 'weather'); apply(s, 0, { type: 'play', uid: h.uid, row: 'front' });
   assert.equal(unitPower(s, 0, ua), pa); assert.equal(unitPower(s, 1, ub), 1); assert.ok(pb > 1);
+});
+test('남만 연합: 2명이면 야수 1마리(합계 +5), 3명이면 남만 +1, 4명이면 야수 3마리 전력 +2', () => {
+  const nm = n => rcard(n), pw = n => ({ ...nm(n), immune: false, kw: [], ability: { key: 'none', val: 0 }, bond: [], tier: 'B', power: 3, row: ['front', 'ranged'], troop: 3 });
+  const names = ['맹획', '축융', '타사대왕', '올돌골'], hand = [...names.map(pw), van('qun'), van('qun'), van('qun')], s = fixG('qun', 'wei', hand, [van('wei'), van('wei')]);
+  const at = (c, i) => { s.turn = 0; pg(s, 0, c, i < 3 ? 'front' : 'ranged', i % 3); };
+  const base0 = score(s, 0); at(hand[0], 0); assert.equal(beastsOf(s.players[0]).length, 0);
+  at(hand[1], 1); assert.equal(beastsOf(s.players[0]).length, 1); const sc2 = score(s, 0), units2 = [0, 1].reduce((a, i) => a + unitPower(s, 0, s.players[0].board.front[i]), 0); assert.equal(sc2, units2 + s.bonus[0] + 5);
+  at(hand[2], 2); assert.equal(beastsOf(s.players[0]).length, 2); assert.equal(unitPower(s, 0, s.players[0].board.front[0]) >= 3 + 1, true);
+  at(hand[3], 3); assert.deepEqual(beastsOf(s.players[0]).map(b => b.power), [7, 6, 5]);
 });

@@ -88,6 +88,8 @@ export function unitPower(s, p, u) {
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
   const aura = (s.grid ? formationBonus(s, p, u) : 0) + cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+    + (u.card.faction === 'qun' ? comboAura(P, u) : 0) // 군웅 조합
+    + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
     + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
@@ -111,8 +113,31 @@ export function unitPower(s, p, u) {
   if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
   return Math.max(1, v);
 }
+// ── 남만 연합: 맹획·축융·타사대왕·올돌골 중 2명 이상이 내 필드에 모이면 야수(코끼리·호랑이·독사)가 나타남. 일반 칸을 쓰지 않고 합계에만 더해짐.
+//    3명 이상이면 남만 유닛 전원 +1, 4명이면 야수 전력 +2. 남만 유닛이 쓰러지면 야수도 함께 사라짐.
+export const NAMAN = ['맹획', '축융', '타사대왕', '올돌골'];
+export const BEAST_DEF = [{ id: 'beast_elephant', name: '코끼리', power: 5 }, { id: 'beast_tiger', name: '호랑이', power: 4 }, { id: 'beast_snake', name: '독사', power: 3 }];
+export const namanN = P => new Set(mates(P).filter(u => NAMAN.includes(u.card.name)).map(u => u.card.name)).size;
+export function beastsOf(P) { const n = namanN(P), k = n >= 2 ? Math.min(3, n - 1) : 0; return BEAST_DEF.slice(0, k).map(b => ({ ...b, power: b.power + (n >= 4 ? 2 : 0) })); }
+// ── 군웅 조합: 지정한 장수가 내 필드에 모이면 효과. aura=유지되는 보너스, onComplete=마지막 장수를 낼 때 1번 발동 ──
+export const COMBOS = [
+  { id: 'yeonhwan', name: '연환계', who: ['여포', '동탁', '초선'], need: 3, onComplete: 'diaochan', desc: '세 명이 모이면 초선의 이간으로 여포가 동탁을 처단해요. 동탁은 사라지고 여포 +6, 초선 +2 (영구)' },
+  { id: 'miin', name: '미인계', who: ['여포', '초선'], need: 2, aura: { 여포: 2 }, desc: '초선이 곁에 있으면 여포 +2' },
+  { id: 'hebuk', name: '하북 맹장', who: ['원소', '안량', '문추'], need: 3, aura: { '*': 2 }, desc: '원소·안량·문추가 함께 있으면 세 명 모두 +2' },
+  { id: 'ganeon', name: '전풍의 간언', who: ['원소', '전풍'], need: 2, onComplete: 'ganeon', desc: '둘이 모이면 전풍의 간언으로 상대 최강 일반 유닛 -3 (한 번)' },
+  { id: 'mosa', name: '하북 모사', who: ['저수', '전풍', '심배'], need: 2, aura: { '*': 2 }, desc: '저수·전풍·심배 중 2명 이상이면 이 모사들 모두 +2' },
+  { id: 'dongdang', name: '서량 도당', who: ['동탁', '이각', '곽사', '화웅'], need: 3, aura: { '*': 2 }, desc: '동탁·이각·곽사·화웅 중 3명 이상이면 이 장수들 모두 +2' },
+  { id: 'seoryang', name: '서량 연합', who: ['마등', '한수'], need: 2, aura: { '*': 2 }, desc: '마등과 한수가 함께 있으면 둘 다 +2' },
+];
+export const combosOf = P => { const names = new Set(mates(P).map(u => u.card.name)); return COMBOS.map(c => { const have = c.who.filter(n => names.has(n)).length; return { c, have, on: have >= c.need }; }); };
+const comboAura = (P, u) => { let b = 0; for (const { c, on } of combosOf(P)) if (on && c.aura && c.who.includes(u.card.name)) b += c.aura[u.card.name] ?? c.aura['*'] ?? 0; return b; };
+function comboFx(s, p, cb) {
+  const P = s.players[p], O = s.players[1 - p]; (s.comboLog ||= []).push({ p, id: cb.id, round: s.round });
+  if (cb.onComplete === 'diaochan') { const d = mates(P).find(u => u.card.name === '동탁'), l = mates(P).find(u => u.card.name === '여포'), c = mates(P).find(u => u.card.name === '초선'); if (d) kill(P, d); if (l) l.power += 6; if (c) c.power += 2; }
+  if (cb.onComplete === 'ganeon') dmg(O, pickBy(foes(O, 'any'), 'max'), 3);
+}
 export const rowScore = (s, p, row) => s.players[p].board[row].reduce((a, u) => a + unitPower(s, p, u), 0);
-export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p];
+export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p] + beastsOf(s.players[p]).reduce((a, b) => a + b.power, 0);
 
 // ── 3x3 진형: 필드 칸 (줄 0=전열·1=중열·2=후열) × (칸 0~2). 조건을 채우면 자동으로 시너지 ──
 const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop === 1, isRng = u => [4, 6].includes(u.card.troop);
@@ -258,6 +283,7 @@ function onPlay(s, p, u) {
     for (const t of order.slice(0, n)) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); P.revealed = P.revealed.filter(x => x !== t.uid); }
     draw(O, n);
   }
+  for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
   if (hasKw(u, 'uihyeongje')) {
     const i = P.deck.findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);

@@ -14,7 +14,12 @@ o={}
 for f in sorted(glob.glob(os.path.join(sys.argv[1],'*_[0-9][0-9][0-9].png'))):
   b=io.BytesIO();Image.open(f).convert('RGB').save(b,'WEBP',quality=82);o[os.path.basename(f)[:-4]]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 print(json.dumps(o))`;
-const img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards')], { maxBuffer: 1 << 28 }).toString().trim();
+let img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards')], { maxBuffer: 1 << 28 }).toString().trim();
+{ // 야수 그림(선택): assets/beasts/beast_*.png 가 있으면 사용, 없으면 임시 SVG
+  const bd = path.join(root, 'assets/beasts'), o = JSON.parse(img);
+  if (fs.existsSync(bd)) for (const f of fs.readdirSync(bd)) if (/^beast_.*\.png$/.test(f)) o[f.slice(0, -4)] = 'data:image/png;base64,' + fs.readFileSync(path.join(bd, f)).toString('base64');
+  img = JSON.stringify(o);
+}
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
 const html = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json'))
   .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*PORT*/[]', () => port);
