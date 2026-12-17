@@ -35,13 +35,30 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wu: { S: 2, A: 3, B: 3 }, wei: { A: 1, B: 1 }, qun: { A: 1, B: 1 } };
+const FACTION_ADJ = { wei: { S: -1, A: -1, B: -1 }, wu: { S: 1, A: 2, B: 2 }, shu: { S: 1, A: 2, B: 2 }, qun: { A: 2, B: 2 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
 // 군웅 S급 확대: A급 4명 승급(영웅 면역·전력 지정)
 const PROMOTE = { 공손찬: 8, 화웅: 9, 고순: 8, 진궁: 8 };
 for (const c of cards) if (c.faction === 'qun' && PROMOTE[c.name]) Object.assign(c, { tier: 'S', immune: true, power: PROMOTE[c.name] });
+// 12/17 장수 정리(JIN 요청): ①삼국지연의에만 나오는 가상 인물 ②낮은 등급(B) 과다 → 진영별 B급 5~6장만 남김. id는 그대로 유지(되돌리려면 CUT에서 이름 삭제)
+const CUT = [
+  '주창', '올돌골', '타사대왕', '축융', // 가상 인물
+  '조무', '사찬', // 출처 미확인
+  '호열', '위관', '전속', '제갈서', '채모', '등충', '하후무', '조상', '이통', // 위 B
+  '진도', '마충', '진식', '미방', '장익', '장억', '곽준', '부융', '풍습', '장남', '동윤', // 촉 B
+  '육적', '고옹', '전종', '손환', // 오 B
+  '고간', '장보', '장량', '곽도', '도겸', '유장', '공손도', // 군웅 B
+];
+for (let i = cards.length - 1; i >= 0; i--) if (CUT.includes(cards[i].name)) cards.splice(i, 1);
+// 결속: 빠진 인물을 제외하고, 남은 인원이 k명 미만이면 k를 낮추거나(2명 이상) 삭제
+const bondsOut = [];
+for (const z of hsyn) {
+  const who = z.who.filter(n => !CUT.includes(n)), k = Math.min(z.k || z.who.length, who.length);
+  if (k >= 2) bondsOut.push({ ...z, who, k });
+}
+for (const c of cards) c.bond = bondsOut.filter(z => z.who.includes(c.name)).map(z => z.n);
 // S급 고유 스킬(S급 전원). 설명은 ui/play.src.html SKKO 참고
 const SKILL = { 관우: 'yi', 유비: 'inden', 장비: 'roar', 조운: 'changban', 제갈량: 'palgin', 공손찬: 'baima', 화웅: 'huaxiong', 고순: 'xianzhen', 진궁: 'chen', 안량: 'twin', 문추: 'twin', 마초: 'first', 등애: 'yinping', 태사자: 'arrow', 감녕: 'night', 장료: 'hefei', 여몽: 'baiyi', 하후돈: 'berserk', 허저: 'ward', 손견: 'tiger', 손책: 'duel', 손권: 'prom', 육손: 'fireriver', 노숙: 'supply', 강유: 'recall', 하후연: 'swift', 황충: 'dingjun', 원소: 'ally', 방통: 'fengchu', 순욱: 'seal', 위연: 'ambush', 조조: 'tianxia', 곽가: 'sinsan', 사마의: 'hubal', 가후: 'dokssa', 주유: 'fireloop', 황개: 'goyuk', 여포: 'bijang', 동탁: 'pogjeong', 초선: 'igan', 맹획: 'mangwik', 장각: 'taiping' };
 for (const c of cards) if (SKILL[c.name] && c.tier === 'S') c.sk = SKILL[c.name];
@@ -66,8 +83,9 @@ for (const f of Object.keys(GKW)) {
   const own = cards.filter(c => c.faction === f && c.tier !== 'S' && !c.kw.includes('yongbyeong')).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id));
   GKW[f].forEach((k, i) => { const c = own[i + 1]; if (c) { c.kw.push(k); c.power = Math.max(2, c.power - 1); } });
 }
+for (const c of cards) c.power = Math.max(2, c.power); // 전력 하한 2: 진영 보정·성장 카드 감점이 겹쳐 1이 되지 않게
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
-fs.writeFileSync('data/bonds.json', JSON.stringify(hsyn.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
+fs.writeFileSync('data/bonds.json', JSON.stringify(bondsOut.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
 const c = {}; cards.forEach(x => c[x.faction + x.tier] = (c[x.faction + x.tier] || 0) + 1);
 console.log(cards.length, 'cards,', hsyn.length, 'bonds', c);

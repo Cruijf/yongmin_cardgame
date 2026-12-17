@@ -775,7 +775,7 @@ function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
   const facs = [myF, opF], lead = f => LEADERS.find(l => l.id === LEAD[f]);
-  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.45 });
+  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
   logs = []; seen.clear(); sel = null; busy = false; mode = 'mull';
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 150 + i * 110));
