@@ -68,9 +68,51 @@ function pattern(r, f, x0, y0, w, h, col) {
   }
 }
 
+// 짭국지 고유 외형(HK)이 없는 장수에게 진영·역할 기반의 개별 외형 부여(이름 해시)
+const SKP = { wei: { arm: ['black', 'iron', 'blue', 'purple', 'white'], cape: ['blue', 'purple', 'black', 'white'] },
+  shu: { arm: ['green', 'iron', 'bronze', 'white', 'leather'], cape: ['green', 'red', 'white', 'orange'] },
+  wu: { arm: ['red', 'orange', 'bronze', 'iron', 'leather'], cape: ['red', 'orange', 'pink', 'blue'] },
+  qun: { arm: ['bronze', 'black', 'iron', 'red', 'purple'], cape: ['orange', 'purple', 'red', 'black'] } };
+const OLDN = ['엄안', '정보', '한당', '노식', '황보숭', '장소', '마등', '도겸', '유표', '정욱', '황권', '전풍', '황개'];
+let CARDS = {};
+function skinFor(name) {
+  const c = CARDS[name]; if (!c) return null; let s = 2166136261; for (const ch of name) s = Math.imul(s ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const R = () => { s = Math.imul(s ^ (s >>> 13), 1274126177) >>> 0; return s / 4294967296; }, pk = a => a[Math.floor(R() * a.length)];
+  const P = SKP[c.faction], strat = c.row.includes('tactic'), old = OLDN.includes(name);
+  const arm = strat ? pk(['white', 'leather', 'purple', 'blue']) : pk(P.arm), cape = pk(P.cape);
+  const beard = old ? 'long' : pk(['', '', 'short', 'long']);
+  const extra = strat ? pk(['scholar', 'fan', 'scholar']) : pk(['', '', '', 'headband', 'wild', 'feather', 'lion']);
+  return [arm, cape, pk(['hair', 'hair2']), pk([cape, 'red', 'white', 'gold']), beard, old ? 'white' : '', extra];
+}
+// Scale2x(EPX): 도트 느낌은 유지하면서 사선·곡선을 2배 해상도로 다듬음
+function scale2x(src) {
+  const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const o = document.createElement('canvas'); o.width = w * 2; o.height = h * 2; const og = o.getContext('2d'), od = og.createImageData(w * 2, h * 2);
+  const at = (x, y) => { x = Math.max(0, Math.min(w - 1, x)); y = Math.max(0, Math.min(h - 1, y)); return (y * w + x) * 4; };
+  const eq = (i, j) => d[i] === d[j] && d[i + 1] === d[j + 1] && d[i + 2] === d[j + 2] && d[i + 3] === d[j + 3];
+  const put = (x, y, i) => { const k = (y * w * 2 + x) * 4; od.data[k] = d[i]; od.data[k + 1] = d[i + 1]; od.data[k + 2] = d[i + 2]; od.data[k + 3] = d[i + 3]; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const P = at(x, y), A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1);
+    put(2 * x, 2 * y, eq(C, A) && !eq(C, D) && !eq(A, B) ? A : P); put(2 * x + 1, 2 * y, eq(A, B) && !eq(A, C) && !eq(B, D) ? B : P);
+    put(2 * x, 2 * y + 1, eq(D, C) && !eq(D, B) && !eq(C, A) ? C : P); put(2 * x + 1, 2 * y + 1, eq(B, D) && !eq(B, A) && !eq(D, C) ? D : P);
+  }
+  og.putImageData(od, 0, 0); return o;
+}
+// 진영별 원경(실루엣): 위=성곽, 촉=산·대나무, 오=강·배, 군웅=천막·깃발
+function scenery(r, f, F, x0, y0, w, by) {
+  const c1 = F.c[3], c2 = F.c[2];
+  const col = (x, top, c) => { for (let y = top; y < by; y++) r(x, y, 1, 1, c); };
+  for (let x = 0; x < w; x++) {
+    const X = x0 + x;
+    if (f === 'wei') { const m = x % 14 < 3 ? 2 : 0; col(X, by - 18 - m - (x > 30 && x < 66 ? 10 + (x % 8 < 4 ? 2 : 0) : 0), c1); if (x > 40 && x < 56) col(X, by - 40 + Math.abs(x - 48) * .9, c1); }
+    if (f === 'shu') { col(X, by - 12 - Math.round(Math.abs(Math.sin(x / 15)) * 22 + Math.sin(x / 5) * 2), c1); if (x % 13 === 3 || x % 17 === 9) col(X, by - 34 - (x % 5), F.c[2]); }
+    if (f === 'wu') { col(X, by - 8 - Math.round(Math.sin(x / 10) * 3), c1); if (x > 12 && x < 34) col(X, by - 12 - (x > 16 && x < 30 ? 4 : 0), c1); if (x === 23) col(X, by - 36, c1); if (x > 23 && x < 33) col(X, by - 34 + (x - 23) * 1.8, c2); }
+    if (f === 'qun') { col(X, by - 7, c1); for (const tx of [14, 62, 82]) { const dx = Math.abs(x - tx); if (dx < 10) col(X, by - 18 + dx * 1.2, c1); } if (x === 40 || x === 41) col(X, by - 38, c1); if (x > 41 && x < 52) for (let y = 0; y < 7; y++) r(X, by - 38 + y + Math.round(Math.sin(x * .7)), 1, 1, F.c[2]); }
+  }
+}
 // 스프라이트 첫 대기 프레임을 투명 여백 없이 잘라냄
 function heroCrop(card) {
-  const S = heroSprite(card.troop, card.name), fr = S.a.idle[0];
+  CARDS[card.name] = card; const S = heroSprite(card.troop, card.name), fr = S.a.idle[0];
   const c = document.createElement('canvas'); c.width = fr[2]; c.height = fr[3];
   const g = c.getContext('2d'); g.drawImage(S.v.h, fr[0], fr[1], fr[2], fr[3], 0, 0, fr[2], fr[3]);
   const d = g.getImageData(0, 0, fr[2], fr[3]).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -79,6 +121,7 @@ function heroCrop(card) {
 }
 
 window.renderCard = function (card, scale = 3) {
+  if (!window.__skinHooked) { const orig = window.HSKIN; window.HSKIN = n => skinFor(n) || (orig && orig(n)); window.__skinHooked = 1; }
   const F = FAC[card.faction], T = TIER.B;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const g = base.getContext('2d'); g.imageSmoothingEnabled = false; const r = px(g);
@@ -92,14 +135,21 @@ window.renderCard = function (card, scale = 3) {
   for (let j = 0; j < ah; j++) { const k = j / ah, a = F.bg[0], b = F.bg[1];
     const m = (i) => Math.round(parseInt(a.substr(1 + i * 2, 2), 16) * (1 - k) + parseInt(b.substr(1 + i * 2, 2), 16) * k);
     r(ax, ay + j, aw, 1, `rgb(${m(0)},${m(1)},${m(2)})`); }
-  g.globalAlpha = .22; pattern(r, card.faction, ax, ay, aw, ah, F.c[1]); g.globalAlpha = 1;
+  g.globalAlpha = .22; pattern(r, card.faction, ax, ay, aw, ah, F.c[1]); g.globalAlpha = .9; scenery(r, card.faction, F, ax, ay, aw, 104); g.globalAlpha = 1;
+  for (let x = ax; x < ax + aw; x++) for (let y = 104; y < ay + ah; y++) r(x, y, 1, 1, (x * 3 + y * 5) % 11 === 0 ? F.c[2] : F.bg[1]);
   const gx = W / 2, gy = 72, glow = g.createRadialGradient(gx, gy, 4, gx, gy, 48);
   glow.addColorStop(0, card.tier === 'S' ? 'rgba(255,240,170,.85)' : 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = glow; g.fillRect(ax, ay, aw, ah);
   // 바닥 그림자
   const fy = 104; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
-  // 4) 인물: 카드 전용 초상화(portrait.js)
-  const pc = drawPortrait(card); g.drawImage(pc, 19, H - 30 - 16 - pc.height);
+  // 3-1) 진영 군기(인물 뒤)
+  { const bx = 30, top = 22; r(bx, top - 3, 2, 104 - top + 3, '#4a2a12'); r(bx, top - 3, 1, 104 - top + 3, '#8a5a2c'); r(bx - 1, top - 6, 4, 3, F.c[3]);
+    for (let y = 0; y < 26; y++) { const wv = Math.round(Math.sin(y * .35) * 1.5), w = y > 20 ? 18 - (y - 20) * 3 : 18; r(bx + 2 + wv, top + y, w, 1, y < 2 || y > 23 ? F.c[0] : y % 6 === 0 ? F.c[2] : F.c[1]); r(bx + 2 + wv, top + y, 1, 1, F.c[3]); }
+    PIX.drawText(g, F.lab, bx + 11, top + 7, '#fff6dc', F.c[0], 'center', 1, 1); }
+  // 4) 인물(짭국지 장수 스프라이트, 2배, 발 기준 정렬)
+  const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z;
+  const dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
+  g.drawImage(scale2x(hc.c), hc.x0 * 2, hc.y0 * 2, hc.w * 2, hc.h * 2, dx, dy, dw, dh);
   // 5) 하단 이름 띠
   const by = H - 30; rbox(r, 5, by, W - 10, 21, F.c[0], 2); rbox(r, 6, by + 1, W - 12, 19, '#2a1c12', 2);
   r(8, by + 2, W - 16, 1, F.c[2]); r(8, by + 17, W - 16, 1, F.c[1]);
