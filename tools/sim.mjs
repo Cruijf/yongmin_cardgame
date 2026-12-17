@@ -1,10 +1,11 @@
 // 승률 시뮬: node tools/sim.mjs [판수/좌석쌍=100]  (env GRID=1 3x3 진형, REWARD=1 판 사이 보상, FM=0 진형 상성 끔)
 import fs from 'fs';
-import { newGame, apply } from '../src/engine.js';
+import { newGame, apply, FORMATIONS } from '../src/engine.js';
 import { starterDeck } from '../src/deck.js';
 import { chooseMove } from '../src/ai.js';
 import { EVENTS } from '../src/events.js';
 const CFG = JSON.parse(process.env.CFG || '{}'), SB = +(process.env.SB || 7);
+if (process.env.FS) { const FS = JSON.parse(process.env.FS); for (const f of FORMATIONS) if (FS[f.id] !== undefined) { const o = f.find; f.find = m => o(m).map(i => ({ ...i, v: i.v * FS[f.id] })); } } // 진형 보너스 배율 실험
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 for (const e of EVENTS) if (e.hit.n !== undefined && (CFG.ev || {})[e.id] !== undefined) e.hit.n = Math.max(0, e.hit.n + CFG.ev[e.id]);
 for (const e of EVENTS) if ((CFG.gain || {})[e.id] !== undefined) e.gain = CFG.gain[e.id];
