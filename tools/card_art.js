@@ -25,9 +25,17 @@ const ICON = {
   desperate:    ['...1....', '..121...', '..1221..', '.12321..', '.123321.', '12333221', '12333321', '.122221.'],
   morale:       ['11111...', '12221...', '122211..', '1222221.', '1.11111.', '1.......', '1.......', '1.......'],
   firestrike:   ['....1...', '...121..', '..12221.', '.122221.', '1223221.', '1233321.', '.123321.', '..1111..'],
+  t1: ['....11..', '...1221.', '..122221', '.1222.3.', '12222...', '1222....', '.122....', '..11....'],
+  t2: ['.11.....', '1221....', '.1121...', '...11...', '....1...', '.....1..', '......1.', '.......1'],
+  t3: ['.......1', '......12', '.....12.', '....12..', '.3.12...', '..33....', '.3.3....', '3.......'],
+  t4: ['.111111.', '1..22..1', '...22...', '.222222.', '...22...', '...22...', '...33...', '...33...'],
+  t5: ['.......1', '......11', '.....3..', '....3...', '...3....', '..3.....', '.3......', '3.......'],
+  t6: ['1.......', '.1...3..', '..1.3...', '...3....', '..3.1...', '.3...1..', '3.....1.', '.......1'],
   breakthrough: ['......11', '.....121', '....121.', '...121..', '..121...', '.121....', '33......', '3.......'],
 };
 const ICOL = {
+  t1: ['#f8e0b0', '#a8683a', '#3a2010'], t2: ['#f0f6ff', '#a8b4cc', '#6a4a2a'], t3: ['#f0f6ff', '#a8b4cc', '#8a5a2c'],
+  t4: ['#d8a068', '#f0f6ff', '#5a3418'], t5: ['#f0f6ff', '#a8b4cc', '#8a5a2c'], t6: ['#ecd078', '#a8683a', '#8a5a2c'],
   front: ['#fff4d0', '#c8d0de', '#6a4a2a'], ranged: ['#ecd078', '#a8683a', '#6a4a2a'], tactic: ['#fff4d0', '#d8c090', '#8a2a1a'],
   ironwall: ['#f0f6ff', '#7a8aa8', '#3a4458'], vanguard: ['#fff4d0', '#e8b040', '#8a5a10'], desperate: ['#ffd0a0', '#e04030', '#7a1010'],
   morale: ['#fff4d0', '#e04848', '#8a1a1a'], firestrike: ['#ffe060', '#f07020', '#c02010'], breakthrough: ['#f0f6ff', '#a8b4cc', '#5a3418'],
@@ -39,6 +47,7 @@ function num(r, n, cx, y, z, col, sh) {
   for (const [pass, c] of [[1, sh], [0, col]]) [...s].forEach((d, k) => [...DIG[+d]].forEach((b, i) => {
     if (b === '1') { const x = x0 + k * 4 * z + (i % 3) * z, yy = y + ((i / 3) | 0) * z; if (pass) { r(x - 1, yy - 1, z + 2, z + 2, c); } else r(x, yy, z, z, c); } }));
 }
+const TROOP_KO = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
 const ABIL_KO = { ironwall: '철벽', vanguard: '선봉', desperate: '배수', morale: '사기', firestrike: '화공', breakthrough: '돌파' };
 
 function px(g) { return (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); }; }
@@ -70,7 +79,7 @@ function heroCrop(card) {
 }
 
 window.renderCard = function (card, scale = 3) {
-  const F = FAC[card.faction], T = TIER[card.tier];
+  const F = FAC[card.faction], T = TIER.B;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const g = base.getContext('2d'); g.imageSmoothingEnabled = false; const r = px(g);
   // 1) 등급 금속 테두리
@@ -88,7 +97,7 @@ window.renderCard = function (card, scale = 3) {
   glow.addColorStop(0, card.tier === 'S' ? 'rgba(255,240,170,.85)' : 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = glow; g.fillRect(ax, ay, aw, ah);
   // 바닥 그림자
-  const fy = 118; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
+  const fy = 104; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
   // 4) 인물(짭국지 장수 스프라이트, 2배, 발 기준 정렬)
   const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z;
   const dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
@@ -97,18 +106,21 @@ window.renderCard = function (card, scale = 3) {
   const by = H - 30; rbox(r, 5, by, W - 10, 21, F.c[0], 2); rbox(r, 6, by + 1, W - 12, 19, '#2a1c12', 2);
   r(8, by + 2, W - 16, 1, F.c[2]); r(8, by + 17, W - 16, 1, F.c[1]);
   PIX.drawText(g, card.name, W / 2, by + 5, '#fff6dc', '#140c08', 'center', 1, 1);
+  // 5-1) 정보 띠: 병종(왼쪽) · 능력(오른쪽)
+  const sy = by - 16; rbox(r, 5, sy, W - 10, 16, F.c[0], 1); rbox(r, 6, sy + 1, W - 12, 14, F.c[1], 1); r(7, sy + 1, W - 14, 1, F.c[2]);
+  rbox(r, 7, sy + 3, 10, 10, '#2a1c12', 1); icon(r, 't' + card.troop, 8, sy + 4);
+  PIX.drawText(g, TROOP_KO[card.troop], 19, sy + 4, '#ffffff', F.c[0], 'left', 1, 1);
+  rbox(r, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(r, card.ability.key, W - 16, sy + 4);
+  PIX.drawText(g, ABIL_KO[card.ability.key], W - 19, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
   // 6) 좌상단: 전력 메달 + 열·능력 아이콘
   const mc = card.immune ? TIER.S : F.c;
   for (let j = 0; j < 20; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 9.5) / 10) ** 2) * 10); r(14 - hw, 6 + j, hw * 2, 1, mc[0]); }
   for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); r(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
   num(r, card.power, 14, 11, 2, '#ffffff', mc[0]);
   let iy = 28; for (const k of card.row) { chip(r, 8, iy, F, k); iy += 13; }
-  chip(r, 8, iy, F, card.ability.key);
   // 7) 우상단: 진영 표식 + 등급
   rbox(r, W - 20, 6, 14, 14, F.c[0], 2); rbox(r, W - 19, 7, 12, 12, F.c[1], 2);
   PIX.drawText(g, F.lab, W - 13, 8, '#ffffff', F.c[0], 'center', 1, 1);
-  rbox(r, W - 20, 21, 14, 14, T[0], 2); rbox(r, W - 19, 22, 12, 12, T[2], 2); r(W - 17, 22, 8, 1, T[3]);
-  PIX.drawText(g, card.tier, W - 13, 23, '#ffffff', T[0], 'center', 2, 1);
   // 정수배 확대
   const out = document.createElement('canvas'); out.width = W * scale; out.height = H * scale;
   const og = out.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(base, 0, 0, out.width, out.height);
