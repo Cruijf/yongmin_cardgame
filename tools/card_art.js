@@ -120,6 +120,62 @@ function heroCrop(card) {
   return { c, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1, ax: fr[4] };
 }
 
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+const mix = (a, b, k) => { const A = hexRGB(a), B = hexRGB(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+const PART = { wei: ['#a8c8ff', '#ffffff'], shu: ['#6ad07c', '#b8f4c0'], wu: ['#ffb040', '#ff6a30'], qun: ['#ffe080', '#d8b060'] };
+function layer(name, op = 'source-over', a = 1) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return { name, c, g, r: px(g), op, a }; }
+function artLayers(card, F, ax, ay, aw, ah, gx, fy) {
+  const R = (() => { let s = 0; for (const ch of card.name) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return () => { s = Math.imul(s ^ (s >>> 15), 2246822507) >>> 0; s ^= s >>> 13; return (s >>> 0) / 4294967296; }; })();
+  const S = card.tier === 'S', out = [];
+  // L1 하늘: 위가 밝은 그라데이션 + 진영 문양
+  const sky = layer('1 하늘'); for (let j = 0; j < ah; j++) sky.r(ax, ay + j, aw, 1, mix(mix(F.bg[0], '#ffffff', .35), F.bg[1], Math.min(1, j / (fy - ay))));
+  sky.g.globalAlpha = .16; pattern(sky.r, card.faction, ax, ay, aw, ah, F.c[1]); sky.g.globalAlpha = 1; out.push(sky);
+  // L2 원경: 흐린 실루엣 + 구름 (공기원근)
+  const far = layer('2 원경', 'source-over', .45); scenery(far.r, card.faction, { ...F, c: [F.c[0], F.c[1], F.c[2], mix(F.c[2], F.bg[0], .35)] }, ax, ay, aw, fy - 6);
+  for (let i = 0; i < 3; i++) { const cx = ax + R() * aw, cy = ay + 8 + R() * 30, w = 14 + R() * 16; far.r(cx, cy, w, 2, '#ffffff'); far.r(cx + 4, cy - 2, w * .5, 2, '#ffffff'); }
+  out.push(far);
+  // L3 중경: 가까운 능선, 더 진한 색
+  const mid = layer('3 중경', 'source-over', .8); const ph = R() * 6;
+  for (let x = ax; x < ax + aw; x++) { const top = fy - 10 - Math.round(Math.sin(x / 9 + ph) * 3 + Math.sin(x / 4 + ph * 2) * 1.5); for (let y = top; y < fy; y++) mid.r(x, y, 1, 1, y === top ? F.c[3] : mix(F.c[1], F.bg[1], .45)); if ((x + Math.round(ph * 7)) % 11 === 0) for (let y = top - 6; y < top; y++) mid.r(x - (y > top - 3 ? 1 : 0), y, y > top - 3 ? 3 : 1, 1, F.c[1]); }
+  out.push(mid);
+  // L4 바닥: 원근 줄무늬 + 자갈
+  const gr = layer('4 바닥'); for (let y = fy - 2; y < ay + ah; y++) { const k = (y - fy + 2) / 12; gr.r(ax, y, aw, 1, mix(F.bg[1], F.c[0], .15 + k * .25)); }
+  for (const yy of [fy - 1, fy + 1, fy + 4]) for (let x = ax; x < ax + aw; x += 2 + (yy - fy)) gr.r(x, yy, 1, 1, mix(F.bg[1], F.c[0], .45));
+  for (let i = 0; i < 8; i++) { const x = ax + R() * aw, y = fy - 1 + R() * 6; gr.r(x, y, 2, 1, F.c[3]); gr.r(x, y + 1, 2, 1, F.c[0]); }
+  out.push(gr);
+  // L5 광원: 인물 뒤 방사광 + 광채
+  const fx = layer('5 광원', 'screen', S ? .95 : .7); const cy = 62, rays = 14, rc = S ? '#fff0a0' : F.c[3];
+  for (let i = 0; i < rays; i++) { const a0 = i / rays * Math.PI * 2 + R() * .1, a1 = a0 + Math.PI / rays * .55; fx.g.fillStyle = rc; fx.g.globalAlpha = .28; fx.g.beginPath(); fx.g.moveTo(gx, cy); fx.g.lineTo(gx + Math.cos(a0) * 90, cy + Math.sin(a0) * 90); fx.g.lineTo(gx + Math.cos(a1) * 90, cy + Math.sin(a1) * 90); fx.g.fill(); }
+  fx.g.globalAlpha = 1; const gl = fx.g.createRadialGradient(gx, cy, 2, gx, cy, 44); gl.addColorStop(0, S ? 'rgba(255,244,190,.95)' : 'rgba(255,255,255,.7)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); fx.g.fillStyle = gl; fx.g.fillRect(ax, ay, aw, ah);
+  out.push(fx);
+  // 인물 원본(2배 다듬기)
+  const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z, dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
+  const hero = layer('7 인물'); hero.g.drawImage(scale2x(hc.c), hc.x0 * 2, hc.y0 * 2, hc.w * 2, hc.h * 2, dx, dy, dw, dh);
+  // L6 그림자: 발밑 타원 + 오른쪽 아래로 눕힌 실루엣(광원 왼쪽 위)
+  const sh = layer('6 그림자', 'multiply', .55); for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * (dw * .42)); sh.r(gx - hw + 2, fy + j, hw * 2, 1, mix(F.c[0], F.bg[1], .3)); }
+  // 왼쪽 위 광원 → 오른쪽으로 길게 눕힌 그림자
+  for (let j = 0; j < 3; j++) sh.r(gx + 4, fy - 1 + j, dw * .55 - j * 3, 1, mix(F.c[0], F.bg[1], .45));
+  out.push(sh);
+  // 인물 입체감: 왼쪽·위 가장자리 림라이트, 오른쪽·아래 가장자리 어둡게, 발 쪽 차폐광
+  { const d = hero.g.getImageData(0, 0, W, H), o = d.data, A = (x, y) => x >= 0 && y >= 0 && x < W && y < H && o[(y * W + x) * 4 + 3] > 40, src = new Uint8ClampedArray(o);
+    const rim = hexRGB(S ? '#fff4b0' : mix(F.c[3], '#ffffff', .5));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (src[i + 3] < 40) continue;
+      const lit = !(src[((y) * W + x - 1) * 4 + 3] > 40) || !(src[((y - 1) * W + x) * 4 + 3] > 40), dark = !(src[((y) * W + x + 1) * 4 + 3] > 40) || !(src[((y + 1) * W + x) * 4 + 3] > 40);
+      const ao = Math.max(0, (y - (fy - 14)) / 14) * .3;
+      for (let c = 0; c < 3; c++) { let v = src[i + c]; if (lit && !dark) v = v + (rim[c] - v) * .5; if (dark && !lit) v *= .78; v *= 1 - ao; o[i + c] = v; } }
+    hero.g.putImageData(d, 0, 0); }
+  if (!window.__noHero) out.push(hero);
+  // L8 전경: 발 앞 풀·흙먼지, 떠다니는 입자(진영별: 위 불티, 촉 잎, 오 불씨, 군 모래)
+  const fg = layer('8 전경'); const pc = PART[card.faction];
+  for (let x = ax; x < ax + aw; x += 1) { if (R() < .35) { const h = 1 + Math.floor(R() * 4), sx = R() < .5 ? -1 : 1; for (let k = 0; k < h; k++) fg.r(x + (k > 1 ? sx : 0), fy + 5 - k, 1, 1, k === h - 1 ? F.c[2] : F.c[1]); } }
+  for (let i = 0; i < 16; i++) { const x = ax + 2 + R() * (aw - 4), y = ay + 6 + R() * (fy - ay - 10), big = R() < .3; fg.g.globalAlpha = .5 + R() * .5; fg.r(x, y, big ? 2 : 1, big ? 2 : 1, pc[i % 2]); if (big) { fg.g.globalAlpha *= .4; fg.r(x - 1, y + 2, 1, 1, pc[0]); } }
+  fg.g.globalAlpha = 1; out.push(fg);
+  // L9 조명: 위쪽 빛 + 비네트
+  const lt = layer('9 조명', 'source-over'); const tg = lt.g.createLinearGradient(0, ay, 0, ay + 40); tg.addColorStop(0, 'rgba(255,250,230,.28)'); tg.addColorStop(1, 'rgba(255,250,230,0)'); lt.g.fillStyle = tg; lt.g.fillRect(ax, ay, aw, 40);
+  const vg = lt.g.createRadialGradient(gx, 66, 30, gx, 66, 82); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,30,.42)'); lt.g.fillStyle = vg; lt.g.fillRect(ax, ay, aw, ah);
+  out.push(lt);
+  return out;
+}
 window.renderCard = function (card, scale = 3) {
   if (!window.__skinHooked) { const orig = window.HSKIN; window.HSKIN = n => skinFor(n) || (orig && orig(n)); window.__skinHooked = 1; }
   const F = FAC[card.faction], T = TIER.B;
@@ -130,22 +186,13 @@ window.renderCard = function (card, scale = 3) {
   r(6, 1, W - 12, 1, T[3]); r(1, 6, 1, H - 12, T[2]);
   // 2) 진영색 안쪽 테
   rbox(r, 4, 4, W - 8, H - 8, F.c[0], 3); rbox(r, 5, 5, W - 10, H - 10, F.c[1], 3);
-  // 3) 그림 영역: 양피지 그라데이션 + 진영 문양 + 인물 뒤 광채
-  const ax = 7, ay = 7, aw = W - 14, ah = H - 14;
-  for (let j = 0; j < ah; j++) { const k = j / ah, a = F.bg[0], b = F.bg[1];
-    const m = (i) => Math.round(parseInt(a.substr(1 + i * 2, 2), 16) * (1 - k) + parseInt(b.substr(1 + i * 2, 2), 16) * k);
-    r(ax, ay + j, aw, 1, `rgb(${m(0)},${m(1)},${m(2)})`); }
-  g.globalAlpha = .22; pattern(r, card.faction, ax, ay, aw, ah, F.c[1]); g.globalAlpha = .9; scenery(r, card.faction, F, ax, ay, aw, 104); g.globalAlpha = 1;
-  for (let x = ax; x < ax + aw; x++) for (let y = 104; y < ay + ah; y++) r(x, y, 1, 1, (x * 3 + y * 5) % 11 === 0 ? F.c[2] : F.bg[1]);
-  const gx = W / 2, gy = 72, glow = g.createRadialGradient(gx, gy, 4, gx, gy, 48);
-  glow.addColorStop(0, card.tier === 'S' ? 'rgba(255,240,170,.85)' : 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = glow; g.fillRect(ax, ay, aw, ah);
-  // 바닥 그림자
-  const fy = 104; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
-  // 4) 인물(짭국지 장수 스프라이트, 2배, 발 기준 정렬)
-  const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z;
-  const dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
-  g.drawImage(scale2x(hc.c), hc.x0 * 2, hc.y0 * 2, hc.w * 2, hc.h * 2, dx, dy, dw, dh);
+  // 3) 그림 영역: 레이어 합성 (하늘 → 원경 → 중경 → 바닥 → 광원 → 그림자 → 인물 → 전경 → 조명)
+  const ax = 7, ay = 7, aw = W - 14, ah = H - 14, gx = W / 2, fy = 104;
+  const Ls = artLayers(card, F, ax, ay, aw, ah, gx, fy);
+  g.save(); g.beginPath(); g.rect(ax, ay, aw, ah); g.clip();
+  for (const L of Ls) { g.globalAlpha = L.a; g.globalCompositeOperation = L.op; g.drawImage(L.c, 0, 0); }
+  g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  if (window.__layerDump) window.__layerDump.push(...Ls.map(L => [L.name, L.c]));
   // 5) 하단 이름 띠
   const by = H - 30; rbox(r, 5, by, W - 10, 21, F.c[0], 2); rbox(r, 6, by + 1, W - 12, 19, '#2a1c12', 2);
   r(8, by + 2, W - 16, 1, F.c[2]); r(8, by + 17, W - 16, 1, F.c[1]);
