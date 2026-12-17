@@ -18,12 +18,12 @@ const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i >
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
 export const QUN_AID = 2;
-const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += QUN_AID; }); // 군웅 지원군: 라운드 시작 합계 +2
+const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += QUN_AID; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0 }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0] }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
@@ -34,7 +34,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.first = s.turn;
+  s.first = s.turn; s.handicap = handicap;
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
   s.tempo = 3; s.bonus[s.first] = s.tempo; qunAid(s); // 선공 보정: 1라운드 합계 +3
   return s;

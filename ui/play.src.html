@@ -290,6 +290,13 @@ html,body{background:
 .pk-i.cb b{color:#e0b8ff}
 .cbl{display:flex;flex-direction:column;gap:10px;padding:6px 4px}.cbr{display:flex;align-items:center;gap:12px;background:#0004;border:1px solid #c88aff55;border-radius:12px;padding:10px}.cbr h4{margin:0 0 3px;font:900 16px sans-serif;color:#e0b8ff}.cbr p{margin:0;font:600 13px/1.4 sans-serif;opacity:.9}.cbr .cbf{display:flex;gap:6px;flex:none}.cbr .card{width:62px;height:88px;flex:none}
 
+
+/* 연승 모드 */
+#stk{position:fixed;top:8px;right:54px;z-index:150;background:linear-gradient(#5a2a0aee,#2a1005ee);border:2px solid #ff9a3a;border-radius:14px;padding:3px 12px;font:800 14px sans-serif;color:#ffe0b8;box-shadow:0 0 14px #ff7a1a66}
+#stk b{font-size:20px;color:#ffd24a}#stk small{font-size:11px;opacity:.85;margin-left:4px}#stk.boss{border-color:#ff4a3a;box-shadow:0 0 18px #ff2a1a;animation:ebp 1s ease-in-out infinite alternate}
+.stkr{display:flex;align-items:baseline;gap:8px;opacity:0;animation:eup .5s .9s forwards}.stkr span{font-size:42px}.stkr b{font:900 clamp(48px,9vmin,84px) sans-serif;color:#ff9a3a;text-shadow:0 0 22px #ff7a1a,0 4px 0 #5a2200}.stkr i{font:800 24px sans-serif;font-style:normal;color:#ffe0b8}.stkr em{font:900 14px sans-serif;font-style:normal;background:#ffd24a;color:#3a2200;border-radius:9px;padding:2px 9px;align-self:center;animation:ebp .7s infinite alternate}
+.stkr.over b{color:#aaa;text-shadow:none}.stkn{font:700 14px sans-serif;color:#e8d8b0;opacity:0;animation:eup .5s 1s forwards}
+
 /* 종료 화면 */
 .endv{background:radial-gradient(ellipse at 50% 45%,#000a,#000e);overflow:hidden;animation:efade .5s}
 @keyframes efade{from{opacity:0}}
@@ -979,7 +986,7 @@ async function roundEnd() {
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
-    endScreen(w);
+    if (STK) await streakEnd(w); else endScreen(w);
   } else if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); }
 }
 const comboOn = () => { const r = [0, 1].map(q => new Set(combosOf(S.players[q]).filter(x => x.on).map(x => x.c.id))); r.n = (S.comboLog || []).length; return r; };
@@ -999,15 +1006,38 @@ async function passFx() {
   SFX.play('pass'); const d = document.createElement('div'); d.className = 'passfx'; d.innerHTML = '<span>✋</span><b>상대 패스</b><small>이번 라운드 더 내지 않아요</small>'; document.body.appendChild(d);
   await sleep(1300); d.classList.add('out'); await sleep(250); d.remove();
 }
-function endScreen(w) {
+function endScreen(w, st) {
   closeOv(); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
   const wins = [ME, AI].map(q => S.history.filter(h => h.winner === q).length), L = S.players[ME].leader, lc = L && CARDS.find(x => x.id === lcardOf(L));
   const rows = S.history.map((h, i) => { const r = h.winner === ME ? 'w' : h.winner === AI ? 'l' : 'd'; return `<div class="er ${r}" style="--i:${i}"><i>${h.round}R</i><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b><em>${r === 'w' ? '승' : r === 'l' ? '패' : '무'}</em></div>`; }).join('');
   const o = document.createElement('div'); o.className = 'ov endv ' + cls; o.id = 'ov';
-  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1><div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc && w === ME ? `<div class="elc" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt"><button class="bp" onclick="start()">다시 하기</button><button onclick="lobby()">로비로</button></div></div>`;
+  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? `<div class="stkr${st.over ? ' over' : ''}"><span>🔥</span><b>${st.streak}</b><i>연승</i>${st.best ? '<em>최고 기록!</em>' : ''}</div>${st.over ? `<div class="stkn">최고 ${BEST()}연승</div>` : `<div class="stkn">${st.boss ? '다음은 보스전! ' : ''}다음 상대는 라운드마다 +${st.hc} 보너스</div>`}` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc && w === ME ? `<div class="elc" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? (st.over ? `<button class="bp" onclick="streakRetry()">다시 도전</button>` : `<button class="bp" onclick="streakNext()">다음 상대</button>`) : `<button class="bp" onclick="start()">다시 하기</button>`}<button onclick="${st && !st.over ? 'STK=null;' : ''}lobby()">${st && !st.over ? '그만두기' : '로비로'}</button></div></div>`;
   if (w === ME) { const cf = document.createElement('div'); cf.className = 'cf'; const cols = ['#ffd24a', '#ff6a5a', '#6ab4ff', '#8fe08a', '#fff2b0', '#c88aff']; for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 6]};--d:${2.4 + Math.random() * 2.6}s;--dl:${Math.random() * 1.8 + .5}s;--r:${(Math.random() * 720 - 360) | 0}deg;--x:${(Math.random() * 120 - 60) | 0}px`; cf.appendChild(c); } o.appendChild(cf); }
   document.body.appendChild(o);
 }
+async function streakEnd(w) {
+  if (w === ME) {
+    STK.n++; const nb = STK.n > BEST(); if (nb) localStorage.setItem('jjg_best_streak', STK.n); stkBadge();
+    endScreen(w, { streak: STK.n, best: nb, hc: hcOf(STK.n), boss: STK.n % 5 === 4 });
+  } else { const n = STK.n; stkBadge(); endScreen(w, { streak: n, over: true, best: n > 0 && n >= BEST() }); }
+}
+function streakNext() { // 다음 상대 전에 카드 1장 영입 → 덱에 영구 추가
+  const have = new Set([...STK.extra, ...sampleDeck(myF, '').map(c => c.id)]), nS = [...STK.extra, ...sampleDeck(myF, '').map(c => c.id)].filter(id => CARDS.find(c => c.id === id)?.tier === 'S').length;
+  const pool = CARDS.filter(c => c.faction === myF && !have.has(c.id) && (c.tier !== 'S' || (PORT.includes(c.id) && nS < 4)));
+  const pick = []; const rs = t => { const a = pool.filter(c => c.tier === t && !pick.includes(c)); return a[Math.floor(Math.random() * a.length)]; };
+  for (let i = 0; i < 3; i++) { const r = Math.random(), c = rs(r < .2 ? 'S' : r < .65 ? 'A' : 'B') || rs('A') || rs('B') || rs('S'); if (c) pick.push(c); }
+  if (!pick.length) return start();
+  overlay(`<h2>🔥 ${STK.n}연승! 카드 영입</h2><div class="meta">3장 중 1장이 덱에 영구히 들어와요.</div><div class="rw"></div><div class="rwi" id="rwi"></div>`);
+  const box = document.querySelector('#ov .rw');
+  pick.forEach(c => {
+    const w = document.createElement('div'); w.className = 'rwc'; const k = cardEl({ card: c, power: c.power }, ''); k.classList.add('rwk');
+    const cs = chipsOf(c).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('');
+    w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwp">전력 ${c.power} <small>${c.tier}급</small></div><div class="rwk2">${cs}</div>`);
+    w.onmouseenter = () => { $('rwi').textContent = `${c.name}${(c.kw || []).map(x => KWKO[x]).filter(Boolean).length ? ' — ' + c.kw.map(x => KWKO[x]).filter(Boolean).join(' / ') : ''}`; };
+    w.onclick = () => { SFX.play('coin'); STK.extra.push(c.id); closeOv(); start(); }; box.append(w);
+  });
+}
+function streakRetry() { STK = { n: 0, extra: [] }; start(); }
 function rewardPick() {
   return new Promise(res => {
     const offs = S.offers[ME], loser = h => h?.winner !== ME, h = S.history[S.history.length - 1];
@@ -1050,24 +1080,29 @@ async function mullDo() {
 function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); render(); after(S.round); }
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
-  overlay(`<h1>짭국지 카드전</h1><div>진영을 고르세요. 상대 진영은 무작위입니다.</div>
+  overlay(`<h1>${STK ? '연승 모드' : '짭국지 카드전'}</h1><div>${STK ? 'AI를 이길 때마다 더 강한 상대가 나와요. 이기면 카드 1장이 덱에 들어와요. 지면 끝! 최고 기록 ' + BEST() + '연승' : '진영을 고르세요. 상대 진영은 무작위입니다.'}</div>
   <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 무작위</small></div>`).join('')}</div>
   <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button>`);
 }
 
 let gen = 0;
+let STK = null; // 연승 모드 상태 {n: 현재 연승, extra: 영입한 카드 id}
+const BEST = () => +localStorage.getItem('jjg_best_streak') || 0;
+const hcOf = n => Math.min(14, Math.floor(n * 1.5) + (n % 5 === 4 ? 4 : 0)); // 연승이 쌓일수록 AI가 라운드마다 받는 보너스 (5번째마다 보스)
+function stkBadge() { let b = $('stk'); if (!STK || !S) { b?.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'stk'; document.body.appendChild(b); } const h = hcOf(STK.n), boss = STK.n % 5 === 4; b.className = boss ? 'boss' : ''; b.innerHTML = `🔥 <b>${STK.n}</b>연승 중 <small>${boss ? '보스전 · ' : ''}적 +${h} · 최고 ${BEST()}</small>`; }
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  gen++; closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  gen++; STK = null; $('stk')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
-  <div class="mn"><button class="pri" onclick="lobbyGo('play')">게임 플레이</button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
+  <div class="mn"><button class="pri" onclick="lobbyGo('play')">게임 플레이</button><button onclick="lobbyGo('streak')">연승 모드 <small style="opacity:.7">최고 ${BEST()}</small></button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
   <div class="ver">v0.3 · 3x3 진형 카드전 시험판</div>`;
   document.body.appendChild(d);
 }
 function lobbyGo(k) {
-  if (k === 'play') { $('lobby')?.remove(); menu(); }
+  if (k === 'play') { STK = null; $('lobby')?.remove(); menu(); }
+  else if (k === 'streak') { STK = { n: 0, extra: [] }; $('lobby')?.remove(); menu(); }
   else if (k === 'dogam') dogam();
   else if (k === 'how') howto();
   else quitGame();
@@ -1164,12 +1199,13 @@ async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
   const facs = [myF, opF], leads = facs.map(pickLeader);
-  S = newGame({ decks: facs.map((f, i) => sampleDeck(f, leads[i].name)), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
+  const hc = STK ? hcOf(STK.n) : 0;
+  S = newGame({ handicap: [0, hc], decks: facs.map((f, i) => { const d = sampleDeck(f, leads[i].name); if (i === 0 && STK) for (const id of STK.extra) { const c = CARDS.find(x => x.id === id); if (c && c.name !== leads[0].name && !d.includes(c)) d.push(c); } return d; }), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
   logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
   S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 500 + i * 340));
-  toast(`${FAC[myF]} vs ${FAC[opF]}`); render();
+  toast(STK ? `${STK.n + 1}번째 상대 · ${FAC[opF]}` : `${FAC[myF]} vs ${FAC[opF]}`); stkBadge(); render();
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, 500 + S.players[ME].hand.length * 340 + 1000);
 }
 lobby();

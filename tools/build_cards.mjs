@@ -57,6 +57,8 @@ for (const z of hsyn) {
   const who = z.who.filter(n => !CUT.includes(n)), k = Math.min(z.k || z.who.length, who.length);
   if (k >= 2) bondsOut.push({ ...z, who, k });
 }
+// 12/17 JIN 요청: 반동탁 연합은 구성이 어려워(조조·유비 등 타 진영 포함) 군웅 3인(원소·원술·공손찬)이 필드에 있으면 +2
+for (const z of bondsOut) if (z.n === '반동탁 연합') { z.who = ['원소', '원술', '공손찬']; z.k = 3; z.bonusFix = 2; }
 for (const c of cards) c.bond = bondsOut.filter(z => z.who.includes(c.name)).map(z => z.n);
 // S급 고유 스킬(S급 전원). 설명은 ui/play.src.html SKKO 참고
 const SKILL = { 관우: 'yi', 유비: 'inden', 장비: 'roar', 조운: 'changban', 제갈량: 'palgin', 공손찬: 'baima', 화웅: 'huaxiong', 고순: 'xianzhen', 진궁: 'chen', 안량: 'twin', 문추: 'twin', 마초: 'first', 등애: 'yinping', 태사자: 'arrow', 감녕: 'night', 장료: 'hefei', 여몽: 'baiyi', 하후돈: 'berserk', 허저: 'ward', 손견: 'tiger', 손책: 'duel', 손권: 'prom', 육손: 'fireriver', 노숙: 'supply', 강유: 'recall', 하후연: 'swift', 황충: 'dingjun', 원소: 'ally', 방통: 'fengchu', 순욱: 'seal', 위연: 'ambush', 조조: 'tianxia', 곽가: 'sinsan', 사마의: 'hubal', 가후: 'dokssa', 주유: 'fireloop', 황개: 'goyuk', 여포: 'bijang', 동탁: 'pogjeong', 초선: 'igan', 맹획: 'mangwik', 장각: 'taiping' };
@@ -89,6 +91,6 @@ const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6, 마대: 6, 주치: 6,
 for (const c of cards) if (FIXP[c.name]) c.power = FIXP[c.name];
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
-fs.writeFileSync('data/bonds.json', JSON.stringify(bondsOut.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
+fs.writeFileSync('data/bonds.json', JSON.stringify(bondsOut.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: z.bonusFix ?? Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
 const c = {}; cards.forEach(x => c[x.faction + x.tier] = (c[x.faction + x.tier] || 0) + 1);
 console.log(cards.length, 'cards,', hsyn.length, 'bonds', c);
