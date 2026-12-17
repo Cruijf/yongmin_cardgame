@@ -272,6 +272,17 @@ html,body{background:
 }
 
 
+
+/* 패스 표시 */
+.passfx{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 38px;border-radius:18px;background:linear-gradient(#5a2a1ae6,#2a1008ee);border:3px solid #ff9a6a;box-shadow:0 0 34px #ff7a3a88,0 10px 24px #000;color:#ffe0cc;pointer-events:none;animation:psin .35s cubic-bezier(.2,1.5,.4,1)}
+.passfx span{font-size:44px;animation:pswave .6s .2s 2}.passfx b{font:900 clamp(30px,6vmin,48px) sans-serif;color:#ffb48a;text-shadow:0 3px 0 #000}.passfx small{font:700 13px sans-serif;opacity:.8}
+.passfx.out{opacity:0;transform:translate(-50%,-60%);transition:.25s}
+@keyframes psin{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+@keyframes pswave{50%{transform:rotate(18deg)}}
+.pl.passed{filter:saturate(.55) brightness(.85)}
+.ic.ps{background:#ff9a6a;color:#2a1008;font-weight:900;border-radius:8px;padding:0 8px}
+.psb{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:#ff9a6a;color:#2a1008;border-radius:9px;padding:1px 8px;font:900 11px sans-serif;letter-spacing:0;animation:bpop .4s}
+
 /* 종료 화면 */
 .endv{background:radial-gradient(ellipse at 50% 45%,#000a,#000e);overflow:hidden;animation:efade .5s}
 @keyframes efade{from{opacity:0}}
@@ -4580,6 +4591,7 @@ const SFX = (() => {
     coin: () => { tone(1319, .09, 'square', .09); tone(1760, .22, 'square', .09, .07); },
     turn: () => { tone(880, .12, 'sine', .13); tone(1175, .16, 'sine', .13, .1); },
     weather: () => { noise(.9, .3, 250, 0, 'bandpass', 1800, .8); tone(70, .8, 'sine', .2, 0, 45); },
+    pass: () => { tone(330, .14, 'triangle', .22, 0, 220); tone(220, .25, 'triangle', .2, .12, 150); noise(.18, .12, 900, 0, 'lowpass', 300); },
     click: () => tone(620, .05, 'square', .06),
   };
   return { play: n => { try { S[n]?.(); } catch (e) { console.warn('sfx', n, e.message); } }, get muted() { return st.muted; }, toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); if (M) M.gain.value = st.muted ? 0 : .55; if (!st.muted) S.click(); return st.muted; }, init: ctx };
@@ -4847,7 +4859,7 @@ function renderGrid() {
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
   const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
   const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
-  const lbB = (sd, t, p) => { const d = lb(sd, t); const n = namanN(S.players[p]); if (n > 0) { const bs = beastsOf(S.players[p]); const w = document.createElement('span'); w.className = 'bchs'; if (bs.length) bs.forEach((b, i) => w.appendChild(beastChip(b, p, i, n))); else w.appendChild(beastChip(null, p, 0, n)); d.appendChild(w); } return d; };
+  const lbB = (sd, t, p) => { const d = lb(sd, t); if (S.players[p].passed) { const x = document.createElement('span'); x.className = 'psb'; x.textContent = '✋ 패스'; d.appendChild(x); } const n = namanN(S.players[p]); if (n > 0) { const bs = beastsOf(S.players[p]); const w = document.createElement('span'); w.className = 'bchs'; if (bs.length) bs.forEach((b, i) => w.appendChild(beastChip(b, p, i, n))); else w.appendChild(beastChip(null, p, 0, n)); d.appendChild(w); } return d; };
   el.appendChild(lbB('ai', `상대 · ${FAC[S.players[AI].faction]}`, AI)); el.appendChild(document.createElement('div')); el.appendChild(lbB('me', `나 · ${FAC[S.players[ME].faction]}`, ME));
   oA.forEach(r => el.appendChild(head(r, 'ai'))); el.appendChild(document.createElement('div')); oM.forEach(r => el.appendChild(head(r, 'me')));
   for (let c = 0; c < 3; c++) { oA.forEach(r => el.appendChild(cellEl(AI, r, c, hl, tag))); const m = document.createElement('div'); m.className = 'gmid'; el.appendChild(m); oM.forEach(r => el.appendChild(cellEl(ME, r, c, hl, tag))); }
@@ -4899,11 +4911,11 @@ function render() {
   for (const p of [0, 1]) {
     const P = S.players[p];
     const L = P.leader, el = $('p' + p);
-    el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '');
+    el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '') + (P.passed ? ' passed' : '');
     const lcard = lcardOf(L);
     el.innerHTML = `<span class="ld ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
       <div class="tot">${score(S, p)}</div></div>
-      <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">+${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">패스</span>' : ''}</div>`;
+      <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">+${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">✋ 패스</span>' : ''}</div>`;
     const ld = el.querySelector('.ld'); ld.onmouseenter = ld.onclick = () => peekLeader(p);
   }
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
@@ -5065,7 +5077,8 @@ async function after0(before) {
     const r0 = S.round, mv = chooseMove(S, AI);
     if (mv.type === 'leader') await leaderReveal(AI);
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(); apply(S, AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed; apply(S, AI, mv); sfxMove(mv, AI); render();
+    if (!wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);
     if (g0 !== gen) return;
     if (S.round !== r0 || S.phase === 'over') { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; }
@@ -5082,6 +5095,10 @@ async function roundEnd() {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
     endScreen(w);
   } else if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); }
+}
+async function passFx() {
+  SFX.play('pass'); const d = document.createElement('div'); d.className = 'passfx'; d.innerHTML = '<span>✋</span><b>상대 패스</b><small>이번 라운드 더 내지 않아요</small>'; document.body.appendChild(d);
+  await sleep(1300); d.classList.add('out'); await sleep(250); d.remove();
 }
 function endScreen(w) {
   closeOv(); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
