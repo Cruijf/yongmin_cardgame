@@ -13,10 +13,13 @@ export function validateDeck(deck, faction) {
   return errs;
 }
 
+const STARTER_PIN = { wu: ['손견', '손책', '손권', '주유', '황개', '여몽'] }; // 오: 손씨 혈연 + 강동 결속
 const WX = { wei: ['w_fog', 'w_wind', 'w_rain'], shu: ['w_fog', 'w_wind', 'w_rain'], wu: ['w_fire', 'w_flood', 'w_wind'], qun: ['w_rain', 'w_fog', 'w_wind'] };
 /** 진영 시작 덱 자동 구성(전력 상위 우선). cards: cards.json, weather: weather.json */
 export function starterDeck(cards, weather, faction) {
   const own = cards.filter(c => c.faction === faction).sort((a, b) => b.power - a.power || b.bond.length - a.bond.length || a.id.localeCompare(b.id));
+  const pin = (STARTER_PIN[faction] || []).map(n => own.find(c => c.name === n)).filter(Boolean); // 결속 중심 시작 덱
+  own.sort((a, c) => pin.includes(c) - pin.includes(a));
   const out = []; let s = 0, m = 0, b = 0;
   for (const c of own) {
     if (out.length >= 24) break;

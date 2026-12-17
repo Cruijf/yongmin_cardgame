@@ -36,9 +36,11 @@ export function mulligan(s, p, uid) {
 
 const units = P => ROWS.flatMap(r => P.board[r]);
 const draw = (P, n = 1) => { for (let i = 0; i < n && P.deck.length; i++) P.hand.push(P.deck.shift()); };
+const SUN = ['손견', '손책', '손권'];
 const bondBonus = (s, P, u) => {
   let b = 0;
-  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && units(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (hasKw(u, 'chungui') ? 1 : 0);
+  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && units(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (hasKw(u, 'chungui') ? 1 : 0) + (P.faction === 'wu' ? 1 : 0); // 오: 결속 보너스 +1
+  if (P.faction === 'wu' && SUN.includes(u.card.name)) b += units(P).filter(x => x !== u && SUN.includes(x.card.name)).length; // 손씨 혈연: 손견·손책·손권 서로 +1씩
   return b;
 };
 // 날씨 영향: 일반 유닛만. 철벽 면역. 오(장강): 후열·책략열은 화공·수공 면역
@@ -52,7 +54,11 @@ export function unitPower(s, p, u) {
   const P = s.players[p], row = P.board[u.row];
   const bond = bondBonus(s, P, u);
   const aura = (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
-    + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0); // 사마의 후발제인
+    + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
+    + (u.card.sk === 'twin' && units(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
+    + (u.card.faction === 'wu' && units(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
+    + (u.card.sk === 'ally' ? Math.min(4, units(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
+    + (u.card.sk === 'dingjun' && units(s.players[1 - p]).some(x => x.card.tier === 'S') ? 4 : 0); // 황충 노장
   if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
   let v = u.power + bond + aura;
@@ -121,6 +127,23 @@ function onPlay(s, p, u) {
     case 'bijang': if (behind) u.power += 3; break;
     case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
     case 'igan': { const t = pickBy(normals(O, 'any'), 'max'); if (t) { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } break; }
+    case 'first': if (units(P).length === 1) u.power += 3; break;
+    case 'yinping': if (O.board.ranged.length <= 1) u.power += 3; break;
+    case 'arrow': { const t = normals(O, 'any').find(x => x.power <= 2); if (t) kill(O, t); break; }
+    case 'night': if (behind) normals(O, 'any').forEach(t => dmg(O, t, 1)); break;
+    case 'hefei': u.power += Math.min(4, units(O).length); break;
+    case 'baiyi': O.hand.slice(0, 3).forEach(x => P.revealed.push(x.uid)); draw(P); break;
+    case 'berserk': u.power += Math.min(3, units(P).length - 1); break;
+    case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune) x.power += 1; }); break;
+    case 'duel': { const t = pickBy(normals(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
+    case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
+    case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pickBy(normals(O, 'any'), 'max'), 4); break;
+    case 'supply': s.bonus[p] += 3; break;
+    case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
+    case 'swift': (s.skip ||= [false, false])[1 - p] = true; break;
+    case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
+    case 'seal': if (O.leader) O.leader.used = true; break;
+    case 'ambush': if (O.board.tactic.length) dmg(O, pickBy(normals(O, 'tactic'), 'max'), 3); break;
     case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }
   }
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
