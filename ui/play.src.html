@@ -275,6 +275,11 @@ html,body{background:
 
 @media(min-width:821px){#synbar{flex-wrap:nowrap;overflow:hidden;height:36px}#synbar .sy,#synbar .sh0{white-space:nowrap;flex:none}}
 /* 카드 정보 간결 표시 */
+@media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 360px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
+.pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
+.pk-list{grid-template-columns:1fr 1fr;gap:5px}.pk-i{padding:4px 7px;min-width:0}.pk-i.sk{grid-column:1/3}.pk-i b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-i span{font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+
 .pk-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.pk-list{display:grid;gap:6px}
 .pk-i{--c:#f0a060;display:flex;flex-direction:column;gap:2px;background:#0003;border-left:4px solid var(--c);border-radius:8px;padding:6px 9px}
 .pk-i b{font:800 12.5px sans-serif;color:var(--c)}.pk-i span{font-size:11.5px;line-height:1.35;opacity:.92}
@@ -388,7 +393,7 @@ function peek(c, full) {
   for (const x of ch.filter(x => x.sec === '결속')) items.push(item('bd', x.html, x.ds.split(' 중 ').slice(1).join(' 중 ').replace('명이 내 필드에 있으면 이 카드 ', '명 모이면 ').replace(/\(.*?\)/g, '').trim(), [x.tt, x.ds, x.fl]));
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div>
     <div class="pk-tags">${ch.filter(x => x.sec === '병종' || x.sec === '배치').map(chip).join('')}</div>
-    <div class="pk-list">${items.join('')}</div>`;
+    <div class="pk-list">${items.slice(0, 5).join('')}</div>`;
 }
 // ── 툴팁(PC: 마우스 올리기 / 모바일: 누르고 있는 동안) ──
 let lastPT = 'mouse';
