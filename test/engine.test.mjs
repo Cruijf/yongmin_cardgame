@@ -167,10 +167,10 @@ test('진형: 전열 3칸이 보병이면 방진, 전열 +2', () => {
   putG(s, 0, '조인', 3, 'front', 0); putG(s, 0, '조인', 5, 'front', 1); assert.equal(names(s, 0).includes('bangjin'), false);
   const u = putG(s, 0, '조인', 2, 'front', 2); assert.equal(names(s, 0).includes('bangjin'), true); assert.equal(unitPower(s, 0, u), 7);
 });
-test('진형: 안행진은 전열 양끝 기병 + 후열 중앙 궁병, 기병 +3 후열 +2', () => {
+test('진형: 안행진은 사선 3칸을 채우면 그 3칸 +2', () => {
   const s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인'], ['조인', '조인']);
-  const l = putG(s, 0, '조인', 1, 'front', 0), r = putG(s, 0, '조인', 1, 'front', 2), b = putG(s, 0, '조인', 6, 'tactic', 1);
-  assert.deepEqual(names(s, 0).filter(x => x === 'hakik'), ['hakik']); assert.equal(unitPower(s, 0, l), 8); assert.equal(unitPower(s, 0, b), 7);
+  const a = putG(s, 0, '조인', 3, 'front', 0), b = putG(s, 0, '조인', 4, 'ranged', 1), c = putG(s, 0, '조인', 6, 'tactic', 2);
+  assert.deepEqual(names(s, 0).filter(x => x === 'hakik'), ['hakik']); assert.equal(unitPower(s, 0, a), 7); assert.equal(unitPower(s, 0, c), 7);
 });
 test('진형: 같은 칸 줄의 앞 유닛이 있으면 뒤 유닛은 공격 효과에서 보호', () => {
   const s = mkG('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);

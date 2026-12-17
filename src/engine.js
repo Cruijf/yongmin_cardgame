@@ -146,9 +146,9 @@ const cnt = a => a.filter(Boolean).length;
 export const FORMATIONS = [
   { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 전열 +2',
     have: m => m[0].filter(u => u && isInf(u)).length, find: m => (m[0].every(u => u && isInf(u)) ? [{ cells: [[0, 0], [0, 1], [0, 2]], v: 2 }] : []) },
-  { id: 'hakik', name: '안행진', shape: ['기.기', '...', '.궁.'], need: 3, desc: '전열 양끝이 기병, 후열 중앙이 궁병·연노병이면 기병 +3, 후열 +2',
-    have: m => (m[0][0] && isCav(m[0][0]) ? 1 : 0) + (m[0][2] && isCav(m[0][2]) ? 1 : 0) + (m[2][1] && isRng(m[2][1]) ? 1 : 0),
-    find: m => (m[0][0] && isCav(m[0][0]) && m[0][2] && isCav(m[0][2]) && m[2][1] && isRng(m[2][1]) ? [{ cells: [[0, 0], [0, 2]], v: 3 }, { cells: [[2, 1]], v: 2 }] : []) },
+  { id: 'hakik', name: '안행진', shape: ['#..', '.#.', '..#'], need: 3, desc: '기러기가 날듯 사선 3칸(↘ 또는 ↙)을 모두 채우면 그 3칸 +2',
+    have: m => Math.max(cnt([m[0][0], m[1][1], m[2][2]]), cnt([m[0][2], m[1][1], m[2][0]])),
+    find: m => [[[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]].filter(d => d.every(([r, c]) => m[r][c])).map(d => ({ cells: d, v: 2 })) },
   { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +2',
     have: m => Math.max(0, ...[0, 1, 2].map(c => cnt([m[0][c], m[1][c], m[2][c]]))), find: m => [0, 1, 2].filter(c => m[0][c] && m[1][c] && m[2][c]).map(c => ({ cells: [[0, c], [1, c], [2, c]], v: 2 })) },
   { id: 'eorin', name: '어린진', shape: ['.#.', '###', '...'], need: 4, desc: '전열 중앙 + 중열 3칸을 채우면 중열 +2',
