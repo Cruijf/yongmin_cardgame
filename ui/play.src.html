@@ -299,18 +299,18 @@ const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전
 const TKO = { 1: '기병: 낼 때 상대 중·후열 최약 유닛 -1', 2: '극병: 낼 때 상대 전열 최강 유닛 -2 (파쇄)', 3: '검병: 같은 열에 다른 검병이 있으면 +1 (방진)', 4: '연노병: 낼 때 상대 최강 유닛 1장 -2 (정밀사격)', 5: '창병: 상대 필드에 기병이 있으면 +2 (대기병)', 6: '궁병: 낼 때 상대 중·후열 전체 -1 (일제사격)' };
 const PASSIVE = { wei: '유재시거: 동점이면 승리 · 군단: 같은 열 위 유닛 3장이면 +1', shu: '인덕: 라운드 승리 시 1장 드로우 · 제갈연노: 연노병 +1', wu: '장강: 중·후열 화공·수공 면역 · 수전: 후열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드 후 유닛 1장 잔류 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
-const LCARD = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' }; // 지도자를 나타내는 장수 카드
-const LEAD = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' };
+const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
+const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 let mullSel = [], mullReady = false; const dealSet = new Map();
 let pv = null, pvInfo = null;
 let S, ME = 0, AI = 1, sel = null, mode = 'play', busy = false, seen = new Set(), logs = [];
 
-function sampleDeck(f) {
-  // S급은 초상화가 있는 장수 위주 + PIN 고정
-  const pins = (PIN[f] || []).map(id => CARDS.find(c => c.id === id));
-  const pool = CARDS.filter(c => !(c.tier === 'S' && (pins.includes(c) || !PORT.includes(c.id))));
+function sampleDeck(f, ln) {
+  // S급은 초상화가 있는 장수 위주 + PIN 고정. 지도자로 뽑힌 장수는 덱에서 제외
+  const pins = (PIN[f] || []).map(id => CARDS.find(c => c.id === id)).filter(c => c && c.name !== ln);
+  const pool = CARDS.filter(c => c.name !== ln && !(c.tier === 'S' && (pins.includes(c) || !PORT.includes(c.id))));
   const d = starterDeck(pool, WEATHER, f);
   for (const p of pins) d.splice(d.map(c => c.tier).lastIndexOf('S'), 1, p);
   return d;
@@ -389,7 +389,7 @@ function showTip(el) {
 function peekLeader(p) {
   const P = S.players[p], L = P.leader; if (!L) return;
   const pk = $('peek'); pk.classList.add('show'); pk.classList.remove('full'); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), 7000);
-  $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === LCARD[P.faction])) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
+  $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
   const ARG = { hand: '손패 1장을 골라서 써요', none: '누르면 바로 발동해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
@@ -398,7 +398,7 @@ function peekLeader(p) {
     <div class="pk-hint">지도자는 카드를 내지 않고 쓰는 특별한 능력이에요</div>`;
 }
 async function leaderReveal(p) { // 지도자 카드가 나타나는 연출
-  const P = S.players[p], L = P.leader, c = CARDS.find(x => x.id === LCARD[P.faction]); if (!L || !c) return;
+  const P = S.players[p], L = P.leader, c = CARDS.find(x => x.id === lcardOf(L)); if (!L || !c) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lrev'; d.innerHTML = `<div class="lc" style="background-image:${imgOf(c)}"></div><div class="lt"><i>${p === ME ? '내' : '상대'} 지도자</i><b>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
@@ -607,7 +607,7 @@ function render() {
     const P = S.players[p];
     const L = P.leader, el = $('p' + p);
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '');
-    const lcard = LCARD[P.faction];
+    const lcard = lcardOf(L);
     el.innerHTML = `<span class="ld ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
       <div class="tot">${score(S, p)}</div></div>
       <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">+${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">패스</span>' : ''}</div>`;
@@ -830,10 +830,9 @@ async function mullDo() {
 }
 function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); render(); after(S.round); }
 function menu() {
-  const lead = f => LEADERS.find(l => l.id === LEAD[f]);
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>짭국지 카드전</h1><div>진영을 고르세요. 상대 진영은 무작위입니다.</div>
-  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 ${lead(f).name}</small></div>`).join('')}</div>
+  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 무작위</small></div>`).join('')}</div>
   <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button>`);
 }
 
@@ -922,8 +921,8 @@ let myF = null;
 function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
-  const facs = [myF, opF], lead = f => LEADERS.find(l => l.id === LEAD[f]);
-  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
+  const facs = [myF, opF], leads = facs.map(pickLeader);
+  S = newGame({ decks: facs.map((f, i) => sampleDeck(f, leads[i].name)), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
   logs = []; seen.clear(); sel = null; busy = false; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 150 + i * 110));
