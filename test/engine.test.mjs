@@ -172,6 +172,19 @@ test('진형: 안행진은 사선 3칸을 채우면 그 3칸 +2', () => {
   const a = putG(s, 0, '조인', 3, 'front', 0), b = putG(s, 0, '조인', 4, 'ranged', 1), c = putG(s, 0, '조인', 6, 'tactic', 2);
   assert.deepEqual(names(s, 0).filter(x => x === 'hakik'), ['hakik']); assert.equal(unitPower(s, 0, a), 7); assert.equal(unitPower(s, 0, c), 7);
 });
+const fv = (s, id) => formationsOf(s.players[0]).find(x => x.f.id === id).inst.reduce((a, i) => a + i.cells.length * i.v, 0);
+test('진형: 봉시진·언월진·팔문금쇄진', () => {
+  let s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인', '조인'], ['조인', '조인']);
+  const a = putG(s, 0, '조인', 3, 'front', 1); [[ 'ranged', 0], ['ranged', 2], ['tactic', 0], ['tactic', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
+  assert.equal(names(s, 0).includes('bongsi'), true); assert.equal(fv(s, 'bongsi'), 6);
+  s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인', '조인'], ['조인', '조인']);
+  const b = putG(s, 0, '조인', 3, 'tactic', 1); [['front', 0], ['front', 2], ['ranged', 0], ['ranged', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
+  assert.equal(names(s, 0).includes('eonwol'), true); assert.equal(fv(s, 'eonwol'), 6);
+  s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
+  const ring = [['front', 0], ['front', 1], ['front', 2], ['ranged', 0], ['ranged', 2], ['tactic', 0], ['tactic', 1], ['tactic', 2]].map(([r, c]) => putG(s, 0, '조인', 3, r, c));
+  assert.equal(names(s, 0).includes('palmun'), true); assert.equal(fv(s, 'palmun'), 8);
+  putG(s, 0, '조인', 3, 'ranged', 1); assert.equal(names(s, 0).includes('palmun'), false);
+});
 test('진형: 같은 칸 줄의 앞 유닛이 있으면 뒤 유닛은 공격 효과에서 보호', () => {
   const s = mkG('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);
   const f = putG(s, 1, '조인', 3, 'front', 0), bk = putG(s, 1, '조인', 6, 'ranged', 0), other = putG(s, 1, '조인', 6, 'ranged', 1);

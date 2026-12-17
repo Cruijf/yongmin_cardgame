@@ -155,6 +155,12 @@ export const FORMATIONS = [
     have: m => (m[0][1] ? 1 : 0) + cnt(m[1]), find: m => (m[0][1] && m[1].every(Boolean) ? [{ cells: [[1, 0], [1, 1], [1, 2]], v: 2 }] : []) },
   { id: 'wonjin', name: '원진', shape: ['.#.', '###', '.#.'], need: 5, desc: '중앙과 상하좌우 십자 5칸을 채우면 +1',
     have: m => cnt([m[0][1], m[1][0], m[1][1], m[1][2], m[2][1]]), find: m => (m[0][1] && m[1][0] && m[1][1] && m[1][2] && m[2][1] ? [{ cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], v: 1 }] : []) },
+  { id: 'bongsi', name: '봉시진', shape: ['.#.', '#.#', '#.#'], need: 5, desc: '화살촉 모양(전열 중앙, 중열·후열 양끝) 5칸을 채우면 전열 중앙 +2, 나머지 4칸 +1',
+    have: m => cnt([m[0][1], m[1][0], m[1][2], m[2][0], m[2][2]]), find: m => (m[0][1] && m[1][0] && m[1][2] && m[2][0] && m[2][2] ? [{ cells: [[0, 1]], v: 2 }, { cells: [[1, 0], [1, 2], [2, 0], [2, 2]], v: 1 }] : []) },
+  { id: 'eonwol', name: '언월진', shape: ['#.#', '#.#', '.#.'], need: 5, desc: '초승달 모양(전열·중열 양끝, 후열 중앙) 5칸을 채우면 후열 중앙 +2, 나머지 4칸 +1',
+    have: m => cnt([m[0][0], m[0][2], m[1][0], m[1][2], m[2][1]]), find: m => (m[0][0] && m[0][2] && m[1][0] && m[1][2] && m[2][1] ? [{ cells: [[2, 1]], v: 2 }, { cells: [[0, 0], [0, 2], [1, 0], [1, 2]], v: 1 }] : []) },
+  { id: 'palmun', name: '팔문금쇄진', shape: ['###', '#.#', '###'], need: 8, desc: '중앙을 비우고 바깥 8칸을 모두 채우면 8칸 모두 +1 (중앙에 내면 풀려요)',
+    have: m => (m[1][1] ? 0 : cnt([...m[0], m[1][0], m[1][2], ...m[2]])), find: m => (!m[1][1] && [...m[0], m[1][0], m[1][2], ...m[2]].every(Boolean) ? [{ cells: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], v: 1 }] : []) },
   { id: 'gundan', fac: 'wei', name: '군단진', shape: ['위위위', '...', '...'], need: 3, desc: '한 줄 3칸이 모두 위 유닛이면 그 줄 +2',
     have: m => Math.max(...m.map(r => r.filter(u => u && u.card.faction === 'wei').length)), find: m => m.map((r, ri) => (r.every(u => u && u.card.faction === 'wei') ? { cells: [[ri, 0], [ri, 1], [ri, 2]], v: 2 } : null)).filter(Boolean) },
   { id: 'paljin', fac: 'shu', name: '팔진도', shape: ['...', '.제.', '...'], need: 7, desc: '제갈량이 중앙에 서고 필드가 6장 이상이면 전원 +1, 제갈량 +2',
@@ -169,7 +175,7 @@ export const FORMATIONS = [
 export const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
 // 진형 상성: 5형 순환(각 형이 2개를 이기고 2개에 짐). 진영 고유 진형은 닮은 형을 따른다.
 //  공격형(안행·어린·장사): 상성 우위면 내 진형 칸 유닛 +2 / 방어형(방진·원진): 상성 우위면 상대 해당 진형 칸 유닛 -1
-export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', gangdong: 'hak', eorin: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', jangsa: 'jang' };
+export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', gangdong: 'hak', eorin: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', jangsa: 'jang', bongsi: 'jang', eonwol: 'hak', palmun: 'won' };
 export const FBEATS = { bang: ['jang', 'eor'], hak: ['jang', 'bang'], eor: ['hak', 'won'], won: ['hak', 'bang'], jang: ['won', 'eor'] };
 export const FATK = { hak: 1, eor: 1, jang: 1 };
 export const FNAME = { bang: '방진', hak: '안행진', eor: '어린진', won: '원진', jang: '장사진' };
