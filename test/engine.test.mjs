@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
-const cards = J('cards.json'), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
+const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
+const cards = J('cards.json').map(c => ({ ...c, kw: c.kw.filter(k => !NEWKW.includes(k)) })), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
 const F = ['wei', 'shu', 'wu', 'qun'];
 const deck = f => starterDeck(cards, weather, f);
 const mk = (a, b, seed = 1, la = null, lb = null) => newGame({ decks: [deck(a), deck(b)], factions: [a, b], leaders: [la, lb], bonds, seed });
@@ -97,7 +98,7 @@ test('병종: 극병은 상대 전열 최강 -2, 연노병은 최강 -2, 창병�
   let s = fixture('wei', 'shu', ['조인'], ['조인', '조인']);
   const [a] = s.players[0].hand, [b, c] = s.players[1].hand;
   a.card = { ...t('wei', '조인'), troop: 2, row: ['front'] }; b.card = { ...t('shu', '조인'), troop: 3, row: ['front'] }; c.card = { ...t('shu', '조인'), troop: 4, row: ['front'] };
-  s.turn = 1; apply(s, 1, { type: 'play', uid: b.uid, row: 'front' }); apply(s, 0, { type: 'play', uid: a.uid, row: 'front' });
+  b.power = 5; s.turn = 1; apply(s, 1, { type: 'play', uid: b.uid, row: 'front' }); apply(s, 0, { type: 'play', uid: a.uid, row: 'front' });
   assert.equal(b.power, 3); // 극병 파쇄 -2
 });
 test('병종: 창병은 상대 기병이 있으면 +2', () => {
@@ -192,4 +193,56 @@ test('포로·용병: 뺏겨 적 필드에 간 카드는 시너지를 받지도 
   s.players[0].board.front = s.players[0].board.front.filter(x => x !== b); b.row = 'front'; b.owner = 1; s.players[1].board.front.push(b);
   assert.equal(unitPower(s, 1, b), b.power, '포로는 기본 전력만');
   assert.ok(unitPower(s, 0, a) < withBond, '뺏긴 카드는 내 결속 인원에서 빠짐');
+});
+
+// ── 재미 강화: 성장·보상·진형 상성·손패 간섭 ──
+const raw = J('cards.json'), rcard = n => raw.find(c => c.name === n);
+const kwCard = (k, f) => raw.find(c => c.faction === f && c.kw.includes(k));
+const fixG = (a, b, ha, hb) => { const s = newGame({ decks: [deck(a), deck(b)], factions: [a, b], bonds, seed: 3, grid: true }); const put = (p, cs) => { const P = s.players[p]; P.deck.push(...P.hand.splice(0)); P.hand.push(...cs.map(c => ({ uid: ++s.uid, card: c, power: c.power, row: null, owner: p, home: p }))); }; put(0, ha); put(1, hb); s.turn = 0; s.bonus = [0, 0]; return s; };
+const pg = (s, p, c, row, col) => { const u = s.players[p].hand.find(x => x.card === c); apply(s, p, { type: 'play', uid: u.uid, row, col }); return u; };
+const van = (f, troop = 3, power = 3, kw = []) => ({ id: 'v' + Math.random(), name: 'v', faction: f, tier: 'B', troop, row: ['front'], power, immune: false, ability: { key: 'none', val: 0 }, bond: [], kw });
+test('성장: 내 차례가 끝날 때마다 +1(최대 +4), 대기만성: 라운드 후 잔류하며 +2', () => {
+  const g = van('wei', 3, 3, ['seongjang']), m = van('wei', 3, 3, ['manseong']), x = [1, 2, 3, 4, 5, 6].map(() => van('wei'));
+  const s = fixG('wei', 'shu', [g, m, ...x], [van('shu'), van('shu'), van('shu'), van('shu'), van('shu'), van('shu')]);
+  const ug = pg(s, 0, g, 'front', 0); assert.equal(ug.power, 3); s.turn = 1; pg(s, 1, s.players[1].hand[0].card, 'front', 0); s.turn = 0; pg(s, 0, x[0], 'front', 1); assert.equal(ug.power, 4);
+  for (let i = 1; i < 6; i++) { s.turn = 0; pg(s, 0, x[i], i < 2 ? 'front' : 'ranged', i < 2 ? 2 : i - 2); }
+  assert.equal(ug.power, 7); // 상한 +4
+});
+test('눈덩이: 이번 판에 낸 카드 수에 비례', () => {
+  const n = van('shu', 1, 3, ['nundeongi']), a = van('shu', 1), b = van('shu', 1);
+  const s = fixG('shu', 'wei', [n, a, b], [van('wei')]);
+  const un = pg(s, 0, n, 'front', 0); const v0 = unitPower(s, 0, un); s.turn = 0; pg(s, 0, a, 'front', 1); s.turn = 0; pg(s, 0, b, 'front', 2);
+  assert.equal(unitPower(s, 0, un), v0 + 2);
+});
+test('진형 상성: 방진(방어형)이 장사진을 이기면 상대 장사진 칸 유닛 -1', () => {
+  const A = [van('shu', 3), van('shu', 3), van('shu', 3)], J = [van('wei', 3), { ...van('wei', 3), row: ['ranged'] }, { ...van('wei', 3), row: ['tactic'] }];
+  const s = fixG('shu', 'wei', [...A, van('shu')], [...J, van('wei')]), at = (p, c, r, col) => { s.turn = p; return pg(s, p, c, r, col); };
+  A.forEach((c, i) => at(0, c, 'front', i)); const j0 = at(1, J[0], 'front', 1); at(1, J[1], 'ranged', 1); at(1, J[2], 'tactic', 1);
+  assert.ok(matchupsOf(s, 0).some(x => x.mine === 'bang' && x.theirs === 'jang' && x.kind === 'def'));
+  assert.equal(unitPower(s, 1, j0), 3 + 2 - 1); // 장사진 +2, 상성 -1
+  assert.equal(unitPower(s, 0, s.players[0].board.front[0]), 3 + 2 + 1); // 방진 +2, 검병 같은 열 +1
+});
+test('보상: 판 사이에 3장 중 1장 영입(+강화), 자동 선택 플레이어는 즉시 처리', () => {
+  const s = newGame({ decks: [deck('wei'), deck('shu')], factions: ['wei', 'shu'], bonds, seed: 5, grid: true, reward: true, pool: [raw.filter(c => c.faction === 'wei'), raw.filter(c => c.faction === 'shu')], auto: [false, true] });
+  apply(s, s.turn, { type: 'pass' }); apply(s, s.turn, { type: 'pass' });
+  assert.equal(s.phase, 'reward'); assert.equal(s.offers[0].length, 3); assert.equal(s.offers[1], null);
+  const h = s.players[0].hand.length, o = s.offers[0][0]; pickReward(s, 0, 0);
+  assert.equal(s.phase, 'play'); assert.equal(s.players[0].hand.length, h + 1); assert.equal(s.players[0].hand.at(-1).power, o.card.power + o.bonus);
+});
+test('손패 간섭: 정찰·파기·교체', () => {
+  const sc = van('wei', 3, 3, ['jeongchal']), pk = van('wei', 3, 3, ['pagi']), gy = van('wei', 3, 3, ['gyoche']);
+  const hb = [1, 2, 3, 4].map(() => van('shu')), s = fixG('wei', 'shu', [sc, pk, gy], hb);
+  pg(s, 0, sc, 'front', 0); assert.equal(s.players[0].revealed.length, 2);
+  const known = s.players[1].hand.filter(x => s.players[0].revealed.includes(x.uid)).map(x => x.uid);
+  s.turn = 0; pg(s, 0, pk, 'front', 1); assert.equal(s.players[1].grave.length, 1); assert.ok(known.includes(s.players[1].grave[0].uid));
+  const hl = s.players[1].hand.length; s.turn = 0; pg(s, 0, gy, 'front', 2);
+  assert.equal(s.players[1].grave.length, 3); assert.equal(s.players[1].hand.length, hl);
+});
+test('날씨: 낸 사람 유닛은 영향 없고 상대 열만 전력 1', () => {
+  const a = van('shu', 3, 5), b = van('wei', 3, 5), wx = weather.find(w => w.id === 'w_flood');
+  const s = fixG('shu', 'wei', [a, van('shu'), { ...wx }], [b, van('wei')]);
+  pg(s, 0, a, 'front', 0); s.turn = 1; const ub = pg(s, 1, b, 'front', 0); s.turn = 0;
+  const ua = s.players[0].board.front[0], pa = unitPower(s, 0, ua), pb = unitPower(s, 1, ub);
+  const h = s.players[0].hand.find(x => x.card.type === 'weather'); apply(s, 0, { type: 'play', uid: h.uid, row: 'front' });
+  assert.equal(unitPower(s, 0, ua), pa); assert.equal(unitPower(s, 1, ub), 1); assert.ok(pb > 1);
 });

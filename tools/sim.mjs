@@ -1,4 +1,4 @@
-// 승률 시뮬: node tools/sim.mjs [판수/좌석쌍=100]
+// 승률 시뮬: node tools/sim.mjs [판수/좌석쌍=100]  (env GRID=1 3x3 진형, REWARD=1 판 사이 보상, FM=0 진형 상성 끔)
 import fs from 'fs';
 import { newGame, apply } from '../src/engine.js';
 import { starterDeck } from '../src/deck.js';
@@ -17,7 +17,9 @@ for (const a of F) for (const b of F) if ((a < b || a !== b) && (!ONLY || ONLY.i
   const key = a + '-' + b; res[key] = { a: 0, b: 0, d: 0 };
   for (let i = 0; i < N; i++) {
     const seed = i * 31 + SB, la = lead(a, i), lb = lead(b, i + 1);
-    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed });
+    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed, grid: !!process.env.GRID, reward: !!process.env.REWARD, pool: [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
+    if (process.env.FB) s.bonus[s.first] = +process.env.FB; // 선공 보정 시험
+    if (process.env.FM === '0') s.fmatch = false; // 진형 상성 끄기(비교용)
     let k = 0; while (s.phase === 'play' && k++ < 600) apply(s, s.turn, chooseMove(s, s.turn));
     if (s.winner === -1) { res[key].d++; draws++; } else { res[key][s.winner === 0 ? 'a' : 'b']++; if (s.winner === s.first) first[0]++; else first[1]++; }
     rounds += s.round; games++;

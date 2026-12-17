@@ -37,7 +37,7 @@
    "front",
    "ranged"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -49,7 +49,8 @@
    220
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "nundeongi"
   ]
  },
  {
@@ -62,7 +63,7 @@
    "front",
    "ranged"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -73,7 +74,9 @@
    184,
    215
   ],
-  "kw": []
+  "kw": [
+   "pagi"
+  ]
  },
  {
   "id": "wei_003",
@@ -266,7 +269,7 @@
    "front",
    "ranged"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -278,7 +281,8 @@
    220
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "jeongchal"
   ]
  },
  {
@@ -342,7 +346,7 @@
   "row": [
    "front"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -356,7 +360,8 @@
    197
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "manseong"
   ]
  },
  {
@@ -414,7 +419,7 @@
   "row": [
    "front"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -428,7 +433,8 @@
    220
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "bulsa"
   ]
  },
  {
@@ -464,7 +470,7 @@
   "row": [
    "front"
   ],
-  "power": 4,
+  "power": 3,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -479,7 +485,8 @@
   ],
   "kw": [
    "chungui",
-   "uihyeongje"
+   "uihyeongje",
+   "pagi"
   ]
  },
  {
@@ -491,7 +498,7 @@
   "row": [
    "front"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -502,7 +509,9 @@
    219,
    264
   ],
-  "kw": []
+  "kw": [
+   "jeongchal"
+  ]
  },
  {
   "id": "qun_020",
@@ -691,7 +700,7 @@
   "row": [
    "front"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -703,7 +712,8 @@
    220
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "nundeongi"
   ]
  },
  {
@@ -765,7 +775,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -780,7 +790,8 @@
    218
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "pagi"
   ]
  },
  {
@@ -1182,7 +1193,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1194,7 +1205,8 @@
    228
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "gyoche"
   ]
  },
  {
@@ -1616,7 +1628,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -1627,7 +1639,9 @@
    190,
    200
   ],
-  "kw": []
+  "kw": [
+   "nundeongi"
+  ]
  },
  {
   "id": "wei_065",
@@ -1733,7 +1747,7 @@
   "row": [
    "front"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "breakthrough",
@@ -1747,7 +1761,8 @@
    227
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "seongjang"
   ]
  },
  {
@@ -1816,7 +1831,7 @@
   "row": [
    "ranged"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -1827,7 +1842,9 @@
    212,
    220
   ],
-  "kw": []
+  "kw": [
+   "nundeongi"
+  ]
  },
  {
   "id": "wu_073",
@@ -1838,7 +1855,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1850,7 +1867,8 @@
    250
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "jeongchal"
   ]
  },
  {
@@ -1884,7 +1902,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1896,7 +1914,8 @@
    227
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "pagi"
   ]
  },
  {
@@ -1934,7 +1953,7 @@
   "row": [
    "ranged"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -1945,7 +1964,9 @@
    190,
    204
   ],
-  "kw": []
+  "kw": [
+   "jeongchal"
+  ]
  },
  {
   "id": "wei_078",
@@ -2004,7 +2025,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -2017,7 +2038,9 @@
    225,
    226
   ],
-  "kw": []
+  "kw": [
+   "gyoche"
+  ]
  },
  {
   "id": "wei_081",
@@ -2130,7 +2153,7 @@
    "front",
    "ranged"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2141,7 +2164,9 @@
    222,
    264
   ],
-  "kw": []
+  "kw": [
+   "seongjang"
+  ]
  },
  {
   "id": "wu_086",
@@ -2153,7 +2178,7 @@
    "front",
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2165,7 +2190,8 @@
    238
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "seongjang"
   ]
  },
  {
@@ -2297,7 +2323,7 @@
   "row": [
    "ranged"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2312,7 +2338,8 @@
   ],
   "kw": [
    "chungui",
-   "uihyeongje"
+   "uihyeongje",
+   "manseong"
   ]
  },
  {
@@ -2391,7 +2418,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2404,7 +2431,9 @@
    184,
    212
   ],
-  "kw": []
+  "kw": [
+   "bulsa"
+  ]
  },
  {
   "id": "wei_097",
@@ -2443,7 +2472,7 @@
    "front",
    "ranged"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -2457,7 +2486,8 @@
    262
   ],
   "kw": [
-   "jeongbyeong"
+   "jeongbyeong",
+   "gyoche"
   ]
  },
  {
@@ -2567,7 +2597,7 @@
   "row": [
    "front"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2579,7 +2609,8 @@
    220
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "bulsa"
   ]
  },
  {
@@ -2639,7 +2670,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2652,7 +2683,9 @@
    189,
    199
   ],
-  "kw": []
+  "kw": [
+   "manseong"
+  ]
  },
  {
   "id": "qun_107",
@@ -2687,7 +2720,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -2700,7 +2733,9 @@
    184,
    195
   ],
-  "kw": []
+  "kw": [
+   "seongjang"
+  ]
  },
  {
   "id": "wei_109",
@@ -3228,7 +3263,7 @@
   "row": [
    "ranged"
   ],
-  "power": 5,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -3239,7 +3274,9 @@
    221,
    228
   ],
-  "kw": []
+  "kw": [
+   "gyoche"
+  ]
  },
  {
   "id": "shu_132",
@@ -3250,7 +3287,7 @@
   "row": [
    "front"
   ],
-  "power": 6,
+  "power": 5,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -3261,7 +3298,9 @@
    222,
    234
   ],
-  "kw": []
+  "kw": [
+   "bulsa"
+  ]
  },
  {
   "id": "shu_133",
@@ -3737,7 +3776,7 @@
    "front",
    "ranged"
   ],
-  "power": 8,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -3749,7 +3788,8 @@
    250
   ],
   "kw": [
-   "yeonhwan"
+   "yeonhwan",
+   "manseong"
   ]
  },
  {

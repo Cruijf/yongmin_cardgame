@@ -55,6 +55,17 @@ for (const c of cards) {
   if (MERC.includes(c.name)) kw.push('yongbyeong');
   c.kw = kw;
 }
+// 성장·손패 간섭 키워드: 진영별 상위 전력 비S 카드 7장(순위 1~7)에 하나씩. 시작부터 약해지도록 전력 -1. 설명은 ui/play.src.html KWKO 참고
+const GKW = {
+  wei: ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa'],
+  shu: ['seongjang', 'manseong', 'bulsa', 'jeongchal', 'nundeongi', 'gyoche', 'pagi'],
+  wu: ['nundeongi', 'gyoche', 'jeongchal', 'pagi', 'seongjang', 'bulsa', 'manseong'],
+  qun: ['bulsa', 'gyoche', 'pagi', 'nundeongi', 'jeongchal', 'manseong', 'seongjang'],
+};
+for (const f of Object.keys(GKW)) {
+  const own = cards.filter(c => c.faction === f && c.tier !== 'S' && !c.kw.includes('yongbyeong')).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id));
+  GKW[f].forEach((k, i) => { const c = own[i + 1]; if (c) { c.kw.push(k); c.power = Math.max(2, c.power - 1); } });
+}
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
 fs.writeFileSync('data/bonds.json', JSON.stringify(hsyn.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
