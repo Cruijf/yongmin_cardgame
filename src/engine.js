@@ -15,7 +15,7 @@ export function rng(seed) { // mulberry32
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner });
+const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 
@@ -25,7 +25,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
     return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false } : null, deck, hand: deck.splice(0, HAND), grave: [],
-      board: { front: [], ranged: [], tactic: [] }, lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
+      idx: i, board: { front: [], ranged: [], tactic: [] }, lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
   });
   const s = { lanes: lanes ? LANES : 0, grid: !!grid, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
@@ -56,12 +56,15 @@ export function mulligan(s, p, uid) {
 }
 
 const units = P => ROWS.flatMap(r => P.board[r]);
+// 포로·용병: 원래 주인이 아닌 쪽 필드에 있는 유닛은 시너지(결속·진영·진형·오라)를 주지도 받지도 못함
+const isAlien = (P, x) => x.home != null && P.idx != null && x.home !== P.idx;
+const mates = P => units(P).filter(x => !isAlien(P, x));
 const draw = (P, n = 1) => { for (let i = 0; i < n && P.deck.length; i++) P.hand.push(P.deck.shift()); };
 const SUN = ['손견', '손책', '손권'];
 const bondBonus = (s, P, u) => {
   let b = 0;
-  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && units(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (hasKw(u, 'chungui') ? 1 : 0) + (P.faction === 'wu' ? 1 : 0); // 오: 결속 보너스 +1
-  if (P.faction === 'wu' && SUN.includes(u.card.name)) b += units(P).filter(x => x !== u && SUN.includes(x.card.name)).length; // 손씨 혈연: 손견·손책·손권 서로 +1씩
+  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && mates(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (hasKw(u, 'chungui') ? 1 : 0) + (P.faction === 'wu' ? 1 : 0); // 오: 결속 보너스 +1
+  if (P.faction === 'wu' && SUN.includes(u.card.name)) b += mates(P).filter(x => x !== u && SUN.includes(x.card.name)).length; // 손씨 혈연: 손견·손책·손권 서로 +1씩
   return b;
 };
 // 날씨 영향: 일반 유닛만. 철벽 면역. 오(장강): 후열·책략열은 화공·수공 면역
@@ -72,17 +75,19 @@ function weatherHits(s, P, u) {
   return true;
 }
 export function unitPower(s, p, u) {
-  const P = s.players[p], row = P.board[u.row];
+  const P = s.players[p];
+  if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
+  const row = (P.board[u.row] || []).filter(x => !isAlien(P, x));
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = (s.grid ? formationBonus(s, p, u) : 0) + cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && units(P).some(x => x.card.sk === 'yi') && units(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const aura = (s.grid ? formationBonus(s, p, u) : 0) + cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
-    + (u.card.sk === 'twin' && units(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
-    + (u.card.faction === 'wu' && units(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
-    + (u.card.sk === 'baima' ? Math.min(4, 2 * units(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
-    + (u.card.sk === 'xianzhen' && units(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
-    + (u.card.sk === 'ally' ? Math.min(4, units(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
+    + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
+    + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
+    + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
+    + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
+    + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
     + (u.card.sk === 'dingjun' && units(s.players[1 - p]).some(x => x.card.tier === 'S') ? 4 : 0); // 황충 노장
   if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
@@ -104,7 +109,7 @@ export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) +
 
 // ── 3x3 진형: 필드 칸 (줄 0=전열·1=중열·2=후열) × (칸 0~2). 조건을 채우면 자동으로 시너지 ──
 const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop === 1, isRng = u => [4, 6].includes(u.card.troop);
-export const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c) || null));
+export const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c && !isAlien(P, u)) || null));
 const cnt = a => a.filter(Boolean).length;
 export const FORMATIONS = [
   { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 전열 +2',

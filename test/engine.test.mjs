@@ -183,3 +183,13 @@ test('진형: 이미 찬 칸에는 낼 수 없고, 낼 수 있는 칸만 합법 
   const mv = legalMoves(s, 0).filter(m => m.type === 'play'); assert.equal(mv.some(m => m.row === 'front' && m.col === 0), false); assert.equal(mv.some(m => m.row === 'front' && m.col === 1), true);
   s.turn = 0; assert.throws(() => apply(s, 0, { type: 'play', uid: s.players[0].hand[0].uid, row: 'front', col: 0 }));
 });
+
+test('포로·용병: 뺏겨 적 필드에 간 카드는 시너지를 받지도 주지도 못한다', () => {
+  const s = fixture('shu', 'wei', ['유비', '관우', '장비', '조인'], ['조인', '조인']);
+  const [a, b, c] = ['유비', '관우', '장비'].map(n => { const u = s.players[0].hand.find(x => x.card.name === n); s.players[0].hand.splice(s.players[0].hand.indexOf(u), 1); u.row = 'front'; s.players[0].board.front.push(u); return u; });
+  const withBond = unitPower(s, 0, a); assert.ok(withBond > a.power, '도원결의 결속 보너스');
+  // 관우를 상대가 뺏음 → 상대 필드에서는 기본 전력만, 내 쪽 결속은 2명이라 해제
+  s.players[0].board.front = s.players[0].board.front.filter(x => x !== b); b.row = 'front'; b.owner = 1; s.players[1].board.front.push(b);
+  assert.equal(unitPower(s, 1, b), b.power, '포로는 기본 전력만');
+  assert.ok(unitPower(s, 0, a) < withBond, '뺏긴 카드는 내 결속 인원에서 빠짐');
+});
