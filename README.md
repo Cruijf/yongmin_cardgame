@@ -6,3 +6,8 @@
 - 진형 모드(플레이 샘플 기본): `newGame({ grid: true })` 3x3 칸(전·중·후열 × 3칸), 방진·학익진·장사진·어린진·원진 + 진영 고유 진형(군단진·팔진도·강동진·함진영). 조건을 채우면 자동 시너지, 같은 줄 앞 유닛이 뒤 유닛을 보호
 - `tools/render_cards.mjs` 짭국지 장수 스프라이트(Scale2x)로 카드 이미지 생성 → `assets/cards/<id>.png`(330x462), `_sheet.png`
 - `ui/play.src.html` + `tools/build_play.mjs` → `dist/play.html` 플레이 샘플(엔진·AI·카드 이미지 인라인 단일 HTML)
+
+## 재미 강화(12/17)
+- 성장·눈덩이·대기만성·불사 카드, 정찰·파기·교체(상대 손패 간섭) 키워드: `data/cards.json` kw, 규칙은 `src/engine.js`.
+- 판 사이 보상(`newGame({reward:true, pool})`): 라운드 후 3장 중 1장 영입. 진형 상성: `matchupsOf`, `FBEATS`.
+- 날씨는 낸 사람 유닛에 영향 없이 상대 줄만. 승률 시뮬: `GRID=1 REWARD=1 node tools/sim.mjs 25` (FE=선공 보정 확률, FM=0 상성 끔).

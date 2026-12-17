@@ -21,7 +21,7 @@ const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true] }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0 }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
@@ -32,7 +32,9 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.tempo = 3; s.first = s.turn; s.bonus[s.first] = s.tempo; // 선공 보정: 1라운드 합계 +3
+  s.first = s.turn;
+  if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
+  s.tempo = 3; s.bonus[s.first] = s.tempo; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 

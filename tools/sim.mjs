@@ -17,9 +17,10 @@ for (const a of F) for (const b of F) if ((a < b || a !== b) && (!ONLY || ONLY.i
   const key = a + '-' + b; res[key] = { a: 0, b: 0, d: 0 };
   for (let i = 0; i < N; i++) {
     const seed = i * 31 + SB, la = lead(a, i), lb = lead(b, i + 1);
-    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed, grid: !!process.env.GRID, reward: !!process.env.REWARD, pool: [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
+    const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [la, lb], bonds, seed, grid: !!process.env.GRID, reward: !!process.env.REWARD, firstEdge: +(process.env.FE ?? 0.45), pool: [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
     if (process.env.FB) { s.tempo = +process.env.FB; s.bonus[s.first] = s.tempo; } // 선공 보정 시험
     if (process.env.FD) for (let k = 0; k < +process.env.FD; k++) s.players[s.first].hand.push(s.players[s.first].deck.shift()); // 선공 추가 드로우 시험
+    if (process.env.FDW) { const P = s.players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공: 덱에서 가장 약한 카드 1장 추가
     if (process.env.FM === '0') s.fmatch = false; // 진형 상성 끄기(비교용)
     let k = 0; while (s.phase === 'play' && k++ < 600) apply(s, s.turn, chooseMove(s, s.turn));
     if (s.winner === -1) { res[key].d++; draws++; } else { res[key][s.winner === 0 ? 'a' : 'b']++; if (s.winner === s.first) first[0]++; else first[1]++; }
