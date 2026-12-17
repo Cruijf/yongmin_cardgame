@@ -11,3 +11,7 @@
 - 성장·눈덩이·대기만성·불사 카드, 정찰·파기·교체(상대 손패 간섭) 키워드: `data/cards.json` kw, 규칙은 `src/engine.js`.
 - 판 사이 보상(`newGame({reward:true, pool})`): 라운드 후 3장 중 1장 영입. 진형 상성: `matchupsOf`, `FBEATS`.
 - 날씨는 낸 사람 유닛에 영향 없이 상대 줄만. 승률 시뮬: `GRID=1 REWARD=1 node tools/sim.mjs 25` (FE=선공 보정 확률, FM=0 상성 끔).
+
+## 웹에서 플레이(GitHub Pages)
+- `npm run pages`로 단일 HTML(`index.html`, `docs/index.html`)을 갱신해 커밋하면 https://cruijf.github.io/yongmin_cardgame/ 에 반영돼요.
+- Pages 설정(Settings → Pages): Branch `main`, 폴더 `/ (root)` 또는 `/docs` 중 하나.
