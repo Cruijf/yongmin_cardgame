@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -267,4 +267,19 @@ test('남만 연합: 2명이면 야수 1마리(합계 +5), 3명이면 남만 +1,
   at(hand[1], 1); assert.equal(beastsOf(s.players[0]).length, 1); const sc2 = score(s, 0), units2 = [0, 1].reduce((a, i) => a + unitPower(s, 0, s.players[0].board.front[i]), 0); assert.equal(sc2, units2 + s.bonus[0] + 5);
   at(hand[2], 2); assert.equal(beastsOf(s.players[0]).length, 2); assert.equal(unitPower(s, 0, s.players[0].board.front[0]) >= 3 + 1, true);
   at(hand[3], 3); assert.deepEqual(beastsOf(s.players[0]).map(b => b.power), [7, 6, 5]);
+});
+test('군웅 콤보: 연환계(여포+6·초선+2, 동탁 제거), 하북 맹장 +2, 전풍의 간언 -3', () => {
+  const pw = (n, row = ['front']) => ({ ...rcard(n), kw: [], ability: { key: 'none', val: 0 }, bond: [], sk: undefined, immune: false, tier: 'B', power: 5, row, troop: 3 });
+  const lb = pw('여포'), dt = pw('동탁'), cs = pw('초선', ['front', 'ranged']);
+  const s = fixG('qun', 'wei', [lb, dt, cs], [van('wei'), van('wei')]);
+  pg(s, 0, lb, 'front', 0); s.turn = 0; pg(s, 0, dt, 'front', 1); s.turn = 0;
+  assert.equal(combosOf(s.players[0]).find(x => x.c.id === 'yeonhwan').have, 2);
+  pg(s, 0, cs, 'front', 2); const B = s.players[0].board.front;
+  assert.equal(B.some(u => u.card.name === '동탁'), false); assert.equal(s.comboLog[0].id, 'yeonhwan');
+  assert.equal(B.find(u => u.card.name === '여포').power, 11); assert.equal(B.find(u => u.card.name === '초선').power, 7);
+  assert.equal(combosOf(s.players[0]).find(x => x.c.id === 'miin').on, true);
+  const w = ['원소', '안량', '문추'].map(n => pw(n)), s2 = fixG('qun', 'wei', w, [van('wei')]);
+  w.forEach((c, i) => { s2.turn = 0; pg(s2, 0, c, 'front', i); });
+  assert.equal(combosOf(s2.players[0]).find(x => x.c.id === 'hebuk').on, true);
+  assert.ok(s2.players[0].board.front.every(u => unitPower(s2, 0, u) >= 5 + 2));
 });
