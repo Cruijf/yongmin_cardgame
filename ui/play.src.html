@@ -86,6 +86,18 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .spot{position:relative;z-index:7;box-shadow:0 0 0 3px #ffd36a,0 0 26px 8px #ffd36acc!important;transform:scale(1.25);transition:transform .2s}
 .fxchip{position:fixed;transform:translateX(-50%);z-index:9;background:#14100cf5;border:2px solid;border-radius:14px;padding:2px 10px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #000}
 .fxnum{position:fixed;transform:translateX(-50%);z-index:9;font:900 30px sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000;pointer-events:none}
+#wx{display:flex;gap:8px;justify-content:center;font-size:11px;min-height:16px}#wx span{background:#000a;border-radius:8px;padding:0 8px}
+#lanes{display:flex;gap:6px;flex:1;min-height:0;padding:0 6px}
+.lane{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;background:#0003;border:2px solid #ffffff18;border-radius:10px;padding:4px;min-width:0}
+.lane.win{border-color:#5fb86a88;background:#5fb86a14}.lane.lose{border-color:#c8483a88;background:#c8483a14}
+.band{position:relative;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;min-height:calc(var(--ch) + 14px);background:#0002;border-radius:6px;padding:12px 2px 2px}
+.band .bl{position:absolute;left:5px;top:0;font-size:10px;opacity:.55;font-style:normal}.band .bw{position:absolute;right:5px;top:0;font-size:10px;font-style:normal;background:#c0502a;border-radius:6px;padding:0 5px;margin-left:3px}
+.band.guarded{box-shadow:inset 0 0 0 2px #6a9ad466}
+.lmid{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;padding:1px 0;border-top:2px dashed #a8803e66;border-bottom:2px dashed #a8803e66}
+.lmid span{white-space:nowrap}.lmid .s{font-size:20px;color:var(--gold);min-width:30px;text-align:center}.lmid .me{color:#8fe08a}.lmid .ai{color:#ff9a8a}
+.tile{width:var(--cw);height:var(--ch);border:2px dashed var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);cursor:pointer;background:#e8c46a22;animation:tpl 1s infinite alternate}
+@keyframes tpl{to{background:#e8c46a55}}
+.tot small{font-size:11px;font-weight:400;opacity:.8}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -95,7 +107,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
   </div>
   <div id="board">
     <div id="ophand"></div>
-    <div class="half" id="h1"></div><div class="mid"></div><div class="half" id="h0"></div>
+    <div id="wx"></div><div id="lanes"></div>
   </div>
   <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt">카드에 마우스를 올리거나 탭하면 자세히 보여요.</div></div>
   <div id="fx" onclick="fxResolve&&fxResolve()"></div><div id="fxb"></div>
@@ -139,17 +151,19 @@ function cardEl(u, cls = '', s, p) {
   el.onmouseenter = () => peek(c);
   return el;
 }
+const TN = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
+function counterTxt(T) { if (!T) return ''; const st = [1, 2, 3, 4, 5, 6].filter(t => beats(T, t)).map(t => TN[t]), wk = [1, 2, 3, 4, 5, 6].filter(t => beats(t, T)).map(t => TN[t]); return `<span style="color:#9ad">상성: 같은 전선에서 ${st.join('·')}에 +2 / ${wk.join('·')}에 -2</span><br>`; }
 let pkT = 0;
 function peek(c) {
   $('peek').classList.add('show'); clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none';
   if (c.type === 'weather') { $('pkTxt').innerHTML = `<b>${c.name}</b> (특수)<br>${c.text}`; return; }
   const ab = c.ability ? ABKO[c.ability.key] : '', kw = (c.kw || []).map(k => KWKO[k]).filter(Boolean);
-  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${c.sk ? '<b style="color:#ffd36a">★ ' + SKKO[c.sk] + '</b><br>' : ''}${TKO[c.troop] || ''}<br>${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}<br><small style="opacity:.7">낼 때 효과(★·병종)는 배치 즉시 자동 발동, "+n" 조건 효과는 필드에 있는 동안 적용돼요.</small>`;
+  $('pkTxt').innerHTML = `<b>${c.name}</b> · ${FAC[c.faction]} ${c.tier}급 · 전력 ${c.power}${c.immune ? ' (영웅: 효과 면역)' : ''}<br>배치: ${c.row.map(r => ROWKO[r]).join('·')}<br>${c.sk ? '<b style="color:#ffd36a">★ ' + SKKO[c.sk] + '</b><br>' : ''}${TKO[c.troop] || ''}<br>${counterTxt(c.troop)}${ab}${kw.length ? '<br>' + kw.join('<br>') : ''}${c.bond.length ? '<br>결속: ' + c.bond.join(', ') : ''}<br><small style="opacity:.7">낼 때 효과(★·병종)는 배치 즉시 자동 발동, "+n" 조건 효과는 필드에 있는 동안 적용돼요.</small>`;
 }
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
-const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}` : ''; };
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${mv.lane != null ? LN[mv.lane] + ' ' : ''}${ROWKO[mv.row]}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
 let fxResolve = null, fxSkip = false;
@@ -166,13 +180,14 @@ function causes(c) {
   if (c.ability && DMGAB.has(c.ability.key)) o.push(ABN(c.ability.key));
   return o.filter(Boolean);
 }
-function buffCause(c, isSelf, sameRow) {
-  if (isSelf) return c.sk ? '★ ' + SKN(c.sk) : c.ability?.key === 'desperate' ? '배수' : '결속·진영 효과';
+const FACPAS = (f, c, r) => f === 'qun' && c.troop === 1 ? '경기병' : f === 'wu' && r === 'tactic' ? '수전' : f === 'shu' && c.troop === 4 ? '제갈연노' : f === 'wei' ? '군단·정병' : '';
+function buffCause(c, isSelf, sameRow, fac, row) {
+  if (isSelf) return c.sk ? '★ ' + SKN(c.sk) : c.ability?.key === 'desperate' ? '배수' : FACPAS(fac, c, row) || '결속·진영 효과';
   if (c.ability?.key === 'morale' && sameRow) return '사기';
   if (c.sk && !DMGSK.has(c.sk)) return '★ ' + SKN(c.sk);
   return '결속·진영 효과';
 }
-function snap() { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of S.players[p].board[r]) m.set(u.uid, { v: unitPower(S, p, u), p, c: u.card, r }); return m; }
+function snap() { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of S.players[p].board[r]) m.set(u.uid, { v: unitPower(S, p, u), p, c: u.card, r, l: u.lane }); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col) {
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -191,6 +206,12 @@ function shot(a, b, kind) { // 원거리 투사체
   document.body.appendChild(d);
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 300, easing: 'ease-in' }).onfinish = () => d.remove();
 }
+function counterRel(h, played, mv) { // 상성 때문에 전력이 바뀐 유닛인가
+  if (!played || !S.lanes || played.l == null || h.o.l !== played.l) return false;
+  const T = played.c.troop, U = h.o.c.troop;
+  if (h.uid === mv.uid) return false; // 자신은 아래에서 별도 판정
+  return h.o.p !== played.p && (beats(T, U) || beats(U, T));
+}
 async function playSeq(before, mv, p) {
   if (!before || (mv.type !== 'play' && mv.type !== 'leader')) return;
   const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, c = played?.c;
@@ -201,7 +222,9 @@ async function playSeq(before, mv, p) {
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot')); document.querySelectorAll('.fxchip,.fxnum').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
-  const cs = c ? causes(c) : [S.players[p].leader.text];
+  let cs = c ? causes(c) : [S.players[p].leader.text];
+  const selfCnt = played && S.lanes ? [...before.values(), ...[...after.values()].filter(x => !before.has(x))].some(x => x.p !== p && x.l === played.l && (beats(c.troop, x.c.troop) || beats(x.c.troop, c.troop))) : false;
+  if (selfCnt) cs = [...cs, '상성'];
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>탭하면 다음 ▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">건너뛰기</u></small>`;
   bn.classList.add('on');
   const att = c && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
@@ -217,7 +240,8 @@ async function playSeq(before, mv, p) {
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 380 });
-    floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.o.p === p ? '자해 ' : ''}${h.d} · ${dmgLab}`, '#ff6a5a'); await tick(900);
+    const cr = counterRel(h, played, mv) || (h.uid === mv.uid && c.sk !== 'goyuk'), lbl = cr ? (h.uid === mv.uid || h.o.p !== p ? '상성 열세' : '상성') + (h.o.p !== p && cs.length && !cr ? ' · ' + dmgLab : '') : (h.o.p === p ? '자해 ' : '') + dmgLab;
+    floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${cr ? '상성 열세' : lbl}`, '#ff6a5a'); await tick(900);
   }
   for (const k of kills) {
     unspot(); if (att) spot(att);
@@ -229,28 +253,46 @@ async function playSeq(before, mv, p) {
   for (const h of buffs) {
     const el = elOf(h.uid); if (!el) continue; unspot(); spot(el);
     el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 600 });
-    floatNum(el, '+' + h.d, '#8fe08a'); chip(el, `+${h.d} · ${buffCause(c || { ability: {} }, h.self, h.o.r === played?.r)}`, '#8fe08a'); await tick(850);
+    floatNum(el, '+' + h.d, '#8fe08a'); chip(el, `+${h.d} · ${(counterRel(h, played, mv) || (h.self && selfCnt && !c.sk)) ? '상성 우위' : buffCause(c || { ability: {} }, h.self, h.o.r === played?.r, S.players[p].faction, h.o.r)}`, '#8fe08a'); await tick(850);
   }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
+const LN = ['좌익', '중군', '우익'];
+function band(p, l, kind) {
+  const P = S.players[p], d = document.createElement('div');
+  const us = [...P.board.front, ...P.board.ranged, ...P.board.tactic].filter(u => u.lane === l && (kind === 'front') === (u.row === 'front'));
+  d.className = 'band ' + kind;
+  const wx = kind === 'front' ? [S.weather.front && '수공'] : [S.weather.ranged && '안개', S.weather.tactic && '화공'];
+  const guarded = kind === 'back' && us.length && P.board.front.some(x => x.lane === l);
+  d.innerHTML = `<i class="bl">${kind === 'front' ? '전위' : '후위'}${guarded ? ' · 보호' : ''}</i>${wx.filter(Boolean).map(w => `<i class="bw">${w}</i>`).join('')}`;
+  if (guarded) d.classList.add('guarded');
+  for (const u of us) { const k = cardEl(u, seen.has(u.uid) ? '' : 'new', S, p); k.dataset.uid = u.uid; d.appendChild(k); seen.add(u.uid); }
+  if (p === ME && mode === 'play' && sel?.rows && busy === false && units(P).filter(x => x.lane === l).length < LANE_CAP) {
+    for (const r of sel.rows) if ((kind === 'front') === (r === 'front')) { const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; t.title = `${LN[l]} ${ROWKO[r]}`; t.onclick = () => doMove({ type: 'play', uid: sel.uid, row: r, lane: l }); d.appendChild(t); }
+  }
+  return d;
+}
+function renderLanes() {
+  const el = $('lanes'); el.innerHTML = '';
+  $('wx').innerHTML = ['front', 'ranged', 'tactic'].filter(r => S.weather[r]).map(r => `<span>${WXKO[S.weather[r]]}: ${ROWKO[r]} 일반 유닛 전력 1</span>`).join('') || '<span style="opacity:.5">날씨 없음</span>';
+  for (let l = 0; l < S.lanes; l++) {
+    const sc = [laneScore(S, ME, l), laneScore(S, AI, l)], col = document.createElement('div');
+    col.className = 'lane ' + (sc[0] > sc[1] ? 'win' : sc[0] < sc[1] ? 'lose' : '');
+    col.appendChild(band(AI, l, 'back')); col.appendChild(band(AI, l, 'front'));
+    const mid = document.createElement('div'); mid.className = 'lmid'; mid.innerHTML = `<b class="s ai">${sc[1]}</b><span>${LN[l]}</span><b class="s me">${sc[0]}</b>`; col.appendChild(mid);
+    col.appendChild(band(ME, l, 'front')); col.appendChild(band(ME, l, 'back'));
+    el.appendChild(col);
+  }
+}
 function render() {
+  renderLanes();
   for (const p of [0, 1]) {
-    const P = S.players[p], half = $('h' + p); half.innerHTML = '';
-    const rows = p === ME ? ROWS : [...ROWS].reverse();
-    for (const r of rows) {
-      const row = document.createElement('div'), wx = S.weather[r];
-      row.className = 'row' + (wx ? ' wx wx-' + wx : '');
-      row.innerHTML = `<div class="rs">${rowScore(S, p, r)}<small>${ROWKO[r]}</small></div><div class="cards"></div>${wx ? `<div class="wxt">${WXKO[wx]}</div>` : ''}`;
-      for (const u of P.board[r]) { const k = cardEl(u, seen.has(u.uid) ? '' : 'new', S, p); k.dataset.uid = u.uid; row.querySelector('.cards').appendChild(k); seen.add(u.uid); }
-      if (p === ME && mode === 'play' && sel && sel.rows.includes(r)) { row.classList.add('target'); row.onclick = () => doMove({ type: 'play', uid: sel.uid, row: r }); }
-      if (mode === 'leader-row' && ((sel.arg === 'oprow' && p === AI) || (sel.arg === 'myrow' && p === ME))) { row.classList.add('target'); row.onclick = () => doMove({ type: 'leader', arg: r }); }
-      half.appendChild(row);
-    }
+    const P = S.players[p];
     const L = P.leader, el = $('p' + p);
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '');
     el.innerHTML = `<h3><span>${p === ME ? '나' : 'AI'} · ${FAC[P.faction]}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
-      <div class="tot">${score(S, p)}</div><div class="meta">손패 ${P.hand.length} · 덱 ${P.deck.length}${S.bonus[p] ? ` · 보너스 +${S.bonus[p]}` : ''}${P.passed ? ' · <span class="passed">패스</span>' : ''}</div>
+      <div class="tot">${laneWins(S, p)}<small> 전선 · 합 ${score(S, p)}</small></div><div class="meta">손패 ${P.hand.length} · 덱 ${P.deck.length}${S.bonus[p] ? ` · 보너스 +${S.bonus[p]}` : ''}${P.passed ? ' · <span class="passed">패스</span>' : ''}</div>
       <div class="meta">지도자 ${L.name}${L.used ? ' (사용함)' : ''}: ${L.text}</div><div class="meta">${PASSIVE[P.faction]}</div>`;
   }
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
@@ -310,8 +352,9 @@ async function after0(before) {
 }
 async function roundEnd() {
   const h = S.history[S.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
-  toast(h.winner === ME ? `라운드 승리 ${a} : ${b}` : h.winner === AI ? `라운드 패배 ${a} : ${b}` : `무승부 ${a} : ${b}`);
-  log(`— ${h.round}라운드 ${a}:${b} —`); seen.clear(); render(); await sleep(1500);
+  const ln = h.lanes ? ` · 전선 ${h.lanes[ME]}:${h.lanes[AI]}` : '';
+  toast(h.winner === ME ? `라운드 승리${ln}` : h.winner === AI ? `라운드 패배${ln}` : `무승부${ln}`);
+  log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); seen.clear(); render(); await sleep(1500);
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
     overlay(`<h1>${t}</h1><p>${S.history.map(x => `${x.round}R ${x.scores[ME]} : ${x.scores[AI]}`).join(' · ')}</p><button onclick="start()">다시 하기</button>`);
@@ -351,7 +394,7 @@ function start(f) {
   if (f) myF = f; if (!myF) return menu();
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = others[Math.floor(Math.random() * 3)];
   const facs = [myF, opF], lead = f => LEADERS.find(l => l.id === LEAD[f]);
-  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9 });
+  S = newGame({ decks: facs.map(sampleDeck), factions: facs, leaders: facs.map(lead), bonds: BONDS, seed: Date.now() % 1e9, lanes: true });
   logs = []; seen.clear(); sel = null; busy = false; mode = 'mull';
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 150 + i * 110));

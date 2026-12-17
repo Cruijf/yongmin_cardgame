@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const cards = J('cards.json'), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
@@ -125,4 +125,26 @@ test('S스킬: 조운 장판파는 패배해도 최강 유닛이 잔류', () => 
   const s = fixture('shu', 'wei', ['조운'], ['조인', '조조']); play(s, 0, '조운'); s.turn = 1; play(s, 1, '조조'); passTurn(s, 0); passTurn(s, 1);
   while (s.phase === 'play' && s.round === 1) { passTurn(s, s.turn); }
   assert.ok(s.players[0].board.front.length + s.players[0].board.ranged.length + s.players[0].board.tactic.length >= 1);
+});
+
+// ── 삼국 전선 모드 ──
+const mkL = (a, b, ha, hb) => { const s = fixture(a, b, ha, hb); s.lanes = 3; s.players.forEach(P => { P.laneMode = true; }); return s; };
+const T = (n, troop, row = 'front', power = 5) => ({ ...card(n), troop, row: [row], power, tier: 'B', immune: false, kw: [], ability: { key: 'none', val: 0 }, bond: [], sk: undefined });
+const putL = (s, p, name, troop, lane, row = 'front') => { const u = s.players[p].hand.find(x => x.card.name === name && !x.t) ; u.t = 1; u.card = T(name, troop, row); u.power = 5; s.turn = p; apply(s, p, { type: 'play', uid: u.uid, row, lane }); return u; };
+test('전선: 창병은 같은 전선의 기병에게 상성 우위(+2), 기병은 열세(-2)', () => {
+  const s = mkL('shu', 'wei', ['조인', '조인'], ['조인', '조인']); const sp = putL(s, 0, '조인', 5, 0), cv = putL(s, 1, '조인', 1, 0);
+  assert.equal(unitPower(s, 0, sp), 7); assert.equal(unitPower(s, 1, cv), 3);
+  const cv2 = putL(s, 1, '조인', 1, 1); assert.equal(unitPower(s, 1, cv2), 5); // 다른 전선이면 영향 없음
+});
+test('전선: 전위가 있으면 후위는 공격 효과 대상에서 보호', () => {
+  const s = mkL('wei', 'shu', ['조인', '조인'], ['조인', '조인', '조인']);
+  const fr = putL(s, 1, '조인', 3, 0), bk = putL(s, 1, '조인', 6, 0, 'ranged');
+  const ox = putL(s, 0, '조인', 4, 1); // 연노병 정밀사격: 최강 일반 유닛 -2 (노출된 대상만)
+  assert.equal(bk.power, 5); assert.equal(fr.power <= 5, true);
+});
+test('전선: 라운드는 전선 2개를 이긴 쪽이 이긴다', () => {
+  const s = mkL('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);
+  putL(s, 0, '조인', 3, 0); putL(s, 1, '조인', 3, 0); putL(s, 0, '조인', 3, 1); putL(s, 1, '조인', 3, 1);
+  const a = s.players[0].board.front.find(u => u.lane === 1); a.power = 9; const b0 = s.players[1].board.front.find(u => u.lane === 0); b0.power = 12;
+  assert.equal(laneWins(s, 0), 1); assert.equal(laneWins(s, 1), 1);
 });
