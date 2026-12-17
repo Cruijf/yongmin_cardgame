@@ -111,6 +111,41 @@ function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x 
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
 const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}` : ''; };
 
+function snap() { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of S.players[p].board[r]) m.set(u.uid, { v: unitPower(S, p, u), p, c: u.card }); return m; }
+const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
+function floatTxt(el, txt, col) {
+  const b = el.getBoundingClientRect(), d = document.createElement('div');
+  d.textContent = txt; d.style.cssText = `position:fixed;left:${b.left + b.width / 2}px;top:${b.top + 8}px;transform:translateX(-50%);font:900 22px sans-serif;color:${col};text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none;z-index:7`;
+  document.body.appendChild(d); d.animate([{ opacity: 1, transform: 'translate(-50%,0)' }, { opacity: 0, transform: 'translate(-50%,-34px)' }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove();
+}
+function shot(a, b, kind) { // 원거리 투사체
+  const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), d = document.createElement('div');
+  const x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2, ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  d.style.cssText = `position:fixed;left:0;top:0;width:${kind === 'fire' ? 18 : 26}px;height:${kind === 'fire' ? 18 : 3}px;border-radius:${kind === 'fire' ? '50%' : '2px'};background:${kind === 'fire' ? 'radial-gradient(#fff,#ff9a2a,#c02a0a)' : '#f3e6c8'};box-shadow:0 0 8px ${kind === 'fire' ? '#f80' : '#fff'};z-index:7;pointer-events:none`;
+  document.body.appendChild(d);
+  d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 260, easing: 'ease-in' }).onfinish = () => d.remove();
+}
+async function animate(before, attUid, p) {
+  const after = snap(), att = attUid && elOf(attUid), hits = [];
+  for (const [uid, o] of before) { const n = after.get(uid); if (!n) hits.push({ uid, d: -99, o }); else if (o.p === n.p && n.v !== o.v && uid !== attUid) hits.push({ uid, d: n.v - o.v, o }); }
+  const foes = hits.filter(h => h.o.p !== p && h.d < 0);
+  if (att && foes.length) {
+    const c = after.get(attUid)?.c, troop = c && c.troop, dir = p === ME ? -1 : 1, ranged = c && (troop === 4 || troop === 6 || c.ability?.key === 'firestrike');
+    const tgt = foes.map(h => elOf(h.uid)).filter(Boolean)[0];
+    if (ranged && tgt) shot(att, tgt, c.ability?.key === 'firestrike' ? 'fire' : 'arrow');
+    else att.animate([{ transform: 'none' }, { transform: `translateY(${dir * 46}px) scale(1.25)` }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    await sleep(ranged ? 260 : 190);
+  }
+  for (const h of hits) {
+    const el = elOf(h.uid);
+    if (h.d === -99) { // 격파: 그 열에 문구
+      toast(`${h.o.c.name} 격파`); continue;
+    }
+    if (!el) continue;
+    if (h.d < 0) { el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)', filter: 'brightness(2.2)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 360 }); floatTxt(el, h.d, '#ff6a5a'); }
+    else { el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 500 }); floatTxt(el, '+' + h.d, '#8fe08a'); }
+  }
+}
 function render() {
   for (const p of [0, 1]) {
     const P = S.players[p], half = $('h' + p); half.innerHTML = '';
@@ -119,7 +154,7 @@ function render() {
       const row = document.createElement('div'), wx = S.weather[r];
       row.className = 'row' + (wx ? ' wx wx-' + wx : '');
       row.innerHTML = `<div class="rs">${rowScore(S, p, r)}<small>${ROWKO[r]}</small></div><div class="cards"></div>${wx ? `<div class="wxt">${WXKO[wx]}</div>` : ''}`;
-      for (const u of P.board[r]) { row.querySelector('.cards').appendChild(cardEl(u, seen.has(u.uid) ? '' : 'new', S, p)); seen.add(u.uid); }
+      for (const u of P.board[r]) { const k = cardEl(u, seen.has(u.uid) ? '' : 'new', S, p); k.dataset.uid = u.uid; row.querySelector('.cards').appendChild(k); seen.add(u.uid); }
       if (p === ME && mode === 'play' && sel && sel.rows.includes(r)) { row.classList.add('target'); row.onclick = () => doMove({ type: 'play', uid: sel.uid, row: r }); }
       if (mode === 'leader-row' && ((sel.arg === 'oprow' && p === AI) || (sel.arg === 'myrow' && p === ME))) { row.classList.add('target'); row.onclick = () => doMove({ type: 'leader', arg: r }); }
       half.appendChild(row);
@@ -157,17 +192,20 @@ function clickHand(u) {
 }
 async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
-  const before = S.round; sel = null; mode = 'play';
-  log('나: ' + nm(ME, mv)); apply(S, ME, mv); render();
+  const before = S.round; sel = null; mode = 'play'; busy = true;
+  log('나: ' + nm(ME, mv)); const b4 = snap(); apply(S, ME, mv); render(); animate(b4, mv.type === 'play' ? mv.uid : null, ME);
   await after(before);
 }
 async function after(before) {
+  try { await after0(before); } finally { busy = false; render(); }
+}
+async function after0(before) {
   if (S.round !== before || S.phase === 'over') await roundEnd();
   if (S.phase === 'over') return;
   while (S.turn === AI && S.phase === 'play') {
-    busy = true; render(); await sleep(750);
+    render(); await sleep(750);
     const r0 = S.round, mv = chooseMove(S, AI);
-    log('AI: ' + nm(AI, mv)); apply(S, AI, mv); busy = false; render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(); apply(S, AI, mv); render(); animate(b4, mv.type === 'play' ? mv.uid : null, AI);
     if (S.round !== r0 || S.phase === 'over') { await roundEnd(); if (S.phase === 'over') return; }
   }
   render();
