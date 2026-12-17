@@ -98,10 +98,8 @@ window.renderCard = function (card, scale = 3) {
   g.fillStyle = glow; g.fillRect(ax, ay, aw, ah);
   // 바닥 그림자
   const fy = 104; g.globalAlpha = .28; for (let j = -3; j <= 3; j++) { const hw = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * 26); r(gx - hw, fy + j, hw * 2, 1, F.c[0]); } g.globalAlpha = 1;
-  // 4) 인물(짭국지 장수 스프라이트, 2배, 발 기준 정렬)
-  const hc = heroCrop(card), z = 2, dw = hc.w * z, dh = hc.h * z;
-  const dx = Math.round(gx - (hc.ax - hc.x0) * z), dy = Math.max(ay + 2, fy + 1 - dh);
-  g.drawImage(hc.c, hc.x0, hc.y0, hc.w, hc.h, dx, dy, dw, dh);
+  // 4) 인물: 카드 전용 초상화(portrait.js)
+  const pc = drawPortrait(card); g.drawImage(pc, 19, H - 30 - 16 - pc.height);
   // 5) 하단 이름 띠
   const by = H - 30; rbox(r, 5, by, W - 10, 21, F.c[0], 2); rbox(r, 6, by + 1, W - 12, 19, '#2a1c12', 2);
   r(8, by + 2, W - 16, 1, F.c[2]); r(8, by + 17, W - 16, 1, F.c[1]);
