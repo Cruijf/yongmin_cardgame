@@ -16,7 +16,7 @@ export function validateDeck(deck, faction) {
 const WX = { wei: ['w_fog', 'w_wind', 'w_rain'], shu: ['w_fog', 'w_wind', 'w_rain'], wu: ['w_fire', 'w_flood', 'w_wind'], qun: ['w_rain', 'w_fog', 'w_wind'] };
 /** 진영 시작 덱 자동 구성(전력 상위 우선). cards: cards.json, weather: weather.json */
 export function starterDeck(cards, weather, faction) {
-  const own = cards.filter(c => c.faction === faction).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id));
+  const own = cards.filter(c => c.faction === faction).sort((a, b) => b.power - a.power || b.bond.length - a.bond.length || a.id.localeCompare(b.id));
   const out = []; let s = 0, m = 0, b = 0;
   for (const c of own) {
     if (out.length >= 24) break;

@@ -34,6 +34,9 @@ const cards = raw.map((l, i) => {
     years: [+y0, +y1],
   };
 });
+// 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
+const FACTION_ADJ = { wu: { A: 1, B: 1 }, qun: { B: 1 } };
+for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 const MERC = ['이각', '곽사', '순우경', '포신'];
 for (const c of cards) {
   const kw = [];
