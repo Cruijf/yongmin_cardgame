@@ -287,6 +287,15 @@ html,body{background:
 #bbar #ctl{flex-direction:row;margin:0;gap:6px}#bbar #ctl button{padding:8px 16px;white-space:nowrap;font-size:14px}#bbar #bExit{font-size:12px;padding:8px 12px}
 #bbar #synbar{flex:1;min-width:0;align-self:auto}
 }
+#fmbg{position:fixed;inset:0;z-index:7;display:none}#fmbg.show{display:block}
+#fmpop{position:fixed;z-index:8;display:none;left:50%;top:44%;transform:translate(-50%,-50%);width:min(380px,92vw);background:linear-gradient(#34261a,#22180f);border:3px solid #a8803e;border-radius:16px;padding:14px 16px;box-shadow:0 12px 44px #000d,inset 0 0 0 2px #ffffff12}
+#fmpop.show{display:block}#fmpop h3{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:8px;color:var(--gold)}#fmpop .x{position:absolute;right:8px;top:6px;background:none!important;border:0!important;box-shadow:none!important;color:#fff;font-size:16px;cursor:pointer;opacity:.7;width:auto;min-width:0;padding:4px 8px}
+#fmpop .pp{display:flex;gap:14px;align-items:center}#fmpop .shp{display:grid;grid-template-columns:repeat(3,30px);gap:3px;flex:none}#fmpop .shp i{font:700 9px sans-serif;text-align:center;color:#d8c4a0;opacity:.7;font-style:normal;grid-column:auto;display:none}
+#fmpop .shp u{width:30px;height:30px;background:#0006;border-radius:5px;text-decoration:none;font:800 14px/30px sans-serif;text-align:center;color:#000}#fmpop .shp u.on{background:var(--gold);box-shadow:0 0 8px #e8c46a99}
+#fmpop .pd p{margin:0 0 6px;font-size:13px;line-height:1.45}#fmpop .st{font-weight:800;color:#d8c4a0}#fmpop .st.ok{color:#8fe08f}
+#fmpop .mm{margin-top:10px;padding-top:8px;border-top:2px dotted #ffffff22;font-size:12.5px;line-height:1.7}#fmpop .mm b{color:var(--gold)}
+.fmc.mu-up{box-shadow:0 0 0 2px #4cd06a;}.fmc.mu-dn{box-shadow:0 0 0 2px #e05a4a}
+@media(min-width:821px){#fmpop{left:calc(236px + (100vw - 476px) / 2);top:calc(48px + (3 * var(--ch) + 90px) / 2)}}
 /* 카드 정보 간결 표시 */
 @media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 360px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
 .pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
@@ -309,7 +318,7 @@ html,body{background:
     <div id="ophand"></div>
     <div id="grid"></div><div id="fmp"></div><div id="synbar"></div><div id="pvbar"></div>
   </div>
-  <div id="tip"></div>
+  <div id="tip"></div><div id="fmbg" onclick="fmClose()"></div><div id="fmpop"></div>
   <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt"></div></div>
   <div id="fx" onclick="fxResolve&&fxResolve()"></div><div id="fxb"></div>
   <div id="mull"><span id="mTxt"></span><span><button id="mDo" onclick="mullDo()"></button> <button onclick="mullFinish()">시작</button></span></div>
@@ -626,22 +635,30 @@ function beastSlot(b, p, i, n) {
 let fmSel = null;
 function renderFmp() {
   const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild;
+  const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs));
   for (const x of formationsOf(S.players[ME])) {
     const done = x.inst.length > 0, d = document.createElement('div'); d.className = 'fmc' + (done ? ' done' : '') + (x.f.fac ? ' fac' : '');
     const g = [0, 1, 2].map(c => [0, 1, 2].map(r => { const ch = x.f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; }).join('')).join('');
     const ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>${done ? '완성' : x.have + '/' + x.f.need}</small><em class="fb ${FATK[ty] ? 'at' : 'df'}" title="${FATK[ty] ? '공격형' : '방어형'}">▶${FBEATS[ty].map(t => FNAME[t][0]).join('·')}</em></span>`;
-    d.onclick = () => { fmSel = fmSel === x.f.id ? null : x.f.id; renderFmd(); };
+    if (mUp.has(ty)) d.classList.add('mu-up'); else if (mDn.has(ty)) d.classList.add('mu-dn');
+    d.onclick = e => { e.stopPropagation(); fmPop(x); };
     row.appendChild(d);
   }
   renderFmd();
 }
-function renderFmd() {
-  const el = $('fmp').lastChild; if (!el) return;
-  if (fmSel) { const f = FORMATIONS.find(x => x.id === fmSel), t = FTYPE[f.id]; el.innerHTML = `${f.name}: ${f.desc}<br><span class="mu">${FATK[t] ? '공격형' : '방어형'} · ${FBEATS[t].map(k => FNAME[k]).join('·')}에 상성 우위 → ${FATK[t] ? '내 진형 칸 +2' : '상대 그 진형 칸 -1'}</span>`; return; }
-  const mine = matchupsOf(S, ME), foe = matchupsOf(S, AI);
-  el.innerHTML = [...mine.map(m => `<span class="mu up">상성 우위 ${FNAME[m.mine]}▶${FNAME[m.theirs]} ${m.kind === 'atk' ? '내 칸 +2' : '상대 칸 -1'}</span>`), ...foe.map(m => `<span class="mu dn">상성 열세 ${FNAME[m.theirs]}◀${FNAME[m.mine]} ${m.kind === 'atk' ? '상대 칸 +2' : '내 칸 -1'}</span>`)].join(' ');
+function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
+function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
+  const f = x.f, t = FTYPE[f.id], done = x.inst.length > 0;
+  const g = [0, 1, 2].map(r => [0, 1, 2].map(c => { const ch = f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; }).join('')).join('');
+  const mine = matchupsOf(S, ME).filter(m => m.mine === t), foe = matchupsOf(S, AI).filter(m => m.theirs === t);
+  $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb ${FATK[t] ? 'at' : 'df'}">${FATK[t] ? '공격형' : '방어형'}</em></h3>
+    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}</p><p class="st ${done ? 'ok' : ''}">${done ? '✔ 지금 완성돼 있어요' : '진행 ' + x.have + ' / ' + f.need}</p></div></div>
+    <div class="mm"><b>상성</b> ${FBEATS[t].map(k => FNAME[k]).join('·')}에 우위 → ${FATK[t] ? '내 진형 칸 +2' : '상대 그 진형 칸 -1'}
+      ${mine.length ? `<span class="mu up">지금 상성 우위!</span>` : ''}${foe.length ? `<span class="mu dn">지금 상성 열세</span>` : ''}</div>`;
+  $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
+function fmClose() { $('fmpop').classList.remove('show'); $('fmbg').classList.remove('show'); }
 function render() {
   if (pinShown && !pinnedCard()) { pinShown = false; clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 2500); }
   renderGrid(); renderFmp();
