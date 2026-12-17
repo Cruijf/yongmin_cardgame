@@ -272,6 +272,14 @@ html,body{background:
 @keyframes bpop{from{transform:scale(.3);opacity:0}}
 .beast svg{width:70%;height:62%}.beast b{font:800 11px sans-serif;color:#e8ffe0;text-shadow:0 1px 0 #000}.beast .bp{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#8fe08a;color:#0a2a10;font:900 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #000}
 .beast.big{width:70px;height:62px;flex:none;background:#2a4a2a55;border:2px solid #7ac07a;border-radius:8px}.beast.big svg{width:90%;height:90%}
+
+@media(min-width:821px){#synbar{flex-wrap:nowrap;overflow:hidden;height:36px}#synbar .sy,#synbar .sh0{white-space:nowrap;flex:none}}
+/* 카드 정보 간결 표시 */
+.pk-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.pk-list{display:grid;gap:6px}
+.pk-i{--c:#f0a060;display:flex;flex-direction:column;gap:2px;background:#0003;border-left:4px solid var(--c);border-radius:8px;padding:6px 9px}
+.pk-i b{font:800 12.5px sans-serif;color:var(--c)}.pk-i span{font-size:11.5px;line-height:1.35;opacity:.92}
+.pk-i.sk{--c:#ffd36a;background:#e8c46a1c}.pk-i.kw{--c:#5ad0b4}.pk-i.bd{--c:#ff7ab4}.pk-i[data-tt]{cursor:help}
+.pk-h .pw2.hero{background:radial-gradient(circle at 35% 30%,#f0b0ff,#8a2ac8);color:#fff;border-color:#ffe9a8}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -338,7 +346,8 @@ function cardEl(u, cls = '', s, p) {
     const v = unitPower(s, p, u);
     if (v !== c.power) { const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : 'dn'); b.textContent = v; el.appendChild(b); }
   }
-  el.onmouseenter = () => peek(c);
+  el.onmouseenter = () => { const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
+  el.onmouseleave = () => { const pc = pinnedCard(); if (pc && pc !== c) peek(pc); };
   let lp = null, fired = false, p0 = null;
   el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; fired = false; p0 = [e.clientX, e.clientY]; lp = setTimeout(() => { fired = true; peek(c, true); navigator.vibrate?.(12); }, 420); });
   el.addEventListener('pointermove', e => { if (lp && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) { clearTimeout(lp); lp = null; } });
@@ -349,7 +358,8 @@ function cardEl(u, cls = '', s, p) {
   return el;
 }
 const TN = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
-let pkT = 0;
+let pkT = 0, pinShown = false;
+const pinnedCard = () => (S && sel && sel.uid != null && S.players[ME].hand.find(x => x.uid === sel.uid)?.card) || null; // 선택한 손패 카드: 우측 정보 고정
 const HJ = { 1: '기', 2: '극', 3: '검', 4: '노', 5: '창', 6: '궁' }, WHJ = { fire: ['화', '#e0562a'], flood: ['수', '#3a82d0'], fog: ['안', '#8a94a4'], rain: ['우', '#4a6ab0'], clear: ['풍', '#5aa88a'] };
 const ti = T => `<i class="ti t${T}">${HJ[T] || '?'}</i>`;
 const sp = t => { const i = (t || '').indexOf(':'); return i < 0 ? [t || '', ''] : [t.slice(0, i).trim(), t.slice(i + 1).trim()]; };
@@ -366,17 +376,19 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   return o;
 }
 function peek(c, full) {
-  const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 5000);
+  const pk = $('peek'), pc = pinnedCard(); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pinShown = !!pc; if (!(pc && !full)) pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none'; $('pkImg').classList.toggle('wcard', c.type === 'weather'); $('pkImg').innerHTML = c.type === 'weather' ? wxHTML(c) : '';
   if (c.type === 'weather') { const w = WHJ[c.kind] || ['특', '#888']; $('pkTxt').innerHTML = `<div class="pk-h"><i class="ti" style="background:${w[1]}">${w[0]}</i><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>`; return; }
-  const ch = chipsOf(c), secs = [...new Set(ch.map(x => x.sec))];
-  const esc = x => (x || '').replace(/"/g, '&quot;');
+  const ch = chipsOf(c), esc = x => (x || '').replace(/"/g, '&quot;');
   const chip = x => `<i class="pk-c ${x.cls}" data-tt="${esc(x.tt)}" data-ds="${esc(x.ds)}" data-fl="${esc(x.fl)}">${x.html}</i>`;
-  $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2">${c.power}</span></div>
-    <div class="pk-grid">${secs.map(sc => `<div class="pk-row"><em class="pk-lab">${sc}</em><div class="pk-chs">${ch.filter(x => x.sec === sc).map(chip).join('')}</div></div>`).join('')}</div>
-    ${c.sk ? `<div class="pk-sk"><b>★ ${SKN(c.sk)}</b><small>${(SKKO[c.sk] || '').split(':').slice(1).join(':').trim()}</small></div>` : ''}
-    <div class="pk-dl">${ch.filter(x => x.ds).map(x => `<div class="pk-d"><i class="pk-c ${x.cls}">${x.html}</i><span>${x.ds.replace(/\n/g, ' · ')}</span></div>`).join('')}</div>
-    <div class="pk-hint">칸에 ${matchMedia('(hover:none)').matches ? '손가락을 대고 있으면' : '마우스를 올리면'} 자세한 설명이 나와요</div>`;
+  const item = (cl, n, d, tt) => `<div class="pk-i ${cl}"${tt ? ` data-tt="${esc(tt[0])}" data-ds="${esc(tt[1])}" data-fl="${esc(tt[2])}"` : ''}><b>${n}</b><span>${d}</span></div>`;
+  const items = [];
+  if (c.sk) items.push(item('sk', '★ ' + SKN(c.sk), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()));
+  for (const x of ch.filter(x => x.sec === '능력')) items.push(item(x.cls === 'k-ab' ? 'ab' : 'kw', x.tt, x.ds));
+  for (const x of ch.filter(x => x.sec === '결속')) items.push(item('bd', x.html, x.ds.split(' 중 ').slice(1).join(' 중 ').replace('명이 내 필드에 있으면 이 카드 ', '명 모이면 ').replace(/\(.*?\)/g, '').trim(), [x.tt, x.ds, x.fl]));
+  $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div>
+    <div class="pk-tags">${ch.filter(x => x.sec === '병종' || x.sec === '배치').map(chip).join('')}</div>
+    <div class="pk-list">${items.join('')}</div>`;
 }
 // ── 툴팁(PC: 마우스 올리기 / 모바일: 누르고 있는 동안) ──
 let lastPT = 'mouse';
@@ -384,7 +396,7 @@ function showTip(el) {
   const tip = $('tip'), d = el.dataset; tip.innerHTML = `<b>${d.tt}</b>${d.ds ? `<span>${d.ds}</span>` : ''}${d.fl ? `<em>${d.fl}</em>` : ''}`; tip.style.display = 'block';
   const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect(), x = Math.min(innerWidth - t.width - 8, Math.max(8, r.left + r.width / 2 - t.width / 2)); let y = r.top - t.height - 10; if (y < 8) y = r.bottom + 10;
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
-  if ($('peek').classList.contains('show')) { clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 7000); }
+  if ($('peek').classList.contains('show') && !pinnedCard()) { clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 7000); }
 }
 function peekLeader(p) {
   const P = S.players[p], L = P.leader; if (!L) return;
@@ -602,6 +614,7 @@ function renderFmd() {
   el.innerHTML = [...mine.map(m => `<span class="mu up">상성 우위 ${FNAME[m.mine]}▶${FNAME[m.theirs]} ${m.kind === 'atk' ? '내 칸 +2' : '상대 칸 -1'}</span>`), ...foe.map(m => `<span class="mu dn">상성 열세 ${FNAME[m.theirs]}◀${FNAME[m.mine]} ${m.kind === 'atk' ? '상대 칸 +2' : '내 칸 -1'}</span>`)].join(' ');
 }
 function render() {
+  if (pinShown && !pinnedCard()) { pinShown = false; clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 2500); }
   renderGrid(); renderFmp();
   for (const p of [0, 1]) {
     const P = S.players[p];
