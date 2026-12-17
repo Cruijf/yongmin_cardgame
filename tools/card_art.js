@@ -11,8 +11,8 @@ const FAC = {
 };
 // 등급 테두리: S 금, A 은, B 동
 const TIER = {
-  S: ['#5a3a06', '#c48a14', '#f4cc40', '#fff6b0'],
-  A: ['#3a404c', '#8a94a6', '#c8d0de', '#ffffff'],
+  S: ['#6a4208', '#d89a10', '#ffd84a', '#fff6b0'],
+  A: ['#2e3440', '#8e9ab0', '#d4dcec', '#ffffff'],
   B: ['#3e220e', '#8a5226', '#c0844a', '#ecc08a'],
 };
 // 8x8 아이콘 비트맵 (1=밝음, 2=중간, 3=어둠)
@@ -178,13 +178,19 @@ function artLayers(card, F, ax, ay, aw, ah, gx, fy) {
 }
 window.renderCard = function (card, scale = 3) {
   if (!window.__skinHooked) { const orig = window.HSKIN; window.HSKIN = n => skinFor(n) || (orig && orig(n)); window.__skinHooked = 1; }
-  const F = FAC[card.faction], T = TIER.B, PT = window.PORTRAITS && window.PORTRAITS[card.id];
+  const F = FAC[card.faction], T = TIER[card.tier] || TIER.B, PT = window.PORTRAITS && window.PORTRAITS[card.id];
   const noHero0 = window.__noHero; if (PT) window.__noHero = 1;
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const g = base.getContext('2d'); g.imageSmoothingEnabled = false; const r = px(g);
   // 1) 등급 금속 테두리
   rbox(r, 0, 0, W, H, T[0], 4); rbox(r, 1, 1, W - 2, H - 2, T[1], 4); rbox(r, 2, 2, W - 4, H - 4, T[2], 3);
   r(6, 1, W - 12, 1, T[3]); r(1, 6, 1, H - 12, T[2]);
+  if (card.tier === 'S') { // 금 테두리: 하이라이트 이중선 + 모서리 별 장식
+    r(6, 2, W - 12, 1, T[3]); r(2, 6, 1, H - 12, T[3]); r(6, H - 3, W - 12, 1, T[2]); r(W - 3, 6, 1, H - 12, T[2]);
+    for (const [cx, cy] of [[3, 3], [W - 4, 3], [3, H - 4], [W - 4, H - 4]]) { r(cx - 2, cy, 5, 1, '#ffffff'); r(cx, cy - 2, 1, 5, '#ffffff'); r(cx - 1, cy - 1, 3, 3, T[3]); }
+  } else if (card.tier === 'A') { // 은 테두리: 모서리 리벳
+    for (const [cx, cy] of [[3, 3], [W - 4, 3], [3, H - 4], [W - 4, H - 4]]) { r(cx - 1, cy - 1, 3, 3, '#ffffff'); r(cx, cy, 1, 1, T[0]); }
+  }
   // 2) 진영색 안쪽 테
   rbox(r, 4, 4, W - 8, H - 8, F.c[0], 3); rbox(r, 5, 5, W - 10, H - 10, F.c[1], 3);
   // 3) 그림 영역: 레이어 합성 (하늘 → 원경 → 중경 → 바닥 → 광원 → 그림자 → 인물 → 전경 → 조명)
