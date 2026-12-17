@@ -62,7 +62,7 @@
    "front",
    "ranged"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -160,7 +160,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 10,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -211,7 +211,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 6,
   "immune": true,
   "ability": {
    "key": "breakthrough",
@@ -585,7 +585,7 @@
   "row": [
    "front"
   ],
-  "power": 12,
+  "power": 9,
   "immune": true,
   "ability": {
    "key": "breakthrough",
@@ -615,7 +615,7 @@
    "front",
    "ranged"
   ],
-  "power": 15,
+  "power": 16,
   "immune": true,
   "ability": {
    "key": "breakthrough",
@@ -987,7 +987,7 @@
   "row": [
    "front"
   ],
-  "power": 10,
+  "power": 7,
   "immune": true,
   "ability": {
    "key": "ironwall",
@@ -1016,7 +1016,7 @@
   "row": [
    "front"
   ],
-  "power": 10,
+  "power": 7,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -1206,7 +1206,7 @@
   "row": [
    "ranged"
   ],
-  "power": 9,
+  "power": 10,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1326,7 +1326,7 @@
   "row": [
    "tactic"
   ],
-  "power": 8,
+  "power": 5,
   "immune": true,
   "ability": {
    "key": "firestrike",
@@ -1353,7 +1353,7 @@
   "row": [
    "tactic"
   ],
-  "power": 11,
+  "power": 8,
   "immune": true,
   "ability": {
    "key": "firestrike",
@@ -1491,7 +1491,7 @@
   "row": [
    "front"
   ],
-  "power": 9,
+  "power": 10,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -1616,7 +1616,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -1708,7 +1708,7 @@
   "row": [
    "front"
   ],
-  "power": 9,
+  "power": 10,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -1759,7 +1759,7 @@
   "row": [
    "front"
   ],
-  "power": 11,
+  "power": 8,
   "immune": true,
   "ability": {
    "key": "firestrike",
@@ -1788,7 +1788,7 @@
   "row": [
    "front"
   ],
-  "power": 11,
+  "power": 8,
   "immune": true,
   "ability": {
    "key": "breakthrough",
@@ -1934,7 +1934,7 @@
   "row": [
    "ranged"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2004,7 +2004,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": false,
   "ability": {
    "key": "desperate",
@@ -2053,7 +2053,7 @@
   "row": [
    "ranged"
   ],
-  "power": 10,
+  "power": 7,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -2223,7 +2223,7 @@
   "row": [
    "front"
   ],
-  "power": 8,
+  "power": 9,
   "immune": true,
   "ability": {
    "key": "ironwall",
@@ -2270,7 +2270,7 @@
   "row": [
    "tactic"
   ],
-  "power": 8,
+  "power": 5,
   "immune": true,
   "ability": {
    "key": "morale",
@@ -2391,7 +2391,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 10,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -2639,7 +2639,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2687,7 +2687,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -2862,7 +2862,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -2884,7 +2884,7 @@
   "row": [
    "tactic"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "morale",
@@ -3022,7 +3022,7 @@
   "row": [
    "front"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -3116,7 +3116,7 @@
   "row": [
    "front"
   ],
-  "power": 9,
+  "power": 10,
   "immune": true,
   "ability": {
    "key": "desperate",
@@ -3139,7 +3139,7 @@
   "row": [
    "ranged"
   ],
-  "power": 8,
+  "power": 9,
   "immune": true,
   "ability": {
    "key": "firestrike",
@@ -3434,7 +3434,7 @@
   "row": [
    "ranged"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -3478,7 +3478,7 @@
   "row": [
    "ranged"
   ],
-  "power": 7,
+  "power": 8,
   "immune": false,
   "ability": {
    "key": "ironwall",

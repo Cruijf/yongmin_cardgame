@@ -20,7 +20,7 @@ const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 1
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, firstBonus = 3 }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
@@ -31,7 +31,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.first = s.turn; s.bonus[s.first] = 3; // 선공 보정: 1라운드 합계 +3
+  s.first = s.turn; s.bonus[s.first] = firstBonus; // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
