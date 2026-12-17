@@ -23,7 +23,7 @@ const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0] }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0], boss = null }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
@@ -34,9 +34,10 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.first = s.turn; s.handicap = handicap;
+  s.first = s.turn; s.handicap = handicap; s.boss = boss;
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
   s.tempo = 3; s.bonus[s.first] = s.tempo; qunAid(s); // 선공 보정: 1라운드 합계 +3
+  bossRound(s);
   return s;
 }
 
@@ -135,6 +136,21 @@ function comboFx(s, p, cb) {
   const P = s.players[p], O = s.players[1 - p]; (s.comboLog ||= []).push({ p, id: cb.id, round: s.round });
   if (cb.onComplete === 'diaochan') { const d = mates(P).find(u => u.card.name === '동탁'), l = mates(P).find(u => u.card.name === '여포'), c = mates(P).find(u => u.card.name === '초선'); if (d) kill(P, d); if (l) l.power += 6; if (c) c.power += 2; }
   if (cb.onComplete === 'ganeon') dmg(O, pickBy(foes(O, 'any'), 'max'), 3);
+}
+// ── 연승 모드 보스 규칙: boss={p, rule}. 라운드 시작마다 발동(첫 라운드 포함). 효과는 s.bossLog에 남겨 UI가 알려줌 ──
+export const BOSS_RULES = {
+  cao: { name: '조조의 지략', text: '매 라운드 시작에 손패에서 약한 카드 2장을 덱으로 돌려보내고 새로 뽑아요' },
+  liu: { name: '유비의 인덕', text: '매 라운드 시작에 카드를 1장 더 뽑아요' },
+  sun: { name: '강동의 화계', text: '매 라운드 시작에 내 한 줄에 날씨(화공·수공·안개)가 내려요' },
+  dong: { name: '동탁의 폭정', text: '매 라운드 시작에 내 손패에서 가장 강한 장수 1장이 버려져요' },
+};
+function bossRound(s) {
+  const b = s.boss; if (!b) return; const P = s.players[b.p], O = s.players[1 - b.p]; const log = { round: s.round, rule: b.rule, note: '' };
+  if (b.rule === 'liu') draw(P);
+  if (b.rule === 'cao') { const un = P.hand.filter(u => u.card.type !== 'weather').sort((x, y) => x.power - y.power).slice(0, 2); for (const t of un) { P.hand.splice(P.hand.indexOf(t), 1); P.deck.push(t); } draw(P, un.length); }
+  if (b.rule === 'dong') { const t = O.hand.filter(u => u.card.type !== 'weather').sort((x, y) => y.power - x.power)[0]; if (t) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); log.note = t.card.name; } }
+  if (b.rule === 'sun') { const kinds = ['fire', 'flood', 'fog'], kind = kinds[Math.floor(rng(s.seed + s.round * 7)() * 3)], r = WEATHER_ROW[kind]; s.weather[r] = kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = b.p; log.note = kind; }
+  (s.bossLog ||= []).push(log);
 }
 export const rowScore = (s, p, row) => s.players[p].board[row].reduce((a, u) => a + unitPower(s, p, u), 0);
 export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p] + beastsOf(s.players[p]).reduce((a, b) => a + b.power, 0);
@@ -406,7 +422,7 @@ function endRound(s) {
   if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= 6) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
-  s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s);
+  s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s);
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   if (s.reward) makeOffers(s, w);
   return s;

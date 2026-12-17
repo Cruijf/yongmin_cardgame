@@ -36,3 +36,45 @@ export function chooseMove(s, p, opt = {}) {
   if (urgent) return useful.sort((a, b) => (b.gain / (1 + b.cost * .35)) - (a.gain / (1 + a.cost * .35)))[0].m;
   return useful.sort((a, b) => a.cost - b.cost || b.gain - a.gain)[0].m; // 여유 있으면 약한 카드부터
 }
+
+// ── 시뮬 탐색 AI(연승 모드): 후보 수마다 상대 손패를 무작위로 가정(결정화)하고 라운드 끝까지 빠른 정책으로 여러 번 돌려 승률이 높은 수를 고른다 ──
+const aiShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function aiDeterminize(s, p) { // p가 모르는 정보(상대 손패·양쪽 덱 순서)를 무작위로 다시 섞는다
+  const c = structuredClone(s), O = c.players[1 - p], pool = aiShuffle([...O.hand, ...O.deck]), n = O.hand.length;
+  O.hand = pool.slice(0, n); O.deck = pool.slice(n); aiShuffle(c.players[p].deck); return c;
+}
+function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카드, 앞서면 약한 카드, 크게 앞서면 패스
+  const me = c.players[q], op = c.players[1 - q], mv = legalMoves(c, q), lead = margin(c, q);
+  const plays = mv.filter(m => m.type === 'play');
+  if (!plays.length || (op.passed && lead > 0) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
+  if (lead < 0 && Math.random() < .12) { const l = mv.find(m => m.type === 'leader'); if (l) return l; }
+  const pw = new Map(); for (const m of plays) { const u = me.hand.find(x => x.uid === m.uid); pw.set(m.uid, u.card.type === 'weather' ? 4 : u.power); }
+  const ids = [...pw.keys()].sort((a, b) => lead < 0 ? pw.get(b) - pw.get(a) : pw.get(a) - pw.get(b)), pick = ids[Math.random() < .25 ? Math.min(1, ids.length - 1) : 0];
+  const opts = plays.filter(m => m.uid === pick); return opts[Math.floor(Math.random() * opts.length)];
+}
+export function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
+  const me = s.players[p], moves = legalMoves(s, p), base = margin(s, p), cand = new Map();
+  for (const m of moves) {
+    if (m.type === 'pass') continue;
+    const c = structuredClone(s); try { apply(c, p, m); } catch { continue; }
+    if (c.round !== s.round || c.phase !== 'play') continue;
+    const g = margin(c, p) - base, key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.uid;
+    if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g });
+  }
+  const list = [...cand.values()].sort((a, b) => b.g - a.g), pick = list.slice(0, top);
+  const low = list.filter(x => x.g > 0).sort((a, b) => ((me.hand.find(h => h.uid === a.m.uid)?.power ?? 9) - (me.hand.find(h => h.uid === b.m.uid)?.power ?? 9)))[0];
+  if (low && !pick.includes(low)) pick.push(low);
+  const options = [{ m: { type: 'pass' } }, ...pick]; let best = null, bv = -1;
+  for (const o of options) {
+    let v = 0;
+    for (let i = 0; i < rollouts; i++) { const c = aiDeterminize(s, p); try { apply(c, p, o.m); } catch { continue; } v += aiRollout(c, p, s.round); }
+    v /= rollouts; if (v > bv) { bv = v; best = o.m; }
+  }
+  return best || { type: 'pass' };
+}
+function aiRollout(c, p, r0) {
+  let k = 0; while (c.phase === 'play' && c.round === r0 && k++ < 80) { try { apply(c, c.turn, aiFastMove(c, c.turn)); } catch { break; } }
+  const h = c.history[c.history.length - 1]; if (!h || h.round !== r0) return .5;
+  const w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
+  return w + .03 * (c.players[p].hand.length - c.players[1 - p].hand.length) + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
+}

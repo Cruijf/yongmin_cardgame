@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -282,4 +282,14 @@ test('군웅 콤보: 연환계(여포+6·초선+2, 동탁 제거), 하북 맹장
   w.forEach((c, i) => { s2.turn = 0; pg(s2, 0, c, 'front', i); });
   assert.equal(combosOf(s2.players[0]).find(x => x.c.id === 'hebuk').on, true);
   assert.ok(s2.players[0].board.front.every(u => unitPower(s2, 0, u) >= 5 + 2));
+});
+test('연승 보스 규칙: 유비 +1드로우·동탁 최강패 파기·조조 손패 교체·손권 날씨', () => {
+  const mkB = rule => { const s = newGame({ decks: [deck('wei'), deck('shu')], factions: ['wei', 'shu'], bonds, seed: 5, grid: true, boss: { p: 1, rule } }); return s; };
+  const base = newGame({ decks: [deck('wei'), deck('shu')], factions: ['wei', 'shu'], bonds, seed: 5, grid: true });
+  assert.equal(mkB('liu').players[1].hand.length, base.players[1].hand.length + 1);
+  const d = mkB('dong'), top = Math.max(...base.players[0].hand.filter(u => u.card.type !== 'weather').map(u => u.power));
+  assert.equal(d.players[0].hand.length, base.players[0].hand.length - 1); assert.equal(d.players[0].grave.length, 1); assert.equal(d.players[0].grave[0].power, top);
+  const c = mkB('cao'); assert.equal(c.players[1].hand.length, base.players[1].hand.length); assert.ok(c.players[1].hand.reduce((a, u) => a + u.power, 0) >= base.players[1].hand.reduce((a, u) => a + u.power, 0) - 12);
+  const w = mkB('sun'); assert.equal(Object.values(w.weather).filter(Boolean).length, 1); assert.ok(BOSS_RULES.sun.name);
+  for (const r of Object.keys(BOSS_RULES)) { const s = mkB(r); let k = 0; while (s.phase === 'play' && k++ < 300) apply(s, s.turn, { type: 'pass' }); assert.ok(s.round >= 2 && s.bossLog.length >= 2, r); }
 });
