@@ -85,7 +85,7 @@ const GMAP = {
 for (const c of cards) if (GMAP[c.name] && c.tier !== 'S') { c.kw.push(GMAP[c.name]); c.power = Math.max(2, c.power - 1); }
 for (const c of cards) c.power = Math.max(2, c.power); // 전력 하한 2: 진영 보정·성장 카드 감점이 겹쳐 1이 되지 않게
 // 12/17 JIN 요청: 위 A급 명장 상향(진영 보정·성장 감점이 겹쳐 지나치게 낮았음)
-const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6 };
+const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6, 마대: 6, 주치: 6, 국의: 7, 곽회: 4, 만총: 4, 문빙: 4 };
 for (const c of cards) if (FIXP[c.name]) c.power = FIXP[c.name];
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));

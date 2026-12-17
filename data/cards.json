@@ -9,7 +9,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -138,7 +138,7 @@
    "front",
    "ranged"
   ],
-  "power": 9,
+  "power": 6,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1052,7 +1052,7 @@
   "row": [
    "ranged"
   ],
-  "power": 9,
+  "power": 7,
   "immune": false,
   "ability": {
    "key": "vanguard",
@@ -1487,7 +1487,7 @@
   "row": [
    "front"
   ],
-  "power": 2,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -2240,7 +2240,7 @@
   "row": [
    "front"
   ],
-  "power": 2,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "ironwall",
@@ -2964,7 +2964,7 @@
   "row": [
    "front"
   ],
-  "power": 2,
+  "power": 4,
   "immune": false,
   "ability": {
    "key": "ironwall",

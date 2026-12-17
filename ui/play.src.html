@@ -901,7 +901,7 @@ function wheelSVG() {
 }
 function dgFormations(body) {
   body.innerHTML = `<div class="pg"><h3>진형 상성</h3><p>화살표는 "이긴다"는 뜻이에요. 나와 상대의 진형이 둘 다 완성돼 있고 내 진형이 이기면 상성 우위!</p>${wheelSVG()}
-  <ul><li><b style="color:#ff8a5a">공격형</b> (학익진·어린진·장사진): 우위면 내 진형 칸 유닛 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 유닛 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=학익형, 함진영=어린형, 팔진도=원진형.</li></ul>
+  <ul><li><b style="color:#ff8a5a">공격형</b> (안행진·어린진·장사진): 우위면 내 진형 칸 유닛 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 유닛 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=안행형, 함진영=어린형, 팔진도=원진형.</li></ul>
   <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''}<small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgWeather(body) {

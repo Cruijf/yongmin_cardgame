@@ -146,7 +146,7 @@ const cnt = a => a.filter(Boolean).length;
 export const FORMATIONS = [
   { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 전열 +2',
     have: m => m[0].filter(u => u && isInf(u)).length, find: m => (m[0].every(u => u && isInf(u)) ? [{ cells: [[0, 0], [0, 1], [0, 2]], v: 2 }] : []) },
-  { id: 'hakik', name: '학익진', shape: ['기.기', '...', '.궁.'], need: 3, desc: '전열 양끝이 기병, 후열 중앙이 궁병·연노병이면 기병 +3, 후열 +2',
+  { id: 'hakik', name: '안행진', shape: ['기.기', '...', '.궁.'], need: 3, desc: '전열 양끝이 기병, 후열 중앙이 궁병·연노병이면 기병 +3, 후열 +2',
     have: m => (m[0][0] && isCav(m[0][0]) ? 1 : 0) + (m[0][2] && isCav(m[0][2]) ? 1 : 0) + (m[2][1] && isRng(m[2][1]) ? 1 : 0),
     find: m => (m[0][0] && isCav(m[0][0]) && m[0][2] && isCav(m[0][2]) && m[2][1] && isRng(m[2][1]) ? [{ cells: [[0, 0], [0, 2]], v: 3 }, { cells: [[2, 1]], v: 2 }] : []) },
   { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +2',
@@ -168,11 +168,11 @@ export const FORMATIONS = [
 ];
 export const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
 // 진형 상성: 5형 순환(각 형이 2개를 이기고 2개에 짐). 진영 고유 진형은 닮은 형을 따른다.
-//  공격형(학익·어린·장사): 상성 우위면 내 진형 칸 유닛 +2 / 방어형(방진·원진): 상성 우위면 상대 해당 진형 칸 유닛 -1
+//  공격형(안행·어린·장사): 상성 우위면 내 진형 칸 유닛 +2 / 방어형(방진·원진): 상성 우위면 상대 해당 진형 칸 유닛 -1
 export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', gangdong: 'hak', eorin: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', jangsa: 'jang' };
 export const FBEATS = { bang: ['jang', 'eor'], hak: ['jang', 'bang'], eor: ['hak', 'won'], won: ['hak', 'bang'], jang: ['won', 'eor'] };
 export const FATK = { hak: 1, eor: 1, jang: 1 };
-export const FNAME = { bang: '방진', hak: '학익진', eor: '어린진', won: '원진', jang: '장사진' };
+export const FNAME = { bang: '방진', hak: '안행진', eor: '어린진', won: '원진', jang: '장사진' };
 const doneTypes = P => new Set(formationsOf(P).filter(x => x.inst.length).map(x => FTYPE[x.f.id]));
 /** 상성 현황: p 기준 [{mine,theirs,kind}] (mine이 theirs를 이김) — 양쪽 진형이 모두 완성된 경우만 */
 export function matchupsOf(s, p) {
