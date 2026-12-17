@@ -17,6 +17,8 @@ export function rng(seed) { // mulberry32
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
+export const QUN_AID = 2;
+const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += QUN_AID; }); // 군웅 지원군: 라운드 시작 합계 +2
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
@@ -34,7 +36,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn;
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
-  s.tempo = 3; s.bonus[s.first] = s.tempo; // 선공 보정: 1라운드 합계 +3
+  s.tempo = 3; s.bonus[s.first] = s.tempo; qunAid(s); // 선공 보정: 1라운드 합계 +3
   return s;
 }
 
@@ -369,10 +371,10 @@ function endRound(s) {
   s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}]; s.skip = [false, false];
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
-  if (w >= 0 && s.players[w].faction === 'shu') draw(s.players[w]); // 인덕
+  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= 6) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
-  s.round++; s.turn = w >= 0 ? w : s.first;
+  s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s);
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   if (s.reward) makeOffers(s, w);
   return s;

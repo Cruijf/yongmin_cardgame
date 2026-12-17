@@ -217,6 +217,53 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 @media(min-width:821px){#lobby .fan{inset:0;height:auto;display:block}#lobby .fan i{position:absolute;width:min(15vw,210px);margin:0}
 #lobby .fan i:nth-child(1){left:7%;top:14%;transform:rotate(-10deg)}#lobby .fan i:nth-child(2){left:18%;top:42%;transform:rotate(-4deg)}#lobby .fan i:nth-child(3){right:18%;top:42%;left:auto;transform:rotate(4deg)}#lobby .fan i:nth-child(4){right:7%;top:14%;left:auto;transform:rotate(10deg)}}
 @media(max-width:820px){.dg-r{display:none}.dg-r.show{display:block;position:absolute;inset:48px 0 0;width:auto;background:#1b130b;z-index:3}.tabs button{padding:5px 9px;font-size:12px}.sc header h2{font-size:16px}#lobby .fan i{width:26vw}}
+
+/* ── 화면 영역 정비 + 게임 판 배경 ── */
+:root{--ch:clamp(54px,min(calc((100vh - 475px) / 3),calc((100vw - 570px) / 6 / .71)),150px)}
+html,body{background:
+  radial-gradient(ellipse at 50% 42%,#0000 28%,#000c 100%),
+  repeating-linear-gradient(90deg,#00000038 0 2px,#0000 2px 150px),
+  repeating-linear-gradient(90deg,#ffffff0d 0 150px,#0000 150px 300px),
+  repeating-linear-gradient(0deg,#ffffff08 0 1px,#0000 1px 7px),
+  linear-gradient(#5e3f22,#2a1b0d)}
+#side{background:#0004;border-right:3px solid #2a1a0a;box-shadow:inset -10px 0 20px #0006;min-height:0;overflow:hidden}
+.pl{background:linear-gradient(#37291a,#22180f);border:2px solid #7a5a2c;box-shadow:0 3px 0 #000a,inset 0 0 0 1px #ffffff10}
+#board{justify-content:flex-start;align-items:center;gap:10px;padding:10px 14px 8px;overflow:hidden auto}
+#ophand{flex:none;align-items:center}#ophand::before{content:"상대 손패";font:700 10px sans-serif;opacity:.65;margin-right:6px;white-space:nowrap}
+#grid{flex:0 0 auto;width:max-content;max-width:100%;margin:0 auto;padding:10px 16px 12px;border-radius:20px;border:4px solid #c9a24a;position:relative;
+  background:linear-gradient(90deg,#a8323222 0 49%,#0000 49% 51%,#2e5ab022 51% 100%),linear-gradient(#ffffff0b 1px,#0000 1px) 0 0/26px 26px,linear-gradient(90deg,#ffffff0b 1px,#0000 1px) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#31523f,#173023 88%);
+  box-shadow:0 0 0 3px #3a2810,0 0 0 6px #c9a24a55,0 16px 30px #000d,inset 0 0 46px #000b}
+#grid::before,#grid::after{content:"";position:absolute;width:28px;height:28px;border:4px solid #f0d890;pointer-events:none}
+#grid::before{left:-7px;top:-7px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}#grid::after{right:-7px;bottom:-7px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.cell{background:#0003;border:1px dashed #ffffff2e}
+#fmp{flex:none;align-self:center;max-width:100%;margin-top:6px;padding:10px 10px 6px;background:#0005;border:2px solid #5a4226;border-radius:12px;position:relative}
+#fmp::before{content:"진형 · 눌러서 설명 보기";position:absolute;left:12px;top:-9px;background:#2a1f15;border:1px solid #7a5a2c;border-radius:8px;padding:0 8px;font:800 10px sans-serif;color:var(--gold);letter-spacing:.05em}
+.fmr{justify-content:safe center}
+#synbar{flex:none;align-self:center;max-width:100%;min-height:36px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:4px 10px;background:#0006;border:1px solid #ffffff1c;border-radius:10px}
+.sy{font:700 12px sans-serif;border-radius:10px;padding:3px 10px;background:#fff1;border:1px solid #fff3}.sy.bd{background:#ff7ab033;border-color:#ff7ab0;color:#ffd0e4}.sy.up{background:#2e7d3a55;border-color:#8fe08a;color:#d8ffd8}.sy.gl{background:#ffd36a33;border-color:#ffd36a;color:#fff0c0}.sy b{color:#fff}
+.sh0{font-size:12px;opacity:.85}.sh0 .hp{color:#ff7ab0}.sh0 .hg{color:#ffd36a}
+#peek{align-self:stretch;min-height:0;overflow:auto;position:relative}
+#peek::before{content:"카드 정보";display:block;text-align:center;font:800 11px sans-serif;letter-spacing:.3em;color:var(--gold);opacity:.8}
+#hand{position:relative;background:linear-gradient(#2c1d10,#150e07);border-top:4px solid #a8803e;box-shadow:0 -8px 18px #000a,inset 0 8px 0 #0004}
+#hand::before{content:"내 손패";position:absolute;left:14px;top:5px;font:800 11px sans-serif;color:var(--gold);opacity:.8;letter-spacing:.25em;pointer-events:none}
+/* 시너지 안내 */
+.card.synh{outline:3px solid #ff7ab0;box-shadow:0 0 16px 3px #ff7ab0aa;animation:synhb 1s ease-in-out infinite alternate}@keyframes synhb{to{box-shadow:0 0 24px 7px #ff7ab0}}
+#hand .card.synh{transform:translateY(-10px)}
+.card.synb{outline:3px solid #8fe08a;box-shadow:0 0 14px 3px #8fe08acc}
+.sb{position:absolute;right:-5px;top:-9px;z-index:5;font:900 12px sans-serif;border-radius:10px;padding:1px 7px;background:#ff7ab0;color:#3a0a1a;border:2px solid #fff8;pointer-events:none;white-space:nowrap}.sb.up{background:#8fe08a;color:#0a2a10}
+.cell.hintc.done{border:2px solid #ffd36a;background:#ffd36a2a;animation:cdone 1s ease-in-out infinite alternate}@keyframes cdone{to{box-shadow:0 0 18px 4px #ffd36acc}}
+.cell.hintc.adv{border:2px dashed #6ab4ff}
+.ctag{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:4;font:800 10px sans-serif;border-radius:8px;padding:1px 6px;white-space:nowrap;pointer-events:none;background:#6ab4ff;color:#06203a;max-width:96%;overflow:hidden;text-overflow:ellipsis}.ctag.done{background:#ffd36a;color:#3a2300}
+@media(max-width:820px){
+  :root{--ch:clamp(46px,calc((100vw - 84px) / 6 / .71),112px)}
+  #side{border-right:0;box-shadow:none;overflow:visible}
+  #board{padding:6px 6px 6px;gap:8px}
+  #grid{padding:6px 6px 8px;border-width:3px}
+  #fmp{padding:9px 6px 4px}#synbar{min-height:30px;padding:3px 6px}.sy{font-size:11px;padding:2px 7px}
+  #hand::before{top:1px;font-size:10px}
+  #peek::before{display:none}#peek.show:not(.full){display:none}
+  .ctag{font-size:9px;padding:0 3px}.sb{font-size:10px;padding:0 5px}
+}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -226,7 +273,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
   </div>
   <div id="board">
     <div id="ophand"></div>
-    <div id="grid"></div><div id="fmp"></div><div id="pvbar"></div>
+    <div id="grid"></div><div id="fmp"></div><div id="synbar"></div><div id="pvbar"></div>
   </div>
   <div id="tip"></div>
   <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt"></div></div>
@@ -269,7 +316,7 @@ const WXA = {
  rain: ['#6a7ad8', '#141a48', '<path d="M26 44a14 14 0 0 1 4-27 18 18 0 0 1 34-2 15 15 0 0 1 8 29z" fill="#cfd6f0"/><path d="M52 40l-8 16h8l-6 18 16-24h-9l7-10z" fill="#ffe45a" stroke="#fff6b0" stroke-width="1.5"/><g stroke="#9ec4ff" stroke-width="3" stroke-linecap="round"><path d="M24 54l-4 10M34 62l-4 10M70 56l-4 10M80 48l-4 10M20 78l-4 10M76 76l-4 10"/></g>'],
  clear: ['#7ee0c0', '#0c5a56', '<circle cx="70" cy="28" r="12" fill="#ffe27a"/><g stroke="#ffe27a" stroke-width="3" stroke-linecap="round"><path d="M70 8v5M90 28h-5M84 14l-3 3M56 14l3 3"/></g><g fill="none" stroke="#f2fff8" stroke-width="5" stroke-linecap="round"><path d="M12 52h46a9 9 0 1 0-9-9"/><path d="M12 68h62a10 10 0 1 1-10 10"/><path d="M12 84h34"/></g>']
 };
-const WXRNG = { fire: '후열', flood: '전열', fog: '중열', rain: '양측', clear: '전체' };
+const WXRNG = { fire: '후열', flood: '전열', fog: '중열', rain: '상대', clear: '해제' };
 function wxHTML(c) {
   const a = WXA[c.kind] || WXA.fog;
   return `<svg class="wa" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g${c.kind})"/>${a[2]}</svg><i class="wr">${WXRNG[c.kind] || ''}</i><b class="wn">${c.name}</b>`;
@@ -482,7 +529,7 @@ async function playSeq(before, mv, p) {
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
 function cellEl(p, r, c, hl, tag) {
-  const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c;
+  const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
   if (hl[p].has(key)) d.classList.add('fm');
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv');
@@ -549,7 +596,7 @@ function render() {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : ''));
     k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationend', () => dealSet.delete(u.uid)); }
-    k.onclick = () => clickHand(u); H.appendChild(k);
+    k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   const L = S.players[ME].leader;
   $('bLeader').textContent = `지도자: ${L.name}`;
@@ -569,6 +616,73 @@ function render() {
   $('mull').classList.toggle('show', mode === 'mull' && mullReady);
   $('mTxt').textContent = `교체 ${mullSel.length}/${mp}`;
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
+  applyHints();
+}
+
+// ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
+let hoverU = null;
+const putSim = (s, p, card, r, c) => { const u = { uid: ++s.uid, card, power: card.power, row: r, col: c, owner: p, home: p }; s.players[p].board[r].push(u); return u; };
+function synScan(hu) {
+  const X = hu.card, p = ME, P = S.players[p], res = { hand: new Map(), board: new Map(), cells: new Map(), gainX: 0, boardSum: 0, bonds: [] };
+  if (X.type === 'weather') return res;
+  const cells = []; for (const r of allowedRows(X)) for (const c of emptyCols(P, r)) cells.push([r, c]);
+  for (const z of BONDS) if (z.who.includes(X.name)) {
+    const onF = z.who.filter(n => mates(P).some(u => u.card.name === n)), inH = z.who.filter(n => n !== X.name && P.hand.some(h => h.card.name === n));
+    res.bonds.push({ z, have: onF.length + 1, inH });
+  }
+  if (!cells.length) return res;
+  const [r0, c0] = cells[0], sB = structuredClone(S), ux = putSim(sB, p, X, r0, c0), sE = structuredClone(S), ue = putSim(sE, p, X, r0, c0);
+  const pxB = unitPower(sB, p, ux), pxA = unitPower(sE, p, ue);
+  res.gainX = pxB - pxA;
+  for (const u of mates(P)) { const ub = sB.players[p].board[u.row].find(x => x.uid === u.uid), d = unitPower(sB, p, ub) - unitPower(S, p, u); if (d > 0) { res.board.set(u.uid, d); res.boardSum += d; } }
+  for (const y of P.hand) {
+    if (y.uid === hu.uid || y.card.type === 'weather') continue;
+    const Y = y.card, free = []; for (const r of allowedRows(Y)) for (const c of emptyCols(sB.players[p], r)) free.push([r, c]);
+    const same = free.find(([r]) => r === r0) || free[0]; if (!same) continue;
+    const s2 = structuredClone(sB), y2 = putSim(s2, p, Y, same[0], same[1]), x2 = s2.players[p].board[r0].find(x => x.uid === ux.uid);
+    const s3 = structuredClone(S), y3 = putSim(s3, p, Y, same[0], same[1]);
+    const gain = (unitPower(s2, p, y2) - unitPower(s3, p, y3)) + (unitPower(s2, p, x2) - pxB), bond = BONDS.find(z => z.who.includes(X.name) && z.who.includes(Y.name));
+    if (gain >= 2 || bond) res.hand.set(y.uid, { gain, bond: bond?.name }); else if (gain === 1) res.weak = (res.weak || 0) + 1;
+  }
+  const f0 = formationsOf(P);
+  for (const [r, c] of cells) {
+    const s = structuredClone(S); putSim(s, p, X, r, c); const f1 = formationsOf(s.players[p]), done = [], adv = [];
+    f1.forEach((x, i) => { const b = f0[i]; if (x.inst.length > b.inst.length) done.push(x.f.name); else if (!x.inst.length && x.have > b.have && x.have >= 2) adv.push([x.f.name, x.have, x.f.need]); });
+    adv.sort((a, b) => b[1] / b[2] - a[1] / a[2]);
+    if (done.length || adv.length) res.cells.set(ROWS.indexOf(r) * 3 + c, { done, adv: adv[0] });
+  }
+  return res;
+}
+function clearHints() {
+  document.querySelectorAll('.synh,.synb,.hintc').forEach(e => e.classList.remove('synh', 'synb', 'hintc', 'done', 'adv'));
+  document.querySelectorAll('.sb,.ctag').forEach(e => e.remove());
+}
+function hintUnit() {
+  if (!S || mode !== 'play' || busy || pvInfo || S.phase !== 'play' || S.turn !== ME) return null;
+  const id = sel?.uid ?? hoverU?.uid; return id != null ? S.players[ME].hand.find(x => x.uid === id) || null : null;
+}
+function applyHints() {
+  clearHints(); const bar = $('synbar'); if (!bar) return;
+  const hu = hintUnit();
+  if (!hu) { bar.innerHTML = `<span class="sh0">카드를 누르면 <b class="hp">♥</b> 함께 쓰면 좋은 손패와 <b class="hg">★</b> 진형이 완성되는 칸이 표시돼요</span>`; return; }
+  const X = hu.card;
+  if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 유닛은 안전해요</span>`; return; }
+  const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
+  for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 결속 ${b.z.name} ${Math.min(b.have, b.z.k)}/${b.z.k}${b.have >= b.z.k ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
+  const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
+  if (hn.length) chips.push(`<span class="sy bd">손패 ${hn.slice(0, 3).join('·')}${hn.length > 3 ? ' 외' : ''}와 시너지</span>`);
+  if (R.weak && !R.hand.size) chips.push(`<span class="sy">같은 줄에 내면 서로 +1 (${R.weak}장)</span>`);
+  if (R.board.size) chips.push(`<span class="sy up">필드 ${R.board.size}장 강화 (합 +${R.boardSum})</span>`);
+  if (R.gainX > 0) chips.push(`<span class="sy up">이 카드 +${R.gainX}</span>`);
+  const dn = [...new Set([...R.cells.values()].flatMap(v => v.done))];
+  if (dn.length) chips.push(`<span class="sy gl">★ ${dn.join('·')} 완성 가능한 칸</span>`);
+  else { const a = [...R.cells.values()].map(v => v.adv).filter(Boolean).sort((x, y) => y[1] / y[2] - x[1] / x[2])[0]; if (a) chips.push(`<span class="sy">진형 ${a[0]} ${a[1]}/${a[2]}에 가까워져요</span>`); }
+  if (chips.length === 1) chips.push(`<span class="sh0">지금은 특별한 시너지가 없어요</span>`);
+  bar.innerHTML = chips.join('');
+  const H = $('hand');
+  for (const [id, v] of R.hand) { const el = H.querySelector(`[data-uid="${id}"]`); if (!el) continue; el.classList.add('synh'); const b = document.createElement('b'); b.className = 'sb'; b.textContent = '♥' + (v.gain > 0 ? '+' + v.gain : ''); el.appendChild(b); }
+  for (const [id, d] of R.board) { const el = $('grid').querySelector(`.cell.me [data-uid="${id}"]`); if (!el) continue; el.classList.add('synb'); const b = document.createElement('b'); b.className = 'sb up'; b.textContent = '+' + d; el.appendChild(b); }
+  for (const [k, v] of R.cells) { const el = $('grid').querySelector(`.cell.me[data-k="${k}"]`); if (!el) continue; el.classList.add('hintc', v.done.length ? 'done' : 'adv'); const t = document.createElement('i'); t.className = 'ctag' + (v.done.length ? ' done' : ''); t.textContent = v.done.length ? '★ ' + v.done.join('·') : `${v.adv[0]} ${v.adv[1]}/${v.adv[2]}`; el.appendChild(t); }
 }
 function setPv(mv) {
   if (!mv) { pv = null; pvInfo = null; return render(); }

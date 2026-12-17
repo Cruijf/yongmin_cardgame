@@ -35,17 +35,16 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wei: { S: -1, A: -1, B: -1 }, wu: { S: 1, A: 2, B: 2 }, shu: { S: 1, A: 2, B: 2 }, qun: { A: 2, B: 2 } };
+const FACTION_ADJ = { wei: { S: -1, A: -1, B: -1 }, wu: { S: 1, A: 2, B: 2 }, shu: { A: 2, B: 2 }, qun: { S: 1, A: 2, B: 2 } };
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
 // 군웅 S급 확대: A급 4명 승급(영웅 면역·전력 지정)
 const PROMOTE = { 공손찬: 8, 화웅: 9, 고순: 8, 진궁: 8 };
 for (const c of cards) if (c.faction === 'qun' && PROMOTE[c.name]) Object.assign(c, { tier: 'S', immune: true, power: PROMOTE[c.name] });
-// 12/17 장수 정리(JIN 요청): ①삼국지연의에만 나오는 가상 인물 ②낮은 등급(B) 과다 → 진영별 B급 5~6장만 남김. id는 그대로 유지(되돌리려면 CUT에서 이름 삭제)
+// 12/17 장수 정리(JIN 요청): ①출처 미확인 인물 ②낮은 등급(B) 과다 → 진영별 B급 5~6장만 남김. id는 그대로 유지(되돌리려면 CUT에서 이름 삭제)
 const CUT = [
-  '주창', '올돌골', '타사대왕', '축융', // 가상 인물
-  '조무', '사찬', // 출처 미확인
+  '조무', '사찬', // 출처 미확인(주창·올돌골·타사대왕·축융은 연의 핵심 인물이라 JIN 요청으로 유지)
   '호열', '위관', '전속', '제갈서', '채모', '등충', '하후무', '조상', '이통', // 위 B
   '진도', '마충', '진식', '미방', '장익', '장억', '곽준', '부융', '풍습', '장남', '동윤', // 촉 B
   '육적', '고옹', '전종', '손환', // 오 B
