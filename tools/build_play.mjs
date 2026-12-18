@@ -20,9 +20,12 @@ let img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards
   if (fs.existsSync(bd)) for (const f of fs.readdirSync(bd)) if (/^beast_.*\.png$/.test(f)) o[f.slice(0, -4)] = 'data:image/png;base64,' + fs.readFileSync(path.join(bd, f)).toString('base64');
   img = JSON.stringify(o);
 }
+const bgd = path.join(root, 'assets/bg'), bgo = {};
+if (fs.existsSync(bgd)) for (const f of fs.readdirSync(bgd)) if (/\.webp$/.test(f)) bgo[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(bgd, f)).toString('base64');
+const bgj = JSON.stringify(bgo);
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
 const html = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json'))
-  .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*PORT*/[]', () => port);
+  .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*BG*/{}', () => bgj).replace('/*PORT*/[]', () => port);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/play.html'), html);
 console.log('dist/play.html', (html.length / 1048576).toFixed(1) + 'MB');
