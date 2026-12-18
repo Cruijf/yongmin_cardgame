@@ -523,7 +523,7 @@ html,body{background:
   #fmp{margin-top:auto!important}#synbar{position:absolute;left:4px;right:4px;bottom:3px;z-index:5;min-height:0;padding:0;border:0;background:none;flex:none;pointer-events:none}#synbar .sh0{display:none}#synbar:has(.sy){padding:4px 6px;background:#1a130df0;border:1px solid #e8c46a66;pointer-events:auto}
   #hand{min-height:calc(var(--hh) + 22px);padding:16px 8px 6px;gap:0;justify-content:center;overflow:visible!important}#hand::before{display:none}
   #hand .card{width:var(--hw);height:var(--hh);transition:transform .15s,margin .15s}#hand .card+.card{margin-left:var(--hs,4px)}
-  #hand .card:hover{transform:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
+  #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translateY(-46px) scale(1.55);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
   #pvbar{gap:6px;padding:8px}#pvbar button{font:900 16px sans-serif;padding:9px 22px;border-radius:10px}#pvbar button:first-of-type{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#fff2b0}
   #mull{bottom:calc(var(--hh) + 40px)}#mull button{font:900 15px sans-serif;padding:8px 20px;border-radius:10px}
   #stk{top:40px;right:8px;font-size:12px;padding:2px 10px}
@@ -576,6 +576,26 @@ function layoutDesk() {
     const pb = $('pvbar'); board.insertBefore($('fmp'), pb); board.insertBefore($('synbar'), pb); mid.prepend($('ctl')); $('bbar')?.remove();
   }
 }
+// 세로 손패 훑기: 누른 채 좌우로 움직이면 손가락 아래 카드가 크게 올라오고, 떼면 선택. 손패 위로 끌어 올려서 떼면 취소
+(() => {
+  const H = $('hand'); let on = false, cur = null, x0 = 0, ly = 0, moved = false, skip = false;
+  const pick = x => { let k = null; for (const c of H.querySelectorAll('.card')) if (c.getBoundingClientRect().left <= x) k = c; return k || H.querySelector('.card'); };
+  const hov = k => { if (cur === k) return; cur?.classList.remove('hov'); cur = k; if (k) { k.classList.add('hov'); if (moved) navigator.vibrate?.(5); } };
+  const out = e => e.clientY < H.getBoundingClientRect().top - 40;
+  let pid = null;
+  H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = e.clientY; hov(pick(e.clientX)); });
+  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; if (Math.abs(e.clientX - x0) > 8) moved = true; H.classList.toggle('cancel', out(e)); hov(pick(e.clientX)); }, true);
+  const up = e => {
+    if (!on || e.pointerId !== pid) return; on = false; const k = cur && cur.isConnected ? cur : pick(e.clientX), cancel = e.type === 'pointercancel' || out({ clientY: ly }); hov(null); H.classList.remove('cancel');
+    if (!moved) return; skip = true; // 탭은 원래 클릭으로 처리
+    if (cancel || !k) return;
+    const u = S.players[ME].hand.find(x => String(x.uid) === k.dataset.uid); if (!u) return;
+    if (mode === 'play' && sel && sel.uid === u.uid) return; // 이미 고른 카드면 그대로 유지
+    clickHand(u);
+  };
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  H.addEventListener('click', e => { if (skip) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 layoutDesk(); matchMedia('(min-width:821px)').addEventListener('change', layoutDesk); POR.addEventListener('change', () => { layoutDesk(); if (S) render(); });
 // 돋보기: 판 위의 카드에 마우스를 올리면 크게 보여줘요(PC)
 function showZoom(el) {
