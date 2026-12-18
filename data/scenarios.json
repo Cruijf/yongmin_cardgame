@@ -23,7 +23,7 @@
     "고순"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "normal"
@@ -103,7 +103,7 @@
     "진궁"
    ],
    "ai": 1,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "wx": {
@@ -193,7 +193,7 @@
     "관우"
    ],
    "ai": 2,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "hold",
@@ -332,7 +332,7 @@
    ],
    "boss": "zhuge",
    "ai": 4,
-   "handicap": -1
+   "handicap": 0
   },
   "rules": {
    "win": "normal"
@@ -367,7 +367,7 @@
     "장각"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "normal"
@@ -411,7 +411,7 @@
     "화웅"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "note": "관우·장비 필수 출전 · 손견 지원",
@@ -682,7 +682,7 @@
    ],
    "boss": "sima",
    "ai": 4,
-   "handicap": 1
+   "handicap": 3
   },
   "rules": {
    "win": "normal"
@@ -889,7 +889,7 @@
     "이전"
    ],
    "ai": 2,
-   "handicap": -4
+   "handicap": -5
   },
   "rules": {
    "win": "hold",
@@ -1259,7 +1259,7 @@
    ],
    "boss": "zhuge",
    "ai": 4,
-   "handicap": 0
+   "handicap": 3
   },
   "rules": {
    "note": "남만 장수 지원",

@@ -1244,7 +1244,7 @@ function aiRollout(c, p, r0) {
 // 시나리오 모드: 국가별 역사 전투. 그 시대에 활동한 장수만 출전(cards.json의 years), 적은 역사 명단으로 고정.
 
 const SCN_AI = [[0, 0], [4, 4], [8, 5], [14, 5], [22, 6]]; // 단계별 탐색 AI [롤아웃, 후보 수] (연승 모드 AILV와 같은 표)
-const MIN_HEROES = 8;
+const MIN_HEROES = 0; // 0 = 임시 참전 없음(장수가 모자라면 병사로 채움)
 const SCN_NATIONS = ['wei', 'shu', 'wu', 'qun'];
 const inEra = (c, [a, b]) => !!(c.years && c.years.length === 2 && c.years[0] <= b && a <= c.years[1]);
 const byName = (cards, n) => cards.find(c => c.name === n);
@@ -1333,7 +1333,7 @@ const SCN = [
     "고순"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "normal"
@@ -1413,7 +1413,7 @@ const SCN = [
     "진궁"
    ],
    "ai": 1,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "wx": {
@@ -1503,7 +1503,7 @@ const SCN = [
     "관우"
    ],
    "ai": 2,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "hold",
@@ -1642,7 +1642,7 @@ const SCN = [
    ],
    "boss": "zhuge",
    "ai": 4,
-   "handicap": -1
+   "handicap": 0
   },
   "rules": {
    "win": "normal"
@@ -1677,7 +1677,7 @@ const SCN = [
     "장각"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "win": "normal"
@@ -1721,7 +1721,7 @@ const SCN = [
     "화웅"
    ],
    "ai": 0,
-   "handicap": -4
+   "handicap": -6
   },
   "rules": {
    "note": "관우·장비 필수 출전 · 손견 지원",
@@ -1992,7 +1992,7 @@ const SCN = [
    ],
    "boss": "sima",
    "ai": 4,
-   "handicap": 1
+   "handicap": 3
   },
   "rules": {
    "win": "normal"
@@ -2199,7 +2199,7 @@ const SCN = [
     "이전"
    ],
    "ai": 2,
-   "handicap": -4
+   "handicap": -5
   },
   "rules": {
    "win": "hold",
@@ -2569,7 +2569,7 @@ const SCN = [
    ],
    "boss": "zhuge",
    "ai": 4,
-   "handicap": 0
+   "handicap": 3
   },
   "rules": {
    "note": "남만 장수 지원",
@@ -7886,7 +7886,7 @@ function scnHome(f) {
 }
 function scnBrief(id) {
   const sc = SCN.find(s => s.id === id), pg = scProg(sc.nation), first = pg.cleared < sc.step, r = sc.rules;
-  const deck = scnAllyDeck(sc, scData()).filter(c => c.type !== 'weather'), heroes = deck.filter(c => !c.soldier), tmp = heroes.filter(c => !SV.own[c.id]);
+  const deck = scnAllyDeck(sc, scData()).filter(c => c.type !== 'weather'), heroes = deck.filter(c => !c.soldier);
   const ml = LEADERS.find(l => l.id === sc.leader), el = LEADERS.find(l => l.id === sc.enemy.leader), elc = scLeaderCard(sc.enemy.leader);
   const foes = sc.enemy.cards.filter(n => n !== el.name).map(n => CARDS.find(c => c.name === n)).filter(Boolean);
   const win = r.win === 'hold' ? `🛡 방어전: 지는 라운드도 점수차 ${r.margin} 이하로 버티면 클리어. 이기면 역사 뒤집기 공훈 +${REVERSE_BONUS}` : r.lives ? `${r.lives[1]}라운드를 먼저 이기면 승리` : '2라운드를 먼저 이기면 승리';
@@ -7895,7 +7895,7 @@ function scnBrief(id) {
   overlay(`<div class="sbr"><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
   <div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${sc.enemy.faction}">${FAC[sc.enemy.faction]}</i> <b>적 지도자 ${el.name}</b> <small>${el.text}</small></div>${boss ? `<div class="nr"><b>👑 ${boss.name}</b> ${boss.text}</div>` : ''}<div class="nc">${elc ? `<span class="card" style="background-image:${imgOf(elc)}"></span>` : ''}${foes.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 장수 ${foes.length}명 + 병사</small></div></div>
   ${r.note ? `<div class="sbn">📜 ${r.note}</div>` : ''}<div class="sbn">${win}</div>
-  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명${tmp.length ? ` (임시 참전 ${tmp.length}명)` : ''} + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
+  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명${tmp.length ? `` : ''} + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
   <div class="sbn rw">보상 ${rw}</div><div class="sbb"><button class="bp" onclick="scnStart('${sc.id}')">출전</button><button onclick="closeOv()">닫기</button></div></div>`);
   $('ov').style.zIndex = 40; // 시나리오 화면(z 31) 위에
 }

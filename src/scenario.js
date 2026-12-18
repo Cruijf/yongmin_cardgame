@@ -1,7 +1,7 @@
 // 시나리오 모드: 국가별 역사 전투. 그 시대에 활동한 장수만 출전(cards.json의 years), 적은 역사 명단으로 고정.
 import { DECK_N, COST, costOf, soldierFill, weatherOf, RULES } from './deck.js';
 export const SCN_AI = [[0, 0], [4, 4], [8, 5], [14, 5], [22, 6]]; // 단계별 탐색 AI [롤아웃, 후보 수] (연승 모드 AILV와 같은 표)
-export const MIN_HEROES = 8;
+export const MIN_HEROES = 0; // 0 = 임시 참전 없음(장수가 모자라면 병사로 채움)
 export const SCN_NATIONS = ['wei', 'shu', 'wu', 'qun'];
 export const inEra = (c, [a, b]) => !!(c.years && c.years.length === 2 && c.years[0] <= b && a <= c.years[1]);
 const byName = (cards, n) => cards.find(c => c.name === n);
