@@ -480,6 +480,19 @@ html,body{background:
 @keyframes stkin{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg)}}
 .stkc .inf{position:absolute;right:4px;bottom:22%;font:900 16px sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
 .stkt{text-align:center;font:800 16px sans-serif;color:var(--gold)}.stkt small{display:block;font-weight:400;color:var(--txt);font-size:12px;margin-top:4px;opacity:.85}
+
+.cmslots{display:flex;align-items:center;justify-content:center;gap:4px}.cmp{opacity:.6}.cms{width:74px;aspect-ratio:.71;border:2px dashed #a8803e;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.6;cursor:pointer}.cms.on{border-style:solid;opacity:1;padding:0}.cms .card{width:100%;height:100%;border-radius:6px;background-size:cover}
+.cmrate{text-align:center;font:800 16px sans-serif}.cmrate b{color:var(--gold);font-size:26px}.cmb{font-size:12px;display:flex;gap:6px;align-items:center;justify-content:center}.cmb small{opacity:.7}
+.cmcand{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.cmcand span{width:42px;aspect-ratio:.71;background-size:cover;border-radius:4px;border:1.5px solid #ffd84a}
+.dbt button:disabled{opacity:.4;cursor:default}.dbt button.pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#f0d890}
+.cmov{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000d;z-index:60}
+.cmw{--r:min(76vw,340px);position:relative;width:var(--r);height:var(--r)}.cmw.good{filter:drop-shadow(0 0 24px #ffd84a)}.cmw.bad{filter:grayscale(.5)}
+.cmwh{position:absolute;inset:0;border-radius:50%;border:6px solid #f0d890;box-shadow:0 0 30px #000,inset 0 0 20px #0008}.cmwh span{position:absolute;left:50%;top:50%;width:0;height:0;display:block}.cmwh span i{position:absolute;transform:translate(-50%,-50%);font:900 clamp(13px,3.4vw,19px) sans-serif;font-style:normal;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
+.cmwh u{position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff3b0,#a8641a);border:3px solid #f0d890}
+.cmptr{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:34px;color:#ffd84a;text-shadow:0 2px 0 #000;z-index:3}
+.cmin{position:absolute;left:50%;bottom:-62px;transform:translateX(-50%);display:flex;gap:6px}.cmin span{width:36px;aspect-ratio:.71;background-size:cover;border-radius:4px;border:1.5px solid #f0d890}
+.cmtx{margin-top:56px;font:800 20px sans-serif;color:#fff2c8;text-align:center;min-height:28px}.cmtx em{margin-left:8px}.cmbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:44px}.cmbtn button{font:800 15px sans-serif;padding:9px 20px;border-radius:12px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}.cmbtn .pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}
+.cmk{width:min(46vw,170px);height:auto;aspect-ratio:.71;animation:stkin .6s;box-shadow:0 0 40px #ffd84a}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -6144,7 +6157,7 @@ function deckEdit(f) {
       <div class="dlist">${hs.map(c => `<div class="dl t${c.tier}" data-id="${c.id}"><i style="background-image:${imgOf(c)}"></i><b>${c.name}</b><small>${c.power}</small><u>${costOf(c)}</u></div>`).join('')}
       ${Object.entries(solN).map(([id, n]) => `<div class="dl tT"><i style="background-image:${imgOf(CID[id])}"></i><b>${CID[id].name} ×${n}</b><small>${CID[id].power}</small><u>${n}</u></div>`).join('')}</div>
       ${bonds.length ? `<div class="dbond">${bonds.map(x => `<span class="${x.n >= x.b.k ? 'on' : ''}">${x.b.name} ${x.n}/${x.b.k}</span>`).join('')}</div>` : ''}
-      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div>
+      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div><div class="dbt"><button onclick="combineHome()">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button></div>
       <div class="dnote">코스트: S 5 · A 3 · B 2 · 병사 1. 빈칸은 병사가 자동으로 채워요. 같은 장수는 1장만, S급은 4장까지.</div>`;
     $('der').querySelectorAll('.dl[data-id]').forEach(e => e.onclick = () => { const a = get(); a.splice(a.indexOf(e.dataset.id), 1); svSave(); draw(); });
   };
@@ -6158,7 +6171,7 @@ function packHome() {
   if (!svLoad()) return starterPick();
   const body = scr('장수팩', [], 0, () => { });
   if (!SV.packOpen) { body.innerHTML = `<div class="pkhome"><div class="pklock">🔒</div><div class="pkth">연승 모드에서 ${UNLOCK_AT}연승을 하면 장수팩이 열려요</div><div class="pkn">처음 열 때 팩권 3장을 드려요. 지금 최고 기록 ${BEST()}연승 · 공훈 ${SV.merit}</div><div class="pkbt"><button class="pri" onclick="lobbyGo('streak')">연승 모드 하러 가기</button></div></div>`; return; }
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>공훈 ${PACK_PRICE} 또는 팩권 1장</small></div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b><div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div></div>`; }).join('')}</div><div class="pkn">1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.</div></div>`;
+  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>공훈 ${PACK_PRICE} 또는 팩권 1장</small></div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b><div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div></div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">카드 조합 룰렛</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.</div></div>`;
   hudMerit();
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => buyPack(t.dataset.f));
 }
@@ -6167,6 +6180,83 @@ function buyPack(f) {
   SFX.play('click'); const R = rollPack(f), kit = hasFac(f) ? null : grantStarter(f);
   R.res = R.cards.map(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; return nw; });
   R.kit = kit; svSave(); packOpen(f, R);
+}
+
+// ── 카드 조합 룰렛(마구마구식): 잔여 카드 B×3 → A / A×3 → S / S×2 → 미보유 S 룰렛 ──
+const RECIPE = {
+  B: { n: 3, to: 'A', rate: .4, fail: '공훈 15', desc: 'B급 3장 → A급 1장' },
+  A: { n: 3, to: 'S', rate: .15, fail: 'A급 1장', desc: 'A급 3장 → S급 1장' },
+  S: { n: 2, to: 'S', rate: 1, fail: '', desc: 'S급 2장 → 아직 없는 S급 룰렛' }
+}, BOOST = { cost: 50, add: .2 };
+let cmT = 'B', cmPick = [], cmBoost = false;
+function combineHome() {
+  if (!svLoad()) return starterPick();
+  const body = scr('카드 조합', ['B 조합', 'A 조합', 'S 조합'], 'BAS'.indexOf(cmT), i => { cmT = 'BAS'[i]; cmPick = []; combineHome(); });
+  const R = RECIPE[cmT], rate = () => Math.min(.95, R.rate + (cmBoost && cmT !== 'S' ? BOOST.add : 0));
+  body.innerHTML = `<div class="dg-l"><div class="flt"><small style="opacity:.8;align-self:center">${R.desc} · 잔여 카드(2장째부터)만 쓸 수 있어요</small></div><div class="dg-g" id="cmg"></div><div class="dei" id="cmi"></div></div><div class="de-r" id="cmr"></div>`;
+  const spares = ALLC.filter(c => !c.soldier && c.tier === cmT && spare(c.id) > 0);
+  const cnt = id => cmPick.filter(x => x === id).length;
+  const draw = () => {
+    const g = $('cmg'); g.innerHTML = '';
+    if (!spares.length) g.innerHTML = '<div class="emp" style="grid-column:1/-1;text-align:center;opacity:.6;margin-top:50px">잔여 카드가 없어요. 장수팩에서 겹친 카드가 여기 쌓여요.</div>';
+    for (const c of spares) {
+      const w = document.createElement('div'); w.className = 'dec' + (cnt(c.id) ? ' in' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
+      w.insertAdjacentHTML('beforeend', `<i class="spr">잔여 ${spare(c.id) - cnt(c.id)}</i><i class="cst t${c.tier}">${FAC[c.faction]}</i>${cnt(c.id) ? `<i class="chk">×${cnt(c.id)}</i>` : ''}`);
+      w.onclick = () => { if (cmPick.length >= R.n || cnt(c.id) >= spare(c.id)) return toast(cmPick.length >= R.n ? '슬롯이 가득 찼어요' : '잔여 카드가 모자라요'); cmPick.push(c.id); SFX.play('place'); draw(); };
+      w.oncontextmenu = e => { e.preventDefault(); const i = cmPick.lastIndexOf(c.id); if (i >= 0) { cmPick.splice(i, 1); draw(); } };
+      g.append(w);
+    }
+    const ready = cmPick.length === R.n, fac = ready ? majorFac(cmPick) : null, pool = ready ? comboPool(cmPick) : [];
+    $('cmr').innerHTML = `<h3>${R.desc}</h3><div class="cmslots">${Array.from({ length: R.n }, (_, i) => cmPick[i] ? `<div class="cms on" data-i="${i}"><div class="card" style="background-image:${imgOf(CID[cmPick[i]])}"></div></div>` : '<div class="cms"><span>+</span></div>').join('<b class="cmp">+</b>')}</div>
+      ${cmT === 'S' ? `<div class="cmrate">${ready ? `후보 ${pool.length}명 중 룰렛으로 결정` : '같은 S급 2장을 넣어요'}</div>${ready ? `<div class="cmcand">${pool.map(c => `<span style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}</div>` : ''}` : `<div class="cmrate">성공 확률 <b>${Math.round(rate() * 100)}%</b></div><div class="dnote">성공: ${R.to}급 ${fac ? FAC[fac] + ' ' : ''}카드 1장 · 실패: ${R.fail}</div>
+      <label class="cmb"><input type="checkbox" ${cmBoost ? 'checked' : ''} id="cmbs"> 공훈 ${BOOST.cost}으로 확률 +${BOOST.add * 100}%p <small>(보유 ${SV.merit})</small></label>`}
+      <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>룰렛 돌리기</button><button id="cmx">비우기</button></div>
+      <div class="dnote">같은 진영이 많은 쪽 진영의 카드가 나와요. 카드를 길게(우클릭) 누르면 슬롯에서 빼요.</div>`;
+    $('cmr').querySelectorAll('.cms.on').forEach(e => e.onclick = () => { cmPick.splice(+e.dataset.i, 1); draw(); });
+    if ($('cmbs')) $('cmbs').onchange = e => { cmBoost = e.target.checked && SV.merit >= BOOST.cost; if (e.target.checked && !cmBoost) toast('공훈이 모자라요'); draw(); };
+    $('cmx').onclick = () => { cmPick = []; draw(); };
+    $('cmgo').onclick = () => ready && comboSpin(rate());
+  };
+  draw();
+}
+const majorFac = ids => { const m = {}; ids.forEach(id => { const f = CID[id].faction; m[f] = (m[f] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; };
+function comboPool(ids) { // S 조합 후보: 재료 진영의 미보유 S, 모자라면 같은 진영 보유 S로 채움(최대 6)
+  const fs = [...new Set(ids.map(id => CID[id].faction))], used = new Set(ids);
+  let a = CARDS.filter(c => c.tier === 'S' && fs.includes(c.faction) && !SV.own[c.id] && !used.has(c.id));
+  if (a.length < 3) a = a.concat(CARDS.filter(c => c.tier === 'S' && fs.includes(c.faction) && SV.own[c.id] && !used.has(c.id)).slice(0, 3 - a.length));
+  return a.sort(() => Math.random() - .5).slice(0, 6);
+}
+const pickW = a => { const w = a.map(c => SV.own[c.id] ? 1 : 2), t = w.reduce((x, y) => x + y, 0); let r = Math.random() * t, i = 0; while ((r -= w[i]) > 0) i++; return a[Math.min(i, a.length - 1)]; };
+async function comboSpin(p) {
+  const R = RECIPE[cmT], ids = cmPick.slice(), fac = majorFac(ids), boosted = cmBoost && cmT !== 'S';
+  if (boosted) { if (SV.merit < BOOST.cost) return toast('공훈이 모자라요'); SV.merit -= BOOST.cost; }
+  ids.forEach(id => { SV.own[id]--; });
+  let segs, win, prize = null, merit = 0;
+  if (cmT === 'S') { const pool = comboPool(ids); segs = pool.map((c, i) => ({ c, label: c.name, col: ['#c8502e', '#3a6ac8', '#3a9a5a', '#c89a2e', '#8a4ac8', '#2a9aa8'][i % 6], w: 1 })); win = Math.floor(Math.random() * segs.length); prize = segs[win].c; }
+  else {
+    const ok = Math.random() < p, pool = CARDS.filter(c => c.faction === fac && c.tier === R.to && !ids.includes(c.id));
+    segs = [{ label: '성공', col: '#3a9a5a', w: p }, { label: '실패', col: '#9a3a2e', w: 1 - p }]; win = ok ? 0 : 1;
+    if (ok) prize = pickW(pool.length ? pool : CARDS.filter(c => c.tier === R.to));
+    else if (cmT === 'B') merit = 15; else prize = pickW(CARDS.filter(c => c.faction === fac && c.tier === 'A'));
+  }
+  const tot = segs.reduce((a, s) => a + s.w, 0); let acc = 0; segs.forEach(s => { s.a0 = acc / tot * 360; acc += s.w; s.a1 = acc / tot * 360; });
+  const nw = prize && !SV.own[prize.id]; if (prize) SV.own[prize.id] = (SV.own[prize.id] || 0) + 1; if (merit) SV.merit += merit;
+  cmPick = []; cmBoost = false; svSave();
+  const grad = segs.map(s => `${s.col} ${s.a0}deg ${s.a1}deg`).join(','), tgt = segs[win], land = tgt.a0 + (tgt.a1 - tgt.a0) * (.15 + Math.random() * .7);
+  const o = document.createElement('div'); o.className = 'ov cmov'; o.id = 'ov';
+  o.innerHTML = `<div class="cmw"><div class="cmptr">▼</div><div class="cmwh" style="background:conic-gradient(${grad})">${segs.map(s => `<span style="transform:rotate(${(s.a0 + s.a1) / 2}deg) translateY(calc(var(--r) * -.32))"><i>${s.label}</i></span>`).join('')}<u></u></div><div class="cmin">${ids.map(id => `<span style="background-image:${imgOf(CID[id])}"></span>`).join('')}</div></div><div class="cmtx">룰렛이 돌아가요…</div><div class="cmbtn"></div>`;
+  document.body.appendChild(o); SFX.play('whoosh');
+  const wh = o.querySelector('.cmwh'), dur = 4600, rot = 360 * 6 - land;
+  const tk = setInterval(() => SFX.play('beat'), 260); setTimeout(() => clearInterval(tk), dur - 400);
+  const an = wh.animate([{ transform: 'rotate(0)' }, { transform: `rotate(${rot}deg)` }], { duration: dur, easing: 'cubic-bezier(.12,.7,.1,1)', fill: 'forwards' });
+  await an.finished; clearInterval(tk); await sleep(250);
+  const good = cmT === 'S' || win === 0, tx = o.querySelector('.cmtx'), bt = o.querySelector('.cmbtn');
+  o.querySelector('.cmw').classList.add(good ? 'good' : 'bad'); SFX.play(good ? 'victory' : 'pass');
+  if (prize && prize.tier === 'S') await sCut(prize);
+  tx.innerHTML = prize ? `<b>${prize.name}</b> ${good ? '획득!' : '(위로 카드)'} ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}` : `실패… 공훈 +${merit}`;
+  if (prize) { const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk'); o.querySelector('.cmw').replaceWith(k); }
+  bt.innerHTML = `<button class="pri" id="cmre">다시 조합</button><button id="cmdk">덱 편성</button><button id="cmcl">닫기</button>`;
+  $('cmre').onclick = () => { closeOv(); combineHome(); }; $('cmdk').onclick = () => { closeOv(); deckEdit(prize?.faction || fac); }; $('cmcl').onclick = () => { closeOv(); combineHome(); };
 }
 
 let myF = null;
