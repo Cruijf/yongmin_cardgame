@@ -14,6 +14,7 @@ const TIER = {
   S: ['#6a4208', '#d89a10', '#ffd84a', '#fff6b0'],
   A: ['#2e3440', '#8e9ab0', '#d4dcec', '#ffffff'],
   B: ['#3e220e', '#8a5226', '#c0844a', '#ecc08a'],
+  T: ['#2a1a0c', '#5a3e22', '#7e5c38', '#a88660'], // 병사: 목재
 };
 // 8x8 아이콘 비트맵 (1=밝음, 2=중간, 3=어둠)
 const ICON = {
@@ -111,7 +112,17 @@ function scenery(r, f, F, x0, y0, w, by) {
   }
 }
 // 스프라이트 첫 대기 프레임을 투명 여백 없이 잘라냄
+function soldierCrop(card) { // 무료 병사: 짭국지 일반 병사 스프라이트(진영색)
+  const SG = window.SAGA, f = card.troop, D = f === 1 ? { W: 52, H: 62, fx: 20, fy: 59 } : { W: 40, H: 50, fx: 15, fy: 47 };
+  SG.TEAM[card.faction] = FAC[card.faction].c;
+  const c = SG.mk(D.W, D.H), g = c.getContext('2d'), o = { g, type: f, prop: 'S', mat: 'iron', team: card.faction, fx: D.fx, fy: D.fy, pose: { bob: 0 } };
+  if (f === 1) SG.ride(o); else SG.foot(o); SG.outline(c);
+  const d = g.getImageData(0, 0, D.W, D.H).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (let y = 0; y < D.H; y++) for (let x = 0; x < D.W; x++) if (d[(y * D.W + x) * 4 + 3] > 0) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { c, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1, ax: D.fx + .5 };
+}
 function heroCrop(card) {
+  if (card.soldier) return soldierCrop(card);
   CARDS[card.name] = card; const S = heroSprite(card.troop, card.name), fr = S.a.idle[0];
   const c = document.createElement('canvas'); c.width = fr[2]; c.height = fr[3];
   const g = c.getContext('2d'); g.drawImage(S.v.h, fr[0], fr[1], fr[2], fr[3], 0, 0, fr[2], fr[3]);
@@ -210,8 +221,8 @@ window.renderCard = function (card, scale = 3) {
   const sy = by - 16; rbox(rU, 5, sy, W - 10, 16, F.c[0], 1); rbox(rU, 6, sy + 1, W - 12, 14, F.c[1], 1); rU(7, sy + 1, W - 14, 1, F.c[2]);
   rbox(rU, 7, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, 't' + card.troop, 8, sy + 4);
   PIX.drawText(gU, TROOP_KO[card.troop], 19, sy + 4, '#ffffff', F.c[0], 'left', 1, 1);
-  rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, card.ability.key, W - 16, sy + 4);
-  PIX.drawText(gU, ABIL_KO[card.ability.key], W - 19, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
+  if (card.ability) { rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, card.ability.key, W - 16, sy + 4); }
+  PIX.drawText(gU, card.ability ? ABIL_KO[card.ability.key] : '병사', card.ability ? W - 19 : W - 9, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
   // 6) 좌상단: 전력 메달 + 열·능력 아이콘
   const mc = F.c;
   if (card.immune) { // 영웅: 별 모양 + 진영색과 겹치지 않는 보라 메달

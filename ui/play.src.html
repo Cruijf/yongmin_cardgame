@@ -212,7 +212,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #lobby .mn button.pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;font-size:clamp(20px,3.4vw,25px)}
 #lobby .ver{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:11px sans-serif;color:#fff6;z-index:2}
 .sc{position:fixed;inset:0;z-index:31;background:linear-gradient(#2c2014,#17100a);display:flex;flex-direction:column;color:var(--txt)}
-.sc header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid #a8803e66;flex:none}
+.sc header{display:flex;align-items:center;gap:10px;padding:10px 58px 10px 14px;border-bottom:2px solid #a8803e66;flex:none}
 .sc header h2{margin:0;font:900 20px sans-serif;color:var(--gold)}.sc header .bk{font:800 14px sans-serif;padding:6px 14px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
 .tabs{display:flex;gap:6px;margin-left:auto}.tabs button{font:800 13px sans-serif;padding:6px 14px;border-radius:99px;border:2px solid #a8803e88;background:#0004;color:#e8d4a8;cursor:pointer}.tabs button.on{background:var(--gold);color:#2a1800;border-color:var(--gold)}
 .sc .body{flex:1;min-height:0;display:flex}
@@ -449,6 +449,37 @@ html,body{background:
 .pk-i b{font:800 12.5px sans-serif;color:var(--c)}.pk-i span{font-size:11.5px;line-height:1.35;opacity:.92}
 .pk-i.sk{--c:#ffd36a;background:#e8c46a1c}.pk-i.kw{--c:#5ad0b4}.pk-i.bd{--c:#ff7ab4}.pk-i[data-tt]{cursor:help}
 .pk-h .pw2.hero{background:radial-gradient(circle at 35% 30%,#f0b0ff,#8a2ac8);color:#fff;border-color:#ffe9a8}
+
+/* ── 보관함·공훈 ── */
+.mhud{position:absolute;top:12px;right:60px;z-index:3;display:flex;gap:8px}.mhud span,.mhud2 span{background:#0008;border:2px solid #f0d89088;border-radius:99px;padding:4px 12px;font:700 14px sans-serif;color:#fff2c8}.mhud b,.mhud2 b{color:var(--gold)}
+.mhud2{display:flex;gap:8px;justify-content:center;margin:-4px 0 10px}
+.fac.lk{opacity:.5;filter:grayscale(.8)}
+.dg-g .card.unown{filter:brightness(.18) grayscale(1);}
+.dg-g .dec{position:relative;cursor:pointer}.dec .card{width:100%;height:auto;aspect-ratio:.71;transition:transform .12s}.dec:hover .card{transform:translateY(-4px);outline:2px solid var(--gold)}
+.dec.in .card{outline:3px solid #8fe08a;box-shadow:0 0 12px #8fe08a88}.dec .cst{position:absolute;right:-4px;top:-6px;width:22px;height:22px;border-radius:50%;font:900 13px/22px sans-serif;text-align:center;font-style:normal;color:#2a1800;background:#c0844a;border:2px solid #000a}
+.dec .cst.tS{background:#ffd84a}.dec .cst.tA{background:#d4dcec}.dec .spr{position:absolute;left:3px;bottom:3px;font:800 11px sans-serif;font-style:normal;background:#000c;color:#ffd36a;border-radius:6px;padding:0 5px}
+.dec .chk{position:absolute;left:4px;top:-6px;font:900 20px sans-serif;font-style:normal;color:#8fe08a;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none}
+.dei{flex:none;padding:8px 14px;font-size:12px;border-top:1px solid #fff2;min-height:18px;opacity:.9}
+.de-r{width:310px;flex:none;border-left:2px solid #a8803e55;overflow:auto;padding:12px;background:#0003;display:flex;flex-direction:column;gap:8px}
+.de-r h3{margin:0;font:900 18px sans-serif;color:var(--gold)}.de-r h3 small{font-size:12px;color:var(--txt);opacity:.7;font-weight:400}
+.cbar{flex:none;position:relative;height:24px;border-radius:12px;background:#0007;border:2px solid #a8803e;overflow:hidden}.cbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4a9a4a,#e8c46a)}.cbar i.ov{background:#c83a2a}.cbar b{position:relative;display:block;text-align:center;font:800 13px/20px sans-serif;text-shadow:0 1px 0 #000}
+.dsum{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}.dsum span{background:#0005;border-radius:8px;padding:2px 8px}.dsum b{color:var(--gold)}
+.dlist{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:80px}
+.dl{display:flex;align-items:center;gap:6px;background:#0004;border-left:4px solid #c0844a;border-radius:5px;padding:2px 6px;font-size:12px;cursor:pointer}.dl:hover{background:#c83a2a44}.dl.tS{border-color:#ffd84a}.dl.tA{border-color:#d4dcec}.dl.tT{border-color:#7e5c38;cursor:default}.dl.tT:hover{background:#0004}
+.dl i{width:22px;height:30px;flex:none;background-size:cover;border-radius:3px}.dl b{flex:1}.dl small{color:var(--gold);font-weight:800}.dl u{text-decoration:none;width:18px;text-align:center;opacity:.7}
+.dbond{display:flex;flex-wrap:wrap;gap:4px}.dbond span{font-size:11px;border:1px solid #fff3;border-radius:99px;padding:1px 7px;opacity:.7}.dbond span.on{border-color:#8fe08a;color:#8fe08a;opacity:1}
+.dbt{display:flex;gap:6px}.dbt button,.pkbt button small{font:800 13px sans-serif}.dbt button{flex:1;padding:7px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
+.dnote{font-size:11px;opacity:.65;line-height:1.4}
+@media(max-width:820px){.sc header{flex-wrap:wrap}.sc header .tabs{flex-basis:100%;margin-left:0;justify-content:center}.sc .body:has(.de-r){flex-direction:column}.de-r{width:auto;max-height:44vh;border-left:0;border-top:2px solid #a8803e55}.dg-g{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+.pity{width:100%;height:14px;margin-top:5px;position:relative;background:#0007;border-radius:7px;overflow:hidden}.pity i{position:absolute;left:0;top:0;bottom:0;background:#e8c46a88}.pity small{position:relative;display:block;font:700 10px/14px sans-serif;text-align:center}
+.pklock{font-size:64px;text-align:center;margin-top:8vh}.pkkit{margin-top:10px;font:800 14px sans-serif;color:#8fe08a;text-align:center}
+.nw{color:#8fe08a;font-style:normal;font-weight:900}
+.erw{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0;font:800 16px sans-serif}.erw span{background:#0008;border:2px solid var(--gold);border-radius:99px;padding:3px 12px;color:#fff2c8}.erw b{color:#8fe08a}
+.stk0{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto;padding:12px}
+.stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;width:min(96vw,900px)}.stkc{width:100%;height:auto;aspect-ratio:.71;position:relative;animation:stkin .45s backwards cubic-bezier(.2,.8,.2,1)}
+@keyframes stkin{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg)}}
+.stkc .inf{position:absolute;right:4px;bottom:22%;font:900 16px sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
+.stkt{text-align:center;font:800 16px sans-serif;color:var(--gold)}.stkt small{display:block;font-weight:400;color:var(--txt);font-size:12px;margin-top:4px;opacity:.85}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -1114,7 +1145,7 @@ async function roundEnd() {
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
-    if (STK) await streakEnd(w); else endScreen(w);
+    if (STK) await streakEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
   } else { await bossFx(); if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); } }
 }
 const comboOn = () => { const r = [0, 1].map(q => new Set(combosOf(S.players[q]).filter(x => x.on).map(x => x.c.id))); r.n = (S.comboLog || []).length; return r; };
@@ -1141,35 +1172,35 @@ async function passFx() {
   SFX.play('pass'); const d = document.createElement('div'); d.className = 'passfx'; d.innerHTML = '<span>✋</span><b>상대 패스</b><small>이번 라운드 더 내지 않아요</small>'; document.body.appendChild(d);
   await sleep(1300); d.classList.add('out'); await sleep(250); d.remove();
 }
-function endScreen(w, st) {
-  closeOv(); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
+function endScreen(w, st, rw0) {
+  const rw = st?.rw || rw0; closeOv(); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
   const wins = [ME, AI].map(q => S.history.filter(h => h.winner === q).length), L = S.players[ME].leader, lc = L && CARDS.find(x => x.id === lcardOf(L));
   const rows = S.history.map((h, i) => { const r = h.winner === ME ? 'w' : h.winner === AI ? 'l' : 'd'; return `<div class="er ${r}" style="--i:${i}"><i>${h.round}R</i><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b><em>${r === 'w' ? '승' : r === 'l' ? '패' : '무'}</em></div>`; }).join('');
   const o = document.createElement('div'); o.className = 'ov endv ' + cls; o.id = 'ov';
-  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? `<div class="stkr${st.over ? ' over' : ''}"><span>🔥</span><b>${st.streak}</b><i>연승</i>${st.best ? '<em>최고 기록!</em>' : ''}</div>${st.over ? `<div class="stkn">최고 ${BEST()}연승</div>` : `<div class="stkn">${st.boss ? '👑 다음은 보스전! ' : ''}다음 상대 AI Lv.${AILV(st.streak).lv} · 라운드마다 +${st.hc}</div>`}` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc && w === ME ? `<div class="elc" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? (st.over ? `<button class="bp" onclick="streakRetry()">다시 도전</button>` : `<button class="bp" onclick="streakNext()">다음 상대</button>`) : `<button class="bp" onclick="start()">다시 하기</button>`}<button onclick="${st && !st.over ? 'STK=null;' : ''}lobby()">${st && !st.over ? '그만두기' : '로비로'}</button></div></div>`;
+  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? `<div class="stkr${st.over ? ' over' : ''}"><span>🔥</span><b>${st.streak}</b><i>연승</i>${st.best ? '<em>최고 기록!</em>' : ''}</div>${st.over ? `<div class="stkn">최고 ${BEST()}연승</div>` : `<div class="stkn">${st.boss ? '👑 다음은 보스전! ' : ''}다음 상대 AI Lv.${AILV(st.streak).lv} · 라운드마다 +${st.hc}</div>`}` : ''}${rw && (rw.merit || rw.tickets) ? `<div class="erw">${rw.merit ? `<span>🎖 공훈 +${rw.merit}</span>` : ''}${rw.tickets ? `<span>🎫 팩권 +${rw.tickets}</span>` : ''}${rw.unlock ? '<b>장수팩이 열렸어요!</b>' : ''}</div>` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc && w === ME ? `<div class="elc" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? (st.over ? `<button class="bp" onclick="streakRetry()">다시 도전</button>` : `<button class="bp" onclick="streakNext()">다음 상대</button>`) : `<button class="bp" onclick="start()">다시 하기</button>`}<button onclick="${st && !st.over ? 'STK=null;' : ''}lobby()">${st && !st.over ? '그만두기' : '로비로'}</button></div></div>`;
   if (w === ME) { const cf = document.createElement('div'); cf.className = 'cf'; const cols = ['#ffd24a', '#ff6a5a', '#6ab4ff', '#8fe08a', '#fff2b0', '#c88aff']; for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 6]};--d:${2.4 + Math.random() * 2.6}s;--dl:${Math.random() * 1.8 + .5}s;--r:${(Math.random() * 720 - 360) | 0}deg;--x:${(Math.random() * 120 - 60) | 0}px`; cf.appendChild(c); } o.appendChild(cf); }
   document.body.appendChild(o);
 }
 async function streakEnd(w) {
   if (w === ME) {
     STK.n++; const nb = STK.n > BEST(); if (nb) localStorage.setItem('jjg_best_streak', STK.n); $('stk')?.remove();
-    endScreen(w, { streak: STK.n, best: nb, hc: hcOf(STK.n), boss: isBoss(STK.n) });
-  } else { const n = STK.n; $('stk')?.remove(); endScreen(w, { streak: n, over: true, best: n > 0 && n >= BEST() }); }
+    endScreen(w, { streak: STK.n, best: nb, hc: hcOf(STK.n), boss: isBoss(STK.n), rw: streakReward(true, STK.n) });
+  } else { const n = STK.n; $('stk')?.remove(); endScreen(w, { streak: n, over: true, best: n > 0 && n >= BEST(), rw: streakReward(false, n) }); }
 }
 function nextPreview() { // 다음 상대를 미리 정하고 덱 일부를 공개 → 카운터 영입을 고르게 함
-  const fs = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), f = fs[Math.floor(Math.random() * 3)], leader = pickLeader(f), deck = sampleDeck(f, leader.name), boss = isBoss(STK.n);
+  const fs = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), f = fs[Math.floor(Math.random() * 3)], leader = pickLeader(f), boss = isBoss(STK.n), deck = fullDeck(f, oppDeck(f, leader.name, oppCap(STK.n)));
   STK.next = { f, leader, deck, boss };
   const top = deck.filter(c => c.type !== 'weather').sort((a, b) => b.power - a.power).slice(0, boss ? 6 : 3);
   const R = boss ? BOSS_RULES[BOSSKEY[f]] : null, lv = AILV(STK.n);
   return `<div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${f}">${FAC[f]}</i> <b>${boss ? '👑 보스전' : '다음 상대'}</b> <small>지도자 ${leader.name} · AI Lv.${lv.lv} · 적 +${hcOf(STK.n)}</small></div>${R ? `<div class="nr"><b>${R.name}</b> ${R.text}</div>` : ''}<div class="nc">${top.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 덱의 강한 카드 ${top.length}장</small></div></div>`;
 }
 function streakNext() { // 다음 상대 전에 카드 1장 영입 → 덱에 영구 추가
-  const have = new Set([...STK.extra, ...sampleDeck(myF, '').map(c => c.id)]), nS = [...STK.extra, ...sampleDeck(myF, '').map(c => c.id)].filter(id => CARDS.find(c => c.id === id)?.tier === 'S').length;
+  const mine = [...STK.extra, ...myDeck(myF).map(c => c.id)], have = new Set(mine), nS = mine.filter(id => CID[id]?.tier === 'S').length;
   const pool = CARDS.filter(c => c.faction === myF && !have.has(c.id) && (c.tier !== 'S' || (PORT.includes(c.id) && nS < 4)));
   const pick = []; const rs = t => { const a = pool.filter(c => c.tier === t && !pick.includes(c)); return a[Math.floor(Math.random() * a.length)]; };
   for (let i = 0; i < 3; i++) { const r = Math.random(), c = rs(r < .2 ? 'S' : r < .65 ? 'A' : 'B') || rs('A') || rs('B') || rs('S'); if (c) pick.push(c); }
   if (!pick.length) return start();
-  overlay(`<h2>🔥 ${STK.n}연승! 카드 영입</h2>${nextPreview()}<div class="meta">3장 중 1장이 덱에 영구히 들어와요. 다음 상대에 맞춰 고르세요.</div><div class="rw"></div><div class="rwi" id="rwi"></div>`);
+  overlay(`<h2>🔥 ${STK.n}연승! 카드 영입</h2>${nextPreview()}<div class="meta">3장 중 1장이 <b>이번 도전 동안만</b> 덱에 들어와요. 다음 상대에 맞춰 고르세요.</div><div class="rw"></div><div class="rwi" id="rwi"></div>`);
   const box = document.querySelector('#ov .rw');
   pick.forEach(c => {
     const w = document.createElement('div'); w.className = 'rwc'; const k = cardEl({ card: c, power: c.power }, ''); k.classList.add('rwk');
@@ -1180,6 +1211,12 @@ function streakNext() { // 다음 상대 전에 카드 1장 영입 → 덱에 �
   });
 }
 function streakRetry() { STK = { n: 0, extra: [] }; start(); }
+function streakReward(won, n) { // 연승 공훈·팩권. n = 이번 판까지의 연승 수
+  if (!SV) return null; const r = { merit: 0, tickets: 0, unlock: false };
+  if (won) { r.merit += MERIT.win; if (isBoss(n - 1)) r.tickets++; if (n >= UNLOCK_AT && !SV.packOpen) { SV.packOpen = true; r.unlock = true; r.tickets += 3; } }
+  else r.merit += n * MERIT.endPer;
+  SV.merit += r.merit; SV.tickets += r.tickets; svSave(); return r;
+}
 function rewardPick() {
   return new Promise(res => {
     const offs = S.offers[ME], loser = h => h?.winner !== ME, h = S.history[S.history.length - 1];
@@ -1222,9 +1259,9 @@ async function mullDo() {
 function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); render(); bossFx().then(() => after(S.round)); }
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
-  overlay(`<h1>${STK ? '연승 모드' : '짭국지 카드전'}</h1><div>${STK ? 'AI를 이길 때마다 더 강한 상대가 나와요. 이기면 카드 1장이 덱에 들어와요. 지면 끝! 최고 기록 ' + BEST() + '연승' : '진영을 고르세요. 상대 진영은 무작위입니다.'}</div>
-  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}<br>지도자 무작위</small></div>`).join('')}</div>
-  <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button>`);
+  overlay(`<h1>${STK ? '연승 모드' : '짭국지 카드전'}</h1><div>${STK ? `내 덱으로 AI를 이겨 나가요. 이길 때마다 공훈 ${MERIT.win}, 카드 1장을 이번 도전에만 영입해요. 지면 끝! 최고 기록 ${BEST()}연승` : `내 덱으로 대전해요. 상대는 내 덱과 비슷한 수준이에요. 이기면 공훈 ${MERIT.quick}`}</div>
+  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => hasFac(f) ? `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>덱 코스트 ${deckCost(myDeck(f))}/${DECK_CAP}<br>지도자 무작위</small></div>` : `<div class="fac lk" onclick="toast('그 진영 장수팩을 열면 열려요')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]} 🔒</b><small>장수팩을 열면 열려요</small></div>`).join('')}</div>
+  <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button> <button onclick="deckEdit()" style="margin-top:8px">덱 편성</button>`);
 }
 
 let gen = 0;
@@ -1237,17 +1274,19 @@ const AILV = n => { const L = [[0, 0], [4, 4], [8, 5], [14, 5], [22, 6]], i = Ma
 function stkBadge() { let b = $('stk'); if (!STK || !S) { b?.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'stk'; document.body.appendChild(b); } const bs = S.boss ? BOSS_RULES[S.boss.rule] : null; b.className = bs ? 'boss' : ''; b.innerHTML = `🔥 <b>${STK.n}</b>연승 중 <small>${bs ? '👑 ' + bs.name + ' · ' : ''}AI Lv.${AILV(STK.n).lv} · 적 +${S.handicap[AI]}</small>`; }
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  gen++; STK = null; setBg(''); $('stk')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; STK = null; setBg(''); $('stk')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
-  <div class="mn"><button class="pri" onclick="lobbyGo('play')">게임 플레이</button><button onclick="lobbyGo('streak')">연승 모드 <small style="opacity:.7">최고 ${BEST()}</small></button><button onclick="lobbyGo('pack')">장수팩 열기 <small style="opacity:.7">시안</small></button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
-  <div class="ver">v0.3 · 3x3 진형 카드전 시험판</div>`;
-  document.body.appendChild(d);
+  <div class="mhud"></div><div class="mn"><button class="pri" onclick="lobbyGo('play')">게임 플레이</button><button onclick="lobbyGo('streak')">연승 모드 <small style="opacity:.7">최고 ${BEST()}</small></button><button onclick="lobbyGo('deck')">보관함 · 덱</button><button onclick="lobbyGo('pack')">장수팩 ${SV?.packOpen ? '' : '🔒'}</button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
+  <div class="ver">v0.4 · 보관함·공훈 시험판</div>`;
+  document.body.appendChild(d); hudMerit(); if (!SV) setTimeout(starterPick, 300);
 }
 function lobbyGo(k) {
+  if ((k === 'play' || k === 'streak' || k === 'deck' || k === 'pack') && !svLoad()) return starterPick();
   if (k === 'play') { STK = null; $('lobby')?.remove(); menu(); }
   else if (k === 'streak') { STK = { n: 0, extra: [] }; $('lobby')?.remove(); menu(); }
+  else if (k === 'deck') deckEdit();
   else if (k === 'pack') packHome();
   else if (k === 'dogam') dogam();
   else if (k === 'how') howto();
@@ -1282,7 +1321,7 @@ function dgCards(body) {
     $('dgf').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.f) dgF = b.dataset.f; else dgT = b.dataset.t; draw(); });
     const g = $('dgg'); g.innerHTML = '';
     const list = CARDS.filter(c => (dgF === 'all' || c.faction === dgF) && (dgT === 'all' || c.tier === dgT)).sort((a, b) => 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
-    for (const c of list) { const k = cardEl(c, c === dgCur ? 'cur' : ''); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
+    for (const c of list) { const k = cardEl(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
   };
   draw(); if (dgCur) dgDetail(dgCur);
 }
@@ -1323,26 +1362,22 @@ function howto() {
   <h3>지도자</h3><ul><li>진영마다 지도자가 있고, 한 판에 한 번 강력한 능력을 써요.</li></ul></div>`;
 }
 
-// ── 장수팩 열기(시안): 팩 그림은 SVG, 개봉·카드 뒤집기 연출은 코드. 재화·보관함·중복 처리는 아직 없음 ──
+// ── 장수팩 열기: 팩 그림은 이미지, 개봉·카드 뒤집기 연출은 코드. 재화·보관함은 아래 보관함 코드 ──
 const PKC = { wei: ['#4a86e0', '#12306a', '위'], shu: ['#4ab868', '#0e4a22', '촉'], wu: ['#e0584a', '#6a1410', '오'], qun: ['#e8b84a', '#6a4a0c', '군'], god: ['#ffe27a', '#b8620a', '갓'] };
 function packSVG(f, god) {
   const k = god ? 'god' : f, dk = god ? '#7a3a00' : PKC[f][1], lb = god ? '갓팩' : f === 'qun' ? '군웅' : PKC[f][2], sub = god ? FAC[f] + ' 장수팩' : '장수팩';
   return `<img class="pksv" src="${BG['pack_' + k] || ''}" draggable="false"><div class="pklb" style="color:${dk}"><b style="font-size:${lb.length > 1 ? 21 : 34}cqw">${lb}</b><u>${sub}</u></div><div class="pkshw" style="--pm:url(${BG['pack_' + k] || ''})"><i class="pkshine"></i></div>`;
 }
-function packHome() {
-  const body = scr('장수팩 열기', [], 0, () => { });
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>시안 · 아직 재화·보관함은 없어요</small></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}</b></div>`).join('')}</div><div class="pkn">5장 중 마지막 칸은 S급 18%. 아주 가끔 <b>갓팩</b>이 떠요(1%).</div></div>`;
-  body.querySelectorAll('.pktile').forEach(t => t.onclick = () => { SFX.play('click'); packOpen(t.dataset.f); });
+function rollPack(f) { // 1~3번 B 75%·A 25%, 4번 A, 5번(희귀) S 18%·A 82%. 갓팩(1%) A 3장+S 2장. 같은 등급 안에서 미보유 2배. 천장 12팩
+  const pool = CARDS.filter(c => c.faction === f), god = Math.random() < .01, used = new Set(), pity = (SV.pity[f] || 0) >= PITY;
+  const draw = t => { let a = pool.filter(c => c.tier === t && !used.has(c)); if (!a.length) a = pool.filter(c => !used.has(c)); const w = a.map(c => SV.own[c.id] ? 1 : 2), tot = w.reduce((x, y) => x + y, 0); let r = Math.random() * tot, i = 0; while ((r -= w[i]) > 0) i++; const c = a[Math.min(i, a.length - 1)]; used.add(c); return c; };
+  const tiers = god ? ['A', 'A', 'A', 'S', 'S'] : [0, 1, 2].map(() => Math.random() < .75 ? 'B' : 'A').concat('A', pity || Math.random() < .18 ? 'S' : 'A');
+  const cards = tiers.map(draw); SV.pity[f] = cards.some(c => c.tier === 'S') ? 0 : (SV.pity[f] || 0) + 1;
+  return { god, cards };
 }
-function rollPack(f) { // 앞 4칸은 B 65%·A 35%, 마지막 칸은 S 18%·A 82%. 갓팩(1%)은 S 3장+A 2장
-  const pool = CARDS.filter(c => c.faction === f), by = t => pool.filter(c => c.tier === t), god = Math.random() < .01, used = new Set();
-  const draw = t => { let a = by(t).filter(c => !used.has(c)); if (!a.length) a = pool.filter(c => !used.has(c)); const c = a[Math.floor(Math.random() * a.length)]; used.add(c); return c; };
-  const tiers = god ? ['A', 'A', 'S', 'S', 'S'] : [0, 1, 2, 3].map(() => Math.random() < .65 ? 'B' : 'A').concat(Math.random() < .18 ? 'S' : 'A');
-  return { god, cards: tiers.map(draw) };
-}
-async function packOpen(f) {
-  const body = document.querySelector('.sc .body'); if (!body) return; const R = rollPack(f), w = Math.min(190, Math.max(120, innerWidth * .2));
-  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div></div>`;
+async function packOpen(f, R) {
+  const body = document.querySelector('.sc .body'); if (!body) return; const w = Math.min(190, Math.max(120, innerWidth * .2));
+  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div>${R.kit ? `<div class="pkkit">${FAC[f]} 진영 첫 팩! 기본 장수 ${R.kit.length}명도 함께 들어왔어요</div>` : ''}</div>`;
   const st = body.querySelector('.pkst'), big = st.querySelector('.pkbig'); let opened = false;
   big.onclick = async () => {
     if (opened) return; opened = true; st.querySelector('.pkhint').remove(); SFX.play('whoosh');
@@ -1364,10 +1399,10 @@ async function packOpen(f) {
       if (c.tier !== 'B') { const fl = document.createElement('div'); fl.className = 'pkflash' + (c.tier === 'S' ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
       SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place'); if (c.tier === 'S') SFX.play('boom');
       if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
-      const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${c.tier}급 · 전력 ${c.power}</i>`; cell.appendChild(nm);
+      const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${R.res[i] ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}</i>`; cell.appendChild(nm);
       await sleep(c.tier === 'S' ? 900 : 450); revBusy = false; if (++flipped === R.cards.length) setTimeout(done, 500);
     };
-    let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더</button><button id="pkPick">팩 고르기</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => packOpen(f); b.querySelector('#pkPick').onclick = packHome; };
+    let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더 <small>${SV.tickets ? '팩권 ' + SV.tickets : '공훈 ' + SV.merit + '/' + PACK_PRICE}</small></button><button id="pkPick">팩 고르기</button><button onclick="deckEdit('${f}')">덱 편성</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => buyPack(f); b.querySelector('#pkPick').onclick = packHome; };
     R.cards.forEach((c, i) => {
       const cell = document.createElement('div'); cell.className = 'pkcell' + (i === 4 ? ' hid' : ''); cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms${X ? '' : ';order:' + [0, 1, 3, 4, 2][i]}`;
       if (X) { const W = +row.dataset.w, pos = [[0, 0], [W - cw, 0], [0, ch * 1.56], [W - cw, ch * 1.56], [(W - cw) / 2, ch * .78]][i]; cell.style.left = pos[0] + 'px'; cell.style.top = pos[1] + 'px'; }
@@ -1380,6 +1415,126 @@ async function packOpen(f) {
     all.onclick = async () => { all.remove(); const cells = [...row.children]; for (let k = 0; k < cells.length; k++) { if (!cells[k].classList.contains('flip')) { while (revBusy) await sleep(60); await reveal(cells[k], R.cards[k], k, true); } } };
   };
 }
+// ── 보관함·공훈 (저장: localStorage jjg_save) ──
+// own: 장수 id → 보유 장수(1장=보유, 2장부터는 잔여 카드). decks: 진영별 장수 id 목록(빈칸은 무료 병사 자동).
+const SOLDIERS = /*SOLDIERS*/[], ALLC = [...CARDS, ...SOLDIERS], CID = Object.fromEntries(ALLC.map(c => [c.id, c]));
+const DECK_CAP = 60, PACK_PRICE = 100, PITY = 12, UNLOCK_AT = 3; // 덱 코스트 고정 상한 · 팩 가격 · 천장 · 장수팩 해금 연승
+const MERIT = { quick: 10, win: 20, endPer: 5 }; // 공훈: 빠른 대전 승리, 연승 승리, 도전 종료 시 연승×5
+let SV = null;
+function svLoad() { try { SV = JSON.parse(localStorage.getItem('jjg_save')); } catch (e) { SV = null; } if (SV && !SV.v) SV = null; return SV; }
+function svSave() { localStorage.setItem('jjg_save', JSON.stringify(SV)); hudMerit(); }
+const owned = f => ALLC.filter(c => !c.soldier && SV.own[c.id] && (!f || c.faction === f));
+const spare = id => Math.max(0, (SV.own[id] || 0) - 1);
+const hasFac = f => !!SV?.starter?.[f];
+function grantStarter(f) { // 진영 시작 보관함 지급 + 기본 덱 편성
+  const kit = starterKit(CARDS, f); kit.forEach(c => { SV.own[c.id] = (SV.own[c.id] || 0) + 1; });
+  SV.starter[f] = 1; SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
+}
+function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
+/** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
+function myDeck(f, ln = '') {
+  const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
+  return [...hs, ...soldierFill(SOLDIERS, f, DECK_N - hs.length)];
+}
+const fullDeck = (f, units) => [...units, ...weatherOf(WEATHER, f)];
+/** AI 덱: 코스트 상한 안에서 자동 편성(약간 무작위) */
+const oppDeck = (f, ln, cap) => autoDeck(CARDS, SOLDIERS, f, cap, { exclude: ln, jitter: 3 });
+const oppCap = n => Math.min(75, 42 + 3 * n) + (isBoss(n) ? 5 : 0); // 연승이 쌓일수록 적 덱 코스트 상한 ↑
+/** 지도자: 내 덱에 든 장수와 겹치지 않는 지도자 우선 */
+function pickLeaderFor(f) { const ids = new Set(SV?.decks?.[f] || []), a = LEADERS.filter(l => l.faction === f), free = a.filter(l => !ids.has(lcardOf(l))); const b = free.length ? free : a; return b[Math.floor(Math.random() * b.length)]; }
+function addMerit(n) { if (!SV || !n) return 0; SV.merit += n; svSave(); return n; }
+function hudMerit() { if (SV) document.querySelectorAll('.mhud,.mhud2').forEach(e => e.innerHTML = `<span>🎖 <b>${SV.merit}</b> 공훈</span>${SV.tickets ? `<span>🎫 <b>${SV.tickets}</b> 팩권</span>` : ''}`); }
+
+// 첫 실행: 진영을 골라 초기팩 받기
+function starterPick() {
+  document.querySelectorAll('.sc').forEach(e => e.remove());
+  const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
+  overlay(`<h1>초기팩 받기</h1><div>처음 함께할 진영을 고르세요. 그 진영 장수들과 무료 병사가 보관함에 들어와요.</div>
+  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
+  <div class="meta">다른 진영은 그 진영의 장수팩을 처음 열 때 기본 장수들이 함께 들어와요.</div>`);
+}
+async function starterOpen(f, again) {
+  closeOv(); SFX.play('click'); const kit = again ? again : newSave(f), body = scr(`${FAC[f]} 초기팩`, [], 0, () => { });
+  const sol = SOLDIERS.filter(c => c.faction === f), show = [...kit.sort((a, b) => 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power), ...sol];
+  body.innerHTML = `<div class="stk0"><div class="pkbig" style="width:150px;height:268px">${packSVG(f)}</div><div class="pkhint">팩을 눌러 뜯어요</div></div>`;
+  const st = body.querySelector('.stk0'), big = st.querySelector('.pkbig');
+  big.onclick = async () => {
+    big.onclick = null; st.querySelector('.pkhint').remove(); SFX.play('whoosh');
+    big.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg) scale(1.1)' }, { transform: 'rotate(6deg) scale(1.15)' }, { transform: 'scale(1.2)' }], { duration: 700 }); await sleep(700);
+    SFX.play('boom'); big.remove();
+    const g = document.createElement('div'); g.className = 'stkg'; st.appendChild(g);
+    show.forEach((c, i) => { const k = cardEl(c, ''); k.onmouseenter = null; k.style.animationDelay = i * 90 + 'ms'; k.classList.add('stkc'); if (c.soldier) k.insertAdjacentHTML('beforeend', '<i class="inf">∞</i>'); g.appendChild(k); setTimeout(() => SFX.play(c.tier === 'S' ? 'victory' : 'deal'), i * 90 + 200); });
+    await sleep(show.length * 90 + 600);
+    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
+  };
+}
+
+// 보관함·덱 편성
+let deF = null, deT = 'all';
+function deckEdit(f) {
+  if (!svLoad()) return starterPick();
+  deF = f || (hasFac(deF) ? deF : SV.fav);
+  const facs = ['wei', 'shu', 'wu', 'qun'], body = scr('보관함 · 덱 편성', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); deckEdit(facs[i]); });
+  body.innerHTML = `<div class="dg-l"><div class="flt" id="def"></div><div class="dg-g" id="deg"></div><div class="dei" id="dei">카드를 누르면 덱에 넣거나 빼요</div></div><div class="de-r" id="der"></div>`;
+  const get = () => SV.decks[deF] || (SV.decks[deF] = []), deck = () => myDeck(deF);
+  const draw = () => {
+    const ids = get(), d = deck(), cost = deckCost(d), nS = ids.filter(id => CID[id]?.tier === 'S').length, inD = new Set(ids);
+    const bonds = BONDS.map(b => ({ b, n: b.who.filter(n => d.some(c => c.name === n)).length })).filter(x => x.n >= 2);
+    $('def').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱에 든 장수']].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('') + `<span class="sp"></span><small style="opacity:.7;align-self:center">보유 ${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
+    $('def').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
+    const g = $('deg'); g.innerHTML = '';
+    const list = owned(deF).filter(c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : c.tier === deT)).sort((a, b) => inD.has(b.id) - inD.has(a.id) || 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
+    for (const c of list) {
+      const w = document.createElement('div'); w.className = 'dec' + (inD.has(c.id) ? ' in' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
+      w.insertAdjacentHTML('beforeend', `<i class="cst t${c.tier}">${costOf(c)}</i>${spare(c.id) ? `<i class="spr">+${spare(c.id)}</i>` : ''}${inD.has(c.id) ? '<i class="chk">✔</i>' : ''}`);
+      w.onmouseenter = () => { const kw = [...(c.kw || []).map(x => KWKO[x]).filter(Boolean), c.ability && ABKO[c.ability.key], c.sk && SKKO[c.sk]].filter(Boolean).map(x => x.split(':')[0]); $('dei').textContent = `${c.name} · ${c.tier}급 전력 ${c.power} · 코스트 ${costOf(c)}${kw.length ? ' · ' + kw.join(' / ') : ''}${c.bond.length ? ' · 결속 ' + c.bond.join('·') : ''}`; };
+      w.onclick = () => {
+        const a = get();
+        if (inD.has(c.id)) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
+        else {
+          const nd = [...a.map(id => CID[id]), c], test = [...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], er = checkDeck(test, DECK_CAP);
+          if (nd.length > DECK_N) return toast('덱이 가득 찼어요');
+          if (er.length) return toast(er[0]);
+          a.push(c.id); SFX.play('place');
+        }
+        svSave(); draw();
+      };
+      g.append(w);
+    }
+    const hs = ids.map(id => CID[id]).filter(Boolean).sort((a, b) => 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power), sol = d.filter(c => c.soldier);
+    const solN = {}; sol.forEach(c => solN[c.id] = (solN[c.id] || 0) + 1);
+    const pct = Math.min(100, cost / DECK_CAP * 100), avg = (d.reduce((a, c) => a + c.power, 0) / d.length).toFixed(1);
+    $('der').innerHTML = `<h3>${FAC[deF]} 덱 <small>${d.length}/${DECK_N}장 + 날씨 3</small></h3>
+      <div class="cbar"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i><b>코스트 ${cost} / ${DECK_CAP}</b></div>
+      <div class="dsum"><span>S <b>${nS}</b>/4</span><span>장수 <b>${hs.length}</b></span><span>병사 <b>${sol.length}</b></span><span>평균 전력 <b>${avg}</b></span></div>
+      <div class="dlist">${hs.map(c => `<div class="dl t${c.tier}" data-id="${c.id}"><i style="background-image:${imgOf(c)}"></i><b>${c.name}</b><small>${c.power}</small><u>${costOf(c)}</u></div>`).join('')}
+      ${Object.entries(solN).map(([id, n]) => `<div class="dl tT"><i style="background-image:${imgOf(CID[id])}"></i><b>${CID[id].name} ×${n}</b><small>${CID[id].power}</small><u>${n}</u></div>`).join('')}</div>
+      ${bonds.length ? `<div class="dbond">${bonds.map(x => `<span class="${x.n >= x.b.k ? 'on' : ''}">${x.b.name} ${x.n}/${x.b.k}</span>`).join('')}</div>` : ''}
+      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div>
+      <div class="dnote">코스트: S 5 · A 3 · B 2 · 병사 1. 빈칸은 병사가 자동으로 채워요. 같은 장수는 1장만, S급은 4장까지.</div>`;
+    $('der').querySelectorAll('.dl[data-id]').forEach(e => e.onclick = () => { const a = get(); a.splice(a.indexOf(e.dataset.id), 1); svSave(); draw(); });
+  };
+  window.deAuto = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
+  window.deClear = () => { SV.decks[deF] = []; svSave(); draw(); };
+  draw();
+}
+
+// 장수팩 상점: 공훈 100 또는 팩권 1. 3연승 전에는 잠김
+function packHome() {
+  if (!svLoad()) return starterPick();
+  const body = scr('장수팩', [], 0, () => { });
+  if (!SV.packOpen) { body.innerHTML = `<div class="pkhome"><div class="pklock">🔒</div><div class="pkth">연승 모드에서 ${UNLOCK_AT}연승을 하면 장수팩이 열려요</div><div class="pkn">처음 열 때 팩권 3장을 드려요. 지금 최고 기록 ${BEST()}연승 · 공훈 ${SV.merit}</div><div class="pkbt"><button class="pri" onclick="lobbyGo('streak')">연승 모드 하러 가기</button></div></div>`; return; }
+  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>공훈 ${PACK_PRICE} 또는 팩권 1장</small></div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b><div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div></div>`; }).join('')}</div><div class="pkn">1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.</div></div>`;
+  hudMerit();
+  body.querySelectorAll('.pktile').forEach(t => t.onclick = () => buyPack(t.dataset.f));
+}
+function buyPack(f) {
+  if (SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return toast(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
+  SFX.play('click'); const R = rollPack(f), kit = hasFac(f) ? null : grantStarter(f);
+  R.res = R.cards.map(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; return nw; });
+  R.kit = kit; svSave(); packOpen(f, R);
+}
+
 let myF = null;
 // 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
 async function vsIntro() {
@@ -1403,9 +1558,9 @@ async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
   const nx = STK?.next; if (STK) STK.next = null;
   const others = ['wei', 'shu', 'wu', 'qun'].filter(x => x !== myF), opF = nx ? nx.f : others[Math.floor(Math.random() * 3)];
-  const facs = [myF, opF], leads = [pickLeader(myF), nx ? nx.leader : pickLeader(opF)];
+  const facs = [myF, opF], leads = [pickLeaderFor(myF), nx ? nx.leader : pickLeader(opF)];
   const hc = STK ? hcOf(STK.n) : 0, boss = STK && isBoss(STK.n) ? { p: AI, rule: BOSSKEY[opF] } : null; bossShown = 0;
-  S = newGame({ handicap: [0, hc], boss, decks: facs.map((f, i) => { const d = i === 1 && nx ? nx.deck.slice() : sampleDeck(f, leads[i].name); if (i === 0 && STK) for (const id of STK.extra) { const c = CARDS.find(x => x.id === id); if (c && c.name !== leads[0].name && !d.includes(c)) d.push(c); } return d; }), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
+  S = newGame({ handicap: [0, hc], boss, decks: facs.map((f, i) => { const d = i === 1 ? (nx ? nx.deck.slice() : fullDeck(f, oppDeck(f, leads[1].name, STK ? oppCap(STK.n) : Math.max(40, deckCost(myDeck(myF)))))) : fullDeck(f, myDeck(f, leads[0].name)); if (i === 0 && STK) for (const id of STK.extra) { const c = CARDS.find(x => x.id === id); if (c && c.name !== leads[0].name && !d.includes(c)) d.push(c); } return d; }), factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
   setBg(boss ? 'boss' : myF);
   logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();

@@ -1,0 +1,410 @@
+[
+ {
+  "id": "wei_901",
+  "name": "검병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wei_902",
+  "name": "창병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wei_903",
+  "name": "기병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 1,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wei_904",
+  "name": "극병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wei_905",
+  "name": "연노병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wei_906",
+  "name": "궁병",
+  "faction": "wei",
+  "tier": "T",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_901",
+  "name": "검병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_902",
+  "name": "창병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_903",
+  "name": "기병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 1,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_904",
+  "name": "극병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_905",
+  "name": "연노병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "shu_906",
+  "name": "궁병",
+  "faction": "shu",
+  "tier": "T",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_901",
+  "name": "검병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_902",
+  "name": "창병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_903",
+  "name": "기병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 1,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_904",
+  "name": "극병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_905",
+  "name": "연노병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "wu_906",
+  "name": "궁병",
+  "faction": "wu",
+  "tier": "T",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_901",
+  "name": "검병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 3,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_902",
+  "name": "창병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 3,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_903",
+  "name": "기병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 1,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_904",
+  "name": "극병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 2,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_905",
+  "name": "연노병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 4,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ },
+ {
+  "id": "qun_906",
+  "name": "궁병",
+  "faction": "qun",
+  "tier": "T",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 1,
+  "immune": false,
+  "ability": null,
+  "bond": [],
+  "years": [],
+  "kw": [],
+  "soldier": true
+ }
+]
