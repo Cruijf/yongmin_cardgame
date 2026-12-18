@@ -326,7 +326,12 @@ html,body{background:
 .pkb,.pkf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7px}
 .pkb{background:repeating-linear-gradient(45deg,#7a1a1a 0 8px,#5a1010 8px 16px);box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 4px 8px #000a;display:flex;align-items:center;justify-content:center}
 .pkb::after{content:"";width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe27a,#b8820a);border:3px solid #3a0a0a}
-.pkcell.rS:not(.flip) .pkb{animation:pkS 1s ease-in-out infinite alternate}.pkcell.rA:not(.flip) .pkb{box-shadow:inset 0 0 0 4px #d8dde8,inset 0 0 0 7px #3a0a0a,0 0 10px #d8dde8aa}
+
+.pkst.chg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 12%,#000e 80%);animation:pkdim .6s forwards;pointer-events:none;z-index:2}@keyframes pkdim{from{opacity:0}}
+.pkcell{transition:filter .3s}.pkst.chg .pkcell:not(.chg){filter:brightness(.3)}.pkcell.chg{z-index:5}
+.pkin{transition:transform .6s cubic-bezier(.3,.8,.3,1),scale .5s}.pkcell.chg .pkin{scale:1.4;transition:scale var(--dur) cubic-bezier(.5,0,.9,.6);animation:pkshk .09s linear infinite alternate}
+@keyframes pkshk{from{translate:-3px 1px;rotate:-1.6deg}to{translate:3px -1px;rotate:1.6deg}}
+.pkcell.chg .pkb{animation:pkglow var(--dur) ease-in forwards}@keyframes pkglow{0%{box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 0 0 #fff0}60%{box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 0 22px #fff8}100%{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #fff8,0 0 50px #fff,0 0 90px #fffc}}
 @keyframes pkS{to{box-shadow:inset 0 0 0 4px #ffd24a,inset 0 0 0 7px #3a0a0a,0 0 26px #ffd24a,0 0 50px #ff9a1a99}}
 .pkf{transform:rotateY(180deg)}
 .pkcell.big{z-index:3}.pkcell.big .pkin{animation:pkbig .9s ease-out}@keyframes pkbig{50%{transform:rotateY(180deg) scale(1.25)}}
@@ -519,8 +524,10 @@ const SFX = (() => {
     combo: () => { arp([392, 523, 659, 784, 1047], .06, 'sawtooth', .1, .25); noise(.3, .12, 4000, .15, 'highpass'); tone(98, .5, 'sine', .3, 0, 60); },
     pass: () => { tone(330, .14, 'triangle', .22, 0, 220); tone(220, .25, 'triangle', .2, .12, 150); noise(.18, .12, 900, 0, 'lowpass', 300); },
     click: () => tone(620, .05, 'square', .06),
+    beat: () => { tone(62, .14, 'sine', .55, 0, 38); tone(58, .12, 'sine', .42, .15, 36); },
+    riser: d => { noise(d, .22, 260, 0, 'bandpass', 3800, 1.6); tone(90, d, 'sawtooth', .07, 0, 360); },
   };
-  return { play: n => { try { S[n]?.(); } catch (e) { console.warn('sfx', n, e.message); } }, get muted() { return st.muted; }, toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); if (M) M.gain.value = st.muted ? 0 : .55; if (!st.muted) S.click(); return st.muted; }, init: ctx };
+  return { play: (n, a) => { try { S[n]?.(a); } catch (e) { console.warn('sfx', n, e.message); } }, get muted() { return st.muted; }, toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); if (M) M.gain.value = st.muted ? 0 : .55; if (!st.muted) S.click(); return st.muted; }, init: ctx };
 })();
 (() => { const b = document.createElement('button'); b.id = 'mute'; const up = () => { b.textContent = SFX.muted ? '🔇' : '🔊'; b.title = SFX.muted ? '소리 켜기' : '소리 끄기'; }; up(); b.onclick = () => { SFX.toggle(); up(); }; document.body.appendChild(b); document.addEventListener('pointerdown', () => SFX.init(), { once: true }); })();
 function landFx(k) { // 카드가 손패에 '탁' 하고 놓이는 타격감
@@ -1272,21 +1279,30 @@ async function packOpen(f) {
     big.animate([{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 0, transform: 'scale(2) translateY(-30px)' }], { duration: 400, fill: 'forwards' }); await sleep(380); big.remove();
     if (R.god) { const g = document.createElement('div'); g.className = 'pkgod'; g.textContent = '갓팩!'; st.appendChild(g); SFX.play('victory'); await sleep(1500); g.remove(); }
     const cw = Math.min(150, Math.max(52, (innerWidth - 28) / 5 - 8)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow'; st.appendChild(row);
+    const lastC = R.cards[R.cards.length - 1]; let revBusy = false;
+    const reveal = async (cell, c, i, quick) => {
+      if (cell.classList.contains('flip') || revBusy) return; revBusy = true;
+      const dur = quick && c !== lastC ? 380 : c.tier === 'S' ? 2400 : c === lastC ? 1800 : c.tier === 'A' ? 1000 : 650;
+      cell.style.setProperty('--dur', dur + 'ms'); st.classList.add('chg'); cell.classList.add('chg'); SFX.play('riser', dur / 1000);
+      const t0 = performance.now(); let gap = 520; while (performance.now() - t0 < dur - 120) { SFX.play('beat'); await sleep(gap); gap = Math.max(230, gap * .82); }
+      await sleep(Math.max(0, dur - (performance.now() - t0)));
+      cell.classList.remove('chg'); st.classList.remove('chg'); cell.classList.add('flip');
+      if (c.tier !== 'B') { const fl = document.createElement('div'); fl.className = 'pkflash' + (c.tier === 'S' ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
+      SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place'); if (c.tier === 'S') SFX.play('boom');
+      if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
+      const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${c.tier}급 · 전력 ${c.power}</i>`; cell.appendChild(nm);
+      await sleep(c.tier === 'S' ? 900 : 450); revBusy = false; if (++flipped === R.cards.length) setTimeout(done, 500);
+    };
     let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더</button><button id="pkPick">팩 고르기</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => packOpen(f); b.querySelector('#pkPick').onclick = packHome; };
     R.cards.forEach((c, i) => {
-      const cell = document.createElement('div'); cell.className = 'pkcell r' + c.tier; cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms`;
+      const cell = document.createElement('div'); cell.className = 'pkcell'; cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms`;
       const inner = document.createElement('div'); inner.className = 'pkin'; const front = cardEl({ card: c, power: c.power }, ''); front.classList.add('pkf'); front.style.setProperty('--cw', cw + 'px'); front.style.width = cw + 'px'; front.style.height = ch + 'px'; front.style.margin = '0'; front.onmouseenter = null; front.onmouseleave = null;
       const back = document.createElement('div'); back.className = 'pkb'; inner.append(back, front); cell.append(inner); row.append(cell);
       setTimeout(() => SFX.play('deal'), i * 170 + 300);
-      cell.onclick = async () => {
-        if (cell.classList.contains('flip')) return; cell.classList.add('flip'); SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place');
-        if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
-        const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${c.tier}급 · 전력 ${c.power}</i>`; cell.appendChild(nm);
-        if (++flipped === R.cards.length) setTimeout(done, 700);
-      };
+      cell.onclick = () => reveal(cell, c, i, false);
     });
     const all = document.createElement('button'); all.className = 'pkall'; all.textContent = '모두 뒤집기'; st.appendChild(all);
-    all.onclick = async () => { all.remove(); for (const c of row.children) { if (!c.classList.contains('flip')) { c.click(); await sleep(260); } } };
+    all.onclick = async () => { all.remove(); const cells = [...row.children]; for (let k = 0; k < cells.length; k++) { if (!cells[k].classList.contains('flip')) { while (revBusy) await sleep(60); await reveal(cells[k], R.cards[k], k, true); } } };
   };
 }
 let myF = null;
