@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
+import { TUNE } from '../src/tune.js';
 import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
@@ -66,8 +67,9 @@ test('이릉대전은 라운드당 1회', () => {
 test('모략: 위 책략열 카드가 상대 손패 1장을 공개', () => {
   const s = fixture('wei', 'qun', ['곽가'], ['안량']); play(s, 0, '곽가', 'tactic'); assert.equal(s.players[0].revealed.length, 1);
 });
-test('의형제: 덱에서 결속 상대 1장을 손패로', () => {
-  const s = fixture('shu', 'wei', ['관평'], []); const n = s.players[0].hand.length; play(s, 0, '관평');
+test('의형제: 덱 위 N장 안의 결속 상대 1장을 손패로', () => {
+  const s = fixture('shu', 'wei', ['관평'], []); const n = s.players[0].hand.length, save = TUNE.shu.broTop; TUNE.shu.broTop = 999;
+  try { play(s, 0, '관평'); } finally { TUNE.shu.broTop = save; }
   assert.equal(s.players[0].hand.length, n - 1 + 1);
 });
 test('용병: 상대 필드에 놓이고 드로우 1장', () => {

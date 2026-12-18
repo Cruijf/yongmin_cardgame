@@ -4,5 +4,6 @@ export const TUNE = {
   spear: { perCav: 2, max: 4, hit: 2 }, // 창병 카운터: 상대 기병 1기당 +perCav (최대 max), 낼 때 상대 기병 1기 -hit
   crossbow: { dmg: 3 },                 // 연노병 저격: 상대 최강 1기 -dmg
   archer: { col: 1 },                   // 궁병 광역: 상대 같은 세로줄 전체 -col
-  shu: { deokK: 6, jgMin: 1, broTop: 999 } // 촉: 인덕(손패 deokK장 이하일 때 드로우), 제갈연노(같은 줄 연노 jgMin장 이상), 의형제(덱 위 broTop장에서 탐색)
+  qun: { aid: 0 },                      // 군웅: 라운드마다 합계 보너스 (할거 보정)
+  shu: { deokK: 3, jgMin: 2, broTop: 6 } // 촉: 인덕(손패 deokK장 이하일 때 드로우), 제갈연노(같은 줄 연노 jgMin장 이상), 의형제(덱 위 broTop장에서 탐색)
 };

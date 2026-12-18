@@ -5,7 +5,7 @@ export const EVENTS = [
   { id: 'gaejeong', name: '가정 전투', owner: 'wei', vs: 'shu', when: (c, r) => r === 'ranged', hit: { row: 'ranged', pick: 'max', n: 2 } },
   { id: 'jeonggunsan', gain: 0, name: '정군산', owner: 'shu', vs: 'wei', when: c => A(c), hit: { row: 'tactic', pick: 'min', n: 2 } },
   { id: 'hapi', name: '합비 방어전', owner: 'wei', vs: 'wu', when: (c, r) => r === 'front', hit: { row: 'front', pick: 'max', n: 2 } },
-  { id: 'chibi', gain: 5, name: '적벽대전', owner: 'wu', vs: 'wei', when: (c, r) => r === 'tactic', hit: { row: 'tactic', pick: 'all', n: 1 } },
+  { id: 'chibi', gain: 0, name: '적벽대전', owner: 'wu', vs: 'wei', when: (c, r) => r === 'tactic', hit: { row: 'tactic', pick: 'all', n: 1 } },
   { id: 'gwando', gain: 4, name: '관도대전', owner: 'wei', vs: 'qun', when: (c, r) => r === 'tactic', hit: { row: 'any', pick: 'max', n: 2 } },
   { id: 'baekma', name: '백마·연진', owner: 'qun', vs: 'wei', when: c => c.tier === 'S', hit: { row: 'front', pick: 'max', n: 2 } },
   { id: 'yeongneung', name: '이릉대전', owner: 'wu', vs: 'shu', when: (c, r) => r === 'ranged', hit: { row: 'ranged', pick: 'max', n: 2 } },

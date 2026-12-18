@@ -18,8 +18,8 @@ export function rng(seed) { // mulberry32
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
-export const QUN_AID = 2;
-const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += QUN_AID; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
+export const QUN_AID = 2; // 군웅 라운드 보너스 기본값(TUNE.qun.aid로 덮어씀)
+const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += TUNE.qun.aid; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
