@@ -9,7 +9,9 @@ const out = path.resolve(process.argv[3] || path.join(here, '../assets/cards'));
 const scale = +(process.argv[4] || 3);
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')); }
-const cards = JSON.parse(fs.readFileSync(path.join(here, '../data/cards.json'), 'utf8'));
+const cards = JSON.parse(fs.readFileSync(path.join(here, '../data/cards.json'), 'utf8'))
+  .concat(JSON.parse(fs.readFileSync(path.join(here, '../data/soldiers.json'), 'utf8')))
+  .filter(c => !process.env.ONLY || process.env.ONLY.split(',').some(k => c.id.includes(k)));
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--allow-file-access-from-files'] });
 const p = await b.newPage();
@@ -27,7 +29,7 @@ await p.evaluate(async ports => {
 const imgs = await p.evaluate(({ cards, scale }) => cards.map(c => [c.id, renderCard(c, scale).toDataURL('image/png')]), { cards, scale });
 for (const [id, url] of imgs) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
 // 진영·등급 순 한 장짜리 미리보기
-const order = { wei: 0, shu: 1, wu: 2, qun: 3 }, tord = { S: 0, A: 1, B: 2 };
+const order = { wei: 0, shu: 1, wu: 2, qun: 3 }, tord = { S: 0, A: 1, B: 2, T: 3 };
 const sorted = [...cards].sort((a, c) => order[a.faction] - order[c.faction] || tord[a.tier] - tord[c.tier] || c.power - a.power);
 const sheet = await p.evaluate(({ ids, scale }) => {
   const cols = 12, w = 110 * scale / 2, h = 154 * scale / 2, gap = 6, rows = Math.ceil(ids.length / cols);

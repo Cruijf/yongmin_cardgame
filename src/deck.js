@@ -31,3 +31,50 @@ export function starterDeck(cards, weather, faction) {
   for (const c of own) { if (out.length >= 24) break; if (!out.includes(c) && c.tier !== 'S' && !kw(c, 'yongbyeong') && !kw(c, 'uihyeongje')) out.push(c); }
   return [...out, ...WX[faction].map(id => weather.find(w => w.id === id))];
 }
+
+// ── 보관함·덱 코스트 (공훈 뽑기 모드) ──
+// 덱은 유닛 24장 + 진영 날씨 3장(자동). 빈칸은 무료 병사로 채움. 등급별 코스트 합이 상한(cap)을 넘으면 안 됨.
+export const DECK_N = 24;
+export const COST = { S: 5, A: 3, B: 2, T: 1 };
+export const costOf = c => COST[c.tier] ?? 1;
+export const deckCost = ids => ids.reduce((a, c) => a + costOf(c), 0);
+/** 병사 채우기 순서: 전력 높은 병종부터 돌아가며 */
+export function soldierFill(soldiers, faction, n) {
+  const own = soldiers.filter(c => c.faction === faction).sort((a, b) => b.power - a.power);
+  return Array.from({ length: Math.max(0, n) }, (_, i) => own[i % own.length]);
+}
+/** 시작 보관함: 진영 B급 전부 + 전력 낮은 A급 3장 + S급 1장(전력 가장 낮은 장수) */
+export function starterKit(cards, faction) {
+  const own = cards.filter(c => c.faction === faction), by = t => own.filter(c => c.tier === t);
+  const A = by('A').sort((a, b) => a.power - b.power || a.id.localeCompare(b.id)).slice(0, 3);
+  const S = by('S').sort((a, b) => a.power - b.power || b.bond.length - a.bond.length || a.id.localeCompare(b.id)).slice(0, 1);
+  return [...by('B'), ...A, ...S];
+}
+/** 코스트 상한 안에서 덱 자동 편성(전력 높은 장수 우선, 남는 칸은 병사). pool: 쓸 수 있는 장수 카드 */
+export function autoDeck(pool, soldiers, faction, cap, { exclude = '', jitter = 0, rnd = Math.random } = {}) {
+  const cand = pool.filter(c => c.faction === faction && c.name !== exclude && !c.soldier)
+    .map(c => ({ c, v: c.power + (c.bond?.length || 0) * .3 + (jitter ? rnd() * jitter : 0) })).sort((a, b) => b.v - a.v).map(x => x.c);
+  const out = []; let cost = 0, s = 0, m = 0, b = 0;
+  for (const c of cand) {
+    if (out.length >= DECK_N) break;
+    const after = cost + costOf(c) + (DECK_N - out.length - 1) * COST.T; // 남은 칸은 병사(1)로 채운다고 가정
+    if (after > cap) continue;
+    if (c.tier === 'S' && s >= RULES.maxS) continue;
+    if (kw(c, 'yongbyeong') && m >= RULES.maxMerc) continue;
+    if (kw(c, 'uihyeongje') && b >= RULES.maxBrother) continue;
+    out.push(c); cost += costOf(c); if (c.tier === 'S') s++; if (kw(c, 'yongbyeong')) m++; if (kw(c, 'uihyeongje')) b++;
+  }
+  return [...out, ...soldierFill(soldiers, faction, DECK_N - out.length)];
+}
+/** 보관함 덱 검사: 24장, 코스트 상한, 같은 장수 1장(병사 제외), S·용병·의형제 제한 */
+export function checkDeck(deck, cap) {
+  const errs = [], heroes = deck.filter(c => !c.soldier), c = deckCost(deck);
+  if (deck.length !== DECK_N) errs.push(`${deck.length}/${DECK_N}장`);
+  if (c > cap) errs.push(`코스트 ${c}/${cap}`);
+  if (new Set(heroes.map(x => x.id)).size !== heroes.length) errs.push('같은 장수 중복');
+  if (heroes.filter(x => x.tier === 'S').length > RULES.maxS) errs.push(`S급 ${RULES.maxS}장 초과`);
+  if (heroes.filter(x => kw(x, 'yongbyeong')).length > RULES.maxMerc) errs.push('용병 초과');
+  if (heroes.filter(x => kw(x, 'uihyeongje')).length > RULES.maxBrother) errs.push('의형제 초과');
+  return errs;
+}
+export const weatherOf = (weather, faction) => WX[faction].map(id => weather.find(w => w.id === id));
