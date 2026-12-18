@@ -7895,7 +7895,7 @@ function scnBrief(id) {
   overlay(`<div class="sbr"><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
   <div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${sc.enemy.faction}">${FAC[sc.enemy.faction]}</i> <b>적 지도자 ${el.name}</b> <small>${el.text}</small></div>${boss ? `<div class="nr"><b>👑 ${boss.name}</b> ${boss.text}</div>` : ''}<div class="nc">${elc ? `<span class="card" style="background-image:${imgOf(elc)}"></span>` : ''}${foes.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 장수 ${foes.length}명 + 병사</small></div></div>
   ${r.note ? `<div class="sbn">📜 ${r.note}</div>` : ''}<div class="sbn">${win}</div>
-  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명${tmp.length ? `` : ''} + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
+  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명 + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
   <div class="sbn rw">보상 ${rw}</div><div class="sbb"><button class="bp" onclick="scnStart('${sc.id}')">출전</button><button onclick="closeOv()">닫기</button></div></div>`);
   $('ov').style.zIndex = 40; // 시나리오 화면(z 31) 위에
 }
