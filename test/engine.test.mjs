@@ -233,7 +233,7 @@ test('진형 상성: 방진(방어형)이 장사진을 이기면 상대 장사�
   A.forEach((c, i) => at(0, c, 'front', i)); const j0 = at(1, J[0], 'front', 1); at(1, J[1], 'ranged', 1); at(1, J[2], 'tactic', 1);
   assert.ok(matchupsOf(s, 0).some(x => x.mine === 'bang' && x.theirs === 'jang' && x.kind === 'def'));
   assert.equal(unitPower(s, 1, j0), 3 + 1 - 1); // 장사진 +1, 상성 -1
-  assert.equal(unitPower(s, 0, s.players[0].board.front[0]), 3 + 1 + 1); // 방진 양옆 +1, 검병 같은 열 +1
+  assert.equal(unitPower(s, 0, s.players[0].board.front[0]), 3 + 1 + 2); // 방진 양옆 +1, 검병: 같은 줄 보병 2명 → +2
 });
 test('보상: 판 사이에 3장 중 1장 영입(+강화), 자동 선택 플레이어는 즉시 처리', () => {
   const s = newGame({ decks: [deck('wei'), deck('shu')], factions: ['wei', 'shu'], bonds, seed: 5, grid: true, reward: true, pool: [raw.filter(c => c.faction === 'wei'), raw.filter(c => c.faction === 'shu')], auto: [false, true] });
@@ -292,4 +292,24 @@ test('연승 보스 규칙: 유비 +1드로우·동탁 최강패 파기·조조 
   const c = mkB('cao'); assert.equal(c.players[1].hand.length, base.players[1].hand.length); assert.ok(c.players[1].hand.reduce((a, u) => a + u.power, 0) >= base.players[1].hand.reduce((a, u) => a + u.power, 0) - 12);
   const w = mkB('sun'); assert.equal(Object.values(w.weather).filter(Boolean).length, 1); assert.ok(BOSS_RULES.sun.name);
   for (const r of Object.keys(BOSS_RULES)) { const s = mkB(r); let k = 0; while (s.phase === 'play' && k++ < 300) apply(s, s.turn, { type: 'pass' }); assert.ok(s.round >= 2 && s.bossLog.length >= 2, r); }
+});
+
+// ── 병종 개편: 극·검·창, 연노·궁 역할 분리 ──
+const at = (s, p, c, row, col) => { s.turn = p; s.players[p].passed = false; return pg(s, p, c, row, col); };
+test('병종 개편: 창병은 상대 기병 1기당 +2(최대 +4), 낼 때 상대 기병 -2', () => {
+  const cav = [van('shu', 1, 6), van('shu', 1, 6)], sp = van('wei', 5, 4), s = fixG('wei', 'shu', [sp, van('wei')], [...cav, van('shu')]);
+  const c0 = at(s, 1, cav[0], 'front', 0), c1 = at(s, 1, cav[1], 'front', 1);
+  const u = at(s, 0, sp, 'front', 0);
+  assert.equal(unitPower(s, 0, u), 4 + 4); // 기병 2기 → +4(최대)
+  assert.equal(c0.power + c1.power, 6 + 6 - 2); // 한 기병이 -2
+});
+test('병종 개편: 연노병은 상대 최강 1기를 -3', () => {
+  const xb = van('wei', 4, 3), foe = [van('shu', 3, 9), van('shu', 3, 5)], s = fixG('wei', 'shu', [xb, van('wei')], [...foe, van('shu')]);
+  const a = at(s, 1, foe[0], 'front', 0); at(s, 1, foe[1], 'front', 1);
+  xb.row = ['front']; at(s, 0, xb, 'front', 2); assert.equal(a.power, 6);
+});
+test('병종 개편: 궁병은 상대 같은 세로줄 전체 -1', () => {
+  const ar = van('wei', 6, 3), f0 = van('shu', 3, 6), f1 = { ...van('shu', 3, 6), row: ['ranged'] }, s = fixG('wei', 'shu', [ar, van('wei')], [f0, f1, van('shu')]);
+  const a = at(s, 1, f0, 'front', 1), b = at(s, 1, f1, 'ranged', 1);
+  ar.row = ['front']; at(s, 0, ar, 'front', 1); assert.equal(a.power, 5); assert.equal(b.power, 5);
 });

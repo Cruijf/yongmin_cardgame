@@ -4,9 +4,10 @@ import { newGame, apply, FORMATIONS } from '../src/engine.js';
 import { starterDeck } from '../src/deck.js';
 import { chooseMove } from '../src/ai.js';
 import { EVENTS } from '../src/events.js';
+import { TUNE } from '../src/tune.js';
 const CFG = JSON.parse(process.env.CFG || '{}'), SB = +(process.env.SB || 7);
 if (process.env.FS) { const FS = JSON.parse(process.env.FS); for (const f of FORMATIONS) if (FS[f.id] !== undefined) { const o = f.find; f.find = m => o(m).map(i => ({ ...i, v: i.v * FS[f.id] })); } } // 진형 보너스 배율 실험
-globalThis.__ABL = CFG.abl || {};
+for (const [g, o] of Object.entries(CFG.tune || {})) Object.assign(TUNE[g], o); // 수치 덮어쓰기 실험
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 for (const e of EVENTS) if (e.hit.n !== undefined && (CFG.ev || {})[e.id] !== undefined) e.hit.n = Math.max(0, e.hit.n + CFG.ev[e.id]);
 for (const e of EVENTS) if ((CFG.gain || {})[e.id] !== undefined) e.gain = CFG.gain[e.id];

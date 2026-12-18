@@ -1,5 +1,6 @@
 // 규칙 엔진: UI 없는 순수 로직. 덱·지도자·생명은 외부 입력(런 모드 대비). 상태는 JSON 직렬화 가능.
 import { EVENTS } from './events.js';
+import { TUNE } from './tune.js';
 export const ROWS = ['front', 'ranged', 'tactic'];
 // 삼국 전선 모드(lanes): 전선 3개, 전선당 최대 4장, 병종 상성(창>기병>궁·연노>검·극>창), 후위는 같은 전선 전위가 비어야 공격받음
 export const LANES = 3, LANE_CAP = 4;
@@ -105,10 +106,10 @@ export function unitPower(s, p, u) {
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 1;
   const O = s.players[1 - p], T = u.card.troop;
-  if (T === 5 && !s.lanes && units(O).some(x => x.card.troop === 1)) v += 2; // 창병: 상대 기병 있으면 +2(전선 모드는 상성으로 대체)
-  if (T === 3 && row.some(x => x !== u && x.card.troop === 3)) v += 1; // 검병: 방진(같은 열 다른 검병)
+  if (T === 5 && !s.lanes) v += Math.min(TUNE.spear.max, TUNE.spear.perCav * units(O).filter(x => x.card.troop === 1).length); // 창병 카운터: 상대 기병 1기당 +2 (최대 +4)
+  if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 1; // 위 군단
-  if (P.faction === 'shu' && T === 4 && !s.lanes) v += 1; // 촉 제갈연노(전선 모드 제외)
+  if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
   if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
   if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
@@ -258,8 +259,9 @@ function onPlay(s, p, u) {
   const T = c.troop; // 병종 고유효과
   if (T === 1) dmg(O, pickBy([...foes(O, 'ranged'), ...foes(O, 'tactic')], 'min'), 1); // 기병 돌격: 상대 후방 최약 -1
   if (T === 2) dmg(O, pickBy(foes(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
-  if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), 2); // 연노병 정밀사격: 상대 최강 1장 -2
-  if (T === 6) [...foes(O, 'ranged'), ...foes(O, 'tactic')].forEach(t => dmg(O, t, 1, true)); // 궁병 일제사격: 상대 후방 전체 -1
+  if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), TUNE.crossbow.dmg); // 연노병 저격: 상대 최강 1장 -3
+  if (T === 5) dmg(O, pickBy(normals(O, 'any').filter(x => x.card.troop === 1), 'max'), TUNE.spear.hit); // 창병: 낼 때 상대 기병 1기 -2
+  if (T === 6) (s.grid && u.col != null ? normals(O, 'any').filter(t => t.col === u.col) : [...foes(O, 'ranged'), ...foes(O, 'tactic')]).forEach(t => dmg(O, t, TUNE.archer.col, true)); // 궁병 일제사격: 상대 같은 세로줄 전체 -1
   switch (c.sk) { // S급 고유 스킬
     case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.lane = u.lane; r.power = r.card.power; if (s.grid) { if (!place(P, r, allowedRows(r.card))) P.grave.push(r); } else { r.row = r.card.row[0]; P.board[r.row].push(r); } } break; }
     case 'roar': (s.skip ||= [false, false])[1 - p] = true; break;
@@ -308,7 +310,7 @@ function onPlay(s, p, u) {
   for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
   if (hasKw(u, 'uihyeongje')) {
-    const i = P.deck.findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);
+    const i = P.deck.slice(0, TUNE.shu.broTop).findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);
     if (i >= 0) P.hand.push(...P.deck.splice(i, 1));
   }
   fireEvents(s, p, u);
@@ -419,7 +421,7 @@ function endRound(s) {
   s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}]; s.skip = [false, false];
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
-  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= 6) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
+  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= TUNE.shu.deokK) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s);
@@ -437,7 +439,7 @@ function makeOffers(s, w) {
     const pool = (s.pool[i] || []).filter(c => !have.has(c.id) && c.type !== 'weather');
     const by = t => shuffle(pool.filter(c => c.tier === t), r), b = by('B'), a = by('A'), h = by('S');
     const want = ['B', 'A', w !== i ? 'S' : 'A'], src = { B: b, A: a, S: h }, out = [];
-    for (const t of want) { const c = src[t].shift() || [...b, ...a, ...h].find(x => !out.some(o => o.card.id === x.id)); if (c && !out.some(o => o.card.id === c.id)) out.push({ card: c, bonus: OFFER_BONUS[c.tier] }); }
+    for (const t of want) { const c = src[t].shift() || ['B', 'A', 'S'].map(k => src[k].shift()).find(Boolean); if (c && !out.some(o => o.card.id === c.id)) out.push({ card: c, bonus: OFFER_BONUS[c.tier] }); } // 해당 등급이 바닥나면 다른 등급에서 하나 빼서 채움(중복 방지)
     s.offers[i] = out.length ? out : null;
     if (s.offers[i] && s.auto[i]) pickReward(s, i, bestOffer(s.offers[i]));
   });
