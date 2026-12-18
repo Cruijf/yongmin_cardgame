@@ -316,7 +316,8 @@ html,body{background:
 
 
 /* 장수팩 시안 */
-.pkhome,.pkst{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#120c07 75%)}
+.pkhome,.pkst{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;position:relative;overflow:hidden}
+.sc.pkbg{background:linear-gradient(#0002,#0004),var(--pkl) center bottom/cover no-repeat,#17100a}.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkg) center bottom/cover no-repeat,#17100a}@media (orientation:portrait){.sc.pkbg,.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkm) center bottom/cover no-repeat,#17100a}.sc.pkbg.god::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#ffd24a66,#0000 60%)}}
 .pkth{font:900 22px sans-serif;color:var(--gold);text-align:center}.pkth small{display:block;font:600 12px sans-serif;opacity:.6;text-align:center;margin-top:3px}.pkn{font:600 13px sans-serif;opacity:.75}.pkn b{color:#ffd24a}
 .pkrow0{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .pktile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:900 16px sans-serif;transition:transform .2s}.pktile:hover{transform:translateY(-10px) rotate(-2deg)}
@@ -1329,9 +1330,10 @@ function packSVG(f, god) {
   const k = god ? 'god' : f, dk = god ? '#7a3a00' : PKC[f][1], lb = god ? '갓팩' : f === 'qun' ? '군웅' : PKC[f][2], sub = god ? FAC[f] + ' 장수팩' : '장수팩';
   return `<img class="pksv" src="${BG['pack_' + k] || ''}" draggable="false"><div class="pklb" style="color:${dk}"><b style="font-size:${lb.length > 1 ? 21 : 34}cqw">${lb}</b><u>${sub}</u></div><div class="pkshw" style="--pm:url(${BG['pack_' + k] || ''})"><i class="pkshine"></i></div>`;
 }
+function pkBg(god) { const sc = document.querySelector('.sc'); if (!sc) return; const R = document.documentElement.style; R.setProperty('--pkl', `url(${BG.bg_pack})`); R.setProperty('--pkm', `url(${BG.bg_pack_m})`); R.setProperty('--pkg', `url(${BG.bg_pack_god})`); sc.classList.add('pkbg'); sc.classList.toggle('god', !!god); }
 function packHome() {
   const body = scr('장수팩 열기', [], 0, () => { });
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>시안 · 아직 재화·보관함은 없어요</small></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}</b></div>`).join('')}</div><div class="pkn">5장 중 마지막 칸은 S급 18%. 아주 가끔 <b>갓팩</b>이 떠요(1%).</div></div>`;
+  pkBg(0); body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>시안 · 아직 재화·보관함은 없어요</small></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}</b></div>`).join('')}</div><div class="pkn">5장 중 마지막 칸은 S급 18%. 아주 가끔 <b>갓팩</b>이 떠요(1%).</div></div>`;
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => { SFX.play('click'); packOpen(t.dataset.f); });
 }
 function rollPack(f) { // 앞 4칸은 B 65%·A 35%, 마지막 칸은 S 18%·A 82%. 갓팩(1%)은 S 3장+A 2장
@@ -1341,7 +1343,7 @@ function rollPack(f) { // 앞 4칸은 B 65%·A 35%, 마지막 칸은 S 18%·A 82
   return { god, cards: tiers.map(draw) };
 }
 async function packOpen(f) {
-  const body = document.querySelector('.sc .body'); if (!body) return; const R = rollPack(f), w = Math.min(190, Math.max(120, innerWidth * .2));
+  const body = document.querySelector('.sc .body'); if (!body) return; const R = rollPack(f), w = Math.min(190, Math.max(120, innerWidth * .2)); pkBg(R.god);
   body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div></div>`;
   const st = body.querySelector('.pkst'), big = st.querySelector('.pkbig'); let opened = false;
   big.onclick = async () => {
