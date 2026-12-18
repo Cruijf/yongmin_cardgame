@@ -82,9 +82,17 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #mull.show{display:flex}#mull button{margin:2px}
 #hand .card.mul{outline:3px solid #ff7a6a;transform:translateY(-22px);box-shadow:0 0 14px #ff7a6a}
 .card.deal{animation:dealin2 .85s cubic-bezier(.25,.9,.3,1) both}
-.card.deal::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;background:repeating-linear-gradient(45deg,#7a1a1a 0 6px,#5a1010 6px 12px);box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a;animation:dealback .85s linear both}
+.card.deal::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;animation:dealback .85s linear both}
 /* S급은 광채 애니메이션과 함께 */
-.card.tS.deal{animation:dealin2 .85s cubic-bezier(.25,.9,.3,1) both,glowS 1.8s ease-in-out infinite alternate}
+.card.tA.deal{animation:dealinS 1.2s cubic-bezier(.25,.9,.3,1) both;z-index:20}
+.card.tA.deal::before{animation:dealbackS 1.2s linear both}
+@keyframes dealbackS{0%,36%{opacity:1;transform:scaleX(1)}43%{opacity:1;transform:scaleX(0)}44%,100%{opacity:0}}
+@keyframes dealinS{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}42%{opacity:1;transform:translate(0,-70px) rotate(6deg) scale(1.9);filter:brightness(1)}60%{transform:translate(0,-70px) rotate(0) scale(2);filter:brightness(1.35)}66%{transform:translate(0,10px) rotate(-1deg) scale(.92);filter:brightness(1.6)}80%{transform:translate(0,-6px) scale(1.04);filter:none}100%{opacity:1;transform:none}}
+.sfl{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 75%,#fff 0,#dfe9ff88 28%,#0000 70%);animation:sfl .8s ease-out forwards}@keyframes sfl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.srays{position:fixed;z-index:39;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;pointer-events:none;background:repeating-conic-gradient(from 0deg,#d8e6ff66 0 6deg,#0000 6deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);animation:srot 1.5s ease-out forwards}@keyframes srot{0%{opacity:0;transform:rotate(0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:rotate(45deg) scale(1)}}
+.srg{position:fixed;z-index:41;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #e8f0ff;box-shadow:0 0 20px #8ab4ff,inset 0 0 20px #8ab4ff;pointer-events:none;animation:srg .85s ease-out forwards}@keyframes srg{to{transform:scale(var(--s));opacity:0}}
+.spk{position:fixed;z-index:42;width:8px;height:8px;margin:-4px 0 0 -4px;background:#f0f6ff;border-radius:50%;box-shadow:0 0 10px 3px #9cc0ff;pointer-events:none;animation:spk .95s ease-out forwards}@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.snm{position:fixed;z-index:43;font:900 22px sans-serif;color:#f4f8ff;text-shadow:0 0 12px #5a9aff,0 2px 0 #1a3a7a;pointer-events:none;white-space:nowrap;animation:snm 1.7s ease-out forwards}@keyframes snm{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
 @keyframes dealin2{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}52%{opacity:1;transform:translate(0,-26px) rotate(4deg) scale(1.16)}68%{transform:translate(0,6px) rotate(-1.5deg) scale(.96)}82%{transform:translate(0,-4px) rotate(.5deg) scale(1.02)}100%{opacity:1;transform:none}}
 @keyframes dealback{0%,42%{opacity:1;transform:scaleX(1)}50%{opacity:1;transform:scaleX(0)}51%,100%{opacity:0}}
 .landfx{position:fixed;z-index:9;pointer-events:none;width:30px;height:12px;margin:-6px 0 0 -15px;border-radius:50%;border:3px solid #ffe9a8;box-shadow:0 0 14px #ffd36a;animation:landring .5s ease-out both}
@@ -534,6 +542,75 @@ function landFx(k) { // 카드가 손패에 '탁' 하고 놓이는 타격감
   const r = k.getBoundingClientRect(); const i = document.createElement('i'); i.className = 'landfx'; i.style.left = r.left + r.width / 2 + 'px'; i.style.top = r.bottom - 4 + 'px'; document.body.appendChild(i); setTimeout(() => i.remove(), 520);
   $('hand').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 140 }); SFX.play('deal');
 }
+
+// ── S급 장수 컷신 '천둥 강림' (짭국지 cutscene.js 의 번개→빛기둥 강림→폭발→공개 흐름을 카드전에 맞게 옮김) ──
+const CSAURA = { wei: [72, 176, 255], shu: [80, 232, 128], wu: [255, 96, 64], qun: [255, 216, 72] };
+function sCut(card) {
+  return new Promise(resolve => {
+    const col = CSAURA[card.faction] || [255, 220, 100], VW = innerWidth, VH = innerHeight, dpr = Math.min(1.5, devicePixelRatio || 1);
+    const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:#05030a;cursor:pointer;touch-action:manipulation'; const cv = document.createElement('canvas'); cv.width = VW * dpr; cv.height = VH * dpr; cv.style.cssText = 'width:100%;height:100%;display:block'; ov.appendChild(cv); document.body.appendChild(ov);
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const front = new Image(), back = new Image(); front.src = IMG[card.id] || ''; back.src = BG.card_back || '';
+    const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`, fr = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, mix = (c, k) => [c[0] + (255 - c[0]) * k, c[1] + (255 - c[1]) * k, c[2] + (255 - c[2]) * k];
+    const c01 = u => u < 0 ? 0 : u > 1 ? 1 : u, eo = u => 1 - Math.pow(1 - u, 3), ov2 = u => { u = c01(u); return 1 + 2.9 * Math.pow(u - 1, 3) + 1.9 * Math.pow(u - 1, 2); };
+    const ch = Math.min(VH * .52, VW * .72 / .714), cw = ch * .714, CX = VW / 2;
+    const cache = {}, mk = (key, fn) => cache[key] || (cache[key] = (() => { const c = document.createElement('canvas'); c.width = VW; c.height = VH; fn(c.getContext('2d')); return c; })());
+    const storm = () => mk('st', q => { const gr = q.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, '#07050f'); gr.addColorStop(.55, '#241646'); gr.addColorStop(1, '#0c0814'); q.fillStyle = gr; q.fillRect(0, 0, VW, VH); for (let i = 0; i < 14; i++) { const x = fr(i, 1) * VW, y = VH * (.04 + fr(i, 2) * .4), r = 50 + fr(i, 3) * 70; q.fillStyle = `rgba(70,52,110,${(.18 + fr(i, 4) * .15).toFixed(2)})`; q.beginPath(); q.ellipse(x, y, r * 1.8, r * .45, 0, 0, 7); q.fill(); } q.fillStyle = '#120a1c'; q.fillRect(0, VH * .8, VW, VH * .2); q.fillStyle = 'rgba(120,90,160,.25)'; q.fillRect(0, VH * .8, VW, 2); });
+    const beam = () => mk('bm', q => { const gr = q.createLinearGradient(0, 0, 0, VH * .84); gr.addColorStop(0, rgba(mix(col, .7), 0)); gr.addColorStop(.25, rgba(mix(col, .55), .55)); gr.addColorStop(1, rgba(col, .9)); q.fillStyle = gr; q.fillRect(CX - 60, 0, 120, VH * .84); const gx = q.createLinearGradient(CX - 60, 0, CX + 60, 0); gx.addColorStop(0, 'rgba(0,0,0,.9)'); gx.addColorStop(.3, 'rgba(0,0,0,0)'); gx.addColorStop(.7, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,.9)'); q.globalCompositeOperation = 'destination-out'; q.fillStyle = gx; q.fillRect(CX - 60, 0, 120, VH * .84); });
+    const glow = () => mk('gl', q => { const rg = q.createRadialGradient(CX, VH * .52, 0, CX, VH * .52, VH * .75); rg.addColorStop(0, 'rgba(255,255,255,.9)'); rg.addColorStop(.25, rgba(mix(col, .5), .55)); rg.addColorStop(1, rgba(col, 0)); q.fillStyle = rg; q.fillRect(0, 0, VW, VH); });
+    const revbg = () => mk('rv', q => { const bg = q.createRadialGradient(CX, VH * .5, 10, CX, VH * .5, VH * .9); bg.addColorStop(0, '#fff8d8'); bg.addColorStop(.35, rgba(mix(col, .35), 1)); bg.addColorStop(1, '#1a0814'); q.fillStyle = bg; q.fillRect(0, 0, VW, VH); });
+    const flash = a => { if (a > .01) { g.fillStyle = `rgba(255,255,255,${Math.min(1, a).toFixed(3)})`; g.fillRect(0, 0, VW, VH); } };
+    const rays = (cy, n, len, rot, c, a, wid) => { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(CX, cy); g.rotate(rot); for (let i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); const w = wid * (i % 2 ? 1 : .55), gr = g.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, rgba(c, a)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(len, -len * w); g.lineTo(len, len * w); g.closePath(); g.fill(); } g.restore(); };
+    const bolt = (x0, y1, seed, w, a) => { if (a <= 0) return; g.save(); g.globalAlpha = Math.min(1, a); g.lineJoin = 'round'; const pts = [[x0, 0]]; let x = x0, y = 0, i = 0; while (y < y1) { y += 20 + fr(i, seed) * 30; x += (fr(i, seed + 3) - .5) * 70; pts.push([x, Math.min(y, y1)]); i++; } g.beginPath(); pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = rgba(mix(col, .3), .55); g.lineWidth = w * 2.6; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = w; g.stroke(); g.restore(); };
+    const star = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    const cardAt = (im, x, y, w, h, sx, dark) => { if (!im.complete || !im.naturalWidth) { g.fillStyle = '#5a1010'; g.fillRect(x - w * sx / 2, y - h / 2, w * sx, h); return; } g.save(); g.translate(x, y); g.scale(sx, 1); g.drawImage(im, -w / 2, -h / 2, w, h); if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(6,3,14,${dark})`; g.fillRect(-w / 2, -h / 2, w, h); } g.restore(); };
+    const txt = (t, x, y, px, c) => { g.font = `900 ${px}px "Apple SD Gothic Neo","Malgun Gothic",sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = px / 6; g.strokeStyle = '#000'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+    const F = {}; let shk = 0, t0 = performance.now(), skip = 0, done = false, raf;
+    const sfx = (k, n) => { if (!F[k]) { F[k] = 1; SFX.play(n); } };
+    const draw = t => {
+      g.save(); g.clearRect(0, 0, VW, VH); if (shk > .2) { g.translate((Math.random() - .5) * shk, (Math.random() - .5) * shk); shk *= .88; }
+      if (t < 1.5) { // 1) 먹구름과 번개
+        g.drawImage(storm(), 0, 0); g.strokeStyle = 'rgba(170,160,220,.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 34; i++) { const x = ((fr(i, 1) * VW + t * 40) % VW), y = ((fr(i, 2) * VH + t * 520) % VH); g.moveTo(x, y); g.lineTo(x - 4, y + 14); } g.stroke();
+        let fl = 0; [[.25, .28], [.7, .62], [1.15, .5]].forEach(([ts, px], i) => { const d = t - ts; if (d >= 0 && d < .4) { if (!F['b' + i]) { F['b' + i] = 1; SFX.play(i == 2 ? 'boom' : 'hit'); shk = Math.max(shk, 8 + i * 6); } bolt(VW * px, VH * .8, 10 + i * 7, 3 + i, 1 - d / .4); fl = Math.max(fl, (1 - d / .4) * (.25 + i * .12)); } });
+        if (t > 1.1) { g.globalAlpha = c01((t - 1.1) * 2.6) * .8; cardAt(back, CX, VH * .8 - ch / 2, cw * .9, ch * .9, 1, .85); g.globalAlpha = 1; } flash(fl);
+      } else if (t < 3.1) { // 2) 빛기둥 속 강림
+        sfx('d', 'whoosh'); const u = (t - 1.5) / 1.6; g.drawImage(storm(), 0, 0); const k = eo(c01(u * 1.6)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + .4 * k; const bw = VW * .45 * (.35 + .65 * k); g.drawImage(beam(), CX - 60, 0, 120, VH * .84, CX - bw / 2, 0, bw, VH * .84); g.restore();
+        for (let r = 0; r < 3; r++) { const q = ((u * 1.5 + r * .33) % 1); g.strokeStyle = rgba(mix(col, .5), (1 - q) * .7); g.lineWidth = 3; g.beginPath(); g.ellipse(CX, VH * .8, 30 + q * VW * .4, 8 + q * VH * .12, 0, 0, 7); g.stroke(); }
+        const y = VH * (.25 + .55 * eo(c01(u * 1.15))) - ch * .45; cardAt(back, CX, y, cw * (.9 + .1 * u), ch * (.9 + .1 * u), 1, .55 - .4 * u);
+        g.fillStyle = rgba(mix(col, .6), .8); for (let i = 0; i < 22; i++) { const q = ((t * (.5 + fr(i, 1)) + fr(i, 2)) % 1), x = CX + (fr(i, 3) - .5) * VW * .3 * (.4 + q); g.fillRect(x, VH * .82 - q * VH * .8, 2, 2 + (i % 2)); }
+        if (u > .82) flash((u - .82) / .18 * .7);
+      } else if (t < 3.9) { // 3) 병사색 폭발
+        sfx('p', 'leader'); const u = (t - 3.1) / .8; g.fillStyle = '#060410'; g.fillRect(0, 0, VW, VH); g.globalAlpha = .55 + .45 * u; g.drawImage(glow(), 0, 0); g.globalAlpha = 1; rays(VH * .52, 16, VH * 1.3, t * (.6 + u * 2), col, .4, .04);
+        cardAt(back, CX, VH * .8 - ch * .5 - u * 20, cw * (1 + u * .15), ch * (1 + u * .15), 1, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = u * .8; cardAt(back, CX, VH * .8 - ch * .5 - u * 20, cw * (1 + u * .15), ch * (1 + u * .15), 1, 0); g.restore(); flash(u > .5 ? (u - .5) * 2 : 0);
+      } else { // 4) 공개
+        sfx('r', 'victory'); if (!F.r2 && t > 3.95) { F.r2 = 1; SFX.play('boom'); shk = 10; } const u = (t - 3.9) / 2.9; g.drawImage(revbg(), 0, 0);
+        rays(VH * .5, 24, VH * 1.4, t * .35, [255, 240, 170], .45, .035); rays(VH * .5, 12, VH * 1.4, -t * .5, mix(col, .5), .3, .04); g.save(); g.globalAlpha = .8; g.drawImage(glow(), 0, 0); g.restore();
+        const sc = ov2(u * 2.6) * (1 + .012 * Math.sin(t * 3)), by = VH * .5, W = cw * 1.12 * sc, H = ch * 1.12 * sc, fp = c01((t - 3.9) / .35);
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(CX, by + H / 2 + 8, W * .42, 12, 0, 0, 7); g.fill();
+        if (fp < .5) cardAt(back, CX, by, W, H, Math.max(.02, Math.cos(fp * Math.PI)), 0); else cardAt(front, CX, by, W, H, Math.max(.02, -Math.cos(fp * Math.PI)), 0);
+        const pal = ['#ff5a50', '#ffd850', '#58e0ff', '#a8ff70', '#ff8cf0']; for (let i = 0; i < 24; i++) { const q = ((t * .55 + fr(i, 1)) % 1); g.fillStyle = pal[i % 5]; g.fillRect(CX + (fr(i, 2) - .5) * VW * .95, -10 + q * (VH + 20), 6, 4); }
+        for (let i = 0; i < 5; i++) { const ku = c01((u - .12 - i * .07) * 4); if (ku > 0) { g.save(); g.shadowColor = '#ffd850'; g.shadowBlur = 12; star(CX + (i - 2) * 38, VH * .07, 15 * ov2(ku), '#ffd850'); g.restore(); } }
+        txt('S급 장수', CX, VH * .07 + 50, Math.min(30, VW / 12), '#fff0a0'); const pu = c01((u - .15) * 3); g.globalAlpha = pu; txt(card.name, CX, VH * .5 + H / 2 + 44, Math.min(40, VW / 9), '#fff'); txt(`전력 ${card.power}`, CX, VH * .5 + H / 2 + 76, Math.min(20, VW / 20), '#ffe8a0'); g.globalAlpha = 1;
+        if (t > 4.8) { g.globalAlpha = .5 + .4 * Math.sin(t * 5); txt('화면을 눌러 계속', CX, VH - 26, 15, '#fff'); g.globalAlpha = 1; }
+        if (u < .25) flash((.25 - u) * 2.4);
+      }
+      g.restore();
+    };
+    const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => { ov.remove(); resolve(); }; };
+    const tick = () => { let t = (performance.now() - t0) / 1000 + skip; draw(t); if (t > 9.5) return end(); raf = requestAnimationFrame(tick); };
+    ov.onclick = () => { const t = (performance.now() - t0) / 1000 + skip; if (t < 3.9) { skip += 3.9 - t; } else if (t > 4.8) end(); };
+    Promise.all([front, back].map(im => im.decode ? im.decode().catch(() => {}) : 0)).then(() => { t0 = performance.now(); raf = requestAnimationFrame(tick); });
+  });
+}
+function sLand(k, c) { // S급 장수가 놓일 때의 화려한 연출
+  landFx(k); SFX.play('boom'); SFX.play('formation');
+  const r = k.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, add = (cl, st, ms) => { const e = document.createElement(cl[0] === '.' ? 'div' : 'i'); e.className = cl.replace('.', ''); e.style.cssText = st; document.body.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
+  add('.sfl', '', 900); add('.srays', `left:${cx}px;top:${cy}px`, 1600);
+  [4, 7].forEach((sc, i) => setTimeout(() => add('i.srg', `left:${cx}px;top:${cy}px;--s:${sc * 14}`, 900), i * 140));
+  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, d = 90 + Math.random() * 220; add('i.spk', `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d | 0}px;--dy:${Math.sin(a) * d - 30 | 0}px;animation-delay:${Math.random() * 120 | 0}ms`, 1200); }
+  add('.snm', `left:${cx}px;top:${Math.max(70, r.top - 34)}px`, 1800).textContent = `☆ ${c.name} ☆`;
+  for (const id of ['app', 'hand']) $(id)?.animate([{ transform: 'translate(0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0)' }], { duration: 360 });
+}
 function sampleDeck(f, ln) {
   // S급은 초상화가 있는 장수 위주 + PIN 고정. 지도자로 뽑힌 장수는 덱에서 제외
   const pins = (PIN[f] || []).map(id => CARDS.find(c => c.id === id)).filter(c => c && c.name !== ln);
@@ -560,7 +637,7 @@ function cardEl(u, cls = '', s, p) {
   const c = u.card || u, el = document.createElement('div');
   el.className = 'card ' + cls;
   if (c.type === 'weather') { el.classList.add('wcard', 'wk-' + c.kind); el.innerHTML = wxHTML(c); }
-  else { el.style.backgroundImage = imgOf(c); if (c.tier === 'S') el.classList.add('tS'); }
+  else { el.style.backgroundImage = imgOf(c); if (c.tier === 'S') el.classList.add('tS'); else if (c.tier === 'A') el.classList.add('tA'); }
   if (s && p != null && u.row && c.type !== 'weather') {
     const v = unitPower(s, p, u);
     if (v !== c.power) { const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : 'dn'); b.textContent = v; el.appendChild(b); }
@@ -862,9 +939,10 @@ function render() {
   for (const u of S.players[ME].hand) {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : ''));
-    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName !== 'dealin2') return; setTimeout(() => landFx(k), 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2') dealSet.delete(u.uid); }); }
+    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => landFx(k), 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
+  H.style.overflow = dealSet.size ? 'visible' : '';
   const L = S.players[ME].leader;
   $('bLeader').textContent = `지도자: ${L.name}`;
   $('bLeader').disabled = mode === 'mull' || !myTurn || L.used;
@@ -1135,6 +1213,7 @@ async function mullDo() {
     const old = new Set(S.players[ME].hand.map(u => u.uid)), nm = S.players[ME].hand.find(u => u.uid === id)?.card.name;
     mulligan(S, ME, id); log(`교체: ${nm} → 새 카드`);
     S.players[ME].hand.forEach(u => { if (!old.has(u.uid)) dealSet.set(u.uid, 150 + (dealSet.size) * 280); });
+    for (const u of S.players[ME].hand) if (!old.has(u.uid) && u.card.tier === 'S') await sCut(u.card);
   }
   render(); await sleep(1300 + ids.length * 280); dealSet.clear(); mullFinish();
 }
@@ -1273,11 +1352,11 @@ async function packOpen(f) {
     const lastC = R.cards[R.cards.length - 1]; let revBusy = false;
     const reveal = async (cell, c, i, quick) => {
       if (cell.classList.contains('flip') || revBusy) return; revBusy = true;
-      const dur = quick && c !== lastC ? 380 : c.tier === 'S' ? 2400 : c === lastC ? 1800 : c.tier === 'A' ? 1000 : 650;
+      const dur = quick && c !== lastC ? 380 : c.tier === 'S' ? 1300 : c === lastC ? 1800 : c.tier === 'A' ? 1000 : 650;
       cell.style.setProperty('--dur', dur + 'ms'); st.classList.add('chg'); cell.classList.add('chg'); SFX.play('riser', dur / 1000);
       const t0 = performance.now(); let gap = 520; while (performance.now() - t0 < dur - 120) { SFX.play('beat'); await sleep(gap); gap = Math.max(230, gap * .82); }
       await sleep(Math.max(0, dur - (performance.now() - t0)));
-      cell.classList.remove('chg'); st.classList.remove('chg'); cell.classList.add('flip');
+      cell.classList.remove('chg'); st.classList.remove('chg'); if (c.tier === 'S') await sCut(c); cell.classList.add('flip');
       if (c.tier !== 'B') { const fl = document.createElement('div'); fl.className = 'pkflash' + (c.tier === 'S' ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
       SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place'); if (c.tier === 'S') SFX.play('boom');
       if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
@@ -1325,10 +1404,10 @@ async function start(f) {
   setBg(boss ? 'boss' : myF);
   logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
-  { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
-  S.players[ME].hand.forEach((u, i) => dealSet.set(u.uid, 500 + i * 340));
+  { const g = gen; await vsIntro(); if (g !== gen) return; for (const u of S.players[ME].hand) if (u.card.tier === 'S') { await sCut(u.card); if (g !== gen) return; } busy = false; }
+  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'A' ? 1100 : 340; });
   toast(STK ? `${STK.n + 1}번째 상대 · ${FAC[opF]}${boss ? ' · 보스전!' : ''}` : `${FAC[myF]} vs ${FAC[opF]}`); stkBadge(); render();
-  setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, 500 + S.players[ME].hand.length * 340 + 1000);
+  setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
 lobby();
 </script></body></html>
