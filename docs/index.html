@@ -85,14 +85,16 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .card.deal::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;animation:dealback .85s linear both}
 /* S급은 광채 애니메이션과 함께 */
 .card.tA.deal{animation:dealinS 1.2s cubic-bezier(.25,.9,.3,1) both;z-index:20}
-.card.tA.deal::before{animation:dealbackS 1.2s linear both}
+.card.tS.deal{animation:dealinS 1.2s cubic-bezier(.25,.9,.3,1) both,glowS 1.8s ease-in-out infinite alternate;z-index:20}
+.card.tA.deal::before,.card.tS.deal::before{animation:dealbackS 1.2s linear both}
+.sfl.gs{background:radial-gradient(circle at 50% 75%,#fff 0,#ffe9a8aa 28%,#0000 70%)}.srays.gs{background:repeating-conic-gradient(from 0deg,#ffd24a77 0 6deg,#0000 6deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%)}.srg.gs{border-color:#ffe27a;box-shadow:0 0 20px #ffb21a,inset 0 0 20px #ffb21a}.spk.gs{background:#fff6c0;box-shadow:0 0 10px 3px #ffd24a}
 @keyframes dealbackS{0%,36%{opacity:1;transform:scaleX(1)}43%{opacity:1;transform:scaleX(0)}44%,100%{opacity:0}}
 @keyframes dealinS{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}42%{opacity:1;transform:translate(0,-70px) rotate(6deg) scale(1.9);filter:brightness(1)}60%{transform:translate(0,-70px) rotate(0) scale(2);filter:brightness(1.35)}66%{transform:translate(0,10px) rotate(-1deg) scale(.92);filter:brightness(1.6)}80%{transform:translate(0,-6px) scale(1.04);filter:none}100%{opacity:1;transform:none}}
 .sfl{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 75%,#fff 0,#dfe9ff88 28%,#0000 70%);animation:sfl .8s ease-out forwards}@keyframes sfl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 .srays{position:fixed;z-index:39;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;pointer-events:none;background:repeating-conic-gradient(from 0deg,#d8e6ff66 0 6deg,#0000 6deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);animation:srot 1.5s ease-out forwards}@keyframes srot{0%{opacity:0;transform:rotate(0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:rotate(45deg) scale(1)}}
 .srg{position:fixed;z-index:41;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #e8f0ff;box-shadow:0 0 20px #8ab4ff,inset 0 0 20px #8ab4ff;pointer-events:none;animation:srg .85s ease-out forwards}@keyframes srg{to{transform:scale(var(--s));opacity:0}}
 .spk{position:fixed;z-index:42;width:8px;height:8px;margin:-4px 0 0 -4px;background:#f0f6ff;border-radius:50%;box-shadow:0 0 10px 3px #9cc0ff;pointer-events:none;animation:spk .95s ease-out forwards}@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.snm{position:fixed;z-index:43;font:900 22px sans-serif;color:#f4f8ff;text-shadow:0 0 12px #5a9aff,0 2px 0 #1a3a7a;pointer-events:none;white-space:nowrap;animation:snm 1.7s ease-out forwards}@keyframes snm{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+.snm{position:fixed;z-index:43;font:900 22px sans-serif;color:#ffe27a;text-shadow:0 0 12px #ff9a1a,0 2px 0 #7a3a00;pointer-events:none;white-space:nowrap;animation:snm 1.7s ease-out forwards}@keyframes snm{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
 @keyframes dealin2{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}52%{opacity:1;transform:translate(0,-26px) rotate(4deg) scale(1.16)}68%{transform:translate(0,6px) rotate(-1.5deg) scale(.96)}82%{transform:translate(0,-4px) rotate(.5deg) scale(1.02)}100%{opacity:1;transform:none}}
 @keyframes dealback{0%,42%{opacity:1;transform:scaleX(1)}50%{opacity:1;transform:scaleX(0)}51%,100%{opacity:0}}
 .landfx{position:fixed;z-index:9;pointer-events:none;width:30px;height:12px;margin:-6px 0 0 -15px;border-radius:50%;border:3px solid #ffe9a8;box-shadow:0 0 14px #ffd36a;animation:landring .5s ease-out both}
@@ -327,7 +329,7 @@ html,body{background:
 .pkflash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#fff0 70%);animation:pkfl .7s ease-out forwards;pointer-events:none;z-index:4}.pkflash.god{background:radial-gradient(circle,#ffe27a,#ff9a3a00 70%)}
 @keyframes pkfl{from{opacity:1}to{opacity:0}}
 .pkgod{position:absolute;font:900 clamp(50px,12vmin,110px) sans-serif;color:#ffd24a;text-shadow:0 0 30px #ff9a1a,0 5px 0 #7a3a00;animation:eslam .6s cubic-bezier(.2,1.4,.4,1);z-index:5}
-.pkx{display:block!important;position:relative}.pkx .pkcell{position:absolute}.pkcell.hid:not(.flip) .pkb{animation:pkhid 1.4s ease-in-out infinite alternate}@keyframes pkhid{from{filter:drop-shadow(0 0 8px #ffd24a) brightness(1.05)}to{filter:drop-shadow(0 0 22px #ffe27a) drop-shadow(0 0 55px #ffa51a) drop-shadow(0 0 90px #ff9a1a99) brightness(1.3)}}.pkcell.hid:not(.flip)::before{content:'';position:absolute;inset:-16% -22%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,#ffe27acc 0,#ffb21a66 45%,#0000 70%);animation:pkhalo 1.4s ease-in-out infinite alternate;pointer-events:none}@keyframes pkhalo{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+.pkx{display:block!important;position:relative}.pkx+.pkall{margin-top:44px}.pkx .pkcell{position:absolute}.pkcell.hid:not(.flip) .pkb{animation:pkhid 1.4s ease-in-out infinite alternate}@keyframes pkhid{from{filter:drop-shadow(0 0 8px #ffd24a) brightness(1.05)}to{filter:drop-shadow(0 0 22px #ffe27a) drop-shadow(0 0 55px #ffa51a) drop-shadow(0 0 90px #ff9a1a99) brightness(1.3)}}.pkcell.hid:not(.flip)::before{content:'';position:absolute;inset:-16% -22%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,#ffe27acc 0,#ffb21a66 45%,#0000 70%);animation:pkhalo 1.4s ease-in-out infinite alternate;pointer-events:none}@keyframes pkhalo{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
 .pkrow{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
 .pkcell{position:relative;perspective:900px;cursor:pointer;opacity:0;animation:pkdeal .55s cubic-bezier(.2,.9,.3,1.2) forwards;flex:none}
 @keyframes pkdeal{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-10deg)}to{opacity:1}}
@@ -346,7 +348,7 @@ html,body{background:
 .pkcell.big{z-index:3}.pkcell.big .pkin{animation:pkbig .9s ease-out}@keyframes pkbig{50%{transform:rotateY(180deg) scale(1.25)}}
 .pkrays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(from 0deg,#ffd24a66 0 8deg,#0000 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 70%);mask:radial-gradient(circle,#000 0,#0000 70%);animation:erot 6s linear,efade 1.6s forwards;pointer-events:none;z-index:-1}
 .pkname{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;text-align:center;animation:eup .4s;font:900 14px sans-serif}.pkname i{display:block;font:600 11px sans-serif;font-style:normal;opacity:.8}.pkname.S b{color:#ffd24a}.pkname.A b{color:#d8dde8}.pkname.B b{color:#d8a868}
-.pkall{margin-top:36px;font:800 14px sans-serif;padding:7px 18px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
+.pkall{margin-top:84px;font:800 14px sans-serif;padding:7px 18px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
 .pkbt{display:flex;gap:10px;margin-top:30px;animation:eup .5s;flex-wrap:wrap;justify-content:center}.pkbt button{white-space:nowrap}@media(max-width:820px){.pkbt button{font-size:14px!important;padding:8px 14px!important}.pkname{font-size:11px}.pkname i{font-size:9px}.pkrow{gap:4px}}.pkbt button{font:900 17px sans-serif;padding:10px 24px;border-radius:12px;border:2px solid #a8803e;background:linear-gradient(#5a4220,#3a2810);color:#f4e4c0;cursor:pointer}.pkbt button.pri{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}
 
 /* 종료 화면 */
@@ -4781,13 +4783,13 @@ function sCut(card) {
     Promise.all([front, back].map(im => im.decode ? im.decode().catch(() => {}) : 0)).then(() => { t0 = performance.now(); raf = requestAnimationFrame(tick); });
   });
 }
-function sLand(k, c) { // S급 장수가 놓일 때의 화려한 연출
-  landFx(k); SFX.play('boom'); SFX.play('formation');
-  const r = k.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, add = (cl, st, ms) => { const e = document.createElement(cl[0] === '.' ? 'div' : 'i'); e.className = cl.replace('.', ''); e.style.cssText = st; document.body.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
-  add('.sfl', '', 900); add('.srays', `left:${cx}px;top:${cy}px`, 1600);
-  [4, 7].forEach((sc, i) => setTimeout(() => add('i.srg', `left:${cx}px;top:${cy}px;--s:${sc * 14}`, 900), i * 140));
-  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, d = 90 + Math.random() * 220; add('i.spk', `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d | 0}px;--dy:${Math.sin(a) * d - 30 | 0}px;animation-delay:${Math.random() * 120 | 0}ms`, 1200); }
-  add('.snm', `left:${cx}px;top:${Math.max(70, r.top - 34)}px`, 1800).textContent = `☆ ${c.name} ☆`;
+function sLand(k, c) { // S·A급 장수가 놓일 때의 화려한 연출 (S=금빛, A=은빛, 이름은 금색)
+  landFx(k); SFX.play('boom'); SFX.play(c.tier === 'S' ? 'victory' : 'formation');
+  const gs = c.tier === 'S' ? ' gs' : '', r = k.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, add = (tag, cl, st, ms) => { const e = document.createElement(tag); e.className = cl; e.style.cssText = st; document.body.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
+  add('div', 'sfl' + gs, '', 900); add('div', 'srays' + gs, `left:${cx}px;top:${cy}px`, 1600);
+  [4, 7].forEach((sc, i) => setTimeout(() => add('i', 'srg' + gs, `left:${cx}px;top:${cy}px;--s:${sc * 14}`, 900), i * 140));
+  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, d = 90 + Math.random() * 220; add('i', 'spk' + gs, `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d | 0}px;--dy:${Math.sin(a) * d - 30 | 0}px;animation-delay:${Math.random() * 120 | 0}ms`, 1200); }
+  add('div', 'snm', `left:${cx}px;top:${Math.max(70, r.top - 34)}px`, 1800).textContent = `${c.tier === 'S' ? '★' : '☆'} ${c.name} ${c.tier === 'S' ? '★' : '☆'}`;
   for (const id of ['app', 'hand']) $(id)?.animate([{ transform: 'translate(0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0)' }], { duration: 360 });
 }
 function sampleDeck(f, ln) {
@@ -5392,7 +5394,6 @@ async function mullDo() {
     const old = new Set(S.players[ME].hand.map(u => u.uid)), nm = S.players[ME].hand.find(u => u.uid === id)?.card.name;
     mulligan(S, ME, id); log(`교체: ${nm} → 새 카드`);
     S.players[ME].hand.forEach(u => { if (!old.has(u.uid)) dealSet.set(u.uid, 150 + (dealSet.size) * 280); });
-    for (const u of S.players[ME].hand) if (!old.has(u.uid) && u.card.tier === 'S') await sCut(u.card);
   }
   render(); await sleep(1300 + ids.length * 280); dealSet.clear(); mullFinish();
 }
@@ -5527,7 +5528,8 @@ async function packOpen(f) {
     SFX.play('boom'); const fl = document.createElement('div'); fl.className = 'pkflash' + (R.god ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700);
     big.animate([{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 0, transform: 'scale(2) translateY(-30px)' }], { duration: 400, fill: 'forwards' }); await sleep(380); big.remove();
     if (R.god) { const g = document.createElement('div'); g.className = 'pkgod'; g.textContent = '갓팩!'; st.appendChild(g); SFX.play('victory'); await sleep(1500); g.remove(); }
-    const X = innerHeight > innerWidth, cw = X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 28) / 5 - 8)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
+    const X = innerHeight > innerWidth, cw = X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 40 - 4 * Math.min(30, innerWidth * .022)) / 5)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
+    if (!X) row.style.gap = Math.min(30, innerWidth * .022) + 'px';
     if (X) { const W = Math.min(innerWidth - 16, cw * 3 + 24); row.style.cssText = `width:${W}px;height:${ch * 2.56 + 34}px`; row.dataset.w = W; }
     const lastC = R.cards[R.cards.length - 1]; let revBusy = false;
     const reveal = async (cell, c, i, quick) => {
@@ -5585,8 +5587,8 @@ async function start(f) {
   setBg(boss ? 'boss' : myF);
   logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
-  { const g = gen; await vsIntro(); if (g !== gen) return; for (const u of S.players[ME].hand) if (u.card.tier === 'S') { await sCut(u.card); if (g !== gen) return; } busy = false; }
-  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'A' ? 1100 : 340; });
+  { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
+  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'A' || u.card.tier === 'S' ? 1100 : 340; });
   toast(STK ? `${STK.n + 1}번째 상대 · ${FAC[opF]}${boss ? ' · 보스전!' : ''}` : `${FAC[myF]} vs ${FAC[opF]}`); stkBadge(); render();
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
