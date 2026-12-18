@@ -5,7 +5,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = f => fs.readFileSync(path.join(root, f), 'utf8');
-const engine = ['events', 'tune', 'engine', 'deck', 'ai'].map(m => R(`src/${m}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const engine = ['events', 'tune', 'engine', 'deck', 'ai', 'scenario'].map(m => R(`src/${m}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const J = f => R('data/' + f).trim();
 // 카드 PNG → webp (python PIL)
 const py = `import sys,glob,io,base64,json,os
@@ -24,7 +24,7 @@ const bgd = path.join(root, 'assets/bg'), bgo = {};
 if (fs.existsSync(bgd)) for (const f of fs.readdirSync(bgd)) if (/\.webp$/.test(f)) bgo[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(bgd, f)).toString('base64');
 const bgj = JSON.stringify(bgo);
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
-const html = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json')).replace('/*SOLDIERS*/[]', () => J('soldiers.json'))
+const html = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json')).replace('/*SOLDIERS*/[]', () => J('soldiers.json')).replace('/*SCENARIOS*/[]', () => J('scenarios.json'))
   .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*BG*/{}', () => bgj).replace('/*PORT*/[]', () => port);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/play.html'), html);

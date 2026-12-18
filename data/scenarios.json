@@ -1,0 +1,1275 @@
+[
+ {
+  "id": "wei_01",
+  "nation": "wei",
+  "step": 1,
+  "title": "복양 전투",
+  "years": [
+   194,
+   194
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "194년, 조조가 서주를 치러 간 사이 여포가 연주를 빼앗았다.",
+   "복양성에서 여포의 철기를 막아내야 한다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_lubu",
+   "cards": [
+    "여포",
+    "고순"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "wei_02"
+ },
+ {
+  "id": "wei_02",
+  "nation": "wei",
+  "step": 2,
+  "title": "완성 전투",
+  "years": [
+   197,
+   197
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "197년, 항복했던 장수가 가후의 계책으로 한밤에 반란을 일으켰다.",
+   "전위가 문을 막는 사이 조조는 살아 나가야 한다."
+  ],
+  "ally": {
+   "must": [
+    "전위"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_zhangxiu",
+   "cards": [
+    "장수",
+    "가후"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "handCut": [
+    1,
+    0
+   ],
+   "note": "밤 기습: 첫 손패 1장 적음 · 전위 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "wei_03"
+ },
+ {
+  "id": "wei_03",
+  "nation": "wei",
+  "step": 3,
+  "title": "하비 공방",
+  "years": [
+   198,
+   198
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "198년, 여포가 하비성에 틀어박혔다.",
+   "기수와 사수의 물을 끌어 성을 잠기게 하라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_lubu",
+   "cards": [
+    "여포",
+    "고순",
+    "진궁"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "wx": {
+    "p": 1,
+    "kind": "flood"
+   },
+   "note": "수공: 매 라운드 적 전열에 수공",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "wei_04"
+ },
+ {
+  "id": "wei_04",
+  "nation": "wei",
+  "step": 4,
+  "title": "관도대전",
+  "years": [
+   199,
+   200
+  ],
+  "kind": "mid",
+  "leader": "wei_caocao",
+  "story": [
+   "200년, 원소가 10만 대군으로 남하한다.",
+   "군량이 바닥나기 전에 오소를 불태워야 한다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_yuanshao",
+   "cards": [
+    "원소",
+    "안량",
+    "문추",
+    "저수",
+    "전풍",
+    "심배",
+    "순우경",
+    "허유",
+    "고람",
+    "장합",
+    "원담"
+   ],
+   "boss": "yuan",
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1,
+   "card": "장합"
+  },
+  "next": "wei_05"
+ },
+ {
+  "id": "wei_05",
+  "nation": "wei",
+  "step": 5,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "208년, 손권과 유비의 연합군이 장강에서 기다린다.",
+   "동남풍이 불고 화공이 시작됐다. 살아서 돌아가라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_zhouyu",
+   "cards": [
+    "주유",
+    "황개",
+    "감녕",
+    "정보",
+    "제갈량",
+    "관우"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "fire"
+   },
+   "note": "방어전 · 화공: 매 라운드 내 후열에 화공",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "wei_06"
+ },
+ {
+  "id": "wei_06",
+  "nation": "wei",
+  "step": 6,
+  "title": "합비 전투",
+  "years": [
+   215,
+   215
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "215년, 손권이 10만 대군으로 합비를 에워쌌다.",
+   "장료가 800 결사대로 적진을 가른다."
+  ],
+  "ally": {
+   "must": [
+    "장료"
+   ],
+   "boost": {
+    "장료": 2
+   }
+  },
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_sunquan",
+   "cards": [
+    "손권",
+    "감녕",
+    "여몽",
+    "능통",
+    "주태",
+    "서성",
+    "장흠",
+    "반장"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "note": "장료 필수 출전, 전력 +2",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "wei_07"
+ },
+ {
+  "id": "wei_07",
+  "nation": "wei",
+  "step": 7,
+  "title": "번성 전투",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "219년, 관우가 번성을 포위하고 한수가 넘쳤다.",
+   "우금의 7군이 물에 잠겼다. 서황이 구원하러 온다."
+  ],
+  "ally": {
+   "support": [
+    "서황"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_guanyu",
+   "cards": [
+    "관우",
+    "관평",
+    "요화",
+    "주창",
+    "마량"
+   ],
+   "ai": 3,
+   "handicap": 0
+  },
+  "rules": {
+   "wx": {
+    "p": 0,
+    "kind": "flood"
+   },
+   "note": "수공: 매 라운드 내 전열에 수공 · 서황 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 0
+  },
+  "next": "wei_08"
+ },
+ {
+  "id": "wei_08",
+  "nation": "wei",
+  "step": 8,
+  "title": "오장원",
+  "years": [
+   228,
+   234
+  ],
+  "kind": "final",
+  "leader": "wei_simayi",
+  "story": [
+   "234년, 제갈량이 다섯 번째 북벌에 나섰다.",
+   "사마의는 싸우지 않고 버티며 때를 기다린다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_zhuge",
+   "cards": [
+    "강유",
+    "위연",
+    "왕평"
+   ],
+   "boss": "zhuge",
+   "ai": 4,
+   "handicap": -1
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 160,
+   "tickets": 3,
+   "leader": "wei_simayi"
+  },
+  "next": null
+ },
+ {
+  "id": "shu_01",
+  "nation": "shu",
+  "step": 1,
+  "title": "황건적 토벌",
+  "years": [
+   184,
+   184
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "184년, 누런 두건의 무리가 천하를 뒤덮었다.",
+   "도원에서 의형제를 맺은 세 사람이 의병을 일으킨다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_zhangjiao",
+   "cards": [
+    "장각"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "shu_02"
+ },
+ {
+  "id": "shu_02",
+  "nation": "shu",
+  "step": 2,
+  "title": "호뢰관 전투",
+  "years": [
+   190,
+   191
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "190년, 반동탁 연합군이 호뢰관에 모였다.",
+   "천하무쌍 여포가 관문 앞에 버티고 섰다."
+  ],
+  "ally": {
+   "must": [
+    "관우",
+    "장비"
+   ],
+   "support": [
+    "손견"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_dongzhuo",
+   "cards": [
+    "동탁",
+    "여포",
+    "화웅"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "note": "관우·장비 필수 출전 · 손견 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "shu_03"
+ },
+ {
+  "id": "shu_03",
+  "nation": "shu",
+  "step": 3,
+  "title": "장판파",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "208년, 조조의 대군이 피란민 행렬을 덮쳤다.",
+   "조운이 홀로 아두를 품고 적진을 뚫는다."
+  ],
+  "ally": {
+   "must": [
+    "조운"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "조인",
+    "하후돈",
+    "허저",
+    "장료",
+    "서황",
+    "문빙",
+    "악진"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "note": "방어전 · 조운 필수 출전",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "shu_04"
+ },
+ {
+  "id": "shu_04",
+  "nation": "shu",
+  "step": 4,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "mid",
+  "leader": "shu_liubei",
+  "story": [
+   "208년, 손권과 손을 잡고 조조의 대군에 맞선다.",
+   "동남풍을 빌려 화공을 펼쳐라."
+  ],
+  "ally": {
+   "support": [
+    "주유",
+    "황개"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "조인",
+    "장료",
+    "우금",
+    "악진",
+    "서황",
+    "하후돈",
+    "문빙",
+    "허저"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 1
+  },
+  "rules": {
+   "note": "주유·황개 지원 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1
+  },
+  "next": "shu_05"
+ },
+ {
+  "id": "shu_05",
+  "nation": "shu",
+  "step": 5,
+  "title": "한중 공방",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "219년, 한중을 두고 조조와 맞붙었다.",
+   "노장 황충이 정군산에서 하후연을 노린다."
+  ],
+  "ally": {
+   "must": [
+    "황충"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "하후연",
+    "장합",
+    "조조",
+    "서황",
+    "조홍",
+    "조진",
+    "조창"
+   ],
+   "ai": 2,
+   "handicap": 2
+  },
+  "rules": {
+   "note": "황충 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "shu_06"
+ },
+ {
+  "id": "shu_06",
+  "nation": "shu",
+  "step": 6,
+  "title": "이릉 전투",
+  "years": [
+   222,
+   222
+  ],
+  "kind": "normal",
+  "leader": "shu_zhuge",
+  "story": [
+   "222년, 관우의 원수를 갚으려 유비가 동쪽으로 나섰다.",
+   "육손의 불길이 700리 진영을 태운다. 백제성까지 물러나라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_luxun",
+   "cards": [
+    "육손",
+    "주태",
+    "반장",
+    "주연"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "fire"
+   },
+   "note": "방어전(점수차 7) · 화공: 매 라운드 내 후열에 화공",
+   "margin": 7
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "shu_07"
+ },
+ {
+  "id": "shu_07",
+  "nation": "shu",
+  "step": 7,
+  "title": "남만 정벌",
+  "years": [
+   225,
+   225
+  ],
+  "kind": "normal",
+  "leader": "shu_zhuge",
+  "story": [
+   "225년, 남쪽의 맹획이 반란을 일으켰다.",
+   "일곱 번 잡고 일곱 번 놓아 마음으로 복종시켜라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_menghuo",
+   "cards": [
+    "맹획",
+    "축융",
+    "올돌골",
+    "타사대왕"
+   ],
+   "ai": 3,
+   "handicap": -4
+  },
+  "rules": {
+   "lives": [
+    3,
+    3
+   ],
+   "note": "칠종칠금: 5판 3선승, 맹획을 세 번 꺾어야 해요",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 0
+  },
+  "next": "shu_08"
+ },
+ {
+  "id": "shu_08",
+  "nation": "shu",
+  "step": 8,
+  "title": "북벌·오장원",
+  "years": [
+   228,
+   234
+  ],
+  "kind": "final",
+  "leader": "shu_zhuge",
+  "story": [
+   "228년, 제갈량이 출사표를 올리고 북쪽으로 향한다.",
+   "사마의를 끌어내 결판을 내라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_simayi",
+   "cards": [
+    "사마의",
+    "장합",
+    "조진",
+    "곽회",
+    "학소",
+    "하후패",
+    "만총"
+   ],
+   "boss": "sima",
+   "ai": 4,
+   "handicap": 1
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 160,
+   "tickets": 3,
+   "leader": "shu_zhuge"
+  },
+  "next": null
+ },
+ {
+  "id": "wu_01",
+  "nation": "wu",
+  "step": 1,
+  "title": "양양 전투",
+  "years": [
+   191,
+   191
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "191년, 강동의 호랑이 손견이 형주의 유표를 친다.",
+   "현산의 숲에 황조의 복병이 숨어 있다."
+  ],
+  "ally": {
+   "must": [
+    "손견"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_liubiao",
+   "cards": [
+    "유표",
+    "황조"
+   ],
+   "ai": 0,
+   "handicap": -3
+  },
+  "rules": {
+   "note": "손견 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "wu_02"
+ },
+ {
+  "id": "wu_02",
+  "nation": "wu",
+  "step": 2,
+  "title": "강동 평정",
+  "years": [
+   194,
+   197
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "195년, 손책이 옥새를 맡기고 군사를 얻어 강을 건넌다.",
+   "원술과 갈라서고 강동을 손에 넣어라."
+  ],
+  "ally": {
+   "must": [
+    "손책"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_yuanshu",
+   "cards": [
+    "원술"
+   ],
+   "ai": 0,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "손책 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "wu_03"
+ },
+ {
+  "id": "wu_03",
+  "nation": "wu",
+  "step": 3,
+  "title": "강하 전투",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "208년, 손권이 아버지의 원수 황조를 친다.",
+   "황조를 떠나온 감녕이 길잡이가 된다."
+  ],
+  "ally": {
+   "support": [
+    "감녕"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_huangzu",
+   "cards": [
+    "황조",
+    "유표"
+   ],
+   "ai": 1,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "감녕 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "wu_04"
+ },
+ {
+  "id": "wu_04",
+  "nation": "wu",
+  "step": 4,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "mid",
+  "leader": "wu_sunquan",
+  "story": [
+   "208년, 조조가 80만 대군을 자랑하며 항복을 요구한다.",
+   "황개의 거짓 항복과 화공으로 적벽을 불태워라."
+  ],
+  "ally": {
+   "must": [
+    "황개"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "장료",
+    "우금",
+    "조인",
+    "악진",
+    "서황",
+    "하후돈",
+    "문빙",
+    "허저"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 3
+  },
+  "rules": {
+   "note": "황개 필수 출전 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1
+  },
+  "next": "wu_05"
+ },
+ {
+  "id": "wu_05",
+  "nation": "wu",
+  "step": 5,
+  "title": "합비 전투",
+  "years": [
+   215,
+   215
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "215년, 10만 대군으로 합비를 에워쌌다.",
+   "그런데 장료의 800 결사대가 본진으로 뛰어든다. 소요진을 건너 살아 나가라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "scn_zhangliao",
+   "cards": [
+    "장료",
+    "악진",
+    "이전"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "handCut": [
+    1,
+    0
+   ],
+   "note": "방어전(점수차 7) · 기습: 첫 손패 1장 적음",
+   "margin": 7
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "wu_06"
+ },
+ {
+  "id": "wu_06",
+  "nation": "wu",
+  "step": 6,
+  "title": "형주 탈환",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "219년, 관우가 번성에 매달린 사이 형주가 비었다.",
+   "여몽의 군사가 흰 옷을 입고 강을 건넌다."
+  ],
+  "ally": {
+   "must": [
+    "여몽"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_guanyu",
+   "cards": [
+    "관우",
+    "관평",
+    "요화",
+    "주창"
+   ],
+   "ai": 2,
+   "handicap": 3
+  },
+  "rules": {
+   "reveal": [
+    3,
+    0
+   ],
+   "note": "백의도강: 적 손패 3장 공개 · 여몽 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "wu_07"
+ },
+ {
+  "id": "wu_07",
+  "nation": "wu",
+  "step": 7,
+  "title": "이릉 전투",
+  "years": [
+   222,
+   222
+  ],
+  "kind": "final",
+  "leader": "wu_sunquan",
+  "story": [
+   "222년, 유비가 대군을 이끌고 복수하러 왔다.",
+   "육손이 기다렸다가 700리 진영에 불을 놓는다."
+  ],
+  "ally": {
+   "must": [
+    "육손"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_liubei",
+   "cards": [
+    "유비",
+    "황권",
+    "마량",
+    "관흥",
+    "장포"
+   ],
+   "boss": "liu",
+   "ai": 4,
+   "handicap": -3
+  },
+  "rules": {
+   "note": "육손 필수 출전 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 3,
+   "leader": "wu_luxun"
+  },
+  "next": null
+ },
+ {
+  "id": "qun_01",
+  "nation": "qun",
+  "step": 1,
+  "title": "황건 봉기",
+  "years": [
+   184,
+   184
+  ],
+  "kind": "normal",
+  "leader": "qun_zhangjiao",
+  "story": [
+   "184년, 창천은 이미 죽었고 황천이 일어서리라.",
+   "장각이 태평도를 이끌고 관군에 맞선다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_huangfusong",
+   "cards": [
+    "황보숭",
+    "주준",
+    "노식"
+   ],
+   "ai": 0,
+   "handicap": -2
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "qun_02"
+ },
+ {
+  "id": "qun_02",
+  "nation": "qun",
+  "step": 2,
+  "title": "낙양 장악",
+  "years": [
+   190,
+   190
+  ],
+  "kind": "normal",
+  "leader": "qun_dongzhuo",
+  "story": [
+   "190년, 동탁이 황제를 손에 쥐자 제후들이 연합군을 일으켰다.",
+   "여포와 화웅으로 관문을 지켜라."
+  ],
+  "ally": {
+   "must": [
+    "여포",
+    "화웅"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_yuanshao",
+   "cards": [
+    "원소",
+    "원술",
+    "공손찬",
+    "조조",
+    "손견",
+    "관우",
+    "장비",
+    "유비",
+    "포신"
+   ],
+   "ai": 0,
+   "handicap": -2
+  },
+  "rules": {
+   "note": "여포·화웅 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "qun_03"
+ },
+ {
+  "id": "qun_03",
+  "nation": "qun",
+  "step": 3,
+  "title": "계교 전투",
+  "years": [
+   191,
+   192
+  ],
+  "kind": "normal",
+  "leader": "qun_yuanshao",
+  "story": [
+   "191년, 원소와 공손찬이 하북을 두고 맞섰다.",
+   "국의의 정예가 백마의종을 노린다."
+  ],
+  "ally": {
+   "must": [
+    "국의"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_gongsunzan",
+   "cards": [
+    "공손찬",
+    "조운",
+    "유비",
+    "관우",
+    "장비"
+   ],
+   "ai": 1,
+   "handicap": 2
+  },
+  "rules": {
+   "handCut": [
+    0,
+    1
+   ],
+   "note": "국의 필수 출전 · 적 첫 손패 1장 적음",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "qun_04"
+ },
+ {
+  "id": "qun_04",
+  "nation": "qun",
+  "step": 4,
+  "title": "하비 공방",
+  "years": [
+   198,
+   198
+  ],
+  "kind": "normal",
+  "leader": "qun_lubu",
+  "story": [
+   "198년, 조조와 유비가 하비성을 에워쌌다.",
+   "물이 차오르는 성에서 여포가 마지막 싸움에 나선다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "곽가",
+    "순유",
+    "하후돈",
+    "허저",
+    "악진"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "flood"
+   },
+   "note": "방어전 · 수공: 매 라운드 내 전열에 수공",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 0
+  },
+  "next": "qun_05"
+ },
+ {
+  "id": "qun_05",
+  "nation": "qun",
+  "step": 5,
+  "title": "관도대전",
+  "years": [
+   200,
+   200
+  ],
+  "kind": "mid",
+  "leader": "qun_yuanshao",
+  "story": [
+   "200년, 하북을 평정한 원소가 조조를 치러 내려간다.",
+   "이번에는 오소를 지켜 역사를 뒤집어라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "순유",
+    "허저",
+    "장료",
+    "서황",
+    "악진",
+    "우금",
+    "조인",
+    "하후연",
+    "곽가",
+    "순욱"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 4
+  },
+  "rules": {
+   "reverse": true,
+   "note": "이기면 역사 뒤집기",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 1
+  },
+  "next": "qun_06"
+ },
+ {
+  "id": "qun_06",
+  "nation": "qun",
+  "step": 6,
+  "title": "남만 대왕",
+  "years": [
+   225,
+   225
+  ],
+  "kind": "final",
+  "leader": "qun_menghuo",
+  "story": [
+   "225년, 제갈량이 남쪽으로 내려왔다.",
+   "맹획이 코끼리와 독사를 몰고 맞선다."
+  ],
+  "ally": {
+   "support": [
+    "축융",
+    "올돌골",
+    "타사대왕"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_zhuge",
+   "cards": [
+    "제갈량",
+    "조운",
+    "위연",
+    "왕평",
+    "마대",
+    "마속",
+    "장완"
+   ],
+   "boss": "zhuge",
+   "ai": 4,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "남만 장수 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 3,
+   "leader": "qun_yuanshao"
+  },
+  "next": null
+ }
+]

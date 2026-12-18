@@ -18,9 +18,10 @@ export function chooseMove(s, p, opt = {}) {
   }
   const pass = { type: 'pass' };
   if (!scored.length) return pass;
-  const need = op.passed ? -lead + 1 : 0; // 상대가 패스했으면 이길 만큼만
+  const hold = s.scn?.hold != null && p === 1 ? s.scn.hold : 0; // 시나리오 방어전: 적은 점수차 한도를 넘겨야 이김
+  const need = op.passed ? -lead + 1 + hold : 0; // 상대가 패스했으면 이길 만큼만
   if (op.passed) {
-    if (lead > 0) return pass;
+    if (lead > hold) return pass;
     const ok = scored.filter(x => x.gain >= need).sort((a, b) => a.cost - b.cost)[0];
     if (ok) return ok.m;
     const totalGain = scored.reduce((a, x) => a + Math.max(0, x.gain), 0);
@@ -46,7 +47,7 @@ function aiDeterminize(s, p) { // p가 모르는 정보(상대 손패·양쪽 �
 function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카드, 앞서면 약한 카드, 크게 앞서면 패스
   const me = c.players[q], op = c.players[1 - q], mv = legalMoves(c, q), lead = margin(c, q);
   const plays = mv.filter(m => m.type === 'play');
-  if (!plays.length || (op.passed && lead > 0) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
+  if (!plays.length || (op.passed && lead > (c.scn?.hold != null && q === 1 ? c.scn.hold : 0)) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
   if (lead < 0 && Math.random() < .12) { const l = mv.find(m => m.type === 'leader'); if (l) return l; }
   const pw = new Map(); for (const m of plays) { const u = me.hand.find(x => x.uid === m.uid); pw.set(m.uid, u.card.type === 'weather' ? 4 : u.power); }
   const ids = [...pw.keys()].sort((a, b) => lead < 0 ? pw.get(b) - pw.get(a) : pw.get(a) - pw.get(b)), pick = ids[Math.random() < .25 ? Math.min(1, ids.length - 1) : 0];
@@ -75,6 +76,7 @@ export function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
 function aiRollout(c, p, r0) {
   let k = 0; while (c.phase === 'play' && c.round === r0 && k++ < 80) { try { apply(c, c.turn, aiFastMove(c, c.turn)); } catch { break; } }
   const h = c.history[c.history.length - 1]; if (!h || h.round !== r0) return .5;
-  const w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
+  let w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
+  if (c.scn?.hold != null) w = c.holdFail ? (p === 1 ? 1 : 0) : p === 1 && h.winner === 1 ? .55 : w; // 방어전: 한도를 넘겨야 진짜 승리
   return w + .03 * (c.players[p].hand.length - c.players[1 - p].hand.length) + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
 }

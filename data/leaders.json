@@ -82,5 +82,84 @@
   "faction": "qun",
   "arg": "weather",
   "text": "날씨 1개를 즉시 발동"
+ },
+ {
+  "id": "qun_lubu",
+  "name": "여포",
+  "faction": "qun",
+  "arg": "oprow",
+  "text": "천하무쌍: 상대 열 하나의 가장 강한 일반 장수 1장 파기 (전력 8 이하)",
+  "scenarioOnly": true
+ },
+ {
+  "id": "qun_menghuo",
+  "name": "맹획",
+  "faction": "qun",
+  "arg": "none",
+  "text": "남만왕: 이번 라운드 내 쪽에 야수(코끼리 5) 소환",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_zhangxiu",
+  "name": "장수",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_liubiao",
+  "name": "유표",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_yuanshu",
+  "name": "원술",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_huangzu",
+  "name": "황조",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_zhangliao",
+  "name": "장료",
+  "faction": "wei",
+  "arg": "oprow",
+  "text": "상대 열 하나의 최고 일반 장수 -3",
+  "as": "shu_zhuge",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_huangfusong",
+  "name": "황보숭",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_gongsunzan",
+  "name": "공손찬",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
  }
 ]

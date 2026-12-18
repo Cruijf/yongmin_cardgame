@@ -303,6 +303,20 @@ html,body{background:
 
 
 /* 연승 모드 */
+.scm{flex:1;overflow:auto;padding:10px 14px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}.scn-h{font:800 16px sans-serif;color:#f0dca0}.scn-h b{color:var(--gold)}
+.scroad{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 0;max-width:1100px}.slink{display:block;width:18px;height:4px;background:#a8803e88;border-radius:2px}
+.snode{position:relative;width:118px;padding:8px 6px 8px;border-radius:12px;border:2px solid #a8803e88;background:#0005;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s}
+.snode:hover{transform:translateY(-3px)}.snode .sfc{width:72px;height:101px}.snode b{font:900 14px sans-serif;color:#fff2c8}.snode small{font:600 10.5px sans-serif;opacity:.8}.snode em{font:800 11px sans-serif;font-style:normal;color:#9fd88a}
+.snode .sst{position:absolute;left:-6px;top:-8px;width:24px;height:24px;border-radius:50%;background:#4a3318;border:2px solid #f0d890;font:900 13px/20px sans-serif;font-style:normal;color:#ffe9a8}
+.snode.cur{border-color:var(--gold);box-shadow:0 0 16px #ffd24a88;animation:ebp 1.2s ease-in-out infinite alternate}.snode.cur em{color:#ffd24a}.snode.lock{filter:grayscale(.9) brightness(.55)}.snode.lock em{color:#ccc}
+.snode.k-mid{border-style:double;border-width:4px}.snode.k-final{border-color:#ff6a5a;border-width:3px}.snode.done em{color:#9fd88a}
+.sbr{max-width:560px;text-align:left}.sbr h2{margin:2px 0 6px;font:900 26px sans-serif;color:var(--gold)}.sbh small{opacity:.8;margin-left:4px}.sbs p{margin:3px 0;font:600 14px/1.5 sans-serif;color:#f4e4c0}
+.sbn{margin:6px 0;font:700 13.5px sans-serif;padding:6px 10px;border-radius:8px;background:#0004}.sbn small{opacity:.7;margin-left:6px;font-weight:600}.sbn.rw{color:#ffe08a}.sbb{display:flex;gap:10px;margin-top:10px;justify-content:center}
+.sbb button{font:900 18px sans-serif;padding:10px 26px;border-radius:12px;border:2px solid #a8803e;background:linear-gradient(#5a4220,#3a2810);color:#f4e4c0;cursor:pointer}.sbb button.bp{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}
+#scb{position:fixed;top:8px;right:54px;z-index:150;background:linear-gradient(#3a2a0aee,#1a1005ee);border:2px solid #e8c46a;border-radius:14px;padding:3px 12px;font:800 14px sans-serif;color:#ffe9b8;box-shadow:0 0 12px #e8c46a55;max-width:70vw}
+#scb small{font-size:11px;opacity:.85;margin-left:4px}#scb.boss{border-color:#ff4a3a;box-shadow:0 0 18px #ff2a1a}
+.erw b{display:block;font:800 14px sans-serif;color:#ffe08a}
+@media(max-width:820px){.snode{width:96px}.snode .sfc{width:58px;height:82px}.slink{width:8px}#scb{font-size:12px;right:46px}}
 #stk{position:fixed;top:8px;right:54px;z-index:150;background:linear-gradient(#5a2a0aee,#2a1005ee);border:2px solid #ff9a3a;border-radius:14px;padding:3px 12px;font:800 14px sans-serif;color:#ffe0b8;box-shadow:0 0 14px #ff7a1a66}
 #stk b{font-size:20px;color:#ffd24a}#stk small{font-size:11px;opacity:.85;margin-left:4px}#stk.boss{border-color:#ff4a3a;box-shadow:0 0 18px #ff2a1a;animation:ebp 1s ease-in-out infinite alternate}
 .stkr{display:flex;align-items:baseline;gap:8px;opacity:0;animation:eup .5s .9s forwards}.stkr span{font-size:42px}.stkr b{font:900 clamp(48px,9vmin,84px) sans-serif;color:#ff9a3a;text-shadow:0 0 22px #ff7a1a,0 4px 0 #5a2200}.stkr i{font:800 24px sans-serif;font-style:normal;color:#ffe0b8}.stkr em{font:900 14px sans-serif;font-style:normal;background:#ffd24a;color:#3a2200;border-radius:9px;padding:2px 9px;align-self:center;animation:ebp .7s infinite alternate}
@@ -603,22 +617,44 @@ const hasKw = (u, k) => (u.card.kw || []).includes(k);
 const GROW_CAP = { seongjang: 4, manseong: 6 };
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0], boss = null }) {
+function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0], boss = null, scn = null }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
     return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false } : null, deck, hand: deck.splice(0, HAND), grave: [],
-      idx: i, board: { front: [], ranged: [], tactic: [] }, lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
+      idx: i, board: { front: [], ranged: [], tactic: [] }, lives: Array.isArray(lives) ? lives[i] : lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
   });
   const s = { reward: !!reward, pool, auto, offers: [null, null], lanes: lanes ? LANES : 0, grid: !!grid, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], noStay: [false, false], eventUsed: [{}, {}], seed: Math.floor(r() * 2 ** 31) };
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
-  s.first = s.turn; s.handicap = handicap; s.boss = boss;
+  s.first = s.turn; s.handicap = handicap; s.boss = boss; s.scn = scn;
+  if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
   s.tempo = 3; s.bonus[s.first] = s.tempo; qunAid(s); // 선공 보정: 1라운드 합계 +3
-  bossRound(s);
+  bossRound(s); scnRound(s);
   return s;
+}
+// ── 시나리오 모드 특수 규칙. scn = { must:[[이름..],[..]] 첫 손패 고정, handCut:[n,n] 첫 라운드 손패 줄이기, reveal:[n,n] 상대 손패 n장 공개,
+//    wx:{p, kind} 매 라운드 p쪽 줄에 날씨(낸 쪽은 1-p), hold: 방어전 점수차 한도(p=0 기준), aidBonus:[n,n] 매 라운드 합계 보너스 } ──
+function scnInit(s, r) {
+  const c = s.scn;
+  s.players.forEach((P, i) => {
+    for (const n of c.must?.[i] || []) {
+      if (P.hand.some(u => u.card.name === n)) continue;
+      const di = P.deck.findIndex(u => u.card.name === n); if (di < 0) continue;
+      const k = P.hand.reduce((bi, u, j) => (!(c.must[i] || []).includes(u.card.name) && (bi < 0 || u.power < P.hand[bi].power) ? j : bi), -1); if (k < 0) continue;
+      [P.hand[k], P.deck[di]] = [P.deck[di], P.hand[k]];
+    }
+    const cut = c.handCut?.[i] || 0;
+    for (let j = 0; j < cut && P.hand.length > 1; j++) { const cand = P.hand.map((u, k) => k).filter(k => !(c.must?.[i] || []).includes(P.hand[k].card.name)); if (!cand.length) break; const k = cand[Math.floor(r() * cand.length)]; P.deck.push(...P.hand.splice(k, 1)); }
+    const rv = c.reveal?.[i] || 0; if (rv) s.players[1 - i].hand.slice(0, rv).forEach(u => P.revealed.push(u.uid));
+  });
+}
+function scnRound(s) {
+  const c = s.scn; if (!c) return;
+  if (c.wx) { const row = WEATHER_ROW[c.wx.kind]; s.weather[row] = c.wx.kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[row] = 1 - c.wx.p; }
+  if (c.aidBonus) c.aidBonus.forEach((b, i) => { s.bonus[i] += b || 0; });
 }
 
 // 첫 손패 보정: A급 이상 4장·S급 1장 이상을 보장(덱에 있을 때). 가장 약한 일반 카드를 덱의 강한 카드와 교환
@@ -699,7 +735,7 @@ function unitPower(s, p, u) {
 const NAMAN = ['맹획', '축융', '타사대왕', '올돌골'];
 const BEAST_DEF = [{ id: 'beast_elephant', name: '코끼리', power: 5 }, { id: 'beast_tiger', name: '호랑이', power: 4 }, { id: 'beast_snake', name: '독사', power: 3 }];
 const namanN = P => new Set(mates(P).filter(u => NAMAN.includes(u.card.name)).map(u => u.card.name)).size;
-function beastsOf(P) { const n = namanN(P), k = n >= 2 ? Math.min(3, n - 1) : 0; return BEAST_DEF.slice(0, k).map(b => ({ ...b, power: b.power + (n >= 4 ? 2 : 0) })); }
+function beastsOf(P) { const n = namanN(P), k = n >= 2 ? Math.min(3, n - 1) : 0; return [...BEAST_DEF.slice(0, k).map(b => ({ ...b, power: b.power + (n >= 4 ? 2 : 0) })), ...(P.summon || [])]; } // summon: 맹획 지도자가 부른 야수(그 라운드만)
 // ── 군웅 조합: 지정한 장수가 내 필드에 모이면 효과. aura=유지되는 보너스, onComplete=마지막 장수를 낼 때 1번 발동 ──
 const COMBOS = [
   { id: 'yeonhwan', name: '연환계', who: ['여포', '동탁', '초선'], need: 3, onComplete: 'diaochan', desc: '세 명이 모이면 초선의 이간으로 여포가 동탁을 처단해요. 동탁은 사라지고 여포 +6, 초선 +2 (영구)' },
@@ -723,10 +759,16 @@ const BOSS_RULES = {
   liu: { name: '유비의 인덕', text: '매 라운드 시작에 카드를 1장 더 뽑아요' },
   sun: { name: '강동의 화계', text: '매 라운드 시작에 내 한 줄에 날씨(화공·수공·안개)가 내려요' },
   dong: { name: '동탁의 폭정', text: '매 라운드 시작에 내 손패에서 가장 강한 장수 1장이 버려져요' },
+  yuan: { name: '원소의 대군', text: '매 라운드 시작에 적 합계 +3' },
+  zhuge: { name: '제갈량의 신산', text: '매 라운드 시작에 적 합계 +2, 내 손패 2장을 엿봐요' },
+  sima: { name: '사마의의 지구전', text: '2라운드부터 매 라운드 시작에 적 합계 +5' },
 };
 function bossRound(s) {
   const b = s.boss; if (!b) return; const P = s.players[b.p], O = s.players[1 - b.p]; const log = { round: s.round, rule: b.rule, note: '' };
   if (b.rule === 'liu') draw(P);
+  if (b.rule === 'yuan') s.bonus[b.p] += 3;
+  if (b.rule === 'zhuge') { s.bonus[b.p] += 2; O.hand.filter(u => !P.revealed.includes(u.uid)).slice(0, 2).forEach(u => P.revealed.push(u.uid)); }
+  if (b.rule === 'sima' && s.round >= 2) s.bonus[b.p] += 5;
   if (b.rule === 'cao') { const un = P.hand.filter(u => u.card.type !== 'weather').sort((x, y) => x.power - y.power).slice(0, 2); for (const t of un) { P.hand.splice(P.hand.indexOf(t), 1); P.deck.push(t); } draw(P, un.length); }
   if (b.rule === 'dong') { const t = O.hand.filter(u => u.card.type !== 'weather').sort((x, y) => y.power - x.power)[0]; if (t) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); log.note = t.card.name; } }
   if (b.rule === 'sun') { const kinds = ['fire', 'flood', 'fog'], kind = kinds[Math.floor(rng(s.seed + s.round * 7)() * 3)], r = WEATHER_ROW[kind]; s.weather[r] = kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = b.p; log.note = kind; }
@@ -919,7 +961,7 @@ function useLeader(s, p, arg) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   if (!L || L.used) throw new Error('지도자 사용 불가');
   L.used = true;
-  switch (L.id) {
+  switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
     case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
     case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
@@ -932,6 +974,8 @@ function useLeader(s, p, arg) {
     case 'qun_dongzhuo': dmg(O, pickBy(foes(O, 'any'), 'max'), 4); break;
     case 'qun_yuanshao': s.bonus[p] += 5; break;
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
+    case 'qun_lubu': { const t = pickBy(foes(O, arg).filter(x => x.power <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
+    case 'qun_menghuo': (P.summon ||= []).push({ id: 'beast_elephant', name: '코끼리', power: 5, summon: true }); break; // 남만왕(시나리오 전용)
     default: throw new Error('알 수 없는 지도자');
   }
 }
@@ -995,15 +1039,16 @@ function endRound(s) {
     }
     for (const row of ROWS) P.board[row] = P.board[row].filter(u => stays.has(u));
     for (const u of P.grave.filter(x => x.owner === i && hasKw(x, 'bulsa'))) { P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; P.hand.push(u); } // 불사: 묘지에서 손패로 복귀
-    P.passed = false; if (s.noStay[i]) s.noStay[i] = false;
+    P.passed = false; P.summon = null; if (s.noStay[i]) s.noStay[i] = false;
   });
   s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}]; s.skip = [false, false];
+  if (s.scn?.hold != null && w === 1 && b - a > s.scn.hold) { s.phase = 'over'; s.winner = 1; s.holdFail = true; return s; } // 방어전: 점수차 한도를 넘기면 즉시 실패
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= TUNE.shu.deokK) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
-  s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s);
+  s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s); scnRound(s);
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   if (s.reward) makeOffers(s, w);
   return s;
@@ -1133,9 +1178,10 @@ function chooseMove(s, p, opt = {}) {
   }
   const pass = { type: 'pass' };
   if (!scored.length) return pass;
-  const need = op.passed ? -lead + 1 : 0; // 상대가 패스했으면 이길 만큼만
+  const hold = s.scn?.hold != null && p === 1 ? s.scn.hold : 0; // 시나리오 방어전: 적은 점수차 한도를 넘겨야 이김
+  const need = op.passed ? -lead + 1 + hold : 0; // 상대가 패스했으면 이길 만큼만
   if (op.passed) {
-    if (lead > 0) return pass;
+    if (lead > hold) return pass;
     const ok = scored.filter(x => x.gain >= need).sort((a, b) => a.cost - b.cost)[0];
     if (ok) return ok.m;
     const totalGain = scored.reduce((a, x) => a + Math.max(0, x.gain), 0);
@@ -1161,7 +1207,7 @@ function aiDeterminize(s, p) { // p가 모르는 정보(상대 손패·양쪽 �
 function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카드, 앞서면 약한 카드, 크게 앞서면 패스
   const me = c.players[q], op = c.players[1 - q], mv = legalMoves(c, q), lead = margin(c, q);
   const plays = mv.filter(m => m.type === 'play');
-  if (!plays.length || (op.passed && lead > 0) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
+  if (!plays.length || (op.passed && lead > (c.scn?.hold != null && q === 1 ? c.scn.hold : 0)) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
   if (lead < 0 && Math.random() < .12) { const l = mv.find(m => m.type === 'leader'); if (l) return l; }
   const pw = new Map(); for (const m of plays) { const u = me.hand.find(x => x.uid === m.uid); pw.set(m.uid, u.card.type === 'weather' ? 4 : u.power); }
   const ids = [...pw.keys()].sort((a, b) => lead < 0 ? pw.get(b) - pw.get(a) : pw.get(a) - pw.get(b)), pick = ids[Math.random() < .25 ? Math.min(1, ids.length - 1) : 0];
@@ -1190,10 +1236,1353 @@ function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
 function aiRollout(c, p, r0) {
   let k = 0; while (c.phase === 'play' && c.round === r0 && k++ < 80) { try { apply(c, c.turn, aiFastMove(c, c.turn)); } catch { break; } }
   const h = c.history[c.history.length - 1]; if (!h || h.round !== r0) return .5;
-  const w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
+  let w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
+  if (c.scn?.hold != null) w = c.holdFail ? (p === 1 ? 1 : 0) : p === 1 && h.winner === 1 ? .55 : w; // 방어전: 한도를 넘겨야 진짜 승리
   return w + .03 * (c.players[p].hand.length - c.players[1 - p].hand.length) + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
 }
 
+// 시나리오 모드: 국가별 역사 전투. 그 시대에 활동한 장수만 출전(cards.json의 years), 적은 역사 명단으로 고정.
+
+const SCN_AI = [[0, 0], [4, 4], [8, 5], [14, 5], [22, 6]]; // 단계별 탐색 AI [롤아웃, 후보 수] (연승 모드 AILV와 같은 표)
+const MIN_HEROES = 8;
+const SCN_NATIONS = ['wei', 'shu', 'wu', 'qun'];
+const inEra = (c, [a, b]) => !!(c.years && c.years.length === 2 && c.years[0] <= b && a <= c.years[1]);
+const byName = (cards, n) => cards.find(c => c.name === n);
+const leaderName = (leaders, id) => leaders.find(l => l.id === id)?.name || '';
+
+/** 내 덱: 보유 장수 중 그 시대 장수 + 필수·지원 장수(무료) + 병사. owned: 보유 장수 카드 배열 */
+function scnAllyDeck(sc, { owned, cards, soldiers, weather, leaders, cap = 60 }) {
+  const ln = leaderName(leaders, sc.leader), foe = new Set(sc.enemy.cards);
+  const forced = [...new Set([...(sc.ally.must || []), ...(sc.ally.support || [])])].filter(n => n !== ln).map(n => byName(cards, n)).filter(Boolean);
+  const fn = new Set(forced.map(c => c.name));
+  const pool = owned.filter(c => c.faction === sc.nation && !c.soldier && inEra(c, sc.years) && !foe.has(c.name) && c.name !== ln && !fn.has(c.name))
+    .sort((a, b) => b.power - a.power || (b.bond?.length || 0) - (a.bond?.length || 0) || a.id.localeCompare(b.id));
+  // 보관함이 빈약하면 그 시대 A·B급 장수를 임시 참전시켜 장수 8명을 맞춤(S급은 제외)
+  const have = new Set(pool.map(c => c.id)), temp = cards.filter(c => c.faction === sc.nation && c.tier !== 'S' && inEra(c, sc.years) && !have.has(c.id) && !foe.has(c.name) && c.name !== ln && !fn.has(c.name))
+    .sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).slice(0, Math.max(0, MIN_HEROES - forced.length - pool.length));
+  pool.push(...temp);
+  const out = [...forced]; let cost = 0, s = forced.filter(c => c.tier === 'S').length;
+  for (const c of pool) {
+    if (out.length >= DECK_N) break;
+    if (cost + costOf(c) + (DECK_N - out.length - 1) * COST.T > cap) continue;
+    if (c.tier === 'S' && s >= RULES.maxS) continue;
+    out.push(c); cost += costOf(c); if (c.tier === 'S') s++;
+  }
+  const units = [...out, ...soldierFill(soldiers, sc.nation, DECK_N - out.length)];
+  const wx = [...weatherOf(weather, sc.nation), ...(sc.ally.weather || []).map(id => weather.find(w => w.id === id))].filter(Boolean);
+  return units.map(c => (sc.ally.boost?.[c.name] ? { ...c, power: c.power + sc.ally.boost[c.name] } : c)).concat(wx);
+}
+/** 적 덱: 역사 명단(지도자 본인 제외) + 적 진영 병사 + 적 진영 날씨 */
+function scnEnemyDeck(sc, { cards, soldiers, weather, leaders }) {
+  const ln = leaderName(leaders, sc.enemy.leader);
+  const heroes = sc.enemy.cards.filter(n => n !== ln).map(n => byName(cards, n)).filter(Boolean).slice(0, DECK_N);
+  return [...heroes, ...soldierFill(soldiers, sc.enemy.faction, DECK_N - heroes.length), ...weatherOf(weather, sc.enemy.faction)];
+}
+/** newGame 옵션. 플레이어는 0번, 적은 1번 */
+function scnSetup(sc, data, seed = 1) {
+  const L = id => data.leaders.find(l => l.id === id), r = sc.rules || {};
+  return {
+    decks: [scnAllyDeck(sc, data), scnEnemyDeck(sc, data)], factions: [sc.nation, sc.enemy.faction], leaders: [L(sc.leader), L(sc.enemy.leader)], bonds: data.bonds, seed,
+    grid: true, firstEdge: 0.4, handicap: [0, sc.enemy.handicap || 0], boss: sc.enemy.boss ? { p: 1, rule: sc.enemy.boss } : null, lives: r.lives || 2,
+    scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, hold: r.win === 'hold' ? r.margin : null },
+  };
+}
+/** 결과 판정: clear(클리어 여부), reverse(역사 뒤집기 = 방어전 또는 reverse 전투에서 승리) */
+function scnResult(sc, s) {
+  const hold = sc.rules?.win === 'hold', won = s.winner === 0;
+  const clear = won || (hold && s.phase === 'over' && !s.holdFail);
+  return { clear, won, reverse: won && (hold || !!sc.rules?.reverse), holdFail: !!s.holdFail };
+}
+/** 보상 계산: 첫 클리어 = 데이터 보상(+역사 뒤집기 50), 다시 클리어 = 공훈 5(+역사 뒤집기 처음이면 50) */
+const REVERSE_BONUS = 50, REPLAY_MERIT = 5;
+function scnReward(sc, res, prog) {
+  const first = !(prog?.cleared >= sc.step), newRev = res.reverse && !(prog?.reversed || []).includes(sc.id);
+  if (!res.clear) return null;
+  const r = first ? { merit: sc.reward.merit, tickets: sc.reward.tickets || 0, leader: sc.reward.leader || null, card: sc.reward.card || null } : { merit: REPLAY_MERIT, tickets: 0, leader: null, card: null };
+  if (newRev) r.merit += REVERSE_BONUS;
+  return { ...r, first, reverse: newRev };
+}
+/** 해금: 국가 안에서는 순서대로. 군웅은 위·촉·오를 모두 끝내야 열림 */
+function scnUnlocked(all, prog, nation) {
+  if (nation !== 'qun') return true;
+  return ['wei', 'shu', 'wu'].every(f => (prog?.[f]?.cleared || 0) >= all.filter(s => s.nation === f).length);
+}
+
+const SCN = [
+ {
+  "id": "wei_01",
+  "nation": "wei",
+  "step": 1,
+  "title": "복양 전투",
+  "years": [
+   194,
+   194
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "194년, 조조가 서주를 치러 간 사이 여포가 연주를 빼앗았다.",
+   "복양성에서 여포의 철기를 막아내야 한다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_lubu",
+   "cards": [
+    "여포",
+    "고순"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "wei_02"
+ },
+ {
+  "id": "wei_02",
+  "nation": "wei",
+  "step": 2,
+  "title": "완성 전투",
+  "years": [
+   197,
+   197
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "197년, 항복했던 장수가 가후의 계책으로 한밤에 반란을 일으켰다.",
+   "전위가 문을 막는 사이 조조는 살아 나가야 한다."
+  ],
+  "ally": {
+   "must": [
+    "전위"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_zhangxiu",
+   "cards": [
+    "장수",
+    "가후"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "handCut": [
+    1,
+    0
+   ],
+   "note": "밤 기습: 첫 손패 1장 적음 · 전위 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "wei_03"
+ },
+ {
+  "id": "wei_03",
+  "nation": "wei",
+  "step": 3,
+  "title": "하비 공방",
+  "years": [
+   198,
+   198
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "198년, 여포가 하비성에 틀어박혔다.",
+   "기수와 사수의 물을 끌어 성을 잠기게 하라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_lubu",
+   "cards": [
+    "여포",
+    "고순",
+    "진궁"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "wx": {
+    "p": 1,
+    "kind": "flood"
+   },
+   "note": "수공: 매 라운드 적 전열에 수공",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "wei_04"
+ },
+ {
+  "id": "wei_04",
+  "nation": "wei",
+  "step": 4,
+  "title": "관도대전",
+  "years": [
+   199,
+   200
+  ],
+  "kind": "mid",
+  "leader": "wei_caocao",
+  "story": [
+   "200년, 원소가 10만 대군으로 남하한다.",
+   "군량이 바닥나기 전에 오소를 불태워야 한다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_yuanshao",
+   "cards": [
+    "원소",
+    "안량",
+    "문추",
+    "저수",
+    "전풍",
+    "심배",
+    "순우경",
+    "허유",
+    "고람",
+    "장합",
+    "원담"
+   ],
+   "boss": "yuan",
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1,
+   "card": "장합"
+  },
+  "next": "wei_05"
+ },
+ {
+  "id": "wei_05",
+  "nation": "wei",
+  "step": 5,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "208년, 손권과 유비의 연합군이 장강에서 기다린다.",
+   "동남풍이 불고 화공이 시작됐다. 살아서 돌아가라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_zhouyu",
+   "cards": [
+    "주유",
+    "황개",
+    "감녕",
+    "정보",
+    "제갈량",
+    "관우"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "fire"
+   },
+   "note": "방어전 · 화공: 매 라운드 내 후열에 화공",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "wei_06"
+ },
+ {
+  "id": "wei_06",
+  "nation": "wei",
+  "step": 6,
+  "title": "합비 전투",
+  "years": [
+   215,
+   215
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "215년, 손권이 10만 대군으로 합비를 에워쌌다.",
+   "장료가 800 결사대로 적진을 가른다."
+  ],
+  "ally": {
+   "must": [
+    "장료"
+   ],
+   "boost": {
+    "장료": 2
+   }
+  },
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_sunquan",
+   "cards": [
+    "손권",
+    "감녕",
+    "여몽",
+    "능통",
+    "주태",
+    "서성",
+    "장흠",
+    "반장"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "note": "장료 필수 출전, 전력 +2",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "wei_07"
+ },
+ {
+  "id": "wei_07",
+  "nation": "wei",
+  "step": 7,
+  "title": "번성 전투",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "wei_caocao",
+  "story": [
+   "219년, 관우가 번성을 포위하고 한수가 넘쳤다.",
+   "우금의 7군이 물에 잠겼다. 서황이 구원하러 온다."
+  ],
+  "ally": {
+   "support": [
+    "서황"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_guanyu",
+   "cards": [
+    "관우",
+    "관평",
+    "요화",
+    "주창",
+    "마량"
+   ],
+   "ai": 3,
+   "handicap": 0
+  },
+  "rules": {
+   "wx": {
+    "p": 0,
+    "kind": "flood"
+   },
+   "note": "수공: 매 라운드 내 전열에 수공 · 서황 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 0
+  },
+  "next": "wei_08"
+ },
+ {
+  "id": "wei_08",
+  "nation": "wei",
+  "step": 8,
+  "title": "오장원",
+  "years": [
+   228,
+   234
+  ],
+  "kind": "final",
+  "leader": "wei_simayi",
+  "story": [
+   "234년, 제갈량이 다섯 번째 북벌에 나섰다.",
+   "사마의는 싸우지 않고 버티며 때를 기다린다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_zhuge",
+   "cards": [
+    "강유",
+    "위연",
+    "왕평"
+   ],
+   "boss": "zhuge",
+   "ai": 4,
+   "handicap": -1
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 160,
+   "tickets": 3,
+   "leader": "wei_simayi"
+  },
+  "next": null
+ },
+ {
+  "id": "shu_01",
+  "nation": "shu",
+  "step": 1,
+  "title": "황건적 토벌",
+  "years": [
+   184,
+   184
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "184년, 누런 두건의 무리가 천하를 뒤덮었다.",
+   "도원에서 의형제를 맺은 세 사람이 의병을 일으킨다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_zhangjiao",
+   "cards": [
+    "장각"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "shu_02"
+ },
+ {
+  "id": "shu_02",
+  "nation": "shu",
+  "step": 2,
+  "title": "호뢰관 전투",
+  "years": [
+   190,
+   191
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "190년, 반동탁 연합군이 호뢰관에 모였다.",
+   "천하무쌍 여포가 관문 앞에 버티고 섰다."
+  ],
+  "ally": {
+   "must": [
+    "관우",
+    "장비"
+   ],
+   "support": [
+    "손견"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_dongzhuo",
+   "cards": [
+    "동탁",
+    "여포",
+    "화웅"
+   ],
+   "ai": 0,
+   "handicap": -4
+  },
+  "rules": {
+   "note": "관우·장비 필수 출전 · 손견 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "shu_03"
+ },
+ {
+  "id": "shu_03",
+  "nation": "shu",
+  "step": 3,
+  "title": "장판파",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "208년, 조조의 대군이 피란민 행렬을 덮쳤다.",
+   "조운이 홀로 아두를 품고 적진을 뚫는다."
+  ],
+  "ally": {
+   "must": [
+    "조운"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "조인",
+    "하후돈",
+    "허저",
+    "장료",
+    "서황",
+    "문빙",
+    "악진"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "note": "방어전 · 조운 필수 출전",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "shu_04"
+ },
+ {
+  "id": "shu_04",
+  "nation": "shu",
+  "step": 4,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "mid",
+  "leader": "shu_liubei",
+  "story": [
+   "208년, 손권과 손을 잡고 조조의 대군에 맞선다.",
+   "동남풍을 빌려 화공을 펼쳐라."
+  ],
+  "ally": {
+   "support": [
+    "주유",
+    "황개"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "조인",
+    "장료",
+    "우금",
+    "악진",
+    "서황",
+    "하후돈",
+    "문빙",
+    "허저"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 1
+  },
+  "rules": {
+   "note": "주유·황개 지원 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1
+  },
+  "next": "shu_05"
+ },
+ {
+  "id": "shu_05",
+  "nation": "shu",
+  "step": 5,
+  "title": "한중 공방",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "shu_liubei",
+  "story": [
+   "219년, 한중을 두고 조조와 맞붙었다.",
+   "노장 황충이 정군산에서 하후연을 노린다."
+  ],
+  "ally": {
+   "must": [
+    "황충"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "하후연",
+    "장합",
+    "조조",
+    "서황",
+    "조홍",
+    "조진",
+    "조창"
+   ],
+   "ai": 2,
+   "handicap": 2
+  },
+  "rules": {
+   "note": "황충 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "shu_06"
+ },
+ {
+  "id": "shu_06",
+  "nation": "shu",
+  "step": 6,
+  "title": "이릉 전투",
+  "years": [
+   222,
+   222
+  ],
+  "kind": "normal",
+  "leader": "shu_zhuge",
+  "story": [
+   "222년, 관우의 원수를 갚으려 유비가 동쪽으로 나섰다.",
+   "육손의 불길이 700리 진영을 태운다. 백제성까지 물러나라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wu",
+   "leader": "wu_luxun",
+   "cards": [
+    "육손",
+    "주태",
+    "반장",
+    "주연"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "fire"
+   },
+   "note": "방어전(점수차 7) · 화공: 매 라운드 내 후열에 화공",
+   "margin": 7
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "shu_07"
+ },
+ {
+  "id": "shu_07",
+  "nation": "shu",
+  "step": 7,
+  "title": "남만 정벌",
+  "years": [
+   225,
+   225
+  ],
+  "kind": "normal",
+  "leader": "shu_zhuge",
+  "story": [
+   "225년, 남쪽의 맹획이 반란을 일으켰다.",
+   "일곱 번 잡고 일곱 번 놓아 마음으로 복종시켜라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_menghuo",
+   "cards": [
+    "맹획",
+    "축융",
+    "올돌골",
+    "타사대왕"
+   ],
+   "ai": 3,
+   "handicap": -4
+  },
+  "rules": {
+   "lives": [
+    3,
+    3
+   ],
+   "note": "칠종칠금: 5판 3선승, 맹획을 세 번 꺾어야 해요",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 0
+  },
+  "next": "shu_08"
+ },
+ {
+  "id": "shu_08",
+  "nation": "shu",
+  "step": 8,
+  "title": "북벌·오장원",
+  "years": [
+   228,
+   234
+  ],
+  "kind": "final",
+  "leader": "shu_zhuge",
+  "story": [
+   "228년, 제갈량이 출사표를 올리고 북쪽으로 향한다.",
+   "사마의를 끌어내 결판을 내라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_simayi",
+   "cards": [
+    "사마의",
+    "장합",
+    "조진",
+    "곽회",
+    "학소",
+    "하후패",
+    "만총"
+   ],
+   "boss": "sima",
+   "ai": 4,
+   "handicap": 1
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 160,
+   "tickets": 3,
+   "leader": "shu_zhuge"
+  },
+  "next": null
+ },
+ {
+  "id": "wu_01",
+  "nation": "wu",
+  "step": 1,
+  "title": "양양 전투",
+  "years": [
+   191,
+   191
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "191년, 강동의 호랑이 손견이 형주의 유표를 친다.",
+   "현산의 숲에 황조의 복병이 숨어 있다."
+  ],
+  "ally": {
+   "must": [
+    "손견"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_liubiao",
+   "cards": [
+    "유표",
+    "황조"
+   ],
+   "ai": 0,
+   "handicap": -3
+  },
+  "rules": {
+   "note": "손견 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "wu_02"
+ },
+ {
+  "id": "wu_02",
+  "nation": "wu",
+  "step": 2,
+  "title": "강동 평정",
+  "years": [
+   194,
+   197
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "195년, 손책이 옥새를 맡기고 군사를 얻어 강을 건넌다.",
+   "원술과 갈라서고 강동을 손에 넣어라."
+  ],
+  "ally": {
+   "must": [
+    "손책"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_yuanshu",
+   "cards": [
+    "원술"
+   ],
+   "ai": 0,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "손책 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "wu_03"
+ },
+ {
+  "id": "wu_03",
+  "nation": "wu",
+  "step": 3,
+  "title": "강하 전투",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "208년, 손권이 아버지의 원수 황조를 친다.",
+   "황조를 떠나온 감녕이 길잡이가 된다."
+  ],
+  "ally": {
+   "support": [
+    "감녕"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_huangzu",
+   "cards": [
+    "황조",
+    "유표"
+   ],
+   "ai": 1,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "감녕 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "wu_04"
+ },
+ {
+  "id": "wu_04",
+  "nation": "wu",
+  "step": 4,
+  "title": "적벽대전",
+  "years": [
+   208,
+   208
+  ],
+  "kind": "mid",
+  "leader": "wu_sunquan",
+  "story": [
+   "208년, 조조가 80만 대군을 자랑하며 항복을 요구한다.",
+   "황개의 거짓 항복과 화공으로 적벽을 불태워라."
+  ],
+  "ally": {
+   "must": [
+    "황개"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "장료",
+    "우금",
+    "조인",
+    "악진",
+    "서황",
+    "하후돈",
+    "문빙",
+    "허저"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 3
+  },
+  "rules": {
+   "note": "황개 필수 출전 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 1
+  },
+  "next": "wu_05"
+ },
+ {
+  "id": "wu_05",
+  "nation": "wu",
+  "step": 5,
+  "title": "합비 전투",
+  "years": [
+   215,
+   215
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "215년, 10만 대군으로 합비를 에워쌌다.",
+   "그런데 장료의 800 결사대가 본진으로 뛰어든다. 소요진을 건너 살아 나가라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "scn_zhangliao",
+   "cards": [
+    "장료",
+    "악진",
+    "이전"
+   ],
+   "ai": 2,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "handCut": [
+    1,
+    0
+   ],
+   "note": "방어전(점수차 7) · 기습: 첫 손패 1장 적음",
+   "margin": 7
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 0
+  },
+  "next": "wu_06"
+ },
+ {
+  "id": "wu_06",
+  "nation": "wu",
+  "step": 6,
+  "title": "형주 탈환",
+  "years": [
+   219,
+   219
+  ],
+  "kind": "normal",
+  "leader": "wu_sunquan",
+  "story": [
+   "219년, 관우가 번성에 매달린 사이 형주가 비었다.",
+   "여몽의 군사가 흰 옷을 입고 강을 건넌다."
+  ],
+  "ally": {
+   "must": [
+    "여몽"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_guanyu",
+   "cards": [
+    "관우",
+    "관평",
+    "요화",
+    "주창"
+   ],
+   "ai": 2,
+   "handicap": 3
+  },
+  "rules": {
+   "reveal": [
+    3,
+    0
+   ],
+   "note": "백의도강: 적 손패 3장 공개 · 여몽 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 0
+  },
+  "next": "wu_07"
+ },
+ {
+  "id": "wu_07",
+  "nation": "wu",
+  "step": 7,
+  "title": "이릉 전투",
+  "years": [
+   222,
+   222
+  ],
+  "kind": "final",
+  "leader": "wu_sunquan",
+  "story": [
+   "222년, 유비가 대군을 이끌고 복수하러 왔다.",
+   "육손이 기다렸다가 700리 진영에 불을 놓는다."
+  ],
+  "ally": {
+   "must": [
+    "육손"
+   ],
+   "weather": [
+    "w_fire"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_liubei",
+   "cards": [
+    "유비",
+    "황권",
+    "마량",
+    "관흥",
+    "장포"
+   ],
+   "boss": "liu",
+   "ai": 4,
+   "handicap": -3
+  },
+  "rules": {
+   "note": "육손 필수 출전 · 화공 카드 지급",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 140,
+   "tickets": 3,
+   "leader": "wu_luxun"
+  },
+  "next": null
+ },
+ {
+  "id": "qun_01",
+  "nation": "qun",
+  "step": 1,
+  "title": "황건 봉기",
+  "years": [
+   184,
+   184
+  ],
+  "kind": "normal",
+  "leader": "qun_zhangjiao",
+  "story": [
+   "184년, 창천은 이미 죽었고 황천이 일어서리라.",
+   "장각이 태평도를 이끌고 관군에 맞선다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_huangfusong",
+   "cards": [
+    "황보숭",
+    "주준",
+    "노식"
+   ],
+   "ai": 0,
+   "handicap": -2
+  },
+  "rules": {
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 20,
+   "tickets": 0
+  },
+  "next": "qun_02"
+ },
+ {
+  "id": "qun_02",
+  "nation": "qun",
+  "step": 2,
+  "title": "낙양 장악",
+  "years": [
+   190,
+   190
+  ],
+  "kind": "normal",
+  "leader": "qun_dongzhuo",
+  "story": [
+   "190년, 동탁이 황제를 손에 쥐자 제후들이 연합군을 일으켰다.",
+   "여포와 화웅으로 관문을 지켜라."
+  ],
+  "ally": {
+   "must": [
+    "여포",
+    "화웅"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "qun_yuanshao",
+   "cards": [
+    "원소",
+    "원술",
+    "공손찬",
+    "조조",
+    "손견",
+    "관우",
+    "장비",
+    "유비",
+    "포신"
+   ],
+   "ai": 0,
+   "handicap": -2
+  },
+  "rules": {
+   "note": "여포·화웅 필수 출전",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 40,
+   "tickets": 0
+  },
+  "next": "qun_03"
+ },
+ {
+  "id": "qun_03",
+  "nation": "qun",
+  "step": 3,
+  "title": "계교 전투",
+  "years": [
+   191,
+   192
+  ],
+  "kind": "normal",
+  "leader": "qun_yuanshao",
+  "story": [
+   "191년, 원소와 공손찬이 하북을 두고 맞섰다.",
+   "국의의 정예가 백마의종을 노린다."
+  ],
+  "ally": {
+   "must": [
+    "국의"
+   ]
+  },
+  "enemy": {
+   "faction": "qun",
+   "leader": "scn_gongsunzan",
+   "cards": [
+    "공손찬",
+    "조운",
+    "유비",
+    "관우",
+    "장비"
+   ],
+   "ai": 1,
+   "handicap": 2
+  },
+  "rules": {
+   "handCut": [
+    0,
+    1
+   ],
+   "note": "국의 필수 출전 · 적 첫 손패 1장 적음",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 60,
+   "tickets": 0
+  },
+  "next": "qun_04"
+ },
+ {
+  "id": "qun_04",
+  "nation": "qun",
+  "step": 4,
+  "title": "하비 공방",
+  "years": [
+   198,
+   198
+  ],
+  "kind": "normal",
+  "leader": "qun_lubu",
+  "story": [
+   "198년, 조조와 유비가 하비성을 에워쌌다.",
+   "물이 차오르는 성에서 여포가 마지막 싸움에 나선다."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "곽가",
+    "순유",
+    "하후돈",
+    "허저",
+    "악진"
+   ],
+   "ai": 1,
+   "handicap": -4
+  },
+  "rules": {
+   "win": "hold",
+   "wx": {
+    "p": 0,
+    "kind": "flood"
+   },
+   "note": "방어전 · 수공: 매 라운드 내 전열에 수공",
+   "margin": 5
+  },
+  "reward": {
+   "merit": 80,
+   "tickets": 0
+  },
+  "next": "qun_05"
+ },
+ {
+  "id": "qun_05",
+  "nation": "qun",
+  "step": 5,
+  "title": "관도대전",
+  "years": [
+   200,
+   200
+  ],
+  "kind": "mid",
+  "leader": "qun_yuanshao",
+  "story": [
+   "200년, 하북을 평정한 원소가 조조를 치러 내려간다.",
+   "이번에는 오소를 지켜 역사를 뒤집어라."
+  ],
+  "ally": {},
+  "enemy": {
+   "faction": "wei",
+   "leader": "wei_caocao",
+   "cards": [
+    "조조",
+    "순유",
+    "허저",
+    "장료",
+    "서황",
+    "악진",
+    "우금",
+    "조인",
+    "하후연",
+    "곽가",
+    "순욱"
+   ],
+   "boss": "cao",
+   "ai": 2,
+   "handicap": 4
+  },
+  "rules": {
+   "reverse": true,
+   "note": "이기면 역사 뒤집기",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 100,
+   "tickets": 1
+  },
+  "next": "qun_06"
+ },
+ {
+  "id": "qun_06",
+  "nation": "qun",
+  "step": 6,
+  "title": "남만 대왕",
+  "years": [
+   225,
+   225
+  ],
+  "kind": "final",
+  "leader": "qun_menghuo",
+  "story": [
+   "225년, 제갈량이 남쪽으로 내려왔다.",
+   "맹획이 코끼리와 독사를 몰고 맞선다."
+  ],
+  "ally": {
+   "support": [
+    "축융",
+    "올돌골",
+    "타사대왕"
+   ]
+  },
+  "enemy": {
+   "faction": "shu",
+   "leader": "shu_zhuge",
+   "cards": [
+    "제갈량",
+    "조운",
+    "위연",
+    "왕평",
+    "마대",
+    "마속",
+    "장완"
+   ],
+   "boss": "zhuge",
+   "ai": 4,
+   "handicap": 0
+  },
+  "rules": {
+   "note": "남만 장수 지원",
+   "win": "normal"
+  },
+  "reward": {
+   "merit": 120,
+   "tickets": 3,
+   "leader": "qun_yuanshao"
+  },
+  "next": null
+ }
+];
 const CARDS = [
  {
   "id": "shu_000",
@@ -4499,6 +5888,85 @@ const CARDS = [
   "faction": "qun",
   "arg": "weather",
   "text": "날씨 1개를 즉시 발동"
+ },
+ {
+  "id": "qun_lubu",
+  "name": "여포",
+  "faction": "qun",
+  "arg": "oprow",
+  "text": "천하무쌍: 상대 열 하나의 가장 강한 일반 장수 1장 파기 (전력 8 이하)",
+  "scenarioOnly": true
+ },
+ {
+  "id": "qun_menghuo",
+  "name": "맹획",
+  "faction": "qun",
+  "arg": "none",
+  "text": "남만왕: 이번 라운드 내 쪽에 야수(코끼리 5) 소환",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_zhangxiu",
+  "name": "장수",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_liubiao",
+  "name": "유표",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_yuanshu",
+  "name": "원술",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_huangzu",
+  "name": "황조",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_zhangliao",
+  "name": "장료",
+  "faction": "wei",
+  "arg": "oprow",
+  "text": "상대 열 하나의 최고 일반 장수 -3",
+  "as": "shu_zhuge",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_huangfusong",
+  "name": "황보숭",
+  "faction": "qun",
+  "arg": "none",
+  "text": "이번 라운드 내 합계 +5",
+  "as": "qun_yuanshao",
+  "scenarioOnly": true
+ },
+ {
+  "id": "scn_gongsunzan",
+  "name": "공손찬",
+  "faction": "qun",
+  "arg": "none",
+  "text": "상대 최고 일반 장수 -4",
+  "as": "qun_dongzhuo",
+  "scenarioOnly": true
  }
 ], BONDS = [
  {
@@ -4796,7 +6264,7 @@ const TKO = { 1: '기병: 낼 때 상대 중·후열 최약 장수 -1', 2: '극�
 const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +1', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
-const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
+const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f && !l.scenarioOnly); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 let mullSel = [], mullReady = false; // mullReady=false 이면 교체창 숨김(교체 누르면 바로 닫힘)
@@ -4812,9 +6280,9 @@ function layoutDesk() {
   const desk = matchMedia('(min-width:821px)').matches, board = $('board'), mid = $('side').children[1];
   if (desk) {
     let bb = $('bbar'); if (!bb) { bb = document.createElement('div'); bb.id = 'bbar'; board.insertBefore(bb, $('pvbar')); }
-    bb.append($('ctl'), $('synbar')); mid.prepend($('fmp'));
+    bb.append($('ctl'), $('synbar')); mid?.prepend($('fmp'));
   } else {
-    const pb = $('pvbar'); board.insertBefore($('fmp'), pb); board.insertBefore($('synbar'), pb); mid.prepend($('ctl')); $('bbar')?.remove();
+    const pb = $('pvbar'); board.insertBefore($('fmp'), pb); board.insertBefore($('synbar'), pb); mid?.prepend($('ctl')); $('bbar')?.remove();
   }
 }
 // 세로 손패 훑기: 누른 채 좌우로 움직이면 손가락 아래 카드가 크게 올라오고, 떼면 선택. 손패 위로 끌어 올려서 떼면 취소
@@ -5301,7 +6769,7 @@ function render() {
     const lcard = lcardOf(L);
     el.innerHTML = `<span class="ld ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
       <div class="tot">${score(S, p)}</div></div>
-      <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">+${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">✋ 패스</span>' : ''}</div>`;
+      <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">${S.bonus[p] > 0 ? '+' : ''}${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">✋ 패스</span>' : ''}</div>`;
     const ld = el.querySelector('.ld'); ld.onmouseenter = () => peekLeader(p); ld.onclick = () => { if (!lpFired) peekLeader(p); }; lpLeader(ld, p);
   }
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
@@ -5464,7 +6932,7 @@ async function after0(before) {
   if (g0 !== gen || S.phase === 'over') return;
   while (S.turn === AI && S.phase === 'play') {
     render(); await sleep(1200); if (g0 !== gen) return;
-    const r0 = S.round, lv = STK ? AILV(STK.n) : null, mv = lv && lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
+    const r0 = S.round, lv = STK ? AILV(STK.n) : SCO ? { r: SCN_AI[SCO.sc.enemy.ai][0], top: SCN_AI[SCO.sc.enemy.ai][1] } : null, mv = lv && lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') await leaderReveal(AI);
     if (g0 !== gen) return;
     log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); apply(S, AI, mv); sfxMove(mv, AI); render();
@@ -5479,12 +6947,13 @@ async function after0(before) {
 async function roundEnd() {
   const h = S.history[S.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
   const ln = h.lanes ? ` · 전선 ${h.lanes[ME]}:${h.lanes[AI]}` : '';
-  toast(h.winner === ME ? `라운드 승리${ln}` : h.winner === AI ? `라운드 패배${ln}` : `무승부${ln}`); if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
+  const hm = SCO && S.scn?.hold != null && h.winner !== ME ? (S.holdFail ? ` · 점수차 ${b - a}, 방어 실패` : ` · 점수차 ${Math.max(0, b - a)}, 방어 성공`) : '';
+  toast(h.winner === ME ? `라운드 승리${ln}` : h.winner === AI ? `라운드 패배${ln}${hm}` : `무승부${ln}${hm}`); if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
   log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); seen.clear(); render(); await sleep(1500);
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
-    if (STK) await streakEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
+    if (STK) await streakEnd(w); else if (SCO) scnEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
   } else { await bossFx(); if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); } }
 }
 const comboOn = () => { const r = [0, 1].map(q => new Set(combosOf(S.players[q]).filter(x => x.on).map(x => x.c.id))); r.n = (S.comboLog || []).length; return r; };
@@ -5623,18 +7092,18 @@ const AILV = n => { const L = [[0, 0], [4, 4], [8, 5], [14, 5], [22, 6]], i = Ma
 function stkBadge() { let b = $('stk'); if (!STK || !S) { b?.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'stk'; document.body.appendChild(b); } const bs = S.boss ? BOSS_RULES[S.boss.rule] : null; b.className = bs ? 'boss' : ''; b.innerHTML = `🔥 <b>${STK.n}</b>연승 중 <small>${bs ? '👑 ' + bs.name + ' · ' : ''}AI Lv.${AILV(STK.n).lv} · 적 +${S.handicap[AI]}</small>`; }
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; STK = null; setBg(''); $('stk')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; STK = null; SCO = null; setBg(''); $('scb')?.remove(); $('stk')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
-  <div class="mhud"></div><div class="mn"><button class="pri" onclick="lobbyGo('play')">게임 플레이</button><button onclick="lobbyGo('streak')">연승 모드 <small style="opacity:.7">최고 ${BEST()}</small></button><button onclick="lobbyGo('deck')">보관함 · 덱</button><button onclick="lobbyGo('pack')">장수팩 ${SV?.packOpen ? '' : '🔒'}</button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
-  <div class="ver">v0.4 · 보관함·공훈 시험판</div>`;
+  <div class="mhud"></div><div class="mn"><button class="pri" onclick="lobbyGo('play')">시나리오</button><button onclick="lobbyGo('streak')">연승 모드 <small style="opacity:.7">최고 ${BEST()}</small></button><button onclick="lobbyGo('deck')">보관함 · 덱</button><button onclick="lobbyGo('pack')">장수팩 ${SV?.packOpen ? '' : '🔒'}</button><button onclick="lobbyGo('dogam')">도감</button><button onclick="lobbyGo('how')">게임 방법</button><button onclick="lobbyGo('quit')">종료</button></div>
+  <div class="ver">v0.5 · 시나리오 모드 시험판</div>`;
   document.body.appendChild(d); hudMerit(); if (!SV) setTimeout(starterPick, 300);
 }
 function lobbyGo(k) {
   if ((k === 'play' || k === 'streak' || k === 'deck' || k === 'pack') && !svLoad()) return starterPick();
-  if (k === 'play') { STK = null; $('lobby')?.remove(); menu(); }
-  else if (k === 'streak') { STK = { n: 0, extra: [] }; $('lobby')?.remove(); menu(); }
+  if (k === 'play') { STK = null; scnHome(); }
+  else if (k === 'streak') { STK = { n: 0, extra: [] }; SCO = null; $('lobby')?.remove(); menu(); }
   else if (k === 'deck') deckEdit();
   else if (k === 'pack') packHome();
   else if (k === 'dogam') dogam();
@@ -5698,7 +7167,7 @@ function dgCombos(body) {
   <h3>남만 연합</h3><div class="cbl">${row('야수 소환', NAMAN, '맹획·축융·타사대왕·올돌골 중 2명이면 코끼리, 3명이면 호랑이도, 4명이면 독사까지 나타나요(전력 +2). 진형 칸은 쓰지 않아요.', '군웅')}</div></div>`;
 }
 function dgWeather(body) {
-  const lw = LEADERS.map(l => `<div class="wxi"><i class="fc f-${l.faction}" style="flex:none">${FAC[l.faction]}</i><div><b>${l.name}</b><br><small>${l.text}</small></div></div>`).join('');
+  const lw = LEADERS.filter(l => !l.scenarioOnly || l.id === 'qun_lubu' || l.id === 'qun_menghuo').map(l => `<div class="wxi"><i class="fc f-${l.faction}" style="flex:none">${FAC[l.faction]}</i><div><b>${l.name}</b><br><small>${l.text}</small></div></div>`).join('');
   body.innerHTML = `<div class="pg"><h3>날씨 카드</h3><p>날씨는 내가 낼 때 <b>상대</b> 쪽 줄에만 영향을 줘요. 내 장수은 안전해요.</p><div class="wxl" id="wxl"></div><h3>남만 연합의 야수</h3><p>맹획·축융·타사대왕·올돌골 중 2명이 내 필드에 있으면 야수가 나타나요. 2명 코끼리, 3명 +호랑이, 4명 +독사(야수 전력 +2). 3명부터 남만 장수는 +1이에요. 진형 칸은 쓰지 않아요.</p><div class="wxl" id="bzl"></div><h3>지도자 (한 판에 1번)</h3><div class="wxl">${lw}</div></div>`;
   for (const b of BEAST_DEF) { const d = document.createElement('div'); d.className = 'wxi'; d.innerHTML = `<div class="beast big" ${IMG[b.id] ? `style="background-image:url(${IMG[b.id]})"` : ''}>${IMG[b.id] ? '' : `<svg viewBox="0 0 100 90">${BART[b.id]}</svg>`}</div><small><b>${b.name}</b> · 전력 ${b.power}</small>`; $('bzl').append(d); }
   for (const w of WEATHER) { const d = document.createElement('div'); d.className = 'wxi'; const k = cardEl(w, ''); k.onmouseenter = null; d.append(k); d.insertAdjacentHTML('beforeend', `<small><b>${w.name}</b><br>${w.text}</small>`); $('wxl').append(d); }
@@ -6204,7 +7673,7 @@ const fullDeck = (f, units) => [...units, ...weatherOf(WEATHER, f)];
 const oppDeck = (f, ln, cap) => autoDeck(CARDS, SOLDIERS, f, cap, { exclude: ln, jitter: 3 });
 const oppCap = n => Math.min(75, 42 + 3 * n) + (isBoss(n) ? 5 : 0); // 연승이 쌓일수록 적 덱 코스트 상한 ↑
 /** 지도자: 내 덱에 든 장수와 겹치지 않는 지도자 우선 */
-function pickLeaderFor(f) { const ids = new Set(SV?.decks?.[f] || []), a = LEADERS.filter(l => l.faction === f && ownLeader(l)), free = a.filter(l => !ids.has(lcardOf(l))); const b = free.length ? free : a; return b.length ? b[Math.floor(Math.random() * b.length)] : LEADERS.find(l => l.id === BASE_LEADER[f]); }
+function pickLeaderFor(f) { const ids = new Set(SV?.decks?.[f] || []), a = LEADERS.filter(l => l.faction === f && !l.scenarioOnly && ownLeader(l)), free = a.filter(l => !ids.has(lcardOf(l))); const b = free.length ? free : a; return b.length ? b[Math.floor(Math.random() * b.length)] : LEADERS.find(l => l.id === BASE_LEADER[f]); }
 function addMerit(n) { if (!SV || !n) return 0; SV.merit += n; svSave(); return n; }
 function hudMerit() { if (SV) document.querySelectorAll('.mhud,.mhud2').forEach(e => e.innerHTML = `<span>🎖 <b>${SV.merit}</b> 공훈</span>${SV.tickets ? `<span>🎫 <b>${SV.tickets}</b> 팩권</span>` : ''}`); }
 
@@ -6288,7 +7757,7 @@ function leaderShop(f) {
   if (!svLoad()) return starterPick();
   const facs = ['wei', 'shu', 'wu', 'qun']; f = f && hasFac(f) ? f : SV.fav;
   const body = scr('지도자', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒')), facs.indexOf(f), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); leaderShop(facs[i]); });
-  const list = LEADERS.filter(l => l.faction === f), n = list.filter(ownLeader).length;
+  const list = LEADERS.filter(l => l.faction === f && !l.scenarioOnly), n = list.filter(ownLeader).length;
   body.innerHTML = `<div class="ldshop"><div class="mhud2"></div><div class="ldn">${FAC[f]} 지도자 ${n}/${list.length} · 게임에서는 보유한 지도자 중 무작위로 나와요</div><div class="ldg">${list.map(l => {
     const own = ownLeader(l); return `<div class="ldi${own ? ' own' : ''}" data-id="${l.id}"><div class="ldc"></div><b>${l.name}</b><small>${l.text}</small>${own ? '<em>보유</em>' : `<button class="pri">🎖 ${LEADER_PRICE} 구매</button>`}</div>`; }).join('')}</div></div>`;
   body.querySelectorAll('.ldi').forEach(e => {
@@ -6304,7 +7773,7 @@ function packHome() {
   if (!svLoad()) return starterPick();
   const body = scr('장수팩', [], 0, () => { });
   pkBg(0);
-  if (!SV.packOpen) { body.innerHTML = `<div class="pkhome"><div class="pklock">🔒</div><div class="pkth">연승 모드에서 ${UNLOCK_AT}연승을 하면 장수팩이 열려요</div><div class="pkn">처음 열 때 팩권 3장을 드려요. 지금 최고 기록 ${BEST()}연승 · 공훈 ${SV.merit}</div><div class="pkbt"><button class="pri" onclick="lobbyGo('streak')">연승 모드 하러 가기</button></div></div>`; return; }
+  if (!SV.packOpen) { body.innerHTML = `<div class="pkhome"><div class="pklock">🔒</div><div class="pkth">시나리오 ${UNLOCK_AT}개를 깨거나 연승 모드에서 ${UNLOCK_AT}연승을 하면 장수팩이 열려요</div><div class="pkn">처음 열 때 팩권 3장을 드려요. 지금 최고 기록 ${BEST()}연승 · 공훈 ${SV.merit}</div><div class="pkbt"><button class="pri" onclick="lobbyGo('play')">시나리오 하러 가기</button><button onclick="lobbyGo('streak')">연승 모드</button></div></div>`; return; }
   body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>공훈 ${PACK_PRICE} 또는 팩권 1장</small></div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b><div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div></div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">카드 조합 룰렛</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.</div></div>`;
   hudMerit();
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => buyPack(t.dataset.f));
@@ -6393,6 +7862,81 @@ async function comboSpin(p) {
   $('cmre').onclick = () => { closeOv(); combineHome(); }; $('cmdk').onclick = () => { closeOv(); deckEdit(prize?.faction || fac); }; $('cmcl').onclick = () => { closeOv(); combineHome(); };
 }
 
+// ── 시나리오 모드: 국가별 역사 전투. 그 시대 장수만 출전, 이기면 공훈·다음 전투 ──
+let SCO = null; // 진행 중인 시나리오 {sc}
+let scF = null;
+const scProg = f => ((SV.scn ||= {})[f] ||= { cleared: 0, reversed: [] });
+const SCKIND = { mid: '중간 보스', final: '최종 보스' };
+const yrs = sc => sc.years[0] === sc.years[1] ? `${sc.years[0]}년` : `${sc.years[0]}~${sc.years[1]}년`;
+const scLeaderCard = id => { const l = LEADERS.find(x => x.id === id); return l && CARDS.find(c => c.id === lcardOf(l)); };
+const scData = () => ({ owned: ALLC.filter(c => !c.soldier && SV.own[c.id]), cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS, bonds: BONDS });
+function scnHome(f) {
+  if (!svLoad()) return starterPick();
+  $('lobby')?.remove(); closeOv();
+  const facs = SCN_NATIONS, open = x => scnUnlocked(SCN, SV.scn, x);
+  scF = f && open(f) ? f : scF && open(scF) ? scF : (open(SV.fav) ? SV.fav : 'wei');
+  if (!hasFac(scF)) { grantStarter(scF); svSave(); toast(`${FAC[scF]} 기본 장수들이 보관함에 들어왔어요`); }
+  const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return toast('위·촉·오 시나리오를 모두 깨면 열려요'); scnHome(facs[i]); });
+  const list = SCN.filter(s => s.nation === scF), pg = scProg(scF);
+  body.innerHTML = `<div class="scm"><div class="mhud2"></div><div class="scn-h">${FAC[scF]} 시나리오 <b>${Math.min(pg.cleared, list.length)}/${list.length}</b>${pg.cleared >= list.length ? ' · 완주!' : ''}</div><div class="scroad">${list.map(sc => {
+    const done = pg.cleared >= sc.step, cur = pg.cleared + 1 === sc.step, lock = sc.step > pg.cleared + 1, lc = scLeaderCard(sc.enemy.leader), rev = pg.reversed.includes(sc.id);
+    return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><i class="sst">${sc.step}</i><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div><b>${sc.title}</b><small>${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}${sc.rules.win === 'hold' ? ' · 방어전' : ''}</small><em>${lock ? '🔒' : done ? (rev ? '★ 역사 뒤집기' : '✓ 클리어') : '▶ 도전'}</em></div>`; }).join('<u class="slink"></u>')}</div></div>`;
+  body.querySelectorAll('.snode').forEach(n => n.onclick = () => { if (n.classList.contains('lock')) return toast('앞 전투를 먼저 깨야 해요'); SFX.play('click'); scnBrief(n.dataset.id); });
+  hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'center', inline: 'center' });
+}
+function scnBrief(id) {
+  const sc = SCN.find(s => s.id === id), pg = scProg(sc.nation), first = pg.cleared < sc.step, r = sc.rules;
+  const deck = scnAllyDeck(sc, scData()).filter(c => c.type !== 'weather'), heroes = deck.filter(c => !c.soldier), tmp = heroes.filter(c => !SV.own[c.id]);
+  const ml = LEADERS.find(l => l.id === sc.leader), el = LEADERS.find(l => l.id === sc.enemy.leader), elc = scLeaderCard(sc.enemy.leader);
+  const foes = sc.enemy.cards.filter(n => n !== el.name).map(n => CARDS.find(c => c.name === n)).filter(Boolean);
+  const win = r.win === 'hold' ? `🛡 방어전: 지는 라운드도 점수차 ${r.margin} 이하로 버티면 클리어. 이기면 역사 뒤집기 공훈 +${REVERSE_BONUS}` : r.lives ? `${r.lives[1]}라운드를 먼저 이기면 승리` : '2라운드를 먼저 이기면 승리';
+  const rw = first ? `🎖 ${sc.reward.merit}${sc.reward.tickets ? ` · 🎫 ${sc.reward.tickets}` : ''}${sc.reward.leader ? ` · 지도자 ${LEADERS.find(l => l.id === sc.reward.leader).name} 해금` : ''}${sc.reward.card ? ` · ${sc.reward.card} 카드` : ''}` : `🎖 ${REPLAY_MERIT} (다시 클리어)`;
+  const boss = sc.enemy.boss ? BOSS_RULES[sc.enemy.boss] : null;
+  overlay(`<div class="sbr"><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
+  <div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${sc.enemy.faction}">${FAC[sc.enemy.faction]}</i> <b>적 지도자 ${el.name}</b> <small>${el.text}</small></div>${boss ? `<div class="nr"><b>👑 ${boss.name}</b> ${boss.text}</div>` : ''}<div class="nc">${elc ? `<span class="card" style="background-image:${imgOf(elc)}"></span>` : ''}${foes.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 장수 ${foes.length}명 + 병사</small></div></div>
+  ${r.note ? `<div class="sbn">📜 ${r.note}</div>` : ''}<div class="sbn">${win}</div>
+  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명${tmp.length ? ` (임시 참전 ${tmp.length}명)` : ''} + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
+  <div class="sbn rw">보상 ${rw}</div><div class="sbb"><button class="bp" onclick="scnStart('${sc.id}')">출전</button><button onclick="closeOv()">닫기</button></div></div>`);
+  $('ov').style.zIndex = 40; // 시나리오 화면(z 31) 위에
+}
+function scnBadge() {
+  let b = $('scb'); if (!SCO || !S) { b?.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'scb'; document.body.appendChild(b); }
+  const sc = SCO.sc, h = S.handicap[AI], bs = S.boss ? BOSS_RULES[S.boss.rule] : null; b.className = bs ? 'boss' : '';
+  b.innerHTML = `📜 <b>${sc.title}</b> <small>${sc.rules.win === 'hold' ? `🛡 점수차 ${sc.rules.margin} 이하 · ` : ''}${bs ? '👑 ' + bs.name + ' · ' : ''}${h ? `적 사기 ${h > 0 ? '+' : ''}${h} · ` : ''}AI Lv.${sc.enemy.ai}</small>`;
+}
+async function scnStart(id) {
+  const sc = SCN.find(s => s.id === id); gen++; STK = null; SCO = { sc }; myF = sc.nation; closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove()); $('stk')?.remove();
+  S = newGame(scnSetup(sc, scData(), Date.now() % 1e9)); S.auto = [false, true]; bossShown = 0;
+  setBg(S.boss ? 'boss' : myF);
+  logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
+  mullSel = []; mullReady = false; dealSet.clear();
+  { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
+  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? 1100 : 340; });
+  toast(`${yrs(sc)} ${sc.title}`); scnBadge(); render();
+  setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
+}
+function scnEnd(w) {
+  const sc = SCO.sc, pg = scProg(sc.nation), res = scnResult(sc, S), rw = scnReward(sc, res, pg); $('scb')?.remove();
+  let unlock = false;
+  if (res.clear) {
+    pg.cleared = Math.max(pg.cleared, sc.step); if (rw.reverse) pg.reversed.push(sc.id);
+    SV.merit += rw.merit; SV.tickets += rw.tickets;
+    if (rw.leader) SV.leaders[rw.leader] = 1;
+    if (rw.card) { const c = CARDS.find(x => x.name === rw.card); if (c) SV.own[c.id] = (SV.own[c.id] || 0) + 1; }
+    const total = Object.values(SV.scn).reduce((a, x) => a + (x.cleared || 0), 0);
+    if (!SV.packOpen && total >= UNLOCK_AT) { SV.packOpen = true; SV.tickets += 3; unlock = true; }
+    svSave();
+  }
+  endScreen(res.clear ? ME : AI, null, res.clear ? { merit: rw.merit, tickets: rw.tickets + (unlock ? 3 : 0), unlock } : null);
+  const o = $('ov'); if (!o) return;
+  const t = res.reverse ? '역사 뒤집기' : res.clear ? (res.won ? '클리어' : '방어 성공') : res.holdFail ? '방어 실패' : '패배';
+  o.querySelector('.et').innerHTML = [...t].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  o.querySelector('.esub').innerHTML = `${FAC[sc.nation]} ${sc.step}단계 · ${sc.title}`;
+  const ex = []; if (rw?.leader) ex.push(`지도자 <b>${LEADERS.find(l => l.id === rw.leader).name}</b> 해금!`); if (rw?.card) ex.push(`<b>${rw.card}</b> 카드 획득!`); if (rw?.reverse) ex.push(`역사 뒤집기 공훈 +${REVERSE_BONUS}`);
+  if (ex.length) o.querySelector('.erw')?.insertAdjacentHTML('beforeend', ex.map(x => `<b>${x}</b>`).join(''));
+  const nx = res.clear && sc.next ? sc.next : null, last = res.clear && !sc.next;
+  o.querySelector('.ebt').innerHTML = `${nx ? `<button class="bp" onclick="scnBrief('${nx}')">다음 전투</button>` : res.clear ? '' : `<button class="bp" onclick="scnStart('${sc.id}')">다시 도전</button>`}<button onclick="SCO=null;scnHome('${sc.nation}')">${last ? `${FAC[sc.nation]} 완주! 목록으로` : '시나리오 목록'}</button><button onclick="lobby()">로비로</button>`;
+}
 let myF = null;
 // 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
 async function vsIntro() {
