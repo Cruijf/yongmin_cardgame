@@ -33,7 +33,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .card.new{animation:drop .2s cubic-bezier(.3,.7,.4,1)}@keyframes drop{from{transform:translateY(-26px) scale(1.3);opacity:.2}}
 .card.hit{animation:hit .4s}@keyframes hit{50%{filter:brightness(2) saturate(0);transform:translateX(3px)}}
 .wcard{position:relative;container-type:size;overflow:hidden;background:#111;border:2px solid #f0d890;box-shadow:0 2px 4px #000a,inset 0 0 0 2px #0008;padding:0}
-.wcard .wa{position:absolute;inset:0 0 26%;width:100%;height:74%}
+.wcard .wa{position:absolute;inset:0 0 26%;width:100%;height:74%}.wcard img.wa{object-fit:cover;object-position:50% 0;display:block}
 .wcard .wn{position:absolute;left:0;right:0;bottom:0;height:26%;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2a1c10,#120a04);border-top:2px solid #f0d890;color:#ffe9b0;font:900 17cqw sans-serif;text-shadow:0 1px 0 #000;letter-spacing:.04em}
 .wcard .wr{position:absolute;left:4cqw;top:4cqw;font:800 11cqw sans-serif;font-style:normal;color:#fff;background:#000b;border:1.5px solid #f0d890;border-radius:99px;padding:1cqw 6cqw}
 .wcard.dis .wa{filter:grayscale(.5)}
@@ -678,7 +678,8 @@ const WXA = {
 };
 const WXRNG = { fire: '후열', flood: '전열', fog: '중열', rain: '상대', clear: '해제' };
 function wxHTML(c) {
-  const a = WXA[c.kind] || WXA.fog;
+  const a = WXA[c.kind] || WXA.fog, im = BG['wx_' + c.kind];
+  if (im) return `<img class="wa" src="${im}" draggable="false"><i class="wr">${WXRNG[c.kind] || ''}</i><b class="wn">${c.name}</b>`;
   return `<svg class="wa" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#g${c.kind})"/>${a[2]}</svg><i class="wr">${WXRNG[c.kind] || ''}</i><b class="wn">${c.name}</b>`;
 }
 function cardEl(u, cls = '', s, p) {
