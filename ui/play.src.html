@@ -523,11 +523,12 @@ html,body{background:
   #fmp{margin-top:auto!important}#synbar{position:absolute;left:4px;right:4px;bottom:3px;z-index:5;min-height:0;padding:0;border:0;background:none;flex:none;pointer-events:none}#synbar .sh0{display:none}#synbar:has(.sy){padding:4px 6px;background:#1a130df0;border:1px solid #e8c46a66;pointer-events:auto}
   #hand{min-height:calc(var(--hh) + 22px);padding:16px 8px 6px;gap:0;justify-content:center;overflow:visible!important}#hand::before{display:none}
   #hand .card{width:var(--hw);height:var(--hh);transition:transform .15s,margin .15s}#hand .card+.card{margin-left:var(--hs,4px)}
-  #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translateY(-46px) scale(1.55);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
+  #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translate(var(--dx,0px),calc(var(--hh) * -1.1)) scale(2.15);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
   #pvbar{gap:6px;padding:8px}#pvbar button{font:900 16px sans-serif;padding:9px 22px;border-radius:10px}#pvbar button:first-of-type{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#fff2b0}
   #mull{bottom:calc(var(--hh) + 40px)}#mull button{font:900 15px sans-serif;padding:8px 20px;border-radius:10px}
   #stk{top:40px;right:8px;font-size:12px;padding:2px 10px}
 }
+#hz{position:fixed;z-index:70;display:none;gap:12px;padding:10px;background:linear-gradient(#34261a,#22180f);border:3px solid #a8803e;border-radius:14px;box-shadow:0 10px 30px #000;pointer-events:none;max-width:min(560px,90vw)}#hz .hzi{flex:none;border-radius:10px;background-size:cover;border:3px solid #e8c46a66}#hz .hzt{width:260px;min-width:0;font-size:13px}#hz .pk-list{display:flex;flex-direction:column;gap:5px;margin-top:6px}#hz .pk-i span{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:12.5px}#hz .pk-i b{white-space:normal}#hz .pk-tags{margin-top:6px}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -580,7 +581,7 @@ function layoutDesk() {
 (() => {
   const H = $('hand'); let on = false, cur = null, x0 = 0, ly = 0, moved = false, skip = false;
   const pick = x => { let k = null; for (const c of H.querySelectorAll('.card')) if (c.getBoundingClientRect().left <= x) k = c; return k || H.querySelector('.card'); };
-  const hov = k => { if (cur === k) return; cur?.classList.remove('hov'); cur = k; if (k) { k.classList.add('hov'); if (moved) navigator.vibrate?.(5); } };
+  const hov = k => { if (cur === k) return; cur?.classList.remove('hov'); cur = k; if (k) { const r = k.getBoundingClientRect(), cx = r.left + r.width / 2, hw = r.width * 2.15 / 2 + 6; k.style.setProperty('--dx', Math.max(hw - cx, Math.min(innerWidth - hw - cx, 0)) + 'px'); k.classList.add('hov'); if (moved) navigator.vibrate?.(5); } };
   const out = e => e.clientY < H.getBoundingClientRect().top - 40;
   let pid = null;
   H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = e.clientY; hov(pick(e.clientX)); });
@@ -606,7 +607,7 @@ function showZoom(el) {
   let x = r.left + r.width / 2 - W / 2, y = r.top + r.height / 2 - H / 2; x = Math.max(8, Math.min(innerWidth - W - 8, x)); y = Math.max(8, Math.min(innerHeight - H - 8, y));
   z.style.cssText = `display:block;left:${x}px;top:${y}px;width:${W}px;height:${H}px`;
 }
-function hideZoom() { const z = $('zoom'); if (z) z.style.display = 'none'; }
+function hideZoom() { hzHide(); const z = $('zoom'); if (z) z.style.display = 'none'; }
 // ── 효과음: 외부 파일 없이 Web Audio로 합성 ──
 const SFX = (() => {
   let A = null, M = null, NB = null; addEventListener('pointerdown', () => { try { ctx(); } catch (e) {} }, { once: true }); const st = { muted: localStorage.getItem('jjg_mute') === '1' };
@@ -793,7 +794,21 @@ function peek(c, full) {
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div>
     <div class="pk-tags">${ch.filter(x => x.sec === '병종' || x.sec === '배치').map(chip).join('')}</div>
     <div class="pk-list">${items.slice(0, 5).join('')}</div>`;
+  PKALL = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div><div class="pk-tags">${ch.filter(x => x.sec === '병종' || x.sec === '배치').map(chip).join('')}</div><div class="pk-list">${items.join('')}</div>`;
 }
+let PKALL = '';
+// PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
+function hzShow(el, c) {
+  if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
+  const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림
+  $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4];
+  let z = $('hz'); if (!z) { z = document.createElement('div'); z.id = 'hz'; document.body.appendChild(z); }
+  const W = Math.min(190, innerHeight * .3), r = el.getBoundingClientRect();
+  z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${c.type === 'weather' ? `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>` : html}</div>`;
+  z.style.display = 'flex'; const w = z.offsetWidth, h = z.offsetHeight;
+  z.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; z.style.top = Math.max(8, r.top - h - 10) + 'px';
+}
+function hzHide() { const z = $('hz'); if (z) z.style.display = 'none'; }
 // ── 툴팁(PC: 마우스 올리기 / 모바일: 누르고 있는 동안) ──
 let lastPT = 'mouse';
 function showTip(el) {
@@ -1057,7 +1072,7 @@ function render() {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : ''));
     k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
-    k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
+    k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { hzShow(k, u.card); }); k.addEventListener('mouseleave', hzHide); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
   if (POR.matches && H.firstChild) { const n = H.children.length, hw = H.firstChild.offsetWidth, w = H.clientWidth - 16, st = n > 1 ? Math.min(hw + 4, (w - hw) / (n - 1)) : 0; H.style.setProperty('--hs', (st - hw) + 'px'); }
