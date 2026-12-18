@@ -84,9 +84,8 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .card.deal{animation:dealin2 .85s cubic-bezier(.25,.9,.3,1) both}
 .card.deal::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:5;pointer-events:none;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;animation:dealback .85s linear both}
 /* S급은 광채 애니메이션과 함께 */
-.card.tA.deal{animation:dealinS 1.2s cubic-bezier(.25,.9,.3,1) both;z-index:20}
 .card.tS.deal{animation:dealinS 1.2s cubic-bezier(.25,.9,.3,1) both,glowS 1.8s ease-in-out infinite alternate;z-index:20}
-.card.tA.deal::before,.card.tS.deal::before{animation:dealbackS 1.2s linear both}
+.card.tS.deal::before{animation:dealbackS 1.2s linear both}
 .sfl.gs{background:radial-gradient(circle at 50% 75%,#fff 0,#ffe9a8aa 28%,#0000 70%)}.srays.gs{background:repeating-conic-gradient(from 0deg,#ffd24a77 0 6deg,#0000 6deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%)}.srg.gs{border-color:#ffe27a;box-shadow:0 0 20px #ffb21a,inset 0 0 20px #ffb21a}.spk.gs{background:#fff6c0;box-shadow:0 0 10px 3px #ffd24a}
 @keyframes dealbackS{0%,36%{opacity:1;transform:scaleX(1)}43%{opacity:1;transform:scaleX(0)}44%,100%{opacity:0}}
 @keyframes dealinS{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}42%{opacity:1;transform:translate(0,-70px) rotate(6deg) scale(1.9);filter:brightness(1)}60%{transform:translate(0,-70px) rotate(0) scale(2);filter:brightness(1.35)}66%{transform:translate(0,10px) rotate(-1deg) scale(.92);filter:brightness(1.6)}80%{transform:translate(0,-6px) scale(1.04);filter:none}100%{opacity:1;transform:none}}
@@ -94,7 +93,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .srays{position:fixed;z-index:39;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;pointer-events:none;background:repeating-conic-gradient(from 0deg,#d8e6ff66 0 6deg,#0000 6deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 38%);mask:radial-gradient(circle,#000 0,#0000 38%);animation:srot 1.5s ease-out forwards}@keyframes srot{0%{opacity:0;transform:rotate(0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:rotate(45deg) scale(1)}}
 .srg{position:fixed;z-index:41;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #e8f0ff;box-shadow:0 0 20px #8ab4ff,inset 0 0 20px #8ab4ff;pointer-events:none;animation:srg .85s ease-out forwards}@keyframes srg{to{transform:scale(var(--s));opacity:0}}
 .spk{position:fixed;z-index:42;width:8px;height:8px;margin:-4px 0 0 -4px;background:#f0f6ff;border-radius:50%;box-shadow:0 0 10px 3px #9cc0ff;pointer-events:none;animation:spk .95s ease-out forwards}@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.snm{position:fixed;z-index:43;font:900 22px sans-serif;color:#ffe27a;text-shadow:0 0 12px #ff9a1a,0 2px 0 #7a3a00;pointer-events:none;white-space:nowrap;animation:snm 1.7s ease-out forwards}@keyframes snm{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+.snm.a{color:#e6eeff;text-shadow:0 0 10px #8fb4ff,0 2px 0 #2a3a5a}.snm{position:fixed;z-index:43;font:900 22px sans-serif;color:#ffe27a;text-shadow:0 0 12px #ff9a1a,0 2px 0 #7a3a00;pointer-events:none;white-space:nowrap;animation:snm 1.7s ease-out forwards}@keyframes snm{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.2)}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
 @keyframes dealin2{0%{opacity:0;transform:translate(-38vw,-62vh) rotate(-32deg) scale(.5)}10%{opacity:1}52%{opacity:1;transform:translate(0,-26px) rotate(4deg) scale(1.16)}68%{transform:translate(0,6px) rotate(-1.5deg) scale(.96)}82%{transform:translate(0,-4px) rotate(.5deg) scale(1.02)}100%{opacity:1;transform:none}}
 @keyframes dealback{0%,42%{opacity:1;transform:scaleX(1)}50%{opacity:1;transform:scaleX(0)}51%,100%{opacity:0}}
 .landfx{position:fixed;z-index:9;pointer-events:none;width:30px;height:12px;margin:-6px 0 0 -15px;border-radius:50%;border:3px solid #ffe9a8;box-shadow:0 0 14px #ffd36a;animation:landring .5s ease-out both}
@@ -4783,7 +4782,8 @@ function sCut(card) {
     Promise.all([front, back].map(im => im.decode ? im.decode().catch(() => {}) : 0)).then(() => { t0 = performance.now(); raf = requestAnimationFrame(tick); });
   });
 }
-function sLand(k, c) { // S·A급 장수가 놓일 때의 화려한 연출 (S=금빛, A=은빛, 이름은 금색)
+function aName(k, c) { const r = k.getBoundingClientRect(), e = document.createElement('div'); e.className = 'snm a'; e.style.cssText = `left:${r.left + r.width / 2}px;top:${Math.max(70, r.top - 30)}px`; e.textContent = `☆ ${c.name} ☆`; document.body.appendChild(e); setTimeout(() => e.remove(), 1800); }
+function sLand(k, c) { // S급 장수가 놓일 때의 화려한 연출 (금빛, 금색 이름)
   landFx(k); SFX.play('boom'); SFX.play(c.tier === 'S' ? 'victory' : 'formation');
   const gs = c.tier === 'S' ? ' gs' : '', r = k.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, add = (tag, cl, st, ms) => { const e = document.createElement(tag); e.className = cl; e.style.cssText = st; document.body.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
   add('div', 'sfl' + gs, '', 900); add('div', 'srays' + gs, `left:${cx}px;top:${cy}px`, 1600);
@@ -5120,7 +5120,7 @@ function render() {
   for (const u of S.players[ME].hand) {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : ''));
-    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => landFx(k), 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
+    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
@@ -5588,7 +5588,7 @@ async function start(f) {
   logs = []; seen.clear(); sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
-  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'A' || u.card.tier === 'S' ? 1100 : 340; });
+  let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? 1100 : 340; });
   toast(STK ? `${STK.n + 1}번째 상대 · ${FAC[opF]}${boss ? ' · 보스전!' : ''}` : `${FAC[myF]} vs ${FAC[opF]}`); stkBadge(); render();
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
