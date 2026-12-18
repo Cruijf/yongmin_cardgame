@@ -42,7 +42,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #hand .card.sel{transform:translateY(-18px);outline:3px solid var(--gold)}#hand .card.dis{filter:grayscale(.6) brightness(.7);cursor:default}
 #hand .card.mul{outline:3px solid #ff7a6a}
 #ophand{display:flex;justify-content:center;gap:2px;height:30px}
-#ophand i{width:20px;height:28px;border-radius:3px;background:linear-gradient(135deg,#6a2a1a,#3a140a);border:1px solid #a8803e}
+#ophand i{width:20px;height:28px;border-radius:3px;background:var(--cback,linear-gradient(135deg,#6a2a1a,#3a140a)) center/100% 100% no-repeat,#3a140a;border:1px solid #a8803e}
 #ophand i.rev{background-size:cover;width:20px}
 #peek{padding:12px;display:flex;flex-direction:column;gap:8px}
 #peek .big{width:216px;height:302px;border-radius:10px;background-size:cover;box-shadow:0 6px 20px #000;align-self:center}
@@ -308,10 +308,10 @@ html,body{background:
 
 /* 장수팩 시안 */
 .pkhome,.pkst{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#120c07 75%)}
-.pkt{font:900 22px sans-serif;color:var(--gold)}.pkt small{display:block;font:600 12px sans-serif;opacity:.6;text-align:center;margin-top:3px}.pkn{font:600 13px sans-serif;opacity:.75}.pkn b{color:#ffd24a}
+.pkth{font:900 22px sans-serif;color:var(--gold);text-align:center}.pkth small{display:block;font:600 12px sans-serif;opacity:.6;text-align:center;margin-top:3px}.pkn{font:600 13px sans-serif;opacity:.75}.pkn b{color:#ffd24a}
 .pkrow0{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .pktile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:900 16px sans-serif;transition:transform .2s}.pktile:hover{transform:translateY(-10px) rotate(-2deg)}
-.pkart,.pkbig{position:relative;width:min(150px,22vw);aspect-ratio:160/224;filter:drop-shadow(0 10px 14px #000c);overflow:hidden}
+.pkart,.pkbig{position:relative;width:min(150px,22vw);aspect-ratio:459/820;filter:drop-shadow(0 10px 14px #000c);container-type:inline-size}.pkart .pksv,.pkbig .pksv{position:absolute;inset:0;object-fit:contain}.pklb{position:absolute;left:0;right:0;top:35%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1cqw;pointer-events:none}.pklb b{font:900 34cqw/1 serif,sans-serif;white-space:nowrap;text-shadow:0 0 4cqw #fffc,0 .5cqw 0 #fff8}.pklb u{text-decoration:none;font:900 9cqw sans-serif;letter-spacing:1cqw;text-shadow:0 0 3cqw #fffc}.pkshw{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:var(--pm) center/contain no-repeat;mask:var(--pm) center/contain no-repeat}
 .pkbig{aspect-ratio:auto;cursor:pointer;animation:pkfloat 2s ease-in-out infinite alternate}@keyframes pkfloat{to{transform:translateY(-8px) rotate(1.5deg)}}
 .pksv{width:100%;height:100%;display:block}.pkshine{position:absolute;inset:0;background:linear-gradient(105deg,#0000 35%,#ffffff88 50%,#0000 65%);transform:translateX(-120%);animation:pksh 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes pksh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -324,14 +324,14 @@ html,body{background:
 @keyframes pkdeal{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-10deg)}to{opacity:1}}
 .pkin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}.pkcell.flip .pkin{transform:rotateY(180deg)}
 .pkb,.pkf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7px}
-.pkb{background:repeating-linear-gradient(45deg,#7a1a1a 0 8px,#5a1010 8px 16px);box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 4px 8px #000a;display:flex;align-items:center;justify-content:center}
-.pkb::after{content:"";width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe27a,#b8820a);border:3px solid #3a0a0a}
+.pkb{background:var(--cback,#7a1a1a) center/100% 100% no-repeat;border-radius:3.2%/2.3%;filter:drop-shadow(0 4px 6px #000a)}
+
 
 .pkst.chg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 12%,#000e 80%);animation:pkdim .6s forwards;pointer-events:none;z-index:2}@keyframes pkdim{from{opacity:0}}
 .pkcell{transition:filter .3s}.pkst.chg .pkcell:not(.chg){filter:brightness(.3)}.pkcell.chg{z-index:5}
 .pkin{transition:transform .6s cubic-bezier(.3,.8,.3,1),scale .5s}.pkcell.chg .pkin{scale:1.4;transition:scale var(--dur) cubic-bezier(.5,0,.9,.6);animation:pkshk .09s linear infinite alternate}
 @keyframes pkshk{from{translate:-3px 1px;rotate:-1.6deg}to{translate:3px -1px;rotate:1.6deg}}
-.pkcell.chg .pkb{animation:pkglow var(--dur) ease-in forwards}@keyframes pkglow{0%{box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 0 0 #fff0}60%{box-shadow:inset 0 0 0 4px #e8c46a,inset 0 0 0 7px #3a0a0a,0 0 22px #fff8}100%{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #fff8,0 0 50px #fff,0 0 90px #fffc}}
+.pkcell.chg .pkb{animation:pkglow var(--dur) ease-in forwards}@keyframes pkglow{0%{filter:drop-shadow(0 4px 6px #000a)}60%{filter:drop-shadow(0 0 14px #fff8)}100%{filter:brightness(1.5) drop-shadow(0 0 30px #fff) drop-shadow(0 0 60px #fffc)}}
 @keyframes pkS{to{box-shadow:inset 0 0 0 4px #ffd24a,inset 0 0 0 7px #3a0a0a,0 0 26px #ffd24a,0 0 50px #ff9a1a99}}
 .pkf{transform:rotateY(180deg)}
 .pkcell.big{z-index:3}.pkcell.big .pkin{animation:pkbig .9s ease-out}@keyframes pkbig{50%{transform:rotateY(180deg) scale(1.25)}}
@@ -813,7 +813,7 @@ function beastChip(b, p, i, n) {
   return d;
 }
 function setBg(k) { document.documentElement.style.setProperty('--bgimg', BG[k] ? `url(${BG[k]})` : 'none'); }
-(() => { const r = document.documentElement.style; for (const [k, v] of [['lobbyimg', 'lobby'], ['winimg', 'win'], ['loseimg', 'lose'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
+(() => { const r = document.documentElement.style; if (BG.card_back) r.setProperty('--cback', `url(${BG.card_back})`); for (const [k, v] of [['lobbyimg', 'lobby'], ['winimg', 'win'], ['loseimg', 'lose'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
 let fmSel = null;
 function renderFmp() {
   const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild;
@@ -1245,21 +1245,12 @@ function howto() {
 // ── 장수팩 열기(시안): 팩 그림은 SVG, 개봉·카드 뒤집기 연출은 코드. 재화·보관함·중복 처리는 아직 없음 ──
 const PKC = { wei: ['#4a86e0', '#12306a', '위'], shu: ['#4ab868', '#0e4a22', '촉'], wu: ['#e0584a', '#6a1410', '오'], qun: ['#e8b84a', '#6a4a0c', '군'], god: ['#ffe27a', '#b8620a', '갓'] };
 function packSVG(f, god) {
-  const [a, b, ch] = PKC[god ? 'god' : f], id = 'pk' + f + (god ? 'g' : '');
-  const zig = (y, up) => { let d = ''; for (let x = 0; x <= 160; x += 8) d += `${x},${y + ((x / 8) % 2 ? (up ? -5 : 5) : 0)} `; return d; };
-  return `<svg viewBox="0 0 160 224" class="pksv"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-  <polygon points="0,12 ${zig(12, 1)}160,12 160,212 ${zig(212, 0).split(' ').reverse().join(' ')}0,212" fill="url(#${id})" stroke="#1a0c04" stroke-width="3"/>
-  <polygon points="0,12 ${zig(12, 1)}160,12 160,212 ${zig(212, 0).split(' ').reverse().join(' ')}0,212" fill="url(#${id}s)"/>
-  <rect x="10" y="26" width="140" height="172" rx="10" fill="none" stroke="#fff6c8" stroke-opacity=".75" stroke-width="2.5"/>
-  <path d="M80 44 L128 58 V104 C128 136 108 156 80 168 C52 156 32 136 32 104 V58 Z" fill="#00000040" stroke="#fff6c8" stroke-width="3"/>
-  <path d="M80 52 L120 64 V104 C120 130 104 148 80 159 C56 148 40 130 40 104 V64 Z" fill="${b}" stroke="${a}" stroke-width="2"/>
-  <text x="80" y="124" text-anchor="middle" font-size="58" font-weight="900" fill="#fff6c8" stroke="#2a1404" stroke-width="3" paint-order="stroke" font-family="serif,sans-serif">${ch}</text>
-  <g fill="#fff6c8"><path d="M30 184l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(4 -10) scale(.8)"/><path d="M30 184l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(48 -4) scale(1)"/><path d="M30 184l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(98 -10) scale(.8)"/></g>
-  <rect x="26" y="172" width="108" height="20" rx="4" fill="#1a0c04cc" stroke="#fff6c8" stroke-width="1.5"/><text x="80" y="187" text-anchor="middle" font-size="13" font-weight="900" fill="#ffe27a" font-family="sans-serif" letter-spacing="2">${god ? '갓 팩' : '장수팩'}</text></svg><i class="pkshine"></i>`;
+  const k = god ? 'god' : f, dk = god ? '#7a3a00' : PKC[f][1], lb = god ? '갓팩' : f === 'qun' ? '군웅' : PKC[f][2], sub = god ? FAC[f] + ' 장수팩' : '장수팩';
+  return `<img class="pksv" src="${BG['pack_' + k] || ''}" draggable="false"><div class="pklb" style="color:${dk}"><b style="font-size:${lb.length > 1 ? 21 : 34}cqw">${lb}</b><u>${sub}</u></div><div class="pkshw" style="--pm:url(${BG['pack_' + k] || ''})"><i class="pkshine"></i></div>`;
 }
 function packHome() {
   const body = scr('장수팩 열기', [], 0, () => { });
-  body.innerHTML = `<div class="pkhome"><div class="pkt">팩을 골라 뜯어 보세요 <small>시안 · 아직 재화·보관함은 없어요</small></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}</b></div>`).join('')}</div><div class="pkn">5장 중 마지막 칸은 S급 18%. 아주 가끔 <b>갓팩</b>이 떠요(1%).</div></div>`;
+  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>시안 · 아직 재화·보관함은 없어요</small></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}</b></div>`).join('')}</div><div class="pkn">5장 중 마지막 칸은 S급 18%. 아주 가끔 <b>갓팩</b>이 떠요(1%).</div></div>`;
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => { SFX.play('click'); packOpen(t.dataset.f); });
 }
 function rollPack(f) { // 앞 4칸은 B 65%·A 35%, 마지막 칸은 S 18%·A 82%. 갓팩(1%)은 S 3장+A 2장
@@ -1270,7 +1261,7 @@ function rollPack(f) { // 앞 4칸은 B 65%·A 35%, 마지막 칸은 S 18%·A 82
 }
 async function packOpen(f) {
   const body = document.querySelector('.sc .body'); if (!body) return; const R = rollPack(f), w = Math.min(190, Math.max(120, innerWidth * .2));
-  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.4}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div></div>`;
+  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div></div>`;
   const st = body.querySelector('.pkst'), big = st.querySelector('.pkbig'); let opened = false;
   big.onclick = async () => {
     if (opened) return; opened = true; st.querySelector('.pkhint').remove(); SFX.play('whoosh');
