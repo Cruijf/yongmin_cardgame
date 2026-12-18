@@ -192,7 +192,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 @media(max-width:820px){
   #peek:not(.full) .pk-grid{display:flex;flex-wrap:wrap;gap:4px}#peek:not(.full) .pk-row{display:contents}#peek:not(.full) .pk-lab{display:none}#peek:not(.full) .pk-chs{display:contents}
   #peek{max-height:170px}#peek .desc{font-size:12px}.pk-hint{display:none}
-  #peek.full{max-height:66vh;overflow:auto}#peek.full .big{display:block;width:84px;height:118px}
+  #peek.full{max-height:66vh;overflow:auto;z-index:8}body:has(#peek.full.show) #mull{display:none!important}#peek.full .big{display:block;width:84px;height:118px}
   #peek.full .pk-dl{display:block;margin-top:8px}.pk-d{display:flex;gap:6px;align-items:flex-start;margin-bottom:5px;font-size:12px;line-height:1.35}.pk-d .pk-c{flex:none;box-shadow:none}
   #peek.full .pk-hint{display:none}
 }
@@ -453,6 +453,7 @@ html,body{background:
 
 /* ── 보관함·공훈 ── */
 .mhud{position:absolute;top:12px;right:60px;z-index:3;display:flex;gap:8px}.mhud span,.mhud2 span{background:#0008;border:2px solid #f0d89088;border-radius:99px;padding:4px 12px;font:700 14px sans-serif;color:#fff2c8}.mhud b,.mhud2 b{color:var(--gold)}
+.ldshop{flex:1;overflow:auto;padding:10px 14px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.ldn{font:700 13px sans-serif;opacity:.85;text-align:center}.ldg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:min(96vw,760px)}.ldi{width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:#0004;border:2px solid #a8803e66;border-radius:12px;padding:10px 8px}.ldi.own{border-color:var(--gold)}.ldi .ldc .card{width:110px;height:154px}.ldi b{font:900 16px sans-serif;color:var(--gold)}.ldi small{font:600 12px/1.35 sans-serif;min-height:48px}.ldi em{font:900 13px sans-serif;font-style:normal;color:#9fe08a}.ldi button{font:900 13px sans-serif;padding:6px 12px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
 .mhud2{display:flex;gap:8px;justify-content:center;margin:-4px 0 10px}
 .fac.lk{opacity:.5;filter:grayscale(.8)}
 .dg-g .card.unown{filter:brightness(.18) grayscale(1);}
@@ -560,7 +561,8 @@ const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.facti
 const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
-let mullSel = [], mullReady = false; const dealSet = new Map();
+let mullSel = [], mullReady = false; // mullReady=false 이면 교체창 숨김(교체 누르면 바로 닫힘)
+const dealSet = new Map();
 let pv = null, pvInfo = null;
 let S, ME = 0, AI = 1, sel = null, mode = 'play', busy = false, seen = new Set(), logs = [];
 
@@ -1345,7 +1347,7 @@ $('bLeader').onclick = () => {
   mode = 'leader-row'; sel = { arg: L.arg }; toast(L.arg === 'oprow' ? '상대 열 선택' : '내 열 선택'); render();
 };
 async function mullDo() {
-  if (busy || !mullSel.length) return; busy = true; const ids = [...mullSel]; mullSel = []; $('mull').classList.remove('show');
+  if (busy || !mullSel.length) return; busy = true; const ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show');
   for (const el of ids.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean)) el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-150px) rotate(14deg) scale(.7)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
   await sleep(500);
   for (const id of ids) {
@@ -1521,16 +1523,20 @@ const SOLDIERS = /*SOLDIERS*/[], ALLC = [...CARDS, ...SOLDIERS], CID = Object.fr
 const DECK_CAP = 60, PACK_PRICE = 100, PITY = 12, UNLOCK_AT = 3; // 덱 코스트 고정 상한 · 팩 가격 · 천장 · 장수팩 해금 연승
 const MERIT = { quick: 10, win: 20, endPer: 5 }; // 공훈: 빠른 대전 승리, 연승 승리, 도전 종료 시 연승×5
 let SV = null;
-function svLoad() { try { SV = JSON.parse(localStorage.getItem('jjg_save')); } catch (e) { SV = null; } if (SV && !SV.v) SV = null; return SV; }
+function svLoad() { try { SV = JSON.parse(localStorage.getItem('jjg_save')); } catch (e) { SV = null; } if (SV && !SV.v) SV = null; if (SV && !SV.leaders) { SV.leaders = {}; for (const f in SV.starter || {}) baseLeader(f); } return SV; }
+/** 지도자: 진영 기본 지도자는 무료, 나머지는 공훈으로 구매 */
+const LEADER_PRICE = 300, BASE_LEADER = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' };
+function baseLeader(f) { (SV.leaders ||= {})[BASE_LEADER[f]] = 1; }
+const ownLeader = l => !SV?.leaders || !!SV.leaders[l.id];
 function svSave() { localStorage.setItem('jjg_save', JSON.stringify(SV)); hudMerit(); }
 const owned = f => ALLC.filter(c => !c.soldier && SV.own[c.id] && (!f || c.faction === f));
 const spare = id => Math.max(0, (SV.own[id] || 0) - 1);
 const hasFac = f => !!SV?.starter?.[f];
 function grantStarter(f) { // 진영 시작 보관함 지급 + 기본 덱 편성
   const kit = starterKit(CARDS, f); kit.forEach(c => { SV.own[c.id] = (SV.own[c.id] || 0) + 1; });
-  SV.starter[f] = 1; SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
+  SV.starter[f] = 1; baseLeader(f); SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
 }
-function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
+function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
 /** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
 function myDeck(f, ln = '') {
   const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
@@ -1541,7 +1547,7 @@ const fullDeck = (f, units) => [...units, ...weatherOf(WEATHER, f)];
 const oppDeck = (f, ln, cap) => autoDeck(CARDS, SOLDIERS, f, cap, { exclude: ln, jitter: 3 });
 const oppCap = n => Math.min(75, 42 + 3 * n) + (isBoss(n) ? 5 : 0); // 연승이 쌓일수록 적 덱 코스트 상한 ↑
 /** 지도자: 내 덱에 든 장수와 겹치지 않는 지도자 우선 */
-function pickLeaderFor(f) { const ids = new Set(SV?.decks?.[f] || []), a = LEADERS.filter(l => l.faction === f), free = a.filter(l => !ids.has(lcardOf(l))); const b = free.length ? free : a; return b[Math.floor(Math.random() * b.length)]; }
+function pickLeaderFor(f) { const ids = new Set(SV?.decks?.[f] || []), a = LEADERS.filter(l => l.faction === f && ownLeader(l)), free = a.filter(l => !ids.has(lcardOf(l))); const b = free.length ? free : a; return b.length ? b[Math.floor(Math.random() * b.length)] : LEADERS.find(l => l.id === BASE_LEADER[f]); }
 function addMerit(n) { if (!SV || !n) return 0; SV.merit += n; svSave(); return n; }
 function hudMerit() { if (SV) document.querySelectorAll('.mhud,.mhud2').forEach(e => e.innerHTML = `<span>🎖 <b>${SV.merit}</b> 공훈</span>${SV.tickets ? `<span>🎫 <b>${SV.tickets}</b> 팩권</span>` : ''}`); }
 
@@ -1611,7 +1617,7 @@ function deckEdit(f) {
       <div class="dlist">${hs.map(c => `<div class="dl t${c.tier}" data-id="${c.id}"><i style="background-image:${imgOf(c)}"></i><b>${c.name}</b><small>${c.power}</small><u>${costOf(c)}</u></div>`).join('')}
       ${Object.entries(solN).map(([id, n]) => `<div class="dl tT"><i style="background-image:${imgOf(CID[id])}"></i><b>${CID[id].name} ×${n}</b><small>${CID[id].power}</small><u>${n}</u></div>`).join('')}</div>
       ${bonds.length ? `<div class="dbond">${bonds.map(x => `<span class="${x.n >= x.b.k ? 'on' : ''}">${x.b.name} ${x.n}/${x.b.k}</span>`).join('')}</div>` : ''}
-      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div><div class="dbt"><button onclick="combineHome()">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button></div>
+      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div><div class="dbt"><button onclick="leaderShop(deF)">지도자 구매</button><button onclick="combineHome()">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button></div>
       <div class="dnote">코스트: S 5 · A 3 · B 2 · 병사 1. 빈칸은 병사가 자동으로 채워요. 같은 장수는 1장만, S급은 4장까지.</div>`;
     $('der').querySelectorAll('.dl[data-id]').forEach(e => e.onclick = () => { const a = get(); a.splice(a.indexOf(e.dataset.id), 1); svSave(); draw(); });
   };
@@ -1620,6 +1626,22 @@ function deckEdit(f) {
   draw();
 }
 
+// 지도자 상점: 공훈 300. 게임에서는 보유한 지도자만 무작위로 나와요
+function leaderShop(f) {
+  if (!svLoad()) return starterPick();
+  const facs = ['wei', 'shu', 'wu', 'qun']; f = f && hasFac(f) ? f : SV.fav;
+  const body = scr('지도자', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒')), facs.indexOf(f), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); leaderShop(facs[i]); });
+  const list = LEADERS.filter(l => l.faction === f), n = list.filter(ownLeader).length;
+  body.innerHTML = `<div class="ldshop"><div class="mhud2"></div><div class="ldn">${FAC[f]} 지도자 ${n}/${list.length} · 게임에서는 보유한 지도자 중 무작위로 나와요</div><div class="ldg">${list.map(l => {
+    const own = ownLeader(l); return `<div class="ldi${own ? ' own' : ''}" data-id="${l.id}"><div class="ldc"></div><b>${l.name}</b><small>${l.text}</small>${own ? '<em>보유</em>' : `<button class="pri">🎖 ${LEADER_PRICE} 구매</button>`}</div>`; }).join('')}</div></div>`;
+  body.querySelectorAll('.ldi').forEach(e => {
+    const l = LEADERS.find(x => x.id === e.dataset.id), c = CARDS.find(x => x.id === lcardOf(l)); const k = cardEl(c, ''); k.onmouseenter = null; e.querySelector('.ldc').append(k);
+    const b = e.querySelector('button'); if (b) b.onclick = () => {
+      if (SV.merit < LEADER_PRICE) return toast(`공훈이 ${LEADER_PRICE - SV.merit} 부족해요`);
+      SV.merit -= LEADER_PRICE; SV.leaders[l.id] = 1; svSave(); SFX.play('coin'); toast(`${l.name} 지도자 해금!`); leaderShop(f);
+    };
+  }); hudMerit();
+}
 // 장수팩 상점: 공훈 100 또는 팩권 1. 3연승 전에는 잠김
 function packHome() {
   if (!svLoad()) return starterPick();
