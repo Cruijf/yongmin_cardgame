@@ -1582,9 +1582,9 @@ function hudMerit() { if (SV) document.querySelectorAll('.mhud,.mhud2').forEach(
 function starterPick() {
   document.querySelectorAll('.sc').forEach(e => e.remove());
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
-  overlay(`<h1>초기팩 받기</h1><div>처음 함께할 진영을 고르세요. 그 진영 장수들과 무료 병사가 보관함에 들어와요.</div>
-  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
-  <div class="meta">다른 진영은 그 진영의 장수팩을 처음 열 때 기본 장수들이 함께 들어와요.</div>`);
+  overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
+  <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
+  <div class="meta">위 시나리오를 모두 깨면 촉, 그다음 오, 마지막으로 군웅이 열려요. 새 국가에 처음 들어가면 그 국가 기본 장수가 보관함에 들어와요.</div>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -1775,9 +1775,9 @@ function scnHome(f) {
   if (!svLoad()) return starterPick();
   $('lobby')?.remove(); closeOv();
   const facs = SCN_NATIONS, open = x => scnUnlocked(SCN, SV.scn, x);
-  scF = f && open(f) ? f : scF && open(scF) ? scF : (open(SV.fav) ? SV.fav : 'wei');
+  scF = f && open(f) ? f : scF && open(scF) ? scF : (facs.filter(open).find(x => scProg(x).cleared < SCN.filter(s => s.nation === x).length) || 'wei'); // 처음 들어오면 지금 도전할 국가로
   if (!hasFac(scF)) { grantStarter(scF); svSave(); toast(`${FAC[scF]} 기본 장수들이 보관함에 들어왔어요`); }
-  const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return toast('위·촉·오 시나리오를 모두 깨면 열려요'); scnHome(facs[i]); });
+  const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return toast(`${FAC[facs[i - 1]]} 시나리오를 모두 깨면 열려요`); scnHome(facs[i]); });
   const list = SCN.filter(s => s.nation === scF), pg = scProg(scF);
   body.innerHTML = `<div class="scm"><div class="mhud2"></div><div class="scn-h">${FAC[scF]} 시나리오 <b>${Math.min(pg.cleared, list.length)}/${list.length}</b>${pg.cleared >= list.length ? ' · 완주!' : ''}</div><div class="scroad">${list.map(sc => {
     const done = pg.cleared >= sc.step, cur = pg.cleared + 1 === sc.step, lock = sc.step > pg.cleared + 1, lc = scLeaderCard(sc.enemy.leader), rev = pg.reversed.includes(sc.id);
@@ -1814,7 +1814,7 @@ async function scnStart(id) {
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
   let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? 1100 : 340; });
   toast(`${yrs(sc)} ${sc.title}`); scnBadge(); render();
-  setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
+  setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, Math.min(dt + 1000, 6000)); // 시작 버튼이 너무 늦게 뜨지 않게 상한
 }
 function scnEnd(w) {
   const sc = SCO.sc, pg = scProg(sc.nation), res = scnResult(sc, S), rw = scnReward(sc, res, pg); $('scb')?.remove();

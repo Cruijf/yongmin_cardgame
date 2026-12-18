@@ -59,8 +59,9 @@ export function scnReward(sc, res, prog) {
   if (newRev) r.merit += REVERSE_BONUS;
   return { ...r, first, reverse: newRev };
 }
-/** 해금: 국가 안에서는 순서대로. 군웅은 위·촉·오를 모두 끝내야 열림 */
+/** 해금: 위 → 촉 → 오 → 군웅 순서. 앞 국가의 시나리오를 모두 깨야 다음 국가가 열림 */
 export function scnUnlocked(all, prog, nation) {
-  if (nation !== 'qun') return true;
-  return ['wei', 'shu', 'wu'].every(f => (prog?.[f]?.cleared || 0) >= all.filter(s => s.nation === f).length);
+  const i = SCN_NATIONS.indexOf(nation); if (i <= 0) return true;
+  const prev = SCN_NATIONS[i - 1];
+  return (prog?.[prev]?.cleared || 0) >= all.filter(s => s.nation === prev).length;
 }

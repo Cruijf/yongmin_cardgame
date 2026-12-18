@@ -46,10 +46,13 @@ test('여포 천하무쌍은 전력 8 이하 최강 장수 파기, 맹획 남만
   const m = newGame(scnSetup(sc('qun_06'), data(cards), 5)); m.turn = 0; const b0 = beastsOf(m.players[0]).length;
   apply(m, 0, { type: 'leader', arg: null }); assert.equal(beastsOf(m.players[0]).length, b0 + 1);
 });
-test('보상: 첫 클리어 20×단계, 다시 하면 5, 군웅은 위·촉·오 완료 후 해금', () => {
+test('보상: 첫 클리어 20×단계, 다시 하면 5, 위→촉→오→군웅 순서 해금', () => {
   const r = scnReward(sc('wei_04'), { clear: true, reverse: false }, { cleared: 3 }); assert.equal(r.merit, 80); assert.equal(r.tickets, 1);
   assert.equal(scnReward(sc('wei_04'), { clear: true }, { cleared: 4 }).merit, 5);
   assert.equal(scnReward(sc('wei_05'), { clear: true, reverse: true }, { cleared: 4 }).merit, 150);
+  assert.equal(scnUnlocked(S, {}, 'wei'), true); assert.equal(scnUnlocked(S, { wei: { cleared: 7 } }, 'shu'), false);
+  assert.equal(scnUnlocked(S, { wei: { cleared: 8 } }, 'shu'), true); assert.equal(scnUnlocked(S, { wei: { cleared: 8 } }, 'wu'), false);
+  assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 } }, 'wu'), true);
   assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 }, wu: { cleared: 6 } }, 'qun'), false);
   assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 }, wu: { cleared: 7 } }, 'qun'), true);
 });
