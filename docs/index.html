@@ -438,6 +438,20 @@ html,body{background:
 #fmpop .pd p{margin:0 0 6px;font-size:13px;line-height:1.45}#fmpop .st{font-weight:800;color:#d8c4a0}#fmpop .st.ok{color:#8fe08f}
 #fmpop .mm{margin-top:10px;padding-top:8px;border-top:2px dotted #ffffff22;font-size:12.5px;line-height:1.7}#fmpop .mm b{color:var(--gold)}
 .fmc.mu-up{box-shadow:0 0 0 2px #4cd06a;}.fmc.mu-dn{box-shadow:0 0 0 2px #e05a4a}
+.fmc.mu-can{outline:2px dashed #4cd06a;outline-offset:-1px}.fmc.mu-risk{outline:2px dashed #e05a4a;outline-offset:-1px}
+.fmc.mu-can .fn small::after{content:' ▲';color:#4cd06a}.fmc.mu-risk .fn small::after{content:' ▼';color:#e05a4a}
+.fmc.cyb{background:#3a2a1a;border-color:#a8803e}.fmc.cyb .fn small{opacity:.8}
+.tile.gn{flex-direction:column;gap:0;line-height:1.05}.tile.gn b{font:900 18px sans-serif;color:#fff4d0;text-shadow:0 1px 2px #000}.tile.gn small{font:700 9px sans-serif;color:#ffb0a0}
+.tile.best{border-color:#7cf08a;border-style:solid;background:#4cd06a33;box-shadow:0 0 12px #4cd06aaa}.tile.best b{color:#c8ffd0}
+.tot{cursor:pointer}.tot::after{content:'ⓘ';font-size:11px;opacity:.55;margin-left:3px;vertical-align:top}
+.ldd{font:800 11px sans-serif;color:#e8dcc0;white-space:nowrap;margin-top:1px}.ldd.up{color:#7cf08a}.ldd.dn{color:#ff8a7a}
+.cell.thr{outline:2px dashed #e05a4a;outline-offset:-4px;background:#e05a4a1a}.cell.thr .thn{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:800 10px sans-serif;white-space:nowrap;padding:1px 6px;border-radius:7px;background:#8a2e2ecc;color:#ffe8e0;pointer-events:none}
+#fmpop table.bk{width:100%;border-collapse:collapse;font-size:13px}#fmpop .bk th,#fmpop .bk td{padding:4px 6px;border-bottom:1px solid #ffffff14;text-align:right}#fmpop .bk th:first-child{text-align:left;color:#d8c4a0;font-weight:700}
+#fmpop .bk td.up{color:#7cf08a}#fmpop .bk td.dn{color:#ff8a7a}#fmpop .bk tr.sum td,#fmpop .bk tr.sum th{font-weight:900;font-size:15px;color:var(--gold);border-bottom:0}
+#fmpop .bkn{font-size:12.5px;line-height:1.5;margin:10px 0 6px}#fmpop .bkn .up{color:#7cf08a}#fmpop .bkn .dn{color:#ff8a7a}
+#fmpop svg.cyc{width:100%;max-width:300px;display:block;margin:0 auto}.cyc .ca{stroke-width:2.5;opacity:.55}.cyc .ca.at{stroke:#e8a24a}.cyc .ca.df{stroke:#6aa8e8}.cyc .ca.on{stroke:#4cd06a;opacity:1;stroke-width:4}.cyc .ca.bad{stroke:#e05a4a;opacity:1;stroke-width:4}
+.cyc .cn circle{fill:#2a1f15;stroke-width:3}.cyc .cn.at circle{stroke:#e8a24a}.cyc .cn.df circle{stroke:#6aa8e8}.cyc .cn.me circle{fill:#5a4a1a;filter:drop-shadow(0 0 6px #ffd36a)}.cyc .cn.op circle{stroke-dasharray:5 3}
+.cyc text{fill:#f4e4c0;font:800 13px sans-serif;text-anchor:middle}.cyc .tg{font-size:11px}.cyc .tg.me{fill:#ffd36a}.cyc .tg.op{fill:#ff8a7a}
 @media(min-width:821px){#fmpop{left:calc(236px + (100vw - 476px) / 2);top:calc(48px + (3 * var(--ch) + 90px) / 2)}}
 #zoom{position:fixed;z-index:9;pointer-events:none;display:none;border-radius:10px;box-shadow:0 14px 40px #000d,0 0 0 3px #e8c46a;animation:zin .14s ease-out}@keyframes zin{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}
 #zoom .card{box-shadow:none!important;border-radius:10px}#zoom .pw{width:30px!important;height:30px!important;font-size:17px!important}
@@ -6724,6 +6738,7 @@ async function playSeq(before, mv, p) {
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
+let thrM = new Map();
 function cellEl(p, r, c, hl, tag) {
   const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
@@ -6734,19 +6749,85 @@ function cellEl(p, r, c, hl, tag) {
     if (!exposed(P, u)) d.classList.add('guard');
     if (u.home != null && u.home !== p) { d.classList.add('alien'); d.dataset.al = (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
-  } else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
+  } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; t.textContent = '⚠ ' + thrM.get(key).slice(0, 2).join('·'); d.appendChild(t); }
+  else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
     const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; const isPv = pv && pv.type === 'play' && pv.uid === sel.uid && pv.row === r && pv.col === c;
     if (isPv) { t.classList.add('pvt'); const hu = S.players[ME].hand.find(x => x.uid === sel.uid), g = cardEl(hu, 'pvghost'); Object.assign(g.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0' }); const bd = document.createElement('div'); bd.className = 'pw ' + (pvInfo.ghost > hu.card.power ? 'up' : pvInfo.ghost < hu.card.power ? 'dn' : 'eq'); bd.textContent = pvInfo.ghost ?? '?'; g.appendChild(bd); t.textContent = ''; t.appendChild(g); }
+    const g = !isPv && cellGains()?.get(key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
   if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai'); n.textContent = tag[p].get(key).join('·'); d.appendChild(n); }
   return d;
 }
+// ── 정보 전달: 칸별 예상 점수(고른 카드를 그 칸에 냈을 때 합계 변화). 엔진 apply를 복제 상태에 돌려 계산 ──
+let gainC = { k: null, m: null };
+function cellGains() {
+  if (!sel?.uid || mode !== 'play' || busy || S.turn !== ME || S.phase !== 'play') return null;
+  const hu = S.players[ME].hand.find(x => x.uid === sel.uid); if (!hu || hu.card.type === 'weather') return null;
+  const k = [sel.uid, S.round, S.history.length, S.weather.front, S.weather.ranged, S.weather.tactic, ...[0, 1].map(p => units(S.players[p]).map(u => u.uid + ':' + u.power + ':' + u.row + u.col).join(','))].join('|');
+  if (gainC.k === k) return gainC.m;
+  const m = new Map(), s0 = [score(S, ME), score(S, AI)];
+  for (const r of sel.rows) for (const c of emptyCols(S.players[ME], r)) {
+    const C = structuredClone(S); try { apply(C, ME, { type: 'play', uid: sel.uid, row: r, col: c }); } catch (e) { continue; }
+    if (C.round !== S.round || C.phase !== 'play') continue;
+    m.set(ROWS.indexOf(r) * 3 + c, { d: score(C, ME) - s0[0], o: score(C, AI) - s0[1] });
+  }
+  const best = Math.max(...[...m.values()].map(v => v.d - v.o)), n = [...m.values()].filter(v => v.d - v.o === best).length;
+  for (const v of m.values()) v.best = m.size > 1 && n < m.size && v.d - v.o === best;
+  gainC = { k, m }; return m;
+}
+// ── 점수 구성: 합계를 눌러 양쪽 점수가 어디서 왔는지 보기 ──
+function bkOf(p) {
+  const P = S.players[p], W = structuredClone(S); W.weather = { front: null, ranged: null, tactic: null };
+  const o = { base: 0, fm: 0, bond: 0, etc: 0, wx: 0, beast: beastsOf(P).reduce((a, b) => a + b.power, 0), bonus: S.bonus[p], tot: score(S, p) };
+  let sum = 0, noWx = 0;
+  for (const u of units(P)) {
+    sum += unitPower(S, p, u); o.base += u.power;
+    if (!isAlien(P, u)) { if (S.grid) o.fm += formationBonus(S, p, u); o.bond += bondBonus(S, P, u); }
+    const w = W.players[p].board[u.row].find(x => x.uid === u.uid); noWx += w ? unitPower(W, p, w) : 0;
+  }
+  o.wx = sum - noWx; o.etc = noWx - o.base - o.fm - o.bond; return o;
+}
+function scoreBk() {
+  const a = bkOf(ME), b = bkOf(AI), L = [['base', '기본 전력'], ['fm', '진형·상성'], ['bond', '결속'], ['etc', '능력·병종·응원'], ['wx', '날씨'], ['beast', '야수'], ['bonus', '라운드 보정']];
+  const f = v => `<td class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</td>`;
+  const rows = L.filter(([k]) => a[k] || b[k]).map(([k, t], i) => `<tr><th>${t}</th>${i ? f(a[k]) + f(b[k]) : `<td>${a[k]}</td><td>${b[k]}</td>`}</tr>`).join('');
+  const d = a.tot - b.tot, O = S.players[AI];
+  $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>점수 구성</h3><table class="bk"><tr><th></th><th>나</th><th>상대</th></tr>${rows}<tr class="sum"><th>합계</th><td>${a.tot}</td><td>${b.tot}</td></tr></table>
+    <p class="bkn">${d > 0 ? `<b class="up">${d}점 앞서요</b>` : d < 0 ? `<b class="dn">${-d}점 뒤져요</b>` : '<b>동점이에요</b>'} · 상대 손패 ${O.hand.length}장${O.passed ? ' · 상대는 패스했어요' : ''}</p>`;
+  $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
+}
+// ── 진형 상성 순환도 ──
+function fmCycle() {
+  const T = ['bang', 'hak', 'eor', 'won', 'jang'], mine = doneTypes(S.players[ME]), foe = doneTypes(S.players[AI]);
+  const P = T.map((t, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [150 + 98 * Math.cos(a), 128 + 98 * Math.sin(a)]; });
+  let ar = '';
+  T.forEach((a, i) => FBEATS[a].forEach(b => { const j = T.indexOf(b), [x0, y0] = P[i], [x1, y1] = P[j], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const on = mine.has(a) && foe.has(b) ? ' on' : foe.has(a) && mine.has(b) ? ' bad' : ''; ar += `<line class="ca ${FATK[a] ? 'at' : 'df'}${on}" x1="${x0 + ux * 30}" y1="${y0 + uy * 30}" x2="${x1 - ux * 34}" y2="${y1 - uy * 34}" marker-end="url(#ah${on ? on.trim() : FATK[a] ? 'at' : 'df'})"/>`; }));
+  const nd = T.map((t, i) => `<g class="cn ${FATK[t] ? 'at' : 'df'}${mine.has(t) ? ' me' : ''}${foe.has(t) ? ' op' : ''}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="27"/><text x="${P[i][0]}" y="${P[i][1] + 5}">${FNAME[t]}</text>${mine.has(t) ? `<text class="tg me" x="${P[i][0]}" y="${P[i][1] - 32}">나</text>` : ''}${foe.has(t) ? `<text class="tg op" x="${P[i][0]}" y="${P[i][1] + 43}">상대</text>` : ''}</g>`).join('');
+  const mk = (id, c) => `<marker id="ah${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+  const act = [...matchupsOf(S, ME).map(m => `<span class="mu up">내 ${FNAME[m.mine]} ▶ 상대 ${FNAME[m.theirs]}</span>`), ...matchupsOf(S, AI).map(m => `<span class="mu dn">상대 ${FNAME[m.mine]} ▶ 내 ${FNAME[m.theirs]}</span>`)].join(' ');
+  $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>진형 상성</h3>
+    <svg class="cyc" viewBox="0 0 300 262"><defs>${mk('at', '#e8a24a')}${mk('df', '#6aa8e8')}${mk('on', '#4cd06a')}${mk('bad', '#e05a4a')}</defs>${ar}${nd}</svg>
+    <p class="bkn">화살표는 이기는 방향이에요. <b style="color:#e8a24a">공격형</b>이 이기면 내 진형 칸 +2, <b style="color:#6aa8e8">방어형</b>이 이기면 상대 진형 칸 -1. 양쪽 진형이 모두 완성돼야 발동해요.</p>
+    <div class="mm">${act || '<span style="opacity:.7">지금 발동 중인 상성은 없어요</span>'}</div>`;
+  $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
+}
+// 상대 진형 경고: 상대가 그 빈칸 하나만 채우면 완성되는 진형(보병 가정)을 상대 판에 점선으로 표시
+function oppThreats() {
+  const P = S.players[AI], m = new Map(), have = new Map(formationsOf(P).map(x => [x.f.id, x.inst.length]));
+  for (const r of ROWS) for (const c of emptyCols(P, r)) {
+    const nm = [...new Set([2, 1, 4].flatMap(tr => { const B = { ...P, board: { ...P.board, [r]: [...P.board[r], { uid: -1, card: { troop: tr, name: '', faction: P.faction }, power: 1, row: r, col: c, owner: AI, home: AI }] } };
+      return formationsOf(B).filter(x => x.inst.length > (have.get(x.f.id) || 0)).map(x => x.f.name); }))];
+    if (nm.length) m.set(ROWS.indexOf(r) * 3 + c, nm);
+  }
+  return m;
+}
 function renderGrid() {
   const el = $('grid'), pA = $('p1'), pM = $('p0'), ctl = $('ctl');
   if (!POR.matches && pA.closest('#grid')) { const sd = $('side'); sd.prepend(pA); sd.append(pM); sd.children[1].prepend(ctl); layoutDesk(); }
   el.innerHTML = '';
-  const hl = [new Set(), new Set()], tag = [new Map(), new Map()];
+  const hl = [new Set(), new Set()], tag = [new Map(), new Map()]; thrM = S.grid ? oppThreats() : new Map();
   for (const p of [0, 1]) for (const x of fmList(S, p)) { x.cells.forEach(([r, c]) => hl[p].add(r * 3 + c)); const k = x.cells[0][0] * 3 + x.cells[0][1]; tag[p].set(k, [...(tag[p].get(k) || []), x.name]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
   const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
@@ -6782,7 +6863,8 @@ function setBg(k) { document.documentElement.style.setProperty('--bgimg', BG[k] 
 let fmSel = null;
 function renderFmp() {
   const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild;
-  const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs));
+  const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
+  const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   for (const x of formationsOf(S.players[ME])) {
     const done = x.inst.length > 0, d = document.createElement('div'); d.className = 'fmc' + (done ? ' done' : '') + (x.f.fac ? ' fac' : '');
     const cl = (r, c) => { const ch = x.f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; };
@@ -6790,11 +6872,14 @@ function renderFmp() {
     const ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>${done ? '완성' : x.have + '/' + x.f.need}</small><em class="fb ${FATK[ty] ? 'at' : 'df'}" title="${FATK[ty] ? '공격형' : '방어형'}">▶${FBEATS[ty].map(t => FNAME[t][0]).join('·')}</em></span>`;
     if (mUp.has(ty)) d.classList.add('mu-up'); else if (mDn.has(ty)) d.classList.add('mu-dn');
+    else if (!done) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상성 우위' : '완성하면 상성에 눌림'; } }
     d.onclick = e => { e.stopPropagation(); fmPop(x); };
     row.appendChild(d);
   }
   renderFmd();
 }
+// 아직 완성 전인 내 진형이 완성되면 상성이 어떻게 될지: 1=우위, -1=눌림, 0=없음
+const fmPred = (ty, foeT) => FATK[ty] && FBEATS[ty].some(x => foeT.has(x)) ? 1 : [...foeT].some(a => !FATK[a] && FBEATS[a].includes(ty)) ? -1 : 0;
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   const f = x.f, t = FTYPE[f.id], done = x.inst.length > 0;
@@ -6803,10 +6888,16 @@ function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb ${FATK[t] ? 'at' : 'df'}">${FATK[t] ? '공격형' : '방어형'}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}</p><p class="st ${done ? 'ok' : ''}">${done ? '✔ 지금 완성돼 있어요' : '진행 ' + x.have + ' / ' + f.need}</p></div></div>
     <div class="mm"><b>상성</b> ${FBEATS[t].map(k => FNAME[k]).join('·')}에 우위 → ${FATK[t] ? '내 진형 칸 +2' : '상대 그 진형 칸 -1'}
-      ${mine.length ? `<span class="mu up">지금 상성 우위!</span>` : ''}${foe.length ? `<span class="mu dn">지금 상성 열세</span>` : ''}</div>`;
+      ${mine.length ? `<span class="mu up">지금 상성 우위!</span>` : ''}${foe.length ? `<span class="mu dn">지금 상성 열세</span>` : ''}
+      ${!done && !mine.length && !foe.length ? (p => p > 0 ? '<span class="mu up">상대 진형 기준, 완성하면 상성 우위</span>' : p < 0 ? '<span class="mu dn">상대 진형 기준, 완성하면 상성에 눌림</span>' : '')(fmPred(t, doneTypes(S.players[AI]))) : ''}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
 function fmClose() { $('fmpop').classList.remove('show'); $('fmbg').classList.remove('show'); }
+function leadChip() { // 패스 판단 도우미: 지금 점수차와, 상대가 패스했으면 이기려면 몇 점 더 필요한지
+  const d = score(S, ME) - score(S, AI), O = S.players[AI];
+  if (O.passed) return d > 0 ? `<div class="ldd up">지금 이겨요</div>` : `<div class="ldd dn">${1 - d}점 더 필요</div>`;
+  return `<div class="ldd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? d + '점 앞섬' : d < 0 ? -d + '점 뒤짐' : '동점'}</div>`;
+}
 function render() {
   hideZoom();
   if (pinShown && !pinnedCard()) { pinShown = false; clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 2500); }
@@ -6817,8 +6908,9 @@ function render() {
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '') + (P.passed ? ' passed' : '');
     const lcard = lcardOf(L);
     el.innerHTML = `<span class="ld ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
-      <div class="tot">${score(S, p)}</div></div>
+      <div class="tot" title="눌러서 점수 구성 보기">${score(S, p)}</div>${p === ME && S.phase === 'play' ? leadChip() : ''}</div>
       <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">${S.bonus[p] > 0 ? '+' : ''}${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">✋ 패스</span>' : ''}</div>`;
+    el.querySelector('.tot').onclick = e => { e.stopPropagation(); scoreBk(); };
     const ld = el.querySelector('.ld'); ld.onmouseenter = () => peekLeader(p); ld.onclick = () => { if (!lpFired) peekLeader(p); }; lpLeader(ld, p);
   }
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
