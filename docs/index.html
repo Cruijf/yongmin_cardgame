@@ -4,7 +4,7 @@
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
 <style>
 :root{--ch:clamp(54px,min(calc((100vh - 335px) / 3 - 6px),calc((100vw - 500px) / 6 / .71)),150px);--cw:calc(var(--ch) * .71);--hw:84px;--hh:118px;--bg:#1a130d;--pan:#2a1f15;--line:#5a4226;--gold:#e8c46a;--txt:#f3e6c8}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#120c07 75%);color:var(--txt);font:14px/1.4 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden;user-select:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#120c07 75%);color:var(--txt);font:14px/1.4 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden;user-select:none}
 button{font:inherit;color:var(--txt);background:linear-gradient(#6a4a26,#3e2a14);border:2px solid #a8803e;border-radius:6px;padding:6px 14px;cursor:pointer;box-shadow:0 2px 0 #000}
 button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}
 #app{display:grid;grid-template-columns:200px 1fr 240px;grid-template-rows:minmax(0,1fr) auto;height:100%}
@@ -476,7 +476,7 @@ html,body{background:
 .pklock{font-size:64px;text-align:center;margin-top:8vh}.pkkit{margin-top:10px;font:800 14px sans-serif;color:#8fe08a;text-align:center}
 .nw{color:#8fe08a;font-style:normal;font-weight:900}
 .erw{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0;font:800 16px sans-serif}.erw span{background:#0008;border:2px solid var(--gold);border-radius:99px;padding:3px 12px;color:#fff2c8}.erw b{color:#8fe08a}
-.stk0{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto;padding:12px}
+.stk0{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:auto;padding:12px 12px 28px}.stk0>:first-child{margin-top:auto}.stk0>:last-child{margin-bottom:auto}
 .stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;width:min(96vw,900px)}.stkc{width:100%;height:auto;aspect-ratio:.71;position:relative;animation:stkin .45s backwards cubic-bezier(.2,.8,.2,1)}
 @keyframes stkin{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg)}}
 .stkc .inf{position:absolute;right:4px;bottom:22%;font:900 16px sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
@@ -6299,4 +6299,6 @@ async function start(f) {
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
 lobby();
+document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>
