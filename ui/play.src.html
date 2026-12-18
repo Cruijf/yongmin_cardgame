@@ -327,6 +327,7 @@ html,body{background:
 .pkflash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#fff0 70%);animation:pkfl .7s ease-out forwards;pointer-events:none;z-index:4}.pkflash.god{background:radial-gradient(circle,#ffe27a,#ff9a3a00 70%)}
 @keyframes pkfl{from{opacity:1}to{opacity:0}}
 .pkgod{position:absolute;font:900 clamp(50px,12vmin,110px) sans-serif;color:#ffd24a;text-shadow:0 0 30px #ff9a1a,0 5px 0 #7a3a00;animation:eslam .6s cubic-bezier(.2,1.4,.4,1);z-index:5}
+.pkx{display:block!important;position:relative}.pkx .pkcell{position:absolute}.pkcell.hid:not(.flip) .pkb{animation:pkhid 1.6s ease-in-out infinite alternate}@keyframes pkhid{to{filter:drop-shadow(0 0 14px #ffe9a8) brightness(1.18)}}
 .pkrow{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
 .pkcell{position:relative;perspective:900px;cursor:pointer;opacity:0;animation:pkdeal .55s cubic-bezier(.2,.9,.3,1.2) forwards;flex:none}
 @keyframes pkdeal{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-10deg)}to{opacity:1}}
@@ -1348,7 +1349,8 @@ async function packOpen(f) {
     SFX.play('boom'); const fl = document.createElement('div'); fl.className = 'pkflash' + (R.god ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700);
     big.animate([{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 0, transform: 'scale(2) translateY(-30px)' }], { duration: 400, fill: 'forwards' }); await sleep(380); big.remove();
     if (R.god) { const g = document.createElement('div'); g.className = 'pkgod'; g.textContent = '갓팩!'; st.appendChild(g); SFX.play('victory'); await sleep(1500); g.remove(); }
-    const cw = Math.min(150, Math.max(52, (innerWidth - 28) / 5 - 8)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow'; st.appendChild(row);
+    const X = innerHeight > innerWidth, cw = X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 28) / 5 - 8)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
+    if (X) { const W = Math.min(innerWidth - 16, cw * 3 + 24); row.style.cssText = `width:${W}px;height:${ch * 2.56 + 34}px`; row.dataset.w = W; }
     const lastC = R.cards[R.cards.length - 1]; let revBusy = false;
     const reveal = async (cell, c, i, quick) => {
       if (cell.classList.contains('flip') || revBusy) return; revBusy = true;
@@ -1365,7 +1367,8 @@ async function packOpen(f) {
     };
     let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더</button><button id="pkPick">팩 고르기</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => packOpen(f); b.querySelector('#pkPick').onclick = packHome; };
     R.cards.forEach((c, i) => {
-      const cell = document.createElement('div'); cell.className = 'pkcell'; cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms`;
+      const cell = document.createElement('div'); cell.className = 'pkcell' + (X && i === 4 ? ' hid' : ''); cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms`;
+      if (X) { const W = +row.dataset.w, pos = [[0, 0], [W - cw, 0], [0, ch * 1.56], [W - cw, ch * 1.56], [(W - cw) / 2, ch * .78]][i]; cell.style.left = pos[0] + 'px'; cell.style.top = pos[1] + 'px'; }
       const inner = document.createElement('div'); inner.className = 'pkin'; const front = cardEl({ card: c, power: c.power }, ''); front.classList.add('pkf'); front.style.setProperty('--cw', cw + 'px'); front.style.width = cw + 'px'; front.style.height = ch + 'px'; front.style.margin = '0'; front.onmouseenter = null; front.onmouseleave = null;
       const back = document.createElement('div'); back.className = 'pkb'; inner.append(back, front); cell.append(inner); row.append(cell);
       setTimeout(() => SFX.play('deal'), i * 170 + 300);
