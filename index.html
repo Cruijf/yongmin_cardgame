@@ -6099,6 +6099,7 @@ function starterPick() {
   overlay(`<h1>초기팩 받기</h1><div>처음 함께할 진영을 고르세요. 그 진영 장수들과 무료 병사가 보관함에 들어와요.</div>
   <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
   <div class="meta">다른 진영은 그 진영의 장수팩을 처음 열 때 기본 장수들이 함께 들어와요.</div>`);
+  $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
   closeOv(); SFX.play('click'); const kit = again ? again : newSave(f), body = scr(`${FAC[f]} 초기팩`, [], 0, () => { });
