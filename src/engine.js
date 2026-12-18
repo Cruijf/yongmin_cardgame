@@ -1,5 +1,6 @@
 // 규칙 엔진: UI 없는 순수 로직. 덱·지도자·생명은 외부 입력(런 모드 대비). 상태는 JSON 직렬화 가능.
 import { EVENTS } from './events.js';
+import { TUNE } from './tune.js';
 export const ROWS = ['front', 'ranged', 'tactic'];
 // 삼국 전선 모드(lanes): 전선 3개, 전선당 최대 4장, 병종 상성(창>기병>궁·연노>검·극>창), 후위는 같은 전선 전위가 비어야 공격받음
 export const LANES = 3, LANE_CAP = 4;
@@ -17,8 +18,8 @@ export function rng(seed) { // mulberry32
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
-export const QUN_AID = 2;
-const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += QUN_AID; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
+export const QUN_AID = 2; // 군웅 라운드 보너스 기본값(TUNE.qun.aid로 덮어씀)
+const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += TUNE.qun.aid; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
@@ -105,10 +106,10 @@ export function unitPower(s, p, u) {
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   if (hasKw(u, 'jeongbyeong') && row.some(x => x !== u && (x.card.tier === 'A' || x.card.tier === 'S'))) v += 1;
   const O = s.players[1 - p], T = u.card.troop;
-  if (T === 5 && !s.lanes && units(O).some(x => x.card.troop === 1)) v += 2; // 창병: 상대 기병 있으면 +2(전선 모드는 상성으로 대체)
-  if (T === 3 && row.some(x => x !== u && x.card.troop === 3)) v += 1; // 검병: 방진(같은 열 다른 검병)
+  if (T === 5 && !s.lanes) v += Math.min(TUNE.spear.max, TUNE.spear.perCav * units(O).filter(x => x.card.troop === 1).length); // 창병 카운터: 상대 기병 1기당 +2 (최대 +4)
+  if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 1; // 위 군단
-  if (P.faction === 'shu' && T === 4 && !s.lanes) v += 1; // 촉 제갈연노(전선 모드 제외)
+  if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
   if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
   if (hasKw(u, 'yeonhwan') && row.filter(x => x.card.faction === 'wu').length >= 2) v += 2;
@@ -160,33 +161,33 @@ const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop =
 export const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c && !isAlien(P, u)) || null));
 const cnt = a => a.filter(Boolean).length;
 export const FORMATIONS = [
-  { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 전열 +2',
-    have: m => m[0].filter(u => u && isInf(u)).length, find: m => (m[0].every(u => u && isInf(u)) ? [{ cells: [[0, 0], [0, 1], [0, 2]], v: 2 }] : []) },
-  { id: 'hakik', name: '안행진', shape: ['#..', '.#.', '..#'], need: 3, desc: '기러기가 날듯 사선 3칸(↘ 또는 ↙)을 모두 채우면 그 3칸 +2',
+  { id: 'bangjin', name: '방진', shape: ['보보보', '...', '...'], need: 3, desc: '전열 3칸이 모두 보병(검·극·창)이면 가운데 +2, 양옆 +1 (합 +4)',
+    have: m => m[0].filter(u => u && isInf(u)).length, find: m => (m[0].every(u => u && isInf(u)) ? [{ cells: [[0, 1]], v: 2 }, { cells: [[0, 0], [0, 2]], v: 1 }] : []) },
+  { id: 'hakik', name: '안행진', shape: ['#..', '.#.', '..#'], need: 3, desc: '기러기가 날듯 사선 3칸(↘ 또는 ↙)을 모두 채우면 그 3칸 +1 (합 +3)',
     have: m => Math.max(cnt([m[0][0], m[1][1], m[2][2]]), cnt([m[0][2], m[1][1], m[2][0]])),
-    find: m => [[[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]].filter(d => d.every(([r, c]) => m[r][c])).map(d => ({ cells: d, v: 2 })) },
-  { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +2',
-    have: m => Math.max(0, ...[0, 1, 2].map(c => cnt([m[0][c], m[1][c], m[2][c]]))), find: m => [0, 1, 2].filter(c => m[0][c] && m[1][c] && m[2][c]).map(c => ({ cells: [[0, c], [1, c], [2, c]], v: 2 })) },
-  { id: 'eorin', name: '어린진', shape: ['.#.', '###', '...'], need: 4, desc: '전열 중앙 + 중열 3칸을 채우면 중열 +2',
-    have: m => (m[0][1] ? 1 : 0) + cnt(m[1]), find: m => (m[0][1] && m[1].every(Boolean) ? [{ cells: [[1, 0], [1, 1], [1, 2]], v: 2 }] : []) },
-  { id: 'wonjin', name: '원진', shape: ['.#.', '###', '.#.'], need: 5, desc: '중앙과 상하좌우 십자 5칸을 채우면 +1',
-    have: m => cnt([m[0][1], m[1][0], m[1][1], m[1][2], m[2][1]]), find: m => (m[0][1] && m[1][0] && m[1][1] && m[1][2] && m[2][1] ? [{ cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], v: 1 }] : []) },
-  { id: 'bongsi', name: '봉시진', shape: ['.#.', '#.#', '#.#'], need: 5, desc: '화살촉 모양(전열 중앙, 중열·후열 양끝) 5칸을 채우면 전열 중앙 +2, 나머지 4칸 +1',
-    have: m => cnt([m[0][1], m[1][0], m[1][2], m[2][0], m[2][2]]), find: m => (m[0][1] && m[1][0] && m[1][2] && m[2][0] && m[2][2] ? [{ cells: [[0, 1]], v: 2 }, { cells: [[1, 0], [1, 2], [2, 0], [2, 2]], v: 1 }] : []) },
-  { id: 'eonwol', name: '언월진', shape: ['#.#', '#.#', '.#.'], need: 5, desc: '초승달 모양(전열·중열 양끝, 후열 중앙) 5칸을 채우면 후열 중앙 +2, 나머지 4칸 +1',
-    have: m => cnt([m[0][0], m[0][2], m[1][0], m[1][2], m[2][1]]), find: m => (m[0][0] && m[0][2] && m[1][0] && m[1][2] && m[2][1] ? [{ cells: [[2, 1]], v: 2 }, { cells: [[0, 0], [0, 2], [1, 0], [1, 2]], v: 1 }] : []) },
-  { id: 'palmun', name: '팔문금쇄진', shape: ['###', '#.#', '###'], need: 8, desc: '중앙을 비우고 바깥 8칸을 모두 채우면 8칸 모두 +1 (중앙에 내면 풀려요)',
-    have: m => (m[1][1] ? 0 : cnt([...m[0], m[1][0], m[1][2], ...m[2]])), find: m => (!m[1][1] && [...m[0], m[1][0], m[1][2], ...m[2]].every(Boolean) ? [{ cells: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], v: 1 }] : []) },
-  { id: 'gundan', fac: 'wei', name: '군단진', shape: ['위위위', '...', '...'], need: 3, desc: '한 줄 3칸이 모두 위 유닛이면 그 줄 +2',
-    have: m => Math.max(...m.map(r => r.filter(u => u && u.card.faction === 'wei').length)), find: m => m.map((r, ri) => (r.every(u => u && u.card.faction === 'wei') ? { cells: [[ri, 0], [ri, 1], [ri, 2]], v: 2 } : null)).filter(Boolean) },
-  { id: 'paljin', fac: 'shu', name: '팔진도', shape: ['...', '.제.', '...'], need: 7, desc: '제갈량이 중앙에 서고 필드가 6장 이상이면 전원 +1, 제갈량 +2',
-    have: m => (m[1][1]?.card.name === '제갈량' ? 1 : 0) + Math.min(6, cnt(m.flat())), find: m => (m[1][1]?.card.name === '제갈량' && cnt(m.flat()) >= 6 ? [{ cells: m.flatMap((r, ri) => r.map((u, ci) => (u ? [ri, ci] : null)).filter(Boolean)), v: 1 }, { cells: [[1, 1]], v: 2 }] : []) },
-  { id: 'gangdong', fac: 'wu', name: '강동진', shape: ['손손.', '...', '...'], need: 2, desc: '손견·손책·손권 중 2명이 같은 줄이면 그 줄 오 유닛 +2',
+    find: m => [[[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]].filter(d => d.every(([r, c]) => m[r][c])).map(d => ({ cells: d, v: 1 })) },
+  { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +1 (합 +3)',
+    have: m => Math.max(0, ...[0, 1, 2].map(c => cnt([m[0][c], m[1][c], m[2][c]]))), find: m => [0, 1, 2].filter(c => m[0][c] && m[1][c] && m[2][c]).map(c => ({ cells: [[0, c], [1, c], [2, c]], v: 1 })) },
+  { id: 'eorin', name: '어린진', shape: ['.#.', '###', '...'], need: 4, desc: '전열 중앙 + 중열 3칸을 채우면 중열 +2, 전열 중앙 +1 (합 +7)',
+    have: m => (m[0][1] ? 1 : 0) + cnt(m[1]), find: m => (m[0][1] && m[1].every(Boolean) ? [{ cells: [[1, 0], [1, 1], [1, 2]], v: 2 }, { cells: [[0, 1]], v: 1 }] : []) },
+  { id: 'wonjin', name: '원진', shape: ['.#.', '###', '.#.'], need: 5, desc: '중앙과 상하좌우 십자 5칸을 채우면 중앙 +3, 나머지 4칸 +2 (합 +11)',
+    have: m => cnt([m[0][1], m[1][0], m[1][1], m[1][2], m[2][1]]), find: m => (m[0][1] && m[1][0] && m[1][1] && m[1][2] && m[2][1] ? [{ cells: [[1, 1]], v: 3 }, { cells: [[0, 1], [1, 0], [1, 2], [2, 1]], v: 2 }] : []) },
+  { id: 'bongsi', name: '봉시진', shape: ['.#.', '#.#', '#.#'], need: 5, desc: '화살촉 모양(전열 중앙, 중열·후열 양끝) 5칸을 채우면 전열 중앙 +3, 나머지 4칸 +2 (합 +11)',
+    have: m => cnt([m[0][1], m[1][0], m[1][2], m[2][0], m[2][2]]), find: m => (m[0][1] && m[1][0] && m[1][2] && m[2][0] && m[2][2] ? [{ cells: [[0, 1]], v: 3 }, { cells: [[1, 0], [1, 2], [2, 0], [2, 2]], v: 2 }] : []) },
+  { id: 'eonwol', name: '언월진', shape: ['#.#', '#.#', '.#.'], need: 5, desc: '초승달 모양(전열·중열 양끝, 후열 중앙) 5칸을 채우면 후열 중앙 +3, 나머지 4칸 +2 (합 +11)',
+    have: m => cnt([m[0][0], m[0][2], m[1][0], m[1][2], m[2][1]]), find: m => (m[0][0] && m[0][2] && m[1][0] && m[1][2] && m[2][1] ? [{ cells: [[2, 1]], v: 3 }, { cells: [[0, 0], [0, 2], [1, 0], [1, 2]], v: 2 }] : []) },
+  { id: 'palmun', name: '팔문금쇄진', shape: ['###', '#.#', '###'], need: 8, desc: '중앙을 비우고 바깥 8칸을 모두 채우면 8칸 모두 +2 (합 +16, 중앙에 내면 풀려요)',
+    have: m => (m[1][1] ? 0 : cnt([...m[0], m[1][0], m[1][2], ...m[2]])), find: m => (!m[1][1] && [...m[0], m[1][0], m[1][2], ...m[2]].every(Boolean) ? [{ cells: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], v: 2 }] : []) },
+  { id: 'gundan', fac: 'wei', name: '군단진', shape: ['위위위', '...', '...'], need: 3, desc: '한 줄 3칸이 모두 위 유닛이면 그 줄 +1 (합 +3)',
+    have: m => Math.max(...m.map(r => r.filter(u => u && u.card.faction === 'wei').length)), find: m => m.map((r, ri) => (r.every(u => u && u.card.faction === 'wei') ? [{ cells: [[ri, 0], [ri, 1], [ri, 2]], v: 1 }] : null)).filter(Boolean).flat() },
+  { id: 'paljin', fac: 'shu', name: '팔진도', shape: ['...', '.제.', '...'], need: 7, desc: '제갈량이 중앙에 서고 필드가 6장 이상이면 전원 +2, 제갈량 +4',
+    have: m => (m[1][1]?.card.name === '제갈량' ? 1 : 0) + Math.min(6, cnt(m.flat())), find: m => (m[1][1]?.card.name === '제갈량' && cnt(m.flat()) >= 6 ? [{ cells: m.flatMap((r, ri) => r.map((u, ci) => (u ? [ri, ci] : null)).filter(Boolean)), v: 2 }, { cells: [[1, 1]], v: 2 }] : []) },
+  { id: 'gangdong', fac: 'wu', name: '강동진', shape: ['손손.', '...', '...'], need: 2, desc: '손견·손책·손권 중 2명이 같은 줄이면 그 줄 오 유닛 +3',
     have: m => Math.max(...m.map(r => r.filter(u => u && SUN.includes(u.card.name)).length)),
-    find: m => m.map((r, ri) => (r.filter(u => u && SUN.includes(u.card.name)).length >= 2 ? { cells: r.map((u, ci) => (u && u.card.faction === 'wu' ? [ri, ci] : null)).filter(Boolean), v: 2 } : null)).filter(Boolean) },
-  { id: 'hamjin', fac: 'qun', name: '함진영', shape: ['군영군', '...', '...'], need: 3, desc: '군웅 영웅(S급)이 전열 중앙에 서고 양옆에 군웅 유닛이 있으면 영웅 +3, 양옆 +2',
+    find: m => m.map((r, ri) => (r.filter(u => u && SUN.includes(u.card.name)).length >= 2 ? { cells: r.map((u, ci) => (u && u.card.faction === 'wu' ? [ri, ci] : null)).filter(Boolean), v: 3 } : null)).filter(Boolean) },
+  { id: 'hamjin', fac: 'qun', name: '함진영', shape: ['군영군', '...', '...'], need: 3, desc: '군웅 영웅(S급)이 전열 중앙에 서고 양옆에 군웅 유닛이 있으면 영웅 +2, 양옆 +1 (합 +4)',
     have: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' ? 1 : 0) + (m[0][0]?.card.faction === 'qun' ? 1 : 0) + (m[0][2]?.card.faction === 'qun' ? 1 : 0),
-    find: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 3 }, { cells: [[0, 0], [0, 2]], v: 2 }] : []) },
+    find: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 2 }, { cells: [[0, 0], [0, 2]], v: 1 }] : []) },
 ];
 export const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
 // 진형 상성: 5형 순환(각 형이 2개를 이기고 2개에 짐). 진영 고유 진형은 닮은 형을 따른다.
@@ -258,8 +259,9 @@ function onPlay(s, p, u) {
   const T = c.troop; // 병종 고유효과
   if (T === 1) dmg(O, pickBy([...foes(O, 'ranged'), ...foes(O, 'tactic')], 'min'), 1); // 기병 돌격: 상대 후방 최약 -1
   if (T === 2) dmg(O, pickBy(foes(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
-  if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), 2); // 연노병 정밀사격: 상대 최강 1장 -2
-  if (T === 6) [...foes(O, 'ranged'), ...foes(O, 'tactic')].forEach(t => dmg(O, t, 1, true)); // 궁병 일제사격: 상대 후방 전체 -1
+  if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), TUNE.crossbow.dmg); // 연노병 저격: 상대 최강 1장 -3
+  if (T === 5) dmg(O, pickBy(normals(O, 'any').filter(x => x.card.troop === 1), 'max'), TUNE.spear.hit); // 창병: 낼 때 상대 기병 1기 -2
+  if (T === 6) (s.grid && u.col != null ? normals(O, 'any').filter(t => t.col === u.col) : [...foes(O, 'ranged'), ...foes(O, 'tactic')]).forEach(t => dmg(O, t, TUNE.archer.col, true)); // 궁병 일제사격: 상대 같은 세로줄 전체 -1
   switch (c.sk) { // S급 고유 스킬
     case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.lane = u.lane; r.power = r.card.power; if (s.grid) { if (!place(P, r, allowedRows(r.card))) P.grave.push(r); } else { r.row = r.card.row[0]; P.board[r.row].push(r); } } break; }
     case 'roar': (s.skip ||= [false, false])[1 - p] = true; break;
@@ -308,7 +310,7 @@ function onPlay(s, p, u) {
   for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
   if (hasKw(u, 'mojak') && O.hand.length) { const r = O.hand[Math.floor(rng(s.seed + u.uid)() * O.hand.length)]; P.revealed.push(r.uid); }
   if (hasKw(u, 'uihyeongje')) {
-    const i = P.deck.findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);
+    const i = P.deck.slice(0, TUNE.shu.broTop).findIndex(d => d.card.bond && d.card.bond.some(b => c.bond.includes(b)) && d.card.name !== c.name);
     if (i >= 0) P.hand.push(...P.deck.splice(i, 1));
   }
   fireEvents(s, p, u);
@@ -419,7 +421,7 @@ function endRound(s) {
   s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.eventUsed = [{}, {}]; s.skip = [false, false];
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
-  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= 6) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
+  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= TUNE.shu.deokK) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
   s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s);
@@ -437,7 +439,7 @@ function makeOffers(s, w) {
     const pool = (s.pool[i] || []).filter(c => !have.has(c.id) && c.type !== 'weather');
     const by = t => shuffle(pool.filter(c => c.tier === t), r), b = by('B'), a = by('A'), h = by('S');
     const want = ['B', 'A', w !== i ? 'S' : 'A'], src = { B: b, A: a, S: h }, out = [];
-    for (const t of want) { const c = src[t].shift() || [...b, ...a, ...h].find(x => !out.some(o => o.card.id === x.id)); if (c && !out.some(o => o.card.id === c.id)) out.push({ card: c, bonus: OFFER_BONUS[c.tier] }); }
+    for (const t of want) { const c = src[t].shift() || ['B', 'A', 'S'].map(k => src[k].shift()).find(Boolean); if (c && !out.some(o => o.card.id === c.id)) out.push({ card: c, bonus: OFFER_BONUS[c.tier] }); } // 해당 등급이 바닥나면 다른 등급에서 하나 빼서 채움(중복 방지)
     s.offers[i] = out.length ? out : null;
     if (s.offers[i] && s.auto[i]) pickReward(s, i, bestOffer(s.offers[i]));
   });

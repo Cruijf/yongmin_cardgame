@@ -35,8 +35,11 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wu: { S: 1, A: 2, B: 2 }, shu: { A: 2, B: 2 }, qun: { S: 1, A: 2, B: 2 } };
+const FACTION_ADJ = { wu: { S: 1, A: 2, B: 2 }, shu: { A: 1, B: 1 }, qun: { S: 1, A: 3, B: 3 } }; // 조정안 A 적용
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
+// 병종 개편 보정: 검병은 수비형이라 +1, 연노병은 저격(-3)이라 -1
+const TROOP_ADJ = { 3: { A: 1, B: 1 }, 4: { A: -1, B: -1 } };
+for (const c of cards) c.power += (TROOP_ADJ[c.troop] || {})[c.tier] || 0;
 // 짭국지에 없는 카드게임 전용 장수
 cards.push({ id: 'qun_161', name: '초선', faction: 'qun', tier: 'S', troop: 4, row: ['tactic'], power: 8, immune: true, ability: { key: 'morale', val: 1.5 }, bond: [], years: [190, 192] });
 // 군웅 S급 확대: A급 4명 승급(영웅 면역·전력 지정)
