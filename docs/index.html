@@ -107,6 +107,15 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #fxb.on{display:block;animation:fxin .25s ease-out}#fxb b{font-size:16px;color:var(--gold)}#fxb span{font-size:14px;margin:0 8px}#fxb small{opacity:.7;font-size:12px}#fxb u{pointer-events:auto;cursor:pointer;margin-left:8px}
 @keyframes fxin{from{opacity:0;transform:translate(-50%,-14px)}}
 .spot{position:relative;z-index:7;box-shadow:0 0 0 3px #ffd36a,0 0 26px 8px #ffd36acc!important;transform:scale(1.25);transition:transform .2s}
+.fxchip.pop{animation:tagpop .5s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 2px 8px #000,0 0 18px var(--tc,#fff8),inset 0 0 8px #ffffff18;font-size:15px;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 6px;background:linear-gradient(#241a10f8,#14100cf8)}
+.fxchip .ti{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--tc);color:#14100c;font-size:13px;line-height:1}
+.fxchip.pop::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2px solid var(--tc);animation:tagring .7s ease-out both;pointer-events:none}
+@keyframes tagpop{0%{transform:translateX(-50%) translateY(14px) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes tagring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.5,1.9);opacity:0}}
+.fxbig{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;text-align:center;font:900 34px/1.2 sans-serif;color:var(--tc);text-shadow:0 3px 0 #000,0 0 22px var(--tc);animation:bigpop 1.9s ease-out both;white-space:nowrap}
+.fxbig small{display:block;font:800 16px sans-serif;color:#fff4d0;text-shadow:0 2px 0 #000;margin-top:2px}
+@keyframes bigpop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-6deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.25) rotate(1deg);opacity:1}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
+.mxl{position:fixed;height:6px;transform-origin:0 50%;z-index:8;pointer-events:none;border-radius:3px;box-shadow:0 0 14px var(--tc)}
 .fxchip{position:fixed;transform:translateX(-50%);z-index:9;background:#14100cf5;border:2px solid;border-radius:14px;padding:2px 10px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #000}
 .synring::before{content:"";position:absolute;inset:-6px;border-radius:10px;border:3px solid var(--sc,#ffd36a);box-shadow:0 0 16px var(--sc,#ffd36a);animation:synp 1.1s ease-out infinite;pointer-events:none;z-index:4}
 .synring::after{content:"";position:absolute;inset:0;border-radius:6px;background:radial-gradient(circle,#fff6,#0000 70%);mix-blend-mode:screen;animation:syng 1.1s ease-in-out infinite alternate;pointer-events:none;z-index:4}
@@ -6653,11 +6662,11 @@ function buffCause(c, isSelf, sameRow, fac, row) {
 }
 const fmList = (st, p) => (st.grid ? formationsOf(st.players[p]).flatMap(x => x.inst.map(i => ({ id: x.f.id, name: x.f.name, cells: i.cells }))) : []);
 const fmCnt = (st, p) => { const m = new Map(); for (const x of fmList(st, p)) m.set(x.id, (m.get(x.id) || 0) + 1); return m; };
-function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), fb: st.grid ? formationBonus(st, p, u) : 0, p, c: u.card, r }); m.fm = [fmCnt(st, 0), fmCnt(st, 1)]; return m; }
+function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), fb: st.grid ? formationBonus(st, p, u) : 0, p, c: u.card, r }); m.fm = [fmCnt(st, 0), fmCnt(st, 1)]; m.mu = new Set(st.grid ? [0, 1].flatMap(q => matchupsOf(st, q).map(x => `${q}:${x.mine}:${x.theirs}`)) : []); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
-function chip(el, txt, col) {
+function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
-  d.className = 'fxchip'; d.style.cssText = `left:${Math.max(8, Math.min(innerWidth - 8, b.left + b.width / 2))}px;top:${b.top + b.height + 6}px;border-color:${col};color:${col}`; d.textContent = txt;
+  d.className = 'fxchip pop'; d.style.cssText = `left:${Math.max(70, Math.min(innerWidth - 70, b.left + b.width / 2))}px;top:${b.top + b.height + 6}px;border-color:${col};color:${col};--tc:${col}`; d.innerHTML = (icon ? `<i class="ti">${icon}</i>` : '') + `<span>${txt}</span>`;
   document.body.appendChild(d); return d;
 }
 function floatNum(el, txt, col) {
@@ -6687,6 +6696,17 @@ function shot(a, b, kind) { // 원거리 투사체
   document.body.appendChild(d);
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
+const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= z.k)?.name; };
+const MUC = { atk: '#ff9a3a', df: '#5ab4ff' }, MUI = { atk: '⚔', df: '⛨' };
+function matchupFx(g, p) { // 진형 상성 발동 연출: 이긴 진형(주황/파랑) → 눌린 진형(빨강) 으로 번쩍이는 선
+  const out = [];
+  for (const k of g) {
+    const [q, mine, theirs] = k.split(':'), Q = +q, atk = FATK[mine], col = atk ? MUC.atk : MUC.df;
+    const cellsOf = (pl, t) => [...new Set(fmList(S, pl).filter(f => FTYPE[f.id] === t).flatMap(f => f.cells))].map(([r, c]) => ROWS[r] && S.players[pl].board[ROWS[r]].find(u => u.col === c)).filter(Boolean).map(u => elOf(u.uid)).filter(Boolean);
+    out.push({ Q, mine, theirs, atk, col, win: cellsOf(Q, mine), lose: cellsOf(1 - Q, theirs) });
+  }
+  return out;
+}
 async function playSeq(before, mv, p) {
   if (!before || (mv.type !== 'play' && mv.type !== 'leader')) return;
   const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, c = played?.c;
@@ -6694,7 +6714,8 @@ async function playSeq(before, mv, p) {
   for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const fd = (n.fb || 0) - (o.fb || 0), d = n.v - o.v - fd; if (d) (d < 0 ? hits : buffs).push({ uid, d, o: n, was: o }); if (fd) fmFx.push({ uid, d: fd, o: n }); } }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power - (n.fb || 0); if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); if (n.fb) fmFx.push({ uid: mv.uid, d: n.fb, o: n }); } }
   const fmChg = [0, 1].map(q => { const g = [], l = []; for (const f of FORMATIONS) { const x = before.fm?.[q].get(f.id) || 0, y = after.fm[q].get(f.id) || 0; if (y > x) g.push(f.name); else if (y < x) l.push(f.name); } return { g, l }; });
-  if (!hits.length && !buffs.length && !kills.length && !fmFx.length && !fmChg.some(x => x.g.length || x.l.length)) return;
+  const muNew = [...(after.mu || [])].filter(k => !before.mu?.has(k)), muGone = [...(before.mu || [])].filter(k => !after.mu?.has(k));
+  if (!hits.length && !buffs.length && !kills.length && !fmFx.length && !fmChg.some(x => x.g.length || x.l.length) && !muNew.length && !muGone.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
@@ -6716,7 +6737,7 @@ async function playSeq(before, mv, p) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
     const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
-    SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a'); await tick(900);
+    SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a', '✖'); await tick(900);
   }
   for (const k of kills) {
     unspot(); if (att) spot(att);
@@ -6725,16 +6746,17 @@ async function playSeq(before, mv, p) {
     const t = document.createElement('div'); t.className = 'fxchip'; t.style.cssText = `left:${k.p === ME ? '62%' : '38%'};top:62%;border-color:#ff6a5a;color:#ff6a5a;font-size:16px`; t.textContent = `✖ ${k.c.name} 격파 · ${dmgLab}`; document.body.appendChild(t);
     await tick(1000); t.remove();
   }
-  const cause = buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front');
+  const bt = c && bondTag(p, c.name), fixL = x => x === '결속·진영 효과' ? (bt ? '결속 ' + bt : '진영 효과') : x, icoL = x => /^결속/.test(x) ? '♥' : /^★/.test(x) ? '★' : '▲', colL = (x, d) => /^결속/.test(x) ? '#ff8fb8' : '#8fe08a';
+  const cause = fixL(buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front'));
   for (const h of buffs.filter(x => x.self)) {
     const el = elOf(h.uid); if (!el) continue; SFX.play('buff'); unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
     el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 });
-    floatNum(el, '+' + h.d, '#8fe08a'); chip(el, `+${h.d} · ${buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)}`, '#8fe08a'); await tick(1100);
+    const sl = fixL(buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)); floatNum(el, '+' + h.d, colL(sl)); chip(el, `+${h.d} · ${sl}`, colL(sl), icoL(sl)); await tick(1100);
   }
   const oth = buffs.filter(x => !x.self && elOf(x.uid));
   if (oth.length) { // 같은 시너지를 받는 카드들에 한꺼번에 이펙트
     SFX.play('buff'); unspot(); const src = c && elOf(mv.uid); if (src) { spot(src); ring(src, '#8fe08a'); }
-    oth.forEach((h, i) => { const el = elOf(h.uid); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a'); if (src) beam(src, el, '#8fe08a'); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 }); floatNum(el, '+' + h.d, '#8fe08a'); if (i === 0) chip(el, `+${h.d} · ${cause}${oth.length > 1 ? ` · ${oth.length}장` : ''}`, '#8fe08a'); });
+    oth.forEach((h, i) => { const el = elOf(h.uid); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a'); if (src) beam(src, el, '#8fe08a'); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 }); floatNum(el, '+' + h.d, '#8fe08a'); if (i === 0) chip(el, `+${h.d} · ${cause}${oth.length > 1 ? ` · ${oth.length}장` : ''}`, colL(cause), icoL(cause)); });
     await tick(1800);
   }
   for (const q of [0, 1]) { // 진형 완성·붕괴
@@ -6744,9 +6766,23 @@ async function playSeq(before, mv, p) {
     for (const cell of fmList(S, q).filter(f => g.includes(f.name)).flatMap(f => f.cells)) { const u = S.players[q].board[ROWS[cell[0]]].find(x => x.col === cell[1]); const el = u && elOf(u.uid); if (el && !mem.includes(el)) mem.push(el); }
     for (const x of fx_) { const el = elOf(x.uid); if (el && !mem.includes(el)) mem.push(el); }
     mem.forEach((el, i) => { spot(el); ring(el, col); sparks(el, col); if (i) beam(mem[i - 1], el, col); });
-    fx_.forEach((x, i) => { const el = elOf(x.uid); if (!el) return; floatNum(el, (x.d > 0 ? '+' : '') + x.d, col); if (i === 0) chip(el, `${x.d > 0 ? '+' : ''}${x.d} · 진형 ${x.d > 0 ? g.join('·') : '붕괴'}${fx_.length > 1 ? ` · ${fx_.length}장` : ''}`, col); });
+    fx_.forEach((x, i) => { const el = elOf(x.uid); if (!el) return; floatNum(el, (x.d > 0 ? '+' : '') + x.d, col); if (i === 0) chip(el, `${x.d > 0 ? '+' : ''}${x.d} · 진형 ${x.d > 0 ? g.join('·') : '붕괴'}${fx_.length > 1 ? ` · ${fx_.length}장` : ''}`, col, '▲'); });
+    const bg = document.createElement('div'); bg.className = 'fxbig'; bg.style.setProperty('--tc', col); bg.innerHTML = `${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}<small>${q === ME ? '내' : '상대'} 진형</small>`; document.body.appendChild(bg); setTimeout(() => bg.remove(), 1950);
     await tick(2400);
   }
+  for (const m of matchupFx(muNew, p)) { // 진형 상성 발동
+    unspot(); SFX.play('formation'); bn.classList.add('on'); bn.innerHTML = `<b>${m.Q === ME ? '내' : '상대'}</b> <span>${m.atk ? '공격' : '방어'} 상성 우위 · ${FNAME[m.mine]} ▶ ${FNAME[m.theirs]}</span>`;
+    m.win.forEach(el => { spot(el); ring(el, m.col); sparks(el, m.col); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 800 }); });
+    await tick(500);
+    m.lose.forEach(el => { spot(el); ring(el, '#ff5a4a'); el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-8px) scale(1.25)', filter: 'brightness(2)' }, { transform: 'translateX(8px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 600 }); });
+    if (m.win[0]) m.lose.forEach(el => { const A = m.win[0].getBoundingClientRect(), B = el.getBoundingClientRect(), x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2, d = document.createElement('div'); d.className = 'mxl'; d.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.hypot(x1 - x0, y1 - y0)}px;transform:rotate(${Math.atan2(y1 - y0, x1 - x0)}rad);background:linear-gradient(90deg,#0000,${m.col},#fff);--tc:${m.col}`; document.body.appendChild(d); d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 450, fill: 'forwards', easing: 'ease-in' }); });
+    SFX.play('hit');
+    const first = m.atk ? m.win[0] : m.lose[0]; if (first) chip(first, m.atk ? '내 진형 칸 +2' : '상대 진형 칸 -1', m.col, MUI[m.atk ? 'atk' : 'df']);
+    (m.atk ? m.win : m.lose).forEach(el => floatNum(el, m.atk ? '+2' : '-1', m.atk ? '#ffb060' : '#ff6a5a'));
+    const bg = document.createElement('div'); bg.className = 'fxbig'; bg.style.setProperty('--tc', m.col); bg.innerHTML = `${MUI[m.atk ? 'atk' : 'df']} 상성 우위!<small>${FNAME[m.mine]} ▶ ${FNAME[m.theirs]}</small>`; document.body.appendChild(bg); setTimeout(() => bg.remove(), 1950);
+    await tick(2000);
+  }
+  if (muGone.length) { unspot(); bn.classList.add('on'); bn.innerHTML = `<span>${muGone.map(k => { const [q, a, b] = k.split(':'); return `${q == ME ? '내' : '상대'} ${FNAME[a]} ▶ ${FNAME[b]} 상성 해제`; }).join(' · ')}</span>`; SFX.play('brk'); await tick(1100); }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
