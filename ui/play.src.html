@@ -1990,18 +1990,16 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
   const put = v => { u = v; strip.style.transform = `translateX(${-(c0 + u * pitch - half)}px)`; const k = Math.round(u); if (k !== last) { last = k; SFX.play('click'); const c = items[k]; if (c) win.style.borderColor = TCOL[c.tier]; } };
   put(u);
   let tn = false; const tense = () => { if (tn || skip) return; tn = true; o.classList.add('tense'); hb = setInterval(() => SFX.play('beat'), 430); if (tier === 'S' || mode === 'pass') { reel.classList.add('hot'); SFX.play('riser', 2.4); } };
-  const glide = goal => new Promise(res => { const t0 = performance.now(); let tp = t0; // 남은 거리에 따라 속도가 줄어듦(되돌아가지 않음)
+  const glide = (goal, vf) => new Promise(res => { const t0 = performance.now(); let tp = t0; // 남은 거리에 따라 속도가 줄어듦(되돌아가지 않음)
     const step = now => { const dt = Math.min(.05, (now - tp) / 1000); tp = now; const r = goal - u;
       if (r <= .002) { put(goal); return res(); }
       if (r < 4) tense();
-      const v = Math.min(9, .22 * r ** 1.25 + .62 * Math.min(1, r) ** .5 + .07) * Math.min(1, .15 + (now - t0) / 450) * (skip ? 10 : 1); // 칸/초
+      const v = (vf ? vf(r) : Math.min(9, .22 * r ** 1.25 + .62 * Math.min(1, r) ** .5 + .07)) * Math.min(1, .15 + (now - t0) / 450) * (skip ? 10 : 1); // 칸/초
       put(Math.min(goal, u + v * dt)); requestAnimationFrame(step); };
     requestAnimationFrame(step); });
-  if (mode === 'pass') { // S급 위에서 멈춘 듯… 다시 스르륵 다음 장으로
-    await glide(L - 1); if (!skip) await sleep(700);
-    const a = u, t0 = performance.now(), D = skip ? 1 : 1700;
-    await new Promise(res => { const f = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; put(a + (L - a) * e); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
-  } else await glide(L);
+  // pass: S급(L-1)에 다가가며 멈출 듯 느려지고, 그 느린 속도 그대로 다음 장(L)까지 흘러가 멈춤
+  if (mode === 'pass') await glide(L, r => r > 1 ? Math.min(9, .22 * (r - 1) ** 1.25 + .4) : r > .25 ? .4 : Math.max(.06, .4 * Math.sqrt(r / .25)));
+  else await glide(L);
   clearInterval(hb); put(L); o.classList.remove('tense'); await sleep(250);
   // 3) 등급별 공개: 섬광·등급 도장·광선·파티클·흔들림 (B < A < S)
   win.style.borderColor = TCOL[tier]; reel.classList.add('land', 't' + tier); SFX.play('hit');
