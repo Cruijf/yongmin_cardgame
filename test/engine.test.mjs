@@ -315,3 +315,13 @@ test('병종 개편: 궁병은 상대 같은 세로줄 전체 -1', () => {
   const a = at(s, 1, f0, 'front', 1), b = at(s, 1, f1, 'ranged', 1);
   ar.row = ['front']; at(s, 0, ar, 'front', 1); assert.equal(a.power, 5); assert.equal(b.power, 5);
 });
+
+test('결속은 같은 편 필드의 장수끼리만 성립한다(적 장수와는 이어지지 않음)', () => {
+  const s = newGame({ decks: [deck('shu'), deck('shu')], factions: ['shu', 'shu'], bonds, seed: 3, grid: true });
+  const by = n => cards.find(c => c.name === n);
+  const put = (p, n, r, c) => { const u = { uid: ++s.uid, card: by(n), power: by(n).power, row: r, col: c, owner: p, home: p }; s.players[p].board[r].push(u); return u; };
+  const a = put(0, '유비', 'front', 0); put(1, '관우', 'front', 0); put(1, '장비', 'front', 1);
+  assert.equal(unitPower(s, 0, a), a.power); // 적에게 관우·장비가 있어도 내 유비는 도원결의 보너스 없음
+  put(0, '관우', 'front', 1); put(0, '장비', 'front', 2);
+  assert.ok(unitPower(s, 0, a) > a.power); // 내 편에 모이면 보너스
+});
