@@ -356,6 +356,9 @@ html,body{background:
 .pkhome,.pkst{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;position:relative;overflow:hidden}
 .sc.pkbg{background:linear-gradient(#0002,#0004),var(--pkl) center bottom/cover no-repeat,#17100a}.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkg) center bottom/cover no-repeat,#17100a}@media (orientation:portrait){.sc.pkbg,.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkm) center bottom/cover no-repeat,#17100a}.sc.pkbg.god::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#ffd24a66,#0000 60%)}}
 .pkth{font:900 22px sans-serif;color:var(--gold);text-align:center}.pkth small{display:block;font:600 12px sans-serif;opacity:.6;text-align:center;margin-top:3px}.pkn{font:600 13px sans-serif;opacity:.75}.pkn b{color:#ffd24a}
+.pkmode{display:flex;gap:6px}.pkmode button{font:800 14px sans-serif;padding:7px 16px;border-radius:99px;border:2px solid #7a5a2c;background:#2a1f15;color:#d8c4a0;cursor:pointer}.pkmode button.on{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}
+.pkpickt{animation:pkpt 1s ease-in-out infinite alternate;color:#ffe08a!important;font:900 17px sans-serif!important}@keyframes pkpt{to{opacity:.55}}
+.pkcell.pickable{cursor:pointer}.pkcell.pickable:hover{transform:translateY(-10px) scale(1.06);z-index:4}.pkcell.pickable{transition:transform .2s,filter .3s,opacity .3s}.pkcell.dim{opacity:.25!important;filter:grayscale(.8);transform:scale(.92)}.pkcell.picked{z-index:6}
 .pkrow0{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .pktile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:900 16px sans-serif;transition:transform .2s}.pktile:hover{transform:translateY(-10px) rotate(-2deg)}
 .pkart,.pkbig{position:relative;width:min(150px,22vw);aspect-ratio:459/820;filter:drop-shadow(0 10px 14px #000c);container-type:inline-size}.pkart .pksv,.pkbig .pksv{position:absolute;inset:0;object-fit:contain}.pklb{position:absolute;left:0;right:0;top:35%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1cqw;pointer-events:none}.pklb b{font:900 34cqw/1 serif,sans-serif;white-space:nowrap;text-shadow:0 0 4cqw #fffc,0 .5cqw 0 #fff8}.pklb u{text-decoration:none;font:900 9cqw sans-serif;letter-spacing:1cqw;text-shadow:0 0 3cqw #fffc}.pkshw{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:var(--pm) center/contain no-repeat;mask:var(--pm) center/contain no-repeat}
@@ -7402,9 +7405,9 @@ function howto() {
 
 // ── 장수팩 열기: 팩 그림은 이미지, 개봉·카드 뒤집기 연출은 코드. 재화·보관함은 아래 보관함 코드 ──
 const PKC = { wei: ['#4a86e0', '#12306a', '위'], shu: ['#4ab868', '#0e4a22', '촉'], wu: ['#e0584a', '#6a1410', '오'], qun: ['#e8b84a', '#6a4a0c', '군'], god: ['#ffe27a', '#b8620a', '갓'] };
-function packSVG(f, god) {
-  const k = god ? 'god' : f, dk = god ? '#7a3a00' : PKC[f][1], lb = god ? '갓팩' : f === 'qun' ? '군웅' : PKC[f][2], sub = god ? FAC[f] + ' 장수팩' : '장수팩';
-  return `<img class="pksv" src="${BG['pack_' + k] || ''}" draggable="false"><div class="pklb" style="color:${dk}"><b style="font-size:${lb.length > 1 ? 21 : 34}cqw">${lb}</b><u>${sub}</u></div><div class="pkshw" style="--pm:url(${BG['pack_' + k] || ''})"><i class="pkshine"></i></div>`;
+function packSVG(f, god, mode) {
+  const k = god ? 'god' : f, dk = god ? '#7a3a00' : PKC[f][1], lb = mode === 'prem' ? '프리미엄' : god ? '갓팩' : f === 'qun' ? '군웅' : PKC[f][2], sub = mode === 'prem' ? FAC[f] + ' 장수팩' : mode === 'pick' ? 'A급 선택팩' : god ? FAC[f] + ' 장수팩' : '장수팩';
+  return `<img class="pksv" src="${BG['pack_' + k] || ''}" draggable="false"><div class="pklb" style="color:${dk}"><b style="font-size:${lb.length > 2 ? 15 : lb.length > 1 ? 21 : 34}cqw">${lb}</b><u>${sub}</u></div><div class="pkshw" style="--pm:url(${BG['pack_' + k] || ''})"><i class="pkshine"></i></div>`;
 }
 function pkBg(god) { const sc = document.querySelector('.sc'); if (!sc) return; const R = document.documentElement.style; R.setProperty('--pkl', `url(${BG.bg_pack})`); R.setProperty('--pkm', `url(${BG.bg_pack_m})`); R.setProperty('--pkg', `url(${BG.bg_pack_god})`); sc.classList.add('pkbg'); sc.classList.toggle('god', !!god); }
 function rollPack(f) { // 1~3번 B 75%·A 25%, 4번 A, 5번(희귀) S 18%·A 82%. 갓팩(1%) A 3장+S 2장. 같은 등급 안에서 미보유 2배. 천장 12팩
@@ -7415,8 +7418,8 @@ function rollPack(f) { // 1~3번 B 75%·A 25%, 4번 A, 5번(희귀) S 18%·A 82%
   return { god, cards };
 }
 async function packOpen(f, R) {
-  const body = document.querySelector('.sc .body'); if (!body) return; const w = Math.min(190, Math.max(120, innerWidth * .2)); pkBg(R.god);
-  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god)}</div><div class="pkhint">팩을 눌러 뜯어요</div>${R.kit ? `<div class="pkkit">${FAC[f]} 진영 첫 팩! 기본 장수 ${R.kit.length}명도 함께 들어왔어요</div>` : ''}</div>`;
+  const body = document.querySelector('.sc .body'); if (!body) return; const w = Math.min(190, Math.max(120, innerWidth * .2)); const SP = R.mode === 'pick' || R.mode === 'prem', PM = R.mode === 'prem'; pkBg(R.god || PM);
+  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god || PM, R.mode)}</div><div class="pkhint">팩을 눌러 뜯어요</div>${R.kit ? `<div class="pkkit">${FAC[f]} 진영 첫 팩! 기본 장수 ${R.kit.length}명도 함께 들어왔어요</div>` : ''}</div>`;
   const st = body.querySelector('.pkst'), big = st.querySelector('.pkbig'); let opened = false;
   big.onclick = async () => {
     if (opened) return; opened = true; st.querySelector('.pkhint').remove(); SFX.play('whoosh');
@@ -7424,10 +7427,10 @@ async function packOpen(f, R) {
     SFX.play('boom'); const fl = document.createElement('div'); fl.className = 'pkflash' + (R.god ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700);
     big.animate([{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 0, transform: 'scale(2) translateY(-30px)' }], { duration: 400, fill: 'forwards' }); await sleep(380); big.remove();
     if (R.god) { const g = document.createElement('div'); g.className = 'pkgod'; g.textContent = '갓팩!'; st.appendChild(g); SFX.play('victory'); await sleep(1500); g.remove(); }
-    const X = innerHeight > innerWidth, cw = X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 40 - 4 * Math.min(30, innerWidth * .022)) / 5)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
-    if (!X) row.style.gap = Math.min(30, innerWidth * .022) + 'px';
+    const X = !SP && innerHeight > innerWidth, cw = SP ? Math.max(70, Math.min(PM ? 210 : 160, PM ? innerWidth * .5 : (innerWidth - 56) / 3, (innerHeight - 260) / 1.42)) : X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 40 - 4 * Math.min(30, innerWidth * .022)) / 5)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
+    if (!X) row.style.gap = (SP ? 16 : Math.min(30, innerWidth * .022)) + 'px';
     if (X) { const W = Math.min(innerWidth - 16, cw * 3 + 24); row.style.cssText = `width:${W}px;height:${ch * 2.56 + 34}px`; row.dataset.w = W; }
-    const lastC = R.cards[R.cards.length - 1]; let revBusy = false;
+    const lastC = R.mode === 'pick' ? null : R.cards[R.cards.length - 1]; let revBusy = false;
     const reveal = async (cell, c, i, quick) => {
       if (cell.classList.contains('flip') || revBusy) return; revBusy = true;
       const dur = quick && c !== lastC ? 380 : c.tier === 'S' ? 1300 : c === lastC ? 1800 : c.tier === 'A' ? 1000 : 650;
@@ -7439,18 +7442,29 @@ async function packOpen(f, R) {
       SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place'); if (c.tier === 'S') SFX.play('boom');
       if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
       const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${R.res[i] ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}</i>`; cell.appendChild(nm);
-      await sleep(c.tier === 'S' ? 900 : 450); revBusy = false; if (++flipped === R.cards.length) setTimeout(done, 500);
+      await sleep(c.tier === 'S' ? 900 : 450); revBusy = false; if (++flipped === R.cards.length) setTimeout(R.mode === 'pick' ? choose : done, 500);
     };
-    let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더 <small>${SV.tickets ? '팩권 ' + SV.tickets : '공훈 ' + SV.merit + '/' + PACK_PRICE}</small></button><button id="pkPick">팩 고르기</button><button onclick="deckEdit('${f}')">덱 편성</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => buyPack(f); b.querySelector('#pkPick').onclick = packHome; };
+    let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더 <small>${SP ? '공훈 ' + SV.merit + '/' + (PM ? PREM_PRICE : PICK_PRICE) : SV.tickets ? '팩권 ' + SV.tickets : '공훈 ' + SV.merit + '/' + PACK_PRICE}</small></button><button id="pkPick">팩 고르기</button><button onclick="deckEdit('${f}')">덱 편성</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => SP ? buySpecial(f, R.mode) : buyPack(f); b.querySelector('#pkPick').onclick = packHome; };
+    const choose = () => { // A급 선택팩: 3장이 모두 공개되면 1장을 골라요
+      const tip = document.createElement('div'); tip.className = 'pkhint pkpickt'; tip.textContent = '마음에 드는 장수 1장을 골라요'; st.insertBefore(tip, row); SFX.play('buff');
+      [...row.children].forEach((cell, i) => { cell.classList.add('pickable'); cell.onclick = () => {
+        if (R.picked != null) return; R.picked = i; const c = R.cards[i]; tip.remove(); const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; svSave();
+        [...row.children].forEach((o, k) => { o.classList.remove('pickable'); if (k !== i) o.classList.add('dim'); }); cell.classList.add('big', 'picked'); SFX.play('victory');
+        const fl = document.createElement('div'); fl.className = 'pkflash'; st.appendChild(fl); setTimeout(() => fl.remove(), 700);
+        const nm = cell.querySelector('.pkname'); if (nm) nm.querySelector('i').innerHTML = nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'; setTimeout(done, 900); }; });
+    };
     R.cards.forEach((c, i) => {
-      const cell = document.createElement('div'); cell.className = 'pkcell' + (i === 4 ? ' hid' : ''); cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms${X ? '' : ';order:' + [0, 1, 3, 4, 2][i]}`;
+      const cell = document.createElement('div'); cell.className = 'pkcell' + ((SP ? PM : i === 4) ? ' hid' : ''); cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms${X ? '' : ';order:' + [0, 1, 3, 4, 2][i]}`;
       if (X) { const W = +row.dataset.w, pos = [[0, 0], [W - cw, 0], [0, ch * 1.56], [W - cw, ch * 1.56], [(W - cw) / 2, ch * .78]][i]; cell.style.left = pos[0] + 'px'; cell.style.top = pos[1] + 'px'; }
       const inner = document.createElement('div'); inner.className = 'pkin'; const front = cardEl({ card: c, power: c.power }, ''); front.classList.add('pkf'); front.style.setProperty('--cw', cw + 'px'); front.style.width = cw + 'px'; front.style.height = ch + 'px'; front.style.margin = '0'; front.onmouseenter = null; front.onmouseleave = null;
       const back = document.createElement('div'); back.className = 'pkb'; inner.append(back, front); cell.append(inner); row.append(cell);
       setTimeout(() => SFX.play('deal'), i * 170 + 300);
       cell.onclick = () => reveal(cell, c, i, false);
     });
-    const all = document.createElement('button'); all.className = 'pkall'; all.textContent = '모두 뒤집기'; st.appendChild(all);
+    const all = document.createElement('button'); all.className = 'pkall'; all.textContent = '모두 뒤집기'; if (!SP || PM) st.appendChild(all);
+    const autoAll = async () => { for (const [k, cell] of [...row.children].entries()) { while (revBusy) await sleep(60); await reveal(cell, R.cards[k], k, true); } };
+    if (R.mode === 'pick') { [...row.children].forEach(cell => cell.onclick = null); setTimeout(autoAll, 1100); }
+    if (PM) all.remove();
     all.onclick = async () => { all.remove(); const cells = [...row.children]; for (let k = 0; k < cells.length; k++) { if (!cells[k].classList.contains('flip')) { while (revBusy) await sleep(60); await reveal(cells[k], R.cards[k], k, true); } } };
   };
 }
@@ -8002,13 +8016,29 @@ function leaderShop(f) {
   }); hudMerit();
 }
 // 장수팩 상점: 공훈 100 또는 팩권 1. 3연승 전에는 잠김
+let pkMode = 'std';
 function packHome() {
   if (!svLoad()) return starterPick();
   const body = scr('장수팩', [], 0, () => { });
   pkBg(0);
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>공훈 ${PACK_PRICE} 또는 팩권 1장</small></div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b><div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div></div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">카드 조합 룰렛</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.</div></div>`;
+  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>${pkMode === 'std' ? `공훈 ${PACK_PRICE} 또는 팩권 1장` : pkMode === 'pick' ? `공훈 ${PICK_PRICE} · A급 3장 중 1장을 골라요` : `공훈 ${PREM_PRICE} · 딱 1장, S급 50%`}</small></div><div class="pkmode">${[['std', '일반 팩'], ['pick', 'A급 선택팩'], ['prem', '프리미엄']].map(([k, t]) => `<button class="${pkMode === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f, pkMode === 'prem', pkMode)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b>${pkMode === 'std' ? `<div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div>` : `<div class="pity"><small>🎖 ${pkMode === 'pick' ? PICK_PRICE : PREM_PRICE}</small></div>`}</div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">카드 조합 룰렛</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">${pkMode === 'std' ? '1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.' : pkMode === 'pick' ? '<b>A급 장수 3장</b>이 나오고, 마음에 드는 1장만 가져가요. S급은 나오지 않아요. 아직 없는 장수가 2배 잘 나와요.<br>가져가지 않은 카드는 사라져요.' : '딱 <b>1장</b>만 나와요. <b>S급 50%</b>, A급 50%. 아직 없는 장수가 2배 잘 나와요.<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.'}</div></div>`;
   hudMerit();
-  body.querySelectorAll('.pktile').forEach(t => t.onclick = () => buyPack(t.dataset.f));
+  body.querySelectorAll('.pktile').forEach(t => t.onclick = () => pkMode === 'std' ? buyPack(t.dataset.f) : buySpecial(t.dataset.f, pkMode));
+  body.querySelectorAll('.pkmode button').forEach(b => b.onclick = () => { pkMode = b.dataset.k; packHome(); });
+}
+const PICK_PRICE = 300, PREM_PRICE = 1000;
+function rollSpecial(f, mode) { // A급 선택팩: A급 3장 중 1장 선택 / 프리미엄: 딱 1장, S 50%·A 50%
+  const pool = CARDS.filter(c => c.faction === f), used = new Set();
+  const draw = t => { let a = pool.filter(c => c.tier === t && !used.has(c)); if (!a.length) a = pool.filter(c => !used.has(c)); const w = a.map(c => SV.own[c.id] ? 1 : 2), tot = w.reduce((x, y) => x + y, 0); let r = Math.random() * tot, i = 0; while ((r -= w[i]) > 0) i++; const c = a[Math.min(i, a.length - 1)]; used.add(c); return c; };
+  const cards = mode === 'prem' ? [draw(Math.random() < .5 ? 'S' : 'A')] : [draw('A'), draw('A'), draw('A')];
+  if (mode === 'prem') SV.pity[f] = cards[0].tier === 'S' ? 0 : (SV.pity[f] || 0);
+  return { god: false, mode, cards, res: cards.map(c => !SV.own[c.id]) };
+}
+function buySpecial(f, mode) {
+  const price = mode === 'prem' ? PREM_PRICE : PICK_PRICE; if (SV.merit < price) return toast(`공훈이 ${price - SV.merit} 부족해요`);
+  SV.merit -= price; SFX.play('click'); const R = rollSpecial(f, mode), kit = hasFac(f) ? null : grantStarter(f);
+  if (mode === 'prem') R.cards.forEach(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; });
+  R.kit = kit; svSave(); packOpen(f, R);
 }
 function buyPack(f) {
   if (SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return toast(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
