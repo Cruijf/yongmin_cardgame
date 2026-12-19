@@ -985,7 +985,7 @@ async function playSeq(before, mv, p) {
   const muNew = [...(after.mu || [])].filter(k => !before.mu?.has(k)), muGone = [...(before.mu || [])].filter(k => !after.mu?.has(k));
   if (!hits.length && !buffs.length && !kills.length && !fmFx.length && !fmChg.some(x => x.g.length || x.l.length) && !muNew.length && !muGone.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
-  const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk').forEach(e => e.remove()); };
+  const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
   let cs = c ? causes(c) : [S.players[p].leader.text];
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
@@ -1994,12 +1994,13 @@ function scnEnd(w) {
     if (!SV.packOpen && total >= UNLOCK_AT) { SV.packOpen = true; SV.tickets += 3; unlock = true; }
     svSave();
   }
-  endScreen(res.clear ? ME : AI, null, res.clear ? { merit: rw.merit, tickets: rw.tickets + (unlock ? 3 : 0), unlock } : null);
+  const cm = res.clear ? 0 : scnConsolation(S); if (cm) { SV.merit += cm; svSave(); } // 패배해도 한 라운드라도 이겼으면 약소한 공훈
+  endScreen(res.clear ? ME : AI, null, res.clear ? { merit: rw.merit, tickets: rw.tickets + (unlock ? 3 : 0), unlock } : cm ? { merit: cm, tickets: 0 } : null);
   const o = $('ov'); if (!o) return;
   const t = res.reverse ? '역사 뒤집기' : res.clear ? (res.won ? '클리어' : '방어 성공') : res.holdFail ? '방어 실패' : '패배';
   o.querySelector('.et').innerHTML = [...t].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   o.querySelector('.esub').innerHTML = `${FAC[sc.nation]} ${sc.step}단계 · ${sc.title}`;
-  const ex = []; if (rw?.leader) ex.push(`지도자 <b>${LEADERS.find(l => l.id === rw.leader).name}</b> 해금!`); if (rw?.card) ex.push(`<b>${rw.card}</b> 카드 획득!`); if (rw?.reverse) ex.push(`역사 뒤집기 공훈 +${REVERSE_BONUS}`);
+  const ex = []; if (rw?.leader) ex.push(`지도자 <b>${LEADERS.find(l => l.id === rw.leader).name}</b> 해금!`); if (rw?.card) ex.push(`<b>${rw.card}</b> 카드 획득!`); if (rw?.reverse) ex.push(`역사 뒤집기 공훈 +${REVERSE_BONUS}`); if (cm) ex.push('한 라운드를 이겨서 위로 공훈을 받았어요');
   if (ex.length) o.querySelector('.erw')?.insertAdjacentHTML('beforeend', ex.map(x => `<b>${x}</b>`).join(''));
   const nx = res.clear && sc.next ? sc.next : null, last = res.clear && !sc.next;
   o.querySelector('.ebt').innerHTML = `${nx ? `<button class="bp" onclick="scnBrief('${nx}')">다음 전투</button>` : res.clear ? '' : `<button class="bp" onclick="scnStart('${sc.id}')">다시 도전</button>`}<button onclick="SCO=null;scnHome('${sc.nation}')">${last ? `${FAC[sc.nation]} 완주! 목록으로` : '시나리오 목록'}</button><button onclick="lobby()">로비로</button>`;

@@ -65,3 +65,7 @@ export function scnUnlocked(all, prog, nation) {
   const prev = SCN_NATIONS[i - 1];
   return (prog?.[prev]?.cleared || 0) >= all.filter(s => s.nation === prev).length;
 }
+
+/** 위로 공훈: 클리어 실패여도 한 라운드라도 이겼으면 약소하게 지급 */
+export const CONSOLATION_MERIT = 3;
+export const scnConsolation = s => (s.history.some(h => h.winner === 0) ? CONSOLATION_MERIT : 0);

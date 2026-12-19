@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import { newGame, apply, beastsOf } from '../src/engine.js';
 import { starterKit, DECK_N } from '../src/deck.js';
-import { scnSetup, scnResult, scnReward, scnUnlocked, scnAllyDeck, inEra } from '../src/scenario.js';
+import { scnSetup, scnResult, scnReward, scnUnlocked, scnAllyDeck, inEra, scnConsolation } from '../src/scenario.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const cards = J('cards.json'), soldiers = J('soldiers.json'), weather = J('weather.json'), leaders = J('leaders.json'), bonds = J('bonds.json'), S = J('scenarios.json');
 const data = owned => ({ owned, cards, soldiers, weather, leaders, bonds });
@@ -55,4 +55,10 @@ test('보상: 첫 클리어 20×단계, 다시 하면 5, 위→촉→오→군�
   assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 } }, 'wu'), true);
   assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 }, wu: { cleared: 6 } }, 'qun'), false);
   assert.equal(scnUnlocked(S, { wei: { cleared: 8 }, shu: { cleared: 8 }, wu: { cleared: 7 } }, 'qun'), true);
+});
+
+test('시나리오 패배: 한 라운드라도 이겼을 때만 위로 공훈', () => {
+  assert.equal(scnConsolation({ history: [{ winner: 1 }, { winner: 1 }] }), 0);
+  assert.equal(scnConsolation({ history: [{ winner: 0 }, { winner: 1 }, { winner: 1 }] }), 3);
+  assert.equal(scnConsolation({ history: [{ winner: -1 }, { winner: 1 }] }), 0);
 });
