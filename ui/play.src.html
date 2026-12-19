@@ -1948,7 +1948,7 @@ function cmBurst(host, tier, n) { // 등급별 파티클
   for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'cmpt t' + tier; const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * (tier === 'S' ? 320 : 180);
     p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px'); p.style.animationDelay = Math.random() * .15 + 's'; host.append(p); setTimeout(() => p.remove(), 1600); }
 }
-async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier, flip, cut} (저장 안 함)
+async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier, mode, cut} (저장 안 함)
   const ids = cmPick.slice(), mats = ids.map(id => CID[id]), boosted = cmBoost;
   if (boosted) { if (SV.merit < COMBO_BOOST.cost) return toast('공훈이 모자라요'); SV.merit -= COMBO_BOOST.cost; }
   const odds = comboOdds(mats.map(c => c.tier), boosted), tier = lab?.tier || rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
@@ -1956,7 +1956,7 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
   const nw = !SV.own[prize.id]; SV.own[prize.id] = (SV.own[prize.id] || 0) + 1; if (nw) (SV.fresh ||= {})[prize.id] = 1;
   cmPick = []; cmBoost = false; svSave();
   const o = document.createElement('div'); o.className = 'ov cmov'; o.id = 'ov';
-  o.innerHTML = `<div class="cmst"><div class="cmmat">${mats.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"></span>`).join('')}</div><div class="cmcore"></div></div><div class="cmtx">장수들이 모여요…</div>${oddsBar(odds)}<div class="cmbtn"></div>`;
+  o.innerHTML = `<div class="cmst"><div class="cmmat">${mats.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"></span>`).join('')}</div><div class="cmcore"></div></div><div class="cmtx"></div>${oddsBar(odds)}<div class="cmbtn"></div>`;
   document.body.appendChild(o);
   const st = o.querySelector('.cmst'), tx = o.querySelector('.cmtx'), bt = o.querySelector('.cmbtn'), core = o.querySelector('.cmcore');
   let skip = false; o.onclick = () => { skip = true; }; const wait = ms => skip ? Promise.resolve() : sleep(ms);
@@ -1969,46 +1969,40 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
     s.animate([{ transform: 'none' }, { transform: `translate(${dx * .4}px,${dy * .4 - 30}px) rotate(${(i - sp.length / 2) * 25}deg)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) rotate(${i * 180}deg) scale(.2)`, opacity: 0 }], { duration: skip ? 10 : 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }); });
   await wait(950); SFX.play('boom'); core.classList.add('on'); o.animate([{ background: '#fffc' }, { background: '#000d' }], { duration: 400 });
   await wait(350);
-  // 2) 슬롯 릴: 빠르게 → 카드가 보이는 속도로 천천히 → 마지막엔 기어가듯. 경계에서 '넘어갈까, 멈출까' 아슬아슬
+  // 2) 슬롯 릴: 빠르게 → 카드가 보이는 속도 → 마지막 칸은 아주 천천히(한 방향으로만 감속). 글자 없이 움직임으로만 긴장감
+  // mode: over = 낮은 카드를 천천히 넘어 결과 칸에 멈춤 / stop = 더 높은 카드 바로 앞에서 멈춤 / pass = S급에서 멈출 듯하다 다음 장으로 넘어감 / plain
   const L = { B: 40, A: 44, S: 50 }[tier], dispW = { S: .22, A: .38, B: .4 };
   const anyOf = t => { const a = CARDS.filter(c => c.tier === t); return a[Math.random() * a.length | 0]; };
   const rnd = () => { const r = Math.random(); return anyOf(r < dispW.S ? 'S' : r < dispW.S + dispW.A ? 'A' : 'B'); };
   const items = Array.from({ length: L + 6 }, rnd); items[L] = prize;
-  // mode: over = 낮은 카드에서 버티다 결과 칸으로 넘어감 / back = 더 높은 카드 직전까지 갔다가 결과 칸으로 되돌아옴 / plain = 그냥 멈춤
-  let mode = 'plain';
-  if (!skip && !(lab && lab.flip === false)) mode = tier === 'S' ? 'over' : tier === 'A' ? (Math.random() < .5 ? 'over' : 'back') : (lab?.flip || Math.random() < .7 ? 'back' : 'plain');
+  const pickMode = () => { const r = Math.random(); return tier === 'S' ? 'over' : tier === 'A' ? (r < .4 ? 'over' : r < .7 ? 'stop' : 'pass') : (r < .35 ? 'pass' : r < .8 ? 'stop' : 'plain'); };
+  let mode = skip || lab?.mode === 'plain' ? 'plain' : lab?.mode || pickMode();
+  if (mode === 'over' && tier === 'B') mode = 'stop'; if (mode === 'pass' && tier === 'S') mode = 'over';
   if (mode === 'over') items[L - 1] = anyOf(tier === 'S' ? 'A' : 'B');
-  if (mode === 'back') items[L + 1] = anyOf(tier === 'B' && Math.random() < .5 ? 'A' : 'S'); else if (tier !== 'S') items[L + 1] = anyOf('S');
-  if (tier !== 'S') items[L - 3] = anyOf('S'); // 막판에 S급이 천천히 지나가며 기대감
+  if (mode === 'pass') items[L - 1] = anyOf('S');
+  if (mode === 'stop') items[L + 1] = anyOf(tier === 'B' && Math.random() < .4 ? 'A' : 'S'); else if (tier !== 'S') items[L + 1] = anyOf('S');
+  if (tier !== 'S' && mode !== 'pass') items[L - 3] = anyOf('S'); // 막판에 S급이 천천히 지나가며 기대감
   st.innerHTML = `<div class="cmreel"><div class="cmstrip">${items.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"><i>${c.tier}</i></span>`).join('')}</div><div class="cmwin"></div></div>`;
-  tx.textContent = '어떤 장수들이 있을까…';
+  tx.textContent = '';
   const reel = st.querySelector('.cmreel'), strip = st.querySelector('.cmstrip'), win = st.querySelector('.cmwin'), sps = [...strip.children];
   const pitch = sps[1].offsetLeft - sps[0].offsetLeft, c0 = sps[0].offsetLeft + sps[0].offsetWidth / 2, half = reel.clientWidth / 2; // 실제 배치 기준 → 화면 폭과 무관하게 정렬
   let u = (half - c0) / pitch, last = Math.round(u), hb = null;
   const put = v => { u = v; strip.style.transform = `translateX(${-(c0 + u * pitch - half)}px)`; const k = Math.round(u); if (k !== last) { last = k; SFX.play('click'); const c = items[k]; if (c) win.style.borderColor = TCOL[c.tier]; } };
   put(u);
-  const gap = mode === 'plain' ? 0 : .06, goal = (mode === 'over' ? L - .5 : mode === 'back' ? L + .5 : L) - gap;
-  await new Promise(res => { const t0 = performance.now(); let tp = t0, tn = false;
+  let tn = false; const tense = () => { if (tn || skip) return; tn = true; o.classList.add('tense'); hb = setInterval(() => SFX.play('beat'), 430); if (tier === 'S' || mode === 'pass') { reel.classList.add('hot'); SFX.play('riser', 2.4); } };
+  const glide = goal => new Promise(res => { const t0 = performance.now(); let tp = t0; // 남은 거리에 따라 속도가 줄어듦(되돌아가지 않음)
     const step = now => { const dt = Math.min(.05, (now - tp) / 1000); tp = now; const r = goal - u;
-      if (r <= 1e-4) { put(goal); return res(); }
-      if (!tn && r < 4 && !skip) { tn = true; o.classList.add('tense'); tx.textContent = '두근두근…'; hb = setInterval(() => SFX.play('beat'), 430); if (tier === 'S') { reel.classList.add('hot'); SFX.play('riser', 2); } }
-      const v = Math.min(9, .6 + .22 * r ** 1.25) * Math.min(1, .15 + (now - t0) / 450) * (skip ? 10 : 1); // 칸/초
+      if (r <= .002) { put(goal); return res(); }
+      if (r < 4) tense();
+      const v = Math.min(9, .22 * r ** 1.25 + .62 * Math.min(1, r) ** .5 + .07) * Math.min(1, .15 + (now - t0) / 450) * (skip ? 10 : 1); // 칸/초
       put(Math.min(goal, u + v * dt)); requestAnimationFrame(step); };
     requestAnimationFrame(step); });
-  const mv = (to, ms, ease) => new Promise(res => { const a = u, t0 = performance.now();
-    const f = now => { const k = skip ? 1 : Math.min(1, (now - t0) / ms), e = ease === 'back' ? 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 : ease === 'out' ? 1 - (1 - k) ** 3 : k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; put(a + (to - a) * e); k < 1 ? requestAnimationFrame(f) : res(); };
-    requestAnimationFrame(f); });
-  const pause = ms => skip ? 0 : sleep(ms);
-  if (mode !== 'plain') { // 경계에서 들썩들썩: 넘어갈 듯 말 듯
-    const b = mode === 'over' ? L - .5 : L + .5; clearInterval(hb); hb = setInterval(() => SFX.play('beat'), 300);
-    tx.textContent = mode === 'over' ? '넘어갈까…?' : '멈출까…?';
-    await mv(b - .02, 700); await mv(b - .1, 450); await pause(350);
-    await mv(b - .006, 900); await pause(mode === 'over' ? 300 : 450);
-    clearInterval(hb);
-    if (mode === 'over') { tx.textContent = '넘어간다!'; await mv(L, 520, 'back'); SFX.play('boom'); }
-    else { await mv(L, 750, 'out'); tx.textContent = '아깝다!'; SFX.play('pass'); await pause(500); }
-  }
-  clearInterval(hb); put(L); o.classList.remove('tense'); await sleep(180);
+  if (mode === 'pass') { // S급 위에서 멈춘 듯… 다시 스르륵 다음 장으로
+    await glide(L - 1); if (!skip) await sleep(700);
+    const a = u, t0 = performance.now(), D = skip ? 1 : 1700;
+    await new Promise(res => { const f = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; put(a + (L - a) * e); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+  } else await glide(L);
+  clearInterval(hb); put(L); o.classList.remove('tense'); await sleep(250);
   // 3) 등급별 공개: 섬광·등급 도장·광선·파티클·흔들림 (B < A < S)
   win.style.borderColor = TCOL[tier]; reel.classList.add('land', 't' + tier); SFX.play('hit');
   const fl = document.createElement('i'); fl.className = 'cmflash t' + tier; o.append(fl); setTimeout(() => fl.remove(), 900);
@@ -2137,7 +2131,7 @@ async function start(f) {
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
 // ── 연출 확인 페이지: 조합 룰렛 연출을 등급·멈칫·재료를 골라 바로 재생(저장 데이터는 건드리지 않음) ──
-const FXL = { tier: 'S', flip: 'auto', mats: 'SBB', cut: true };
+const FXL = { tier: 'S', mode: 'auto', mats: 'SBB', cut: true };
 function fxLabSandbox() { // 메모리 안의 가짜 보관함, 저장 함수는 끔
   if (window.__fxlab) return; window.__fxlab = 1; const own = {}; CARDS.forEach(c => own[c.id] = 9);
   SV = { v: 1, merit: 9999, tickets: 0, own, decks: {}, pity: {}, starter: { wei: 1, shu: 1, wu: 1, qun: 1 }, leaders: {}, packOpen: true }; window.svSave = () => {}; window.svLoad = () => SV;
@@ -2148,7 +2142,7 @@ function fxLab() {
   const row = (k, label, opts) => `<div class="fxr"><b>${label}</b><div>${opts.map(([v, t]) => `<button class="${String(FXL[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
   body.innerHTML = `<div class="fxlab"><h3>장수 조합 룰렛 연출</h3>
     ${row('tier', '결과 등급', [['S', 'S급'], ['A', 'A급'], ['B', 'B급'], ['rand', '확률대로']])}
-    ${row('flip', '아슬아슬 연출', [['auto', '기본'], ['true', '항상'], ['false', '끄기']])}
+    ${row('mode', '마지막 칸 연출', [['auto', '무작위'], ['over', '넘어감'], ['stop', '앞에서 멈춤'], ['pass', 'S급 지나침'], ['plain', '그냥 멈춤']])}
     ${row('mats', '재료', [['SBB', 'S B B'], ['SSS', 'S S S'], ['AAA', 'A A A'], ['BBB', 'B B B'], ['SAABB', 'S A A B B']])}
     ${row('cut', 'S급 컷신', [['true', '켜기'], ['false', '끄기']])}
     <div class="fxodd" id="fxodd"></div>
@@ -2160,7 +2154,7 @@ function fxLab() {
 }
 function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
-  cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, flip: FXL.flip === 'auto' ? null : FXL.flip, cut: FXL.cut });
+  cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
 if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
