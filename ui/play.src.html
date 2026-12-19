@@ -553,6 +553,13 @@ html,body{background:
 .cmtx{font:800 20px sans-serif;color:#fff2c8;text-align:center;min-height:28px}.cmtx em{margin-left:8px}.cmtier{padding:2px 10px;border-radius:8px;color:#1a1000}.cmtier.tS{background:linear-gradient(#fff3b0,#e8b030);box-shadow:0 0 14px #ffd84a}.cmtier.tA{background:linear-gradient(#fff,#a8b4c4)}.cmtier.tB{background:linear-gradient(#e8b088,#9a5a2a)}
 .cmbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:44px}.cmbtn button{font:800 15px sans-serif;padding:9px 20px;border-radius:12px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}.cmbtn .pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}
 .cmk{width:min(46vw,170px);height:auto;aspect-ratio:.71;animation:stkin .6s}.cmk.tS{box-shadow:0 0 50px #ffd84a}.cmk.tA{box-shadow:0 0 30px #dfe6f0}.cmk.tB{box-shadow:0 0 14px #c88a52}
+.cmov.tense::after{content:'';position:absolute;inset:0;background:radial-gradient(transparent 30%,#000e 80%);pointer-events:none;animation:cmfade .9s both}.cmov .cmreel{transition:transform 1.4s cubic-bezier(.2,.8,.3,1)}.cmov.tense .cmreel{transform:scale(1.12)}@keyframes cmfade{from{opacity:0}}
+.cmov.silver{background:radial-gradient(#dfe6f033,#000e 65%)}.cmov.silver::before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(#dfe6f01c 0 6deg,transparent 6deg 22deg);animation:cmrays 9s linear infinite;pointer-events:none}
+.cmflash{position:absolute;inset:0;pointer-events:none;z-index:4;animation:cmflash .8s ease-out forwards}.cmflash.tS{background:#fff}.cmflash.tA{background:#eef3fa}.cmflash.tB{background:#c88a5288}@keyframes cmflash{from{opacity:.95}to{opacity:0}}
+.cmstamp{position:absolute;left:50%;top:24%;z-index:6;pointer-events:none;font:900 clamp(44px,14vw,88px) sans-serif;letter-spacing:2px;-webkit-text-stroke:3px #2a1400;animation:cmstamp 1.7s cubic-bezier(.2,1.5,.4,1) forwards}.cmstamp.tS{color:#ffe46a;text-shadow:0 0 30px #ffd84a,0 6px 0 #8a5a0a}.cmstamp.tA{color:#f4f8ff;text-shadow:0 0 22px #dfe6f0,0 5px 0 #5a6474}.cmstamp.tB{color:#e8b088;text-shadow:0 4px 0 #5a2a0a;font-size:clamp(34px,10vw,60px)}
+@keyframes cmstamp{0%{transform:translate(-50%,-50%) scale(3) rotate(-12deg);opacity:0}18%{transform:translate(-50%,-50%) scale(.9) rotate(-6deg);opacity:1}28%{transform:translate(-50%,-50%) scale(1.05) rotate(-6deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}to{opacity:0;transform:translate(-50%,-60%) scale(1) rotate(-6deg)}}
+.cmkw{position:relative;display:flex;justify-content:center;align-items:center}.cmkw .cmk{position:relative;animation:cmflip .7s cubic-bezier(.2,1.3,.4,1) both}@keyframes cmflip{from{transform:perspective(600px) rotateY(100deg) scale(.6);opacity:0}}
+.cmpil{position:absolute;left:50%;top:-45%;bottom:-45%;width:240%;transform:translateX(-50%);pointer-events:none;animation:cmpil 1.6s ease-in-out infinite alternate}.cmpil.tS{background:radial-gradient(ellipse 30% 50%,#ffd84aaa,transparent 70%)}.cmpil.tA{background:radial-gradient(ellipse 28% 48%,#dfe6f077,transparent 70%)}.cmpil.tB{background:radial-gradient(ellipse 24% 42%,#c88a5244,transparent 70%)}@keyframes cmpil{to{opacity:.55;transform:translateX(-50%) scaleX(.85)}}
 
 /* ── 세로 모드(모바일): 상대 위·나 아래, 정보 패널은 왼쪽, 버튼은 엄지 닿는 아래, 손패는 겹쳐 한눈에 ── */
 @media(max-width:820px) and (orientation:portrait){
@@ -1909,27 +1916,40 @@ async function comboSpin() {
     s.animate([{ transform: 'none' }, { transform: `translate(${dx * .4}px,${dy * .4 - 30}px) rotate(${(i - sp.length / 2) * 25}deg)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) rotate(${i * 180}deg) scale(.2)`, opacity: 0 }], { duration: skip ? 10 : 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }); });
   await wait(950); SFX.play('boom'); core.classList.add('on'); o.animate([{ background: '#fffc' }, { background: '#000d' }], { duration: 400 });
   await wait(350);
-  // 2) 슬롯 릴: 장수 카드가 흘러가다 결과에서 멈춤(등급별 길이, 아깝게 스치는 S급 연출)
-  const IW = 96, L = 30 + (tier === 'S' ? 12 : tier === 'A' ? 6 : 0), dispW = { S: .22, A: .38, B: .4 };
-  const rnd = () => { let r = Math.random() * 1, t = r < dispW.S ? 'S' : r < dispW.S + dispW.A ? 'A' : 'B'; const a = CARDS.filter(c => c.tier === t); return a[Math.random() * a.length | 0]; };
-  const items = Array.from({ length: L + 4 }, rnd); items[L] = prize;
-  if (tier !== 'S') { const ss = CARDS.filter(c => c.tier === 'S'); items[L + 1] = ss[Math.random() * ss.length | 0]; }
+  // 2) 슬롯 릴: 카드가 흘러가다 결과에서 정확히 멈춤. 마지막에 긴장(비네트·확대·심장 소리), S·A는 한 칸 앞에서 멈칫했다 '뒤집기'
+  const L = 30 + (tier === 'S' ? 12 : tier === 'A' ? 6 : 0), dispW = { S: .22, A: .38, B: .4 };
+  const anyOf = t => { const a = CARDS.filter(c => c.tier === t); return a[Math.random() * a.length | 0]; };
+  const rnd = () => { const r = Math.random(); return anyOf(r < dispW.S ? 'S' : r < dispW.S + dispW.A ? 'A' : 'B'); };
+  const items = Array.from({ length: L + 5 }, rnd); items[L] = prize;
+  const flip = !skip && (tier === 'S' || (tier === 'A' && Math.random() < .5)); // 한 칸 앞에서 멈칫 → 뒤집기
+  if (flip) items[L - 1] = anyOf(tier === 'S' ? 'A' : 'B');
+  if (tier !== 'S') items[L + 1] = anyOf('S');
   st.innerHTML = `<div class="cmreel"><div class="cmstrip">${items.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"><i>${c.tier}</i></span>`).join('')}</div><div class="cmwin"></div></div>`;
   tx.textContent = '어떤 장수가 나올까?';
-  const reel = st.querySelector('.cmreel'), strip = st.querySelector('.cmstrip'), win = st.querySelector('.cmwin');
-  const end = L * IW + IW / 2 - reel.clientWidth / 2 + (Math.random() - .5) * IW * .5, dur = skip ? 300 : { B: 3600, A: 4300, S: 5400 }[tier];
-  const an = strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-end}px)` }], { duration: dur, easing: 'cubic-bezier(.08,.6,.12,1)', fill: 'forwards' });
-  let last = -1; const t0 = performance.now(), tick = () => { const m = new DOMMatrix(getComputedStyle(strip).transform), k = Math.floor((-m.m41 + reel.clientWidth / 2) / IW);
-    if (k !== last) { last = k; SFX.play('click'); const c = items[k]; if (c) win.style.borderColor = TCOL[c.tier]; }
-    if (performance.now() - t0 < dur && an.playState !== 'finished') requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-  if (tier === 'S') setTimeout(() => { reel.classList.add('hot'); SFX.play('riser', 1.6); }, dur - 1800);
-  await an.finished; await sleep(220);
-  // 3) 등급별 공개
+  const reel = st.querySelector('.cmreel'), strip = st.querySelector('.cmstrip'), win = st.querySelector('.cmwin'), sps = [...strip.children];
+  const posOf = i => sps[i].offsetLeft + sps[i].offsetWidth / 2 - reel.clientWidth / 2; // 실제 배치로 계산 → 화면 폭과 무관하게 창 가운데 정렬
+  const pitch = sps[1].offsetLeft - sps[0].offsetLeft, stop1 = flip ? L - 1 : L, dur = skip ? 300 : { B: 3800, A: 4600, S: 5600 }[tier];
+  const an = strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-posOf(stop1)}px)` }], { duration: dur, easing: 'cubic-bezier(.08,.6,.12,1)', fill: 'forwards' });
+  let last = -1, live = true; const tick = () => { if (!live) return; const m = new DOMMatrix(getComputedStyle(strip).transform), k = Math.round((-m.m41 + reel.clientWidth / 2 - sps[0].offsetLeft - sps[0].offsetWidth / 2) / pitch);
+    if (k !== last) { last = k; SFX.play('click'); const c = items[k]; if (c) win.style.borderColor = TCOL[c.tier]; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  let hb = null; setTimeout(() => { if (skip) return; o.classList.add('tense'); tx.textContent = '두근두근…'; hb = setInterval(() => SFX.play('beat'), 430); if (tier === 'S') { reel.classList.add('hot'); SFX.play('riser', 1.6); } }, dur - 1700);
+  await an.finished; clearInterval(hb);
+  if (flip) { // 멈칫 → 정적 → 한 칸 더 밀려 들어감
+    live = false; win.style.borderColor = TCOL[items[L - 1].tier]; tx.textContent = '……?'; SFX.play('pass'); await sleep(900);
+    tx.textContent = '앗!'; reel.classList.add('hot'); SFX.play('riser', .6); await sleep(450);
+    await strip.animate([{ transform: `translateX(${-posOf(L - 1)}px)` }, { transform: `translateX(${-posOf(L)}px)` }], { duration: 420, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'forwards' }).finished;
+    SFX.play('boom');
+  }
+  live = false; o.classList.remove('tense'); await sleep(180);
+  // 3) 등급별 공개: 섬광·등급 도장·광선·파티클·흔들림 (B < A < S)
   win.style.borderColor = TCOL[tier]; reel.classList.add('land', 't' + tier); SFX.play('hit');
-  if (tier === 'B') { cmBurst(o, 'B', 10); SFX.play('buff'); await wait(500); }
-  else if (tier === 'A') { cmBurst(o, 'A', 26); SFX.play('win'); o.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 220 }); await wait(900); }
-  else { o.classList.add('gold'); cmBurst(o, 'S', 60); SFX.play('boom'); SFX.play('victory'); o.animate([{ transform: 'translate(-10px,6px)' }, { transform: 'translate(10px,-6px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'none' }], { duration: 420 }); await sleep(1300); await sCut(prize); }
-  const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); st.replaceWith(k);
+  const fl = document.createElement('i'); fl.className = 'cmflash t' + tier; o.append(fl); setTimeout(() => fl.remove(), 900);
+  const stamp = t => { const d = document.createElement('div'); d.className = 'cmstamp t' + tier; d.textContent = t; o.append(d); setTimeout(() => d.remove(), 1700); };
+  const shake = (a, ms) => o.animate([{ transform: `translate(${-a}px,${a / 2}px)` }, { transform: `translate(${a}px,${-a / 2}px)` }, { transform: `translate(${-a / 2}px,${a / 3}px)` }, { transform: 'none' }], { duration: ms });
+  if (tier === 'B') { cmBurst(o, 'B', 14); stamp('B급'); SFX.play('buff'); await wait(900); }
+  else if (tier === 'A') { o.classList.add('silver'); cmBurst(o, 'A', 40); stamp('A급!'); SFX.play('win'); shake(8, 300); await wait(1400); }
+  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); await sCut(prize); }
+  const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); const kw = document.createElement('div'); kw.className = 'cmkw'; kw.innerHTML = `<i class="cmpil t${tier}"></i>`; kw.append(k); st.replaceWith(kw);
   tx.innerHTML = `<span class="cmtier t${tier}">${TNM[tier]}</span> <b>${prize.name}</b> ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}`;
   o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률${boosted ? ' (공훈 부스트)' : ''}</small>${oddsBar(odds, tier)}</div>`;
   o.onclick = null;
