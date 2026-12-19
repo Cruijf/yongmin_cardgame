@@ -138,6 +138,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 @keyframes auraup{to{background-position:0 -30px,9px -27px}}
 .cell.fm::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:4;background:linear-gradient(105deg,#0000 35%,color-mix(in srgb,var(--fa) 45%,#fff8) 50%,#0000 65%);background-size:260% 100%;mix-blend-mode:screen;animation:aurash 3.2s ease-in-out infinite}
 @keyframes aurash{0%{background-position:140% 0}60%,100%{background-position:-60% 0}}
+.cell.ai.fm::before,.cell.ai.fm::after{display:none}.cell.ai.fm .card{animation:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--fa) 70%,transparent),0 0 8px 1px color-mix(in srgb,var(--fa) 40%,transparent)}.cell.ai.fm{background:none}
 .sd{grid-column:span 3;text-align:center;font:800 13px sans-serif;border-radius:8px;padding:2px 0;letter-spacing:1px}.sd.ai{background:#c8483a44;color:#ffb0a0}.sd.me{background:#3a72c444;color:#a8c8ff}
 .cell.ai{background:#c8483a16;border-color:#c8483a55}.cell.me{background:#3a72c418;border-color:#4a82d466}
 .gh.ai{color:#ff9a8a}.gh.me{color:#8ab4ff}
