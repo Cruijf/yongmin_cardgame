@@ -547,6 +547,7 @@ html,body{background:
 .cmpt{position:absolute;left:50%;top:42%;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:cmpt 1.3s ease-out forwards}.cmpt.tS{background:#ffd84a;box-shadow:0 0 8px #ffd84a;width:10px;height:10px}.cmpt.tA{background:#eef3fa;box-shadow:0 0 6px #fff}.cmpt.tB{background:#c88a52}@keyframes cmpt{0%{transform:translate(-50%,-50%) scale(1.4)}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
 .cmtx{font:800 20px sans-serif;color:#fff2c8;text-align:center;min-height:28px}.cmtx em{margin-left:8px}.cmtier{padding:2px 10px;border-radius:8px;color:#1a1000}.cmtier.tS{background:linear-gradient(#fff3b0,#e8b030);box-shadow:0 0 14px #ffd84a}.cmtier.tA{background:linear-gradient(#fff,#a8b4c4)}.cmtier.tB{background:linear-gradient(#e8b088,#9a5a2a)}
 .cmbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:44px}.cmbtn button{font:800 15px sans-serif;padding:9px 20px;border-radius:12px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}.cmbtn .pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}
+.fxlab{max-width:460px;margin:10px auto;display:flex;flex-direction:column;gap:12px;padding:0 12px}.fxlab h3{text-align:center;margin:4px 0}.fxr{display:flex;flex-direction:column;gap:6px}.fxr b{font-size:13px;opacity:.85}.fxr div{display:flex;flex-wrap:wrap;gap:6px}.fxr button{flex:1;min-width:64px;font:800 14px sans-serif;padding:10px 8px;border-radius:10px;border:2px solid #a8803e;background:#3a2812;color:#fff2c8;cursor:pointer}.fxr button.on{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}.fxodd{display:flex;flex-direction:column;align-items:center;gap:4px}.fxodd small{opacity:.75}
 .cmk{width:min(46vw,170px);height:auto;aspect-ratio:.71;animation:stkin .6s}.cmk.tS{box-shadow:0 0 50px #ffd84a}.cmk.tA{box-shadow:0 0 30px #dfe6f0}.cmk.tB{box-shadow:0 0 14px #c88a52}
 .cmov.tense::after{content:'';position:absolute;inset:0;background:radial-gradient(transparent 30%,#000e 80%);pointer-events:none;animation:cmfade .9s both}.cmov .cmreel{transition:transform 1.4s cubic-bezier(.2,.8,.3,1)}.cmov.tense .cmreel{transform:scale(1.12)}@keyframes cmfade{from{opacity:0}}
 .cmov.silver{background:radial-gradient(#dfe6f033,#000e 65%)}.cmov.silver::before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(#dfe6f01c 0 6deg,transparent 6deg 22deg);animation:cmrays 9s linear infinite;pointer-events:none}
@@ -1917,10 +1918,10 @@ function cmBurst(host, tier, n) { // 등급별 파티클
   for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'cmpt t' + tier; const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * (tier === 'S' ? 320 : 180);
     p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px'); p.style.animationDelay = Math.random() * .15 + 's'; host.append(p); setTimeout(() => p.remove(), 1600); }
 }
-async function comboSpin() {
+async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier, flip, cut} (저장 안 함)
   const ids = cmPick.slice(), mats = ids.map(id => CID[id]), boosted = cmBoost;
   if (boosted) { if (SV.merit < COMBO_BOOST.cost) return toast('공훈이 모자라요'); SV.merit -= COMBO_BOOST.cost; }
-  const odds = comboOdds(mats.map(c => c.tier), boosted), tier = rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
+  const odds = comboOdds(mats.map(c => c.tier), boosted), tier = lab?.tier || rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
   ids.forEach(id => { SV.own[id]--; });
   const nw = !SV.own[prize.id]; SV.own[prize.id] = (SV.own[prize.id] || 0) + 1; if (nw) (SV.fresh ||= {})[prize.id] = 1;
   cmPick = []; cmBoost = false; svSave();
@@ -1943,7 +1944,7 @@ async function comboSpin() {
   const anyOf = t => { const a = CARDS.filter(c => c.tier === t); return a[Math.random() * a.length | 0]; };
   const rnd = () => { const r = Math.random(); return anyOf(r < dispW.S ? 'S' : r < dispW.S + dispW.A ? 'A' : 'B'); };
   const items = Array.from({ length: L + 5 }, rnd); items[L] = prize;
-  const flip = !skip && (tier === 'S' || (tier === 'A' && Math.random() < .5)); // 한 칸 앞에서 멈칫 → 뒤집기
+  const flip = lab && lab.flip != null ? lab.flip : !skip && (tier === 'S' || (tier === 'A' && Math.random() < .5)); // 한 칸 앞에서 멈칫 → 뒤집기
   if (flip) items[L - 1] = anyOf(tier === 'S' ? 'A' : 'B');
   if (tier !== 'S') items[L + 1] = anyOf('S');
   st.innerHTML = `<div class="cmreel"><div class="cmstrip">${items.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"><i>${c.tier}</i></span>`).join('')}</div><div class="cmwin"></div></div>`;
@@ -1970,12 +1971,13 @@ async function comboSpin() {
   const shake = (a, ms) => o.animate([{ transform: `translate(${-a}px,${a / 2}px)` }, { transform: `translate(${a}px,${-a / 2}px)` }, { transform: `translate(${-a / 2}px,${a / 3}px)` }, { transform: 'none' }], { duration: ms });
   if (tier === 'B') { cmBurst(o, 'B', 14); stamp('B급'); SFX.play('buff'); await wait(900); }
   else if (tier === 'A') { o.classList.add('silver'); cmBurst(o, 'A', 40); stamp('A급!'); SFX.play('win'); shake(8, 300); await wait(1400); }
-  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); await sCut(prize); }
+  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await sCut(prize); }
   const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); const kw = document.createElement('div'); kw.className = 'cmkw'; kw.innerHTML = `<i class="cmpil t${tier}"></i>`; kw.append(k); st.replaceWith(kw);
   tx.innerHTML = `<span class="cmtier t${tier}">${TNM[tier]}</span> <b>${prize.name}</b> ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}`;
   o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률${boosted ? ' (공훈 부스트)' : ''}</small>${oddsBar(odds, tier)}</div>`;
   o.onclick = null;
   bt.innerHTML = `<button class="pri" id="cmre">다시 조합</button><button id="cmdk">덱 편성</button><button id="cmcl">닫기</button>`;
+  if (lab) { bt.innerHTML = `<button class="pri" id="cmre">다시 보기</button><button id="cmcl">설정으로</button>`; $('cmre').onclick = () => { closeOv(); fxLabRun(); }; $('cmcl').onclick = () => { closeOv(); fxLab(); }; return; }
   $('cmre').onclick = () => { closeOv(); combineHome(); }; $('cmdk').onclick = () => { closeOv(); deckEdit(prize.faction); }; $('cmcl').onclick = () => { closeOv(); combineHome(); };
 }
 
@@ -2089,7 +2091,33 @@ async function start(f) {
   toast(STK ? `${STK.n + 1}번째 상대 · ${FAC[opF]}${boss ? ' · 보스전!' : ''}` : `${FAC[myF]} vs ${FAC[opF]}`); stkBadge(); render();
   setTimeout(() => { dealSet.clear(); mullReady = true; render(); }, dt + 1000);
 }
-lobby();
+// ── 연출 확인 페이지: 조합 룰렛 연출을 등급·멈칫·재료를 골라 바로 재생(저장 데이터는 건드리지 않음) ──
+const FXL = { tier: 'S', flip: 'auto', mats: 'SBB', cut: true };
+function fxLabSandbox() { // 메모리 안의 가짜 보관함, 저장 함수는 끔
+  if (window.__fxlab) return; window.__fxlab = 1; const own = {}; CARDS.forEach(c => own[c.id] = 9);
+  SV = { v: 1, merit: 9999, tickets: 0, own, decks: {}, pity: {}, starter: { wei: 1, shu: 1, wu: 1, qun: 1 }, leaders: {}, packOpen: true }; window.svSave = () => {}; window.svLoad = () => SV;
+}
+function fxLab() {
+  fxLabSandbox();
+  const body = scr('연출 확인', [], -1, () => {}); body.closest('.sc').querySelector('.bk').style.display = 'none';
+  const row = (k, label, opts) => `<div class="fxr"><b>${label}</b><div>${opts.map(([v, t]) => `<button class="${String(FXL[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  body.innerHTML = `<div class="fxlab"><h3>장수 조합 룰렛 연출</h3>
+    ${row('tier', '결과 등급', [['S', 'S급'], ['A', 'A급'], ['B', 'B급'], ['rand', '확률대로']])}
+    ${row('flip', '멈칫 뒤집기', [['auto', '기본'], ['true', '켜기'], ['false', '끄기']])}
+    ${row('mats', '재료', [['SBB', 'S B B'], ['SSS', 'S S S'], ['AAA', 'A A A'], ['BBB', 'B B B'], ['SAABB', 'S A A B B']])}
+    ${row('cut', 'S급 컷신', [['true', '켜기'], ['false', '끄기']])}
+    <div class="fxodd" id="fxodd"></div>
+    <div class="cmbtn"><button class="pri" id="fxgo">▶ 연출 재생</button></div>
+    <p class="dnote">실제 보관함·공훈은 바뀌지 않아요. 재생 중 화면을 누르면 건너뛰어요.</p></div>`;
+  body.querySelectorAll('.fxr button').forEach(b => b.onclick = () => { const v = b.dataset.v; FXL[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; SFX.play('click'); fxLab(); });
+  $('fxodd').innerHTML = `<small>이 재료의 확률</small>${oddsBar(comboOdds(FXL.mats.split('')))}`;
+  $('fxgo').onclick = fxLabRun;
+}
+function fxLabRun() {
+  const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
+  cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, flip: FXL.flip === 'auto' ? null : FXL.flip, cut: FXL.cut });
+}
+if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>
