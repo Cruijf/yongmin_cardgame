@@ -27,8 +27,8 @@ function deckEdit(f) {
     const a = get(), isIn = a.includes(c.id); info = c.id;
     if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
     else {
-      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) return toast('덱이 가득 찼어요');
-      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) return toast(er[0]);
+      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return toast('덱이 가득 찼어요'); }
+      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return toast(er[0]); }
       a.push(c.id); SFX.play('place');
     }
     svSave(); draw();
@@ -50,7 +50,7 @@ function deckEdit(f) {
     const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
     const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
     const pct = Math.min(100, cost / DECK_CAP * 100), done = list.filter(x => x.n >= x.b.k).length;
-    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><b>${cost}</b><u>/${DECK_CAP}</u> 코스트</span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
     $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
