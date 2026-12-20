@@ -609,6 +609,9 @@ html,body{background:
 .dbh{font:800 13px sans-serif;color:var(--gold);margin-top:2px}.dbh small{font-weight:400;opacity:.7;color:var(--txt);font-size:11px;margin-left:4px}
 .dbond2{display:flex;flex-direction:column;gap:5px}.bd{background:#0004;border:1.5px solid #fff2;border-radius:10px;padding:5px 8px}.bd.on{border-color:#6fe08a;background:#2fa84a22}.bh{display:flex;align-items:center;gap:6px}.bh b{font-size:13px;flex:1}.bh em{font:800 12px sans-serif;font-style:normal;color:#ffd36a}.bd.on .bh em{color:#6fe08a}.bh small{font-size:11px;opacity:.8}
 .bm{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.bm span{font-size:11px;padding:1px 7px;border-radius:99px;background:#0006;opacity:.5}.bm span.hv{opacity:1;border:1px dashed #ffd36a;color:#ffd36a}.bm span.in{opacity:1;background:#2fa84a;color:#fff}
+/* (현재 게임에 반영된 보관함 화면 전용 CSS 없음) */
+
+.dg-g{padding-top:16px}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -627,6 +630,7 @@ html,body{background:
   <div id="hand"></div>
 </div>
 <script>
+
 // 사건 상성 12종. 매치업마다 양측 1개씩. 낼 때 조건 충족 시 라운드당 1회 발동.
 // gain: 사건 발동 시 아군 합계 보너스(매치업 균형용). when(card,row) → 조건, hit: 대상 열·선정 방식·수치 (stay: 잔류 무효)
 const A = c => c.tier === 'A' || c.tier === 'S';
@@ -7999,6 +8003,8 @@ function deckEdit(f) {
   draw();
 }
 
+
+
 // 지도자 상점: 공훈 300. 게임에서는 보유한 지도자만 무작위로 나와요
 function leaderShop(f) {
   if (!svLoad()) return starterPick();
@@ -8299,7 +8305,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>
