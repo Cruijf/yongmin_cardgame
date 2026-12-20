@@ -236,7 +236,7 @@ function formationBonus(s, p, u) {
   const P = s.players[p], ri = ROWS.indexOf(u.row); if (ri < 0 || u.col == null) return 0;
   let b = 0, foe = null, up = false, dn = false;
   for (const { f, inst } of formationsOf(P)) for (const i of inst) for (const [r, c] of i.cells) if (r === ri && c === u.col) {
-    b += i.v;
+    b = Math.max(b, i.v); // 겹치는 진형은 가장 강한 하나만 적용
     if (s.fmatch === false) continue;
     const t = FTYPE[f.id]; foe ||= doneTypes(s.players[1 - p]);
     if (FATK[t] && FBEATS[t].some(x => foe.has(x))) up = true; // 공격 상성 우위
