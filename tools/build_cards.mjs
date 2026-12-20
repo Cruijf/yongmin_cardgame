@@ -35,7 +35,7 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wu: { S: 1, A: 2, B: 2 }, shu: { A: 1, B: 1 }, qun: { S: 1, A: 3, B: 3 } }; // 조정안 A 적용
+const FACTION_ADJ = { wei: { S: 1, A: 1, B: 1 }, wu: { S: 1, A: 2, B: 2 }, shu: { A: 1, B: 1 }, qun: { S: -1, A: 1, B: 1 } }; // 12/20 위 +1, 군웅 -2
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 병종 개편 보정: 검병은 수비형이라 +1, 연노병은 저격(-3)이라 -1
 const TROOP_ADJ = { 3: { A: 1, B: 1 }, 4: { A: -1, B: -1 } };
