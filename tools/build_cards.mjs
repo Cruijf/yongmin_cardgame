@@ -35,7 +35,7 @@ const cards = raw.map((l, i) => {
   };
 });
 // 밸런스 보정(시뮬 기반): 진영·등급별 전력 가감
-const FACTION_ADJ = { wei: { S: 1, A: 1, B: 1 }, wu: { S: 1, A: 2, B: 2 }, shu: { A: 1, B: 1 }, qun: { S: -1, A: 1, B: 1 } }; // 12/20 위 +1, 군웅 -2
+const FACTION_ADJ = { wei: { S: -1, A: 3, B: 1 }, wu: { S: 1, A: 3, B: 3 }, shu: { A: 2, B: 2 }, qun: { S: -2, A: 0, B: 0 } }; // 12/21 진영 쌍 승률 조정(tools/pairs.mjs). 결속·콤보 추가(12/21)는 data/bonds.json·cards.json에 직접 반영됨
 for (const c of cards) c.power += (FACTION_ADJ[c.faction] || {})[c.tier] || 0;
 // 병종 개편 보정: 검병은 수비형이라 +1, 연노병은 저격(-3)이라 -1
 const TROOP_ADJ = { 3: { A: 1, B: 1 }, 4: { A: -1, B: -1 } };

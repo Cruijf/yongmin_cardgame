@@ -872,7 +872,7 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   o.push({ sec: '배치', cls: 'k-row', html: `<span class="rowp">${ROWS.map(r => `<i class="${al.includes(r) ? 'on' : ''}">${RSH[r]}</i>`).join('')}</span>`, tt: '배치 가능한 줄', ds: `${al.map(r => ROWKO[r]).join('·')}에 놓을 수 있어요. 칸 위치에 따라 진형이 만들어져요.` });
   if (c.ability && ABKO[c.ability.key]) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d }); }
   for (const k of c.kw || []) if (KWKO[k]) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', html: n, tt: n, ds: d }); }
-  for (const cb of COMBOS) if (cb.who.includes(c.name) && c.faction === 'qun') o.push({ sec: '콤보', cls: 'k-bond', html: '🔗 ' + cb.name, tt: '콤보 · ' + cb.name, ds: `${cb.who.join('·')} — ${cb.desc}` });
+  for (const cb of COMBOS) if (cb.who.includes(c.name)) o.push({ sec: '콤보', cls: 'k-bond', html: '🔗 ' + cb.name, tt: '콤보 · ' + cb.name, ds: `${cb.who.join('·')} — ${cb.desc}` });
   for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '결속', cls: 'k-bond', html: '♥ ' + n, tt: '결속 · ' + n, ds: `${z.who.join('·')} 중 ${z.k}명이 내 필드에 있으면 이 카드 +${z.bonus}${(c.kw || []).includes('chungui') ? ' (충의로 +1 더)' : ''}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
   return o;
@@ -1358,7 +1358,7 @@ function applyHints() {
   if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 장수은 안전해요</span>`; return; }
   const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
   if (R.beastAdd) chips.push(`<span class="sy bd">남만 연합: 야수 ${R.beastAdd}마리 출현 (합 +${R.beastPow})</span>`);
-  if (X.faction === 'qun') { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name)) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
+  { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name)) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
   for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 결속 ${b.z.name} ${Math.min(b.have, b.z.k)}/${b.z.k}${b.have >= b.z.k ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
   const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
   if (hn.length) chips.push(`<span class="sy bd">손패 ${hn.slice(0, 3).join('·')}${hn.length > 3 ? ' 외' : ''}와 시너지</span>`);
@@ -1461,7 +1461,7 @@ async function comboFxUI(b4, p) {
   if (!fresh.length) return;
   fxSkip = false; SFX.play('combo');
   for (const [q, cb] of fresh) {
-    const d = document.createElement('div'); d.className = 'passfx cbfx'; d.innerHTML = `<span>🔗</span><b>${cb.name}!</b><i>${cb.who.join(' · ')}</i><small>${q === ME ? '내' : '상대'} 군웅 콤보 · ${cb.desc}</small>`; document.body.appendChild(d);
+    const d = document.createElement('div'); d.className = 'passfx cbfx'; d.innerHTML = `<span>🔗</span><b>${cb.name}!</b><i>${cb.who.join(' · ')}</i><small>${q === ME ? '내' : '상대'} 사건 콤보 · ${cb.desc}</small>`; document.body.appendChild(d);
     await sleep(1700); d.classList.add('out'); await sleep(250); d.remove();
   }
 }
@@ -1659,7 +1659,7 @@ function dgFormations(body) {
 }
 function dgCombos(body) {
   const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? cardEl(c, '').outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.join(' · ')}</p><p>${desc}</p></div></div>`;
-  body.innerHTML = `<div class="pg"><h3>군웅 콤보</h3><p>군웅 장수가 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 번 발동' : '유지')).join('')}</div>
+  body.innerHTML = `<div class="pg"><h3>사건 콤보</h3><p>역사 속 사건의 주인공들이 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 번 발동' : '유지')).join('')}</div>
   <h3>남만 연합</h3><div class="cbl">${row('야수 소환', NAMAN, '맹획·축융·타사대왕·올돌골 중 2명이면 코끼리, 3명이면 호랑이도, 4명이면 독사까지 나타나요(전력 +2). 진형 칸은 쓰지 않아요.', '군웅')}</div></div>`;
 }
 function dgWeather(body) {
