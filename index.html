@@ -470,6 +470,7 @@ html,body{background:
 .fmc.mu-up{box-shadow:0 0 0 2px #4cd06a;}.fmc.mu-dn{box-shadow:0 0 0 2px #e05a4a}
 .fmc.mu-can{outline:2px dashed #4cd06a;outline-offset:-1px}.fmc.mu-risk{outline:2px dashed #e05a4a;outline-offset:-1px}
 .fmc.mu-can .fn small::after{content:' ▲';color:#4cd06a}.fmc.mu-risk .fn small::after{content:' ▼';color:#e05a4a}
+.fmc.lock{opacity:.38;filter:grayscale(.7)}.fmc.lock .fn small{color:#ff9a8a}
 .fmc.cyb{background:#3a2a1a;border-color:#a8803e}.fmc.cyb .fn small{opacity:.8}
 .tile.gn{flex-direction:column;gap:0;line-height:1.05}.tile.gn b{font:900 18px sans-serif;color:#fff4d0;text-shadow:0 1px 2px #000}.tile.gn small{font:700 9px sans-serif;color:#ffb0a0}
 .tile.best{border-color:#7cf08a;border-style:solid;background:#4cd06a33;box-shadow:0 0 12px #4cd06aaa}.tile.best b{color:#c8ffd0}
@@ -911,8 +912,8 @@ const FORMATIONS = [
     find: m => [[[0, 0], [1, 1], [2, 2]], [[0, 2], [1, 1], [2, 0]]].filter(d => d.every(([r, c]) => m[r][c])).map(d => ({ cells: d, v: 1 })) },
   { id: 'jangsa', name: '장사진', shape: ['.#.', '.#.', '.#.'], need: 3, desc: '세로 한 줄 3칸을 모두 채우면 그 줄 +1 (합 +3)',
     have: m => Math.max(0, ...[0, 1, 2].map(c => cnt([m[0][c], m[1][c], m[2][c]]))), find: m => [0, 1, 2].filter(c => m[0][c] && m[1][c] && m[2][c]).map(c => ({ cells: [[0, c], [1, c], [2, c]], v: 1 })) },
-  { id: 'eorin', name: '어린진', shape: ['.#.', '###', '...'], need: 4, desc: '전열 중앙 + 중열 3칸을 채우면 중열 +2, 전열 중앙 +1 (합 +7)',
-    have: m => (m[0][1] ? 1 : 0) + cnt(m[1]), find: m => (m[0][1] && m[1].every(Boolean) ? [{ cells: [[1, 0], [1, 1], [1, 2]], v: 2 }, { cells: [[0, 1]], v: 1 }] : []) },
+  { id: 'eorin', name: '어린진', shape: ['.#.', '##.', '.#.'], need: 4, desc: '가운데 세로 3칸 + 중열 한쪽 옆칸을 채우면 그 칸들 +2 (합 +8). 장사진에서 이어 키우고, 양옆을 모두 채우면 원진이 돼요',
+    have: m => cnt([m[0][1], m[1][1], m[2][1]]) + (m[1][0] || m[1][2] ? 1 : 0), find: m => (m[0][1] && m[1][1] && m[2][1] && (m[1][0] || m[1][2]) ? [{ cells: [[0, 1], [1, 1], [2, 1], ...(m[1][0] ? [[1, 0]] : []), ...(m[1][2] ? [[1, 2]] : [])], v: 2 }] : []) },
   { id: 'wonjin', name: '원진', shape: ['.#.', '###', '.#.'], need: 5, desc: '중앙과 상하좌우 십자 5칸을 채우면 중앙 +3, 나머지 4칸 +2 (합 +11)',
     have: m => cnt([m[0][1], m[1][0], m[1][1], m[1][2], m[2][1]]), find: m => (m[0][1] && m[1][0] && m[1][1] && m[1][2] && m[2][1] ? [{ cells: [[1, 1]], v: 3 }, { cells: [[0, 1], [1, 0], [1, 2], [2, 1]], v: 2 }] : []) },
   { id: 'bongsi', name: '봉시진', shape: ['.#.', '#.#', '#.#'], need: 5, desc: '화살촉 모양(전열 중앙, 중열·후열 양끝) 5칸을 채우면 전열 중앙 +3, 나머지 4칸 +2 (합 +11)',
@@ -932,14 +933,24 @@ const FORMATIONS = [
     have: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' ? 1 : 0) + (m[0][0]?.card.faction === 'qun' ? 1 : 0) + (m[0][2]?.card.faction === 'qun' ? 1 : 0),
     find: m => (m[0][1]?.card.faction === 'qun' && m[0][1].card.tier === 'S' && m[0][0]?.card.faction === 'qun' && m[0][2]?.card.faction === 'qun' ? [{ cells: [[0, 1]], v: 2 }, { cells: [[0, 0], [0, 2]], v: 1 }] : []) },
 ];
-const formationsOf = (P) => { const m = matrixOf(P); return FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) })); };
+// ── 진형 빌드업: 진형은 계보를 따라 승급(방진→팔문금쇄진, 장사진→어린진→원진). 한 번에 한 계보만 유효: 먼저 완성한 계보가 잠그고, 다른 계보 진형은 효과가 없어요(진영 고유 진형은 예외). 계보가 모두 무너지면 풀려요.
+const LINEAGE = { bangjin: 'bang', palmun: 'bang', jangsa: 'jang', eorin: 'jang', wonjin: 'jang', hakik: 'hak', bongsi: 'bongsi', eonwol: 'eonwol' };
+const STAGE = { bangjin: 1, palmun: 2, jangsa: 1, eorin: 2, wonjin: 3 };
+const formationsOf = (P) => {
+  const m = matrixOf(P), all = FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => ({ f, inst: f.find(m), have: Math.min(f.need, f.have(m)) }));
+  const val = x => x.inst.reduce((t, i) => t + i.cells.length * i.v, 0), best = new Map();
+  for (const x of all) if (x.inst.length && LINEAGE[x.f.id]) best.set(LINEAGE[x.f.id], Math.max(best.get(LINEAGE[x.f.id]) || 0, val(x)));
+  if (P.fmLine && !best.has(P.fmLine)) P.fmLine = null;
+  if (!P.fmLine && best.size) P.fmLine = [...best.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  return all.map(x => { const L = LINEAGE[x.f.id]; return L && P.fmLine && L !== P.fmLine ? { ...x, inst: [], locked: true } : x; });
+};
 // 진형 상성: 5형 순환(각 형이 2개를 이기고 2개에 짐). 진영 고유 진형은 닮은 형을 따른다.
 //  공격형(안행·어린·장사): 상성 우위면 내 진형 칸 유닛 +2 / 방어형(방진·원진): 상성 우위면 상대 해당 진형 칸 유닛 -1
 const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', gangdong: 'hak', eorin: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', jangsa: 'jang', bongsi: 'jang', eonwol: 'hak', palmun: 'won' };
 const FBEATS = { bang: ['jang', 'eor'], hak: ['jang', 'bang'], eor: ['hak', 'won'], won: ['hak', 'bang'], jang: ['won', 'eor'] };
 const FATK = { hak: 1, eor: 1, jang: 1 };
 const FNAME = { bang: '방진', hak: '안행진', eor: '어린진', won: '원진', jang: '장사진' };
-const doneTypes = P => new Set(formationsOf(P).filter(x => x.inst.length).map(x => FTYPE[x.f.id]));
+const doneTypes = P => { const top = new Map(); for (const x of formationsOf(P)) if (x.inst.length) { const L = LINEAGE[x.f.id] || x.f.id; if (!top.has(L) || (STAGE[x.f.id] || 1) > (STAGE[top.get(L).f.id] || 1)) top.set(L, x); } return new Set([...top.values()].map(x => FTYPE[x.f.id])); }; // 계보마다 가장 높은 단계 진형의 형
 /** 상성 현황: p 기준 [{mine,theirs,kind}] (mine이 theirs를 이김) — 양쪽 진형이 모두 완성된 경우만 */
 function matchupsOf(s, p) {
   if (!s.grid) return [];
@@ -949,15 +960,14 @@ function matchupsOf(s, p) {
 }
 function formationBonus(s, p, u) {
   const P = s.players[p], ri = ROWS.indexOf(u.row); if (ri < 0 || u.col == null) return 0;
-  let b = 0, foe = null, up = false, dn = false;
-  for (const { f, inst } of formationsOf(P)) for (const i of inst) for (const [r, c] of i.cells) if (r === ri && c === u.col) {
-    b = Math.max(b, i.v); // 겹치는 진형은 가장 강한 하나만 적용
-    if (s.fmatch === false) continue;
-    const t = FTYPE[f.id]; foe ||= doneTypes(s.players[1 - p]);
-    if (FATK[t] && FBEATS[t].some(x => foe.has(x))) up = true; // 공격 상성 우위
-    if ([...foe].some(a => !FATK[a] && FBEATS[a].includes(t))) dn = true; // 상대 방어 상성에 눌림
-  }
-  return b + (up ? 2 : dn ? -1 : 0); // 겹치는 상성은 가장 강한 하나만 적용(칸마다 +2 또는 -1 한 번)
+  let best = null; // 칸마다 가장 강한 진형 하나만 적용(보너스·상성 모두)
+  for (const { f, inst } of formationsOf(P)) for (const i of inst) if (i.cells.some(([r, c]) => r === ri && c === u.col)) { const k = [i.v, STAGE[f.id] || 1]; if (!best || k[0] > best.k[0] || (k[0] === best.k[0] && k[1] > best.k[1])) best = { k, t: FTYPE[f.id], v: i.v }; }
+  if (!best) return 0;
+  if (s.fmatch === false) return best.v;
+  const foe = doneTypes(s.players[1 - p]);
+  if (FATK[best.t] && FBEATS[best.t].some(x => foe.has(x))) return best.v + 2; // 공격 상성 우위
+  if ([...foe].some(a => !FATK[a] && FBEATS[a].includes(best.t))) return best.v - 1; // 상대 방어 상성에 눌림
+  return best.v;
 }
 const allowedRows = card => { const o = new Set(); for (const r of card.row) { if (r === 'front') { o.add('front'); o.add('ranged'); } else { o.add('ranged'); o.add('tactic'); } } return ROWS.filter(r => o.has(r)); };
 const emptyCols = (P, row) => [0, 1, 2].filter(c => !P.board[row].some(x => x.col === c));
@@ -1129,7 +1139,7 @@ function apply(s, p, mv) {
 
 const laneScore = (s, p, l) => units(s.players[p]).filter(u => u.lane === l).reduce((a, u) => a + unitPower(s, p, u), 0);
 const laneWins = (s, p) => { let w = 0; for (let l = 0; l < s.lanes; l++) if (laneScore(s, p, l) > laneScore(s, 1 - p, l)) w++; return w; };
-const fprog = P => formationsOf(P).reduce((t, x) => t + (x.inst.length ? 0 : (x.have / x.f.need) ** 2), 0); // 진형 진행도(미완성분)
+const fprog = P => formationsOf(P).reduce((t, x) => t + (x.inst.length || x.locked ? 0 : (x.have / x.f.need) ** 2), 0); // 진형 진행도(미완성분)
 const margin = (s, p) => (s.lanes ? 8 * (laneWins(s, p) - laneWins(s, 1 - p)) : 0) + score(s, p) - score(s, 1 - p) + (s.grid ? 1.5 * (fprog(s.players[p]) - fprog(s.players[1 - p])) : 0);
 function roundWinner(s) {
   if (s.lanes) { const w0 = laneWins(s, 0), w1 = laneWins(s, 1); if (w0 !== w1) return w0 > w1 ? 0 : 1; }
@@ -7006,13 +7016,13 @@ function renderFmp() {
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   for (const x of formationsOf(S.players[ME])) {
-    const done = x.inst.length > 0, d = document.createElement('div'); d.className = 'fmc' + (done ? ' done' : '') + (x.f.fac ? ' fac' : '');
+    const done = x.inst.length > 0, d = document.createElement('div'); d.className = 'fmc' + (done ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.locked ? ' lock' : '');
     const cl = (r, c) => { const ch = x.f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; };
     const g = [0, 1, 2].map(a => [0, 1, 2].map(b => POR.matches ? cl(a, b) : cl(b, a)).join('')).join('');
     const ty = FTYPE[x.f.id];
-    d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>${done ? '완성' : x.have + '/' + x.f.need}</small><em class="fb ${FATK[ty] ? 'at' : 'df'}" title="${FATK[ty] ? '공격형' : '방어형'}">▶${FBEATS[ty].map(t => FNAME[t][0]).join('·')}</em></span>`;
+    d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>${x.locked ? '잠김' : done ? '완성' : x.have + '/' + x.f.need}</small><em class="fb ${FATK[ty] ? 'at' : 'df'}" title="${FATK[ty] ? '공격형' : '방어형'}">▶${FBEATS[ty].map(t => FNAME[t][0]).join('·')}</em></span>`;
     if (mUp.has(ty)) d.classList.add('mu-up'); else if (mDn.has(ty)) d.classList.add('mu-dn');
-    else if (!done) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상성 우위' : '완성하면 상성에 눌림'; } }
+    else if (!done && !x.locked) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상성 우위' : '완성하면 상성에 눌림'; } }
     d.onclick = e => { e.stopPropagation(); fmPop(x); };
     row.appendChild(d);
   }
@@ -7021,12 +7031,13 @@ function renderFmp() {
 // 아직 완성 전인 내 진형이 완성되면 상성이 어떻게 될지: 1=우위, -1=눌림, 0=없음
 const fmPred = (ty, foeT) => FATK[ty] && FBEATS[ty].some(x => foeT.has(x)) ? 1 : [...foeT].some(a => !FATK[a] && FBEATS[a].includes(ty)) ? -1 : 0;
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
+const LINE_TXT = { bangjin: '계보: 방진 → 팔문금쇄진', palmun: '계보: 방진 → 팔문금쇄진 (방진 위에 칸을 더 채우면 승급)', jangsa: '계보: 장사진 → 어린진 → 원진', eorin: '계보: 장사진 → 어린진 → 원진 (장사진에 옆칸을 더하면 승급)', wonjin: '계보: 장사진 → 어린진 → 원진 (최종 단계)', hakik: '단독 계보', bongsi: '단독 계보', eonwol: '단독 계보' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   const f = x.f, t = FTYPE[f.id], done = x.inst.length > 0;
   const g = [0, 1, 2].map(r => [0, 1, 2].map(c => { const ch = f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; }).join('')).join('');
   const mine = matchupsOf(S, ME).filter(m => m.mine === t), foe = matchupsOf(S, AI).filter(m => m.theirs === t);
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb ${FATK[t] ? 'at' : 'df'}">${FATK[t] ? '공격형' : '방어형'}</em></h3>
-    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}</p><p class="st ${done ? 'ok' : ''}">${done ? '✔ 지금 완성돼 있어요' : '진행 ' + x.have + ' / ' + f.need}</p></div></div>
+    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}</p><p class="st ${done ? 'ok' : ''}">${x.locked ? '🔒 다른 계보 진형이 먼저 완성돼서 잠겨 있어요' : done ? '✔ 지금 완성돼 있어요' : '진행 ' + x.have + ' / ' + f.need}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
     <div class="mm"><b>상성</b> ${FBEATS[t].map(k => FNAME[k]).join('·')}에 우위 → ${FATK[t] ? '내 진형 칸 +2' : '상대 그 진형 칸 -1'}
       ${mine.length ? `<span class="mu up">지금 상성 우위!</span>` : ''}${foe.length ? `<span class="mu dn">지금 상성 열세</span>` : ''}
       ${!done && !mine.length && !foe.length ? (p => p > 0 ? '<span class="mu up">상대 진형 기준, 완성하면 상성 우위</span>' : p < 0 ? '<span class="mu dn">상대 진형 기준, 완성하면 상성에 눌림</span>' : '')(fmPred(t, doneTypes(S.players[AI]))) : ''}</div>`;
@@ -7121,7 +7132,7 @@ function synScan(hu) {
   const f0 = formationsOf(P);
   for (const [r, c] of cells) {
     const s = structuredClone(S); putSim(s, p, X, r, c); const f1 = formationsOf(s.players[p]), done = [], adv = [];
-    f1.forEach((x, i) => { const b = f0[i]; if (x.inst.length > b.inst.length) done.push(x.f.name); else if (!x.inst.length && x.have > b.have && x.have >= 2) adv.push([x.f.name, x.have, x.f.need]); });
+    f1.forEach((x, i) => { const b = f0[i]; if (x.inst.length > b.inst.length) done.push(x.f.name); else if (!x.inst.length && !x.locked && x.have > b.have && x.have >= 2) adv.push([x.f.name, x.have, x.f.need]); });
     adv.sort((a, b) => b[1] / b[2] - a[1] / a[2]);
     if (done.length || adv.length) res.cells.set(ROWS.indexOf(r) * 3 + c, { done, adv: adv[0] });
   }
@@ -7440,7 +7451,7 @@ function wheelSVG() {
 function dgFormations(body) {
   body.innerHTML = `<div class="pg"><h3>진형 상성</h3><p>화살표는 "이긴다"는 뜻이에요. 나와 상대의 진형이 둘 다 완성돼 있고 내 진형이 이기면 상성 우위!</p>${wheelSVG()}
   <ul><li><b style="color:#ff8a5a">공격형</b> (안행진·어린진·장사진): 우위면 내 진형 칸 장수 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 장수 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=안행형, 함진영=어린형, 팔진도=원진형.</li></ul>
-  <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''}<small>${f.desc}</small></div></div>`).join('')}</div></div>`;
+  <h3>진형 빌드업</h3><ul><li>진형은 <b>계보</b>를 따라 한 단계씩 강해져요: <b>방진 → 팔문금쇄진</b>, <b>장사진 → 어린진 → 원진</b>. 이미 만든 진형 위에 칸을 더 채우면 승급하고, 이전 단계 효과는 새 단계로 <b>대체</b>돼요(겹쳐 더해지지 않아요).</li><li>한 번에 <b>한 계보</b>만 쓸 수 있어요. 먼저 완성한 계보가 정해지면 다른 계보 진형(안행진·봉시진·언월진 포함)은 효과가 없어요. 진형이 모두 무너지면 다시 고를 수 있어요.</li><li>진영 고유 진형은 계보와 상관없이 함께 쓸 수 있어요.</li></ul><h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''}<small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgCombos(body) {
   const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? cardEl(c, '').outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.join(' · ')}</p><p>${desc}</p></div></div>`;

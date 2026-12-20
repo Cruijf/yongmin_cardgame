@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import { TUNE } from '../src/tune.js';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, formationBonus } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -324,4 +324,32 @@ test('결속은 같은 편 필드의 장수끼리만 성립한다(적 장수와�
   assert.equal(unitPower(s, 0, a), a.power); // 적에게 관우·장비가 있어도 내 유비는 도원결의 보너스 없음
   put(0, '관우', 'front', 1); put(0, '장비', 'front', 2);
   assert.ok(unitPower(s, 0, a) > a.power); // 내 편에 모이면 보너스
+});
+
+// ── 진형 빌드업: 계보 승급·배타·한 번만 적용 ──
+test('진형 빌드업: 방진을 먼저 만들면 장사진·안행진은 잠기고, 팔문금쇄진으로 승급한다', () => {
+  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
+  [0, 1, 2].forEach(c => putG(s, 0, '조인', 3, 'front', c));
+  assert.ok(names(s, 0).includes('bangjin'));
+  putG(s, 0, '조인', 3, 'ranged', 0); putG(s, 0, '조인', 3, 'tactic', 0); // 왼쪽 세로 한 줄 → 장사진 모양이지만 방진 계보에 잠김
+  assert.equal(names(s, 0).includes('jangsa'), false);
+  assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'jangsa').locked);
+  const u = s.players[0].board.front.find(x => x.col === 1); assert.equal(formationBonus(s, 0, u), 2); // 방진 가운데 +2 한 번만
+  [['ranged', 2], ['tactic', 1], ['tactic', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
+  assert.ok(names(s, 0).includes('palmun'));
+  const w = s.players[0].board.front.find(x => x.col === 1); assert.equal(formationBonus(s, 0, w), 2); // 팔문금쇄 +2 (방진 +2와 더해지지 않음)
+});
+test('진형 빌드업: 장사진 → 어린진 → 원진 승급은 더 강한 하나만 적용', () => {
+  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
+  const a = putG(s, 0, '조인', 3, 'front', 1), c = putG(s, 0, '조인', 3, 'ranged', 1); putG(s, 0, '조인', 3, 'tactic', 1);
+  assert.ok(names(s, 0).includes('jangsa')); assert.equal(formationBonus(s, 0, c), 1);
+  putG(s, 0, '조인', 3, 'ranged', 0); assert.ok(names(s, 0).includes('eorin')); assert.equal(formationBonus(s, 0, c), 2);
+  putG(s, 0, '조인', 3, 'ranged', 2); assert.ok(names(s, 0).includes('wonjin')); assert.equal(formationBonus(s, 0, c), 3);
+  assert.equal(formationBonus(s, 0, a), 2);
+});
+test('진형 빌드업: 모두 무너지면 계보 잠금이 풀린다', () => {
+  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
+  [0, 1, 2].forEach(c => putG(s, 0, '조인', 3, 'front', c));
+  assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'hakik').locked, true);
+  s.players[0].board.front = []; assert.equal(formationsOf(s.players[0]).some(x => x.locked), false);
 });
