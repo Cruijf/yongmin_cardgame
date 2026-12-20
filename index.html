@@ -366,6 +366,10 @@ html,body{background:
 .pksv{width:100%;height:100%;display:block}.pkshine{position:absolute;inset:0;background:linear-gradient(105deg,#0000 35%,#ffffff88 50%,#0000 65%);transform:translateX(-120%);animation:pksh 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes pksh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .pkhint{font:800 16px sans-serif;color:#ffe8b0;animation:ebp .8s infinite alternate}
+/* 텍스트: 배경에 녹이기 */
+.pkhint,.pkkit,.pkname,.stkt{background:none!important;border:0!important;box-shadow:none!important;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
+.pkpickt{color:#fff4cf!important}
+.pkname.S b{color:#ffd24a}.pkname.A b{color:#e8ecf4}.pkname.B b{color:#e0b078}
 .pkflash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#fff0 70%);animation:pkfl .7s ease-out forwards;pointer-events:none;z-index:4}.pkflash.god{background:radial-gradient(circle,#ffe27a,#ff9a3a00 70%)}
 @keyframes pkfl{from{opacity:1}to{opacity:0}}
 .pkgod{position:absolute;font:900 clamp(50px,12vmin,110px) sans-serif;color:#ffd24a;text-shadow:0 0 30px #ff9a1a,0 5px 0 #7a3a00;animation:eslam .6s cubic-bezier(.2,1.4,.4,1);z-index:5}
@@ -8097,11 +8101,11 @@ function packHome() {
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => pkMode === 'std' ? buyPack(t.dataset.f) : buySpecial(t.dataset.f, pkMode));
   body.querySelectorAll('.pkmode button').forEach(b => b.onclick = () => { pkMode = b.dataset.k; packHome(); });
 }
-const PICK_PRICE = 300, PREM_PRICE = 1000, PICK_S_RATE = .05;
+const PICK_PRICE = 300, PREM_PRICE = 1000, PICK_S_RATE = .033;
 function rollSpecial(f, mode) { // A급 선택팩: A급(칸마다 5%는 S급) 3장 중 1장 선택 / 프리미엄: 딱 1장, S 50%·A 50%
   const pool = CARDS.filter(c => c.faction === f), used = new Set();
   const draw = t => { let a = pool.filter(c => c.tier === t && !used.has(c)); if (!a.length) a = pool.filter(c => !used.has(c)); const w = a.map(c => SV.own[c.id] ? 1 : 2), tot = w.reduce((x, y) => x + y, 0); let r = Math.random() * tot, i = 0; while ((r -= w[i]) > 0) i++; const c = a[Math.min(i, a.length - 1)]; used.add(c); return c; };
-  const cards = mode === 'prem' ? [draw(Math.random() < .5 ? 'S' : 'A')] : [0, 1, 2].map(() => draw(Math.random() < PICK_S_RATE ? 'S' : 'A')); // 선택팩: 칸마다 S급 5%
+  const cards = mode === 'prem' ? [draw(Math.random() < .5 ? 'S' : 'A')] : [0, 1, 2].map(() => draw(Math.random() < PICK_S_RATE ? 'S' : 'A')); // 선택팩: 칸마다 S급 3.3%
   if (mode === 'prem') SV.pity[f] = cards[0].tier === 'S' ? 0 : (SV.pity[f] || 0);
   return { god: false, mode, cards, res: cards.map(c => !SV.own[c.id]) };
 }
