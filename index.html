@@ -609,7 +609,57 @@ html,body{background:
 .dbh{font:800 13px sans-serif;color:var(--gold);margin-top:2px}.dbh small{font-weight:400;opacity:.7;color:var(--txt);font-size:11px;margin-left:4px}
 .dbond2{display:flex;flex-direction:column;gap:5px}.bd{background:#0004;border:1.5px solid #fff2;border-radius:10px;padding:5px 8px}.bd.on{border-color:#6fe08a;background:#2fa84a22}.bh{display:flex;align-items:center;gap:6px}.bh b{font-size:13px;flex:1}.bh em{font:800 12px sans-serif;font-style:normal;color:#ffd36a}.bd.on .bh em{color:#6fe08a}.bh small{font-size:11px;opacity:.8}
 .bm{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.bm span{font-size:11px;padding:1px 7px;border-radius:99px;background:#0006;opacity:.5}.bm span.hv{opacity:1;border:1px dashed #ffd36a;color:#ffd36a}.bm span.in{opacity:1;background:#2fa84a;color:#fff}
-/* (현재 게임에 반영된 보관함 화면 전용 CSS 없음) */
+/* 보관함·덱 편성 화면(초안) — dk- 로 시작하는 이름만 사용. 게임 공통 규칙: 금색 #e8c46a/#f0d890 테두리, 갈색 그라데이션 패널, 입체 버튼(아래 그림자), 금색 제목 */
+.dk{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:radial-gradient(ellipse 90% 40% at 50% 0,#4a3420aa,#0000 70%)}
+/* 버튼: 로비 버튼과 같은 갈색 그라데이션 + 입체 그림자 */
+.dk-b{font:800 14px sans-serif;padding:9px 16px;border-radius:12px;border:2px solid #f0d890;background:linear-gradient(#7a5a2c,#4a3318);color:#fff2c8;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #20140a,0 6px 12px #0006;transition:transform .12s,filter .12s}
+.dk-b:hover{filter:brightness(1.15);transform:translateY(-1px)}.dk-b:active{transform:translateY(2px);box-shadow:0 1px 0 #20140a}
+.dk-b.pri{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}.dk-ic{font-size:20px;line-height:1;padding:8px 16px}.dk-w{width:100%;margin-top:10px;padding:13px;font-size:16px}
+/* 상단 패널 */
+.dk-top{flex:none;display:flex;gap:10px;align-items:stretch;padding:12px 14px 6px}
+.dk-cost{flex:1;min-width:0;text-align:left;background:linear-gradient(#3a2a18,#22180e);border:2px solid #a8803e;border-radius:14px;padding:8px 14px 7px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;gap:4px;font-family:sans-serif;box-shadow:inset 0 1px 0 #f0d89033,0 3px 0 #20140a,0 6px 14px #0006;transition:filter .12s}.dk-cost:hover{filter:brightness(1.12)}
+.dk-cost .cb{height:9px;border-radius:5px;background:#0009;overflow:hidden;box-shadow:inset 0 1px 3px #000}.dk-cost .cb i{display:block;height:100%;border-radius:5px;background:linear-gradient(#9be08a,#4a9a4a);box-shadow:inset 0 1px 0 #fff6}.dk-cost .cb i.ov{background:linear-gradient(#ff8a7a,#c83a2a)}
+.dk-cost .tx{font-size:13px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}.dk-cost .tx i{font-style:normal;opacity:.85}.dk-cost .tx .pw{white-space:nowrap}
+.dk-cost .tx b{font:900 24px sans-serif;color:var(--gold);text-shadow:0 2px 0 #000a}.dk-cost .tx .pw b{font-size:22px;color:#ff9a6a}.dk-cost .tx u{text-decoration:none;opacity:.6;margin-right:2px}.dk-cost small{font-size:11px;opacity:.75}
+/* 필터: 탭과 같은 알약 */
+.dk-flt{flex:none;display:flex;gap:6px;padding:6px 14px 8px;overflow-x:auto;align-items:center;scrollbar-width:none}.dk-flt::-webkit-scrollbar{display:none}
+.dk-flt button{flex:none;font:800 13px sans-serif;padding:6px 15px;border-radius:99px;border:2px solid #a8803e88;background:#0005;color:#e8d4a8;cursor:pointer;box-shadow:none;transition:filter .12s}
+.dk-flt button.on{background:linear-gradient(#f4d684,#d8a840);color:#2a1800;border-color:#fff2b0;box-shadow:0 2px 0 #20140a}
+.dk-flt button.nw{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0;box-shadow:0 2px 0 #20140a}.dk-flt small{margin-left:auto;opacity:.65;flex:none;padding-left:8px;font-weight:700}
+/* 카드 목록 */
+.dk-grid{flex:1;min-height:0;overflow:auto;padding:10px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px 10px;align-content:start}
+.dk-c{position:relative;cursor:pointer;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.dk-c .card{width:100%;height:auto;aspect-ratio:.71;transition:transform .14s,filter .14s,box-shadow .14s;box-shadow:0 5px 10px #0008}.dk-c:hover .card{transform:translateY(-3px)}.dk-c:active .card{transform:scale(.97)}
+.dk-c.in .card{outline:3px solid #6fe08a;outline-offset:1px;box-shadow:0 0 0 1px #0a3a16,0 0 16px #6fe08acc,0 5px 10px #0008}
+.dk-c.fresh .card{outline:3px solid #ffd84a;outline-offset:1px;box-shadow:0 0 0 1px #4a2a00,0 0 18px #ffd84acc,0 5px 10px #0008}.dk-c.in.fresh .card{outline-color:#6fe08a;box-shadow:0 0 0 1px #0a3a16,0 0 16px #6fe08acc,0 0 0 5px #ffd84a66}
+.dk-c.blk .card{filter:brightness(.42) saturate(.45)}.dk-c.cur .card{outline-color:#fff}
+.dk-c .cap{display:flex;align-items:center;gap:4px;margin-top:6px;min-height:22px}.dk-c .cap i,.dk-c .cap em{font-style:normal;font:900 11px/20px sans-serif;border-radius:99px;min-width:22px;height:22px;text-align:center;padding:0 5px;box-shadow:0 2px 0 #000a}
+.dk-c .cs{background:radial-gradient(circle at 35% 30%,#e8b078,#a8602a);color:#2a1000;border:2px solid #3e220e;line-height:18px;padding:0}.dk-c .cs.tS{background:radial-gradient(circle at 35% 30%,#fff2a0,#e8a810);border-color:#6a4208}.dk-c .cs.tA{background:radial-gradient(circle at 35% 30%,#fff,#9aa6bc);border-color:#2e3440}
+.dk-c .lk{background:linear-gradient(#5a8ae8,#2a5ab8);color:#fff;padding:0 3px;line-height:22px}.dk-c .sp{background:#000b;color:#ffd36a;border:1px solid #a8803e}
+.dk-c .cap em{margin-left:auto;background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border:1px solid #fff2b0;line-height:20px;animation:dkn 1.2s ease-in-out infinite alternate}@keyframes dkn{to{filter:brightness(1.25)}}
+/* 하단 정보 줄 */
+.dk-bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:2px solid #a8803e88;background:linear-gradient(#2a1d10f2,#120c06);box-shadow:0 -6px 16px #0008;font-size:13px;min-height:36px}.dk-bar>b{font-size:16px;text-shadow:0 2px 0 #000}.dk-bar>span{flex:1;min-width:0}.dk-bar b.tS{color:#ffd84a}.dk-bar b.tA{color:#d4dcec}.dk-bar b.tB{color:#e0a874}.dk-bar>span b{color:var(--gold)}.dk-bar .dk-b{padding:6px 16px;font-size:13px}
+.dk-mut{opacity:.65;font-size:12px;margin:6px 0}
+/* 시트(아래에서 올라오는 창): 게임 공통 패널 모양 */
+.dk-sh{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:flex-end;justify-content:center;animation:dkf .15s}@keyframes dkf{from{opacity:0}}
+.dk-sp{position:relative;width:min(560px,100%);max-height:86vh;overflow:auto;background:linear-gradient(#3a2a18,#22180e);border:3px solid #a8803e;border-bottom:0;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 #f0d89044,0 -8px 30px #000a;animation:dku .2s ease-out}@keyframes dku{from{transform:translateY(40px)}}
+.dk-sp::before{content:"";position:absolute;left:50%;top:8px;width:44px;height:4px;border-radius:2px;background:#a8803e;transform:translateX(-50%);opacity:.7}
+.dk-sp h3{margin:2px 0 12px;font:900 21px sans-serif;color:var(--gold);letter-spacing:1px;text-shadow:0 2px 0 #000a;padding-bottom:8px;border-bottom:2px solid #a8803e55}.dk-sp h4{margin:16px 0 8px;font:800 14px sans-serif;color:var(--gold)}.dk-sp h4::before{content:"◆ ";font-size:9px;vertical-align:2px}.dk-sp h4 small{font-weight:400;opacity:.7;color:var(--txt);margin-left:4px}
+.dk-x{position:absolute;right:12px;top:14px;width:34px;height:34px;border-radius:50%;border:2px solid #a8803e;background:#1a130dcc;color:#fff2c8;font-size:15px;cursor:pointer;box-shadow:0 2px 0 #000a;padding:0;opacity:.9}
+.dk-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dk-st div{background:linear-gradient(#0006,#0003);border:1.5px solid #fff2;border-radius:12px;text-align:center;padding:9px 2px 7px;font-size:12px;border-bottom:4px solid #c0844a}.dk-st .tS{border-bottom-color:#ffd84a}.dk-st .tA{border-bottom-color:#d4dcec}.dk-st .tT{border-bottom-color:#7e5c38}.dk-st b{display:block;font:900 24px sans-serif}.dk-st b small{font-size:11px;opacity:.6}
+.dk-line{display:flex;gap:8px;margin-top:10px;font-size:12px}.dk-line span{flex:1;text-align:center;background:#0005;border:1.5px solid #fff2;border-radius:10px;padding:5px 2px}.dk-line b{color:var(--gold)}
+.dk-bd{background:#0005;border:2px solid #fff2;border-radius:12px;padding:8px 12px;margin-bottom:8px}.dk-bd.on{border-color:#6fe08a;background:linear-gradient(#2fa84a33,#2fa84a18);box-shadow:0 0 10px #6fe08a44}.dk-bd>div{display:flex;gap:8px;align-items:center}.dk-bd b{flex:1;font-size:14px}.dk-bd em{font:900 13px sans-serif;font-style:normal;color:#ffd36a}.dk-bd.on em{color:#6fe08a}.dk-bd small{opacity:.85;font-weight:700}
+.dk-bd p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:5px}.dk-bd span{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#0007;opacity:.5}.dk-bd span.hv{opacity:1;border:1px dashed #ffd36a;color:#ffd36a}.dk-bd span.in{opacity:1;background:linear-gradient(#4acb6a,#2a9a4a);color:#fff;box-shadow:0 1px 0 #000a}
+.dk-dt{display:flex;gap:16px;align-items:flex-start}.dk-big{width:min(38vw,170px);flex:none}.dk-big .card{width:100%;height:auto;aspect-ratio:.71;box-shadow:0 8px 20px #000a,0 0 24px #e8c46a44}.dk-dtx{flex:1;min-width:0}.dk-dtx h3{margin-right:44px}
+.dk-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.dk-tags i{font-style:normal;font:800 12px sans-serif;background:#0007;border:1.5px solid #fff2;border-radius:99px;padding:2px 11px}.dk-tags i.tS{background:linear-gradient(#ffe27a,#e8a810);color:#2a1800;border-color:#fff2b0}.dk-tags i.tA{background:linear-gradient(#fff,#b4bccc);color:#1a2030;border-color:#fff}.dk-tags i.tB{background:linear-gradient(#e8b078,#b87038);color:#2a1000;border-color:#ecc08a}
+.dk-dtx .it{margin:7px 0;font-size:12px;line-height:1.5}.dk-dtx .it b{display:inline-block;margin-right:4px;font-size:11px;border-radius:6px;padding:1px 6px}.dk-dtx .fl{display:block;opacity:.65;font-style:italic}
+.dk-sp>.dk-b{display:block}
+.dk-sp>.dk-b[data-k]{margin-top:10px}
+.dk-help p{margin:10px 0;font-size:13px;display:flex;gap:12px;align-items:center}.dk-help i{font-style:normal;font:900 11px/20px sans-serif;border-radius:99px;min-width:36px;height:22px;text-align:center;padding:0 6px;box-shadow:0 2px 0 #000a}.dk-in{background:linear-gradient(#4acb6a,#2a9a4a);color:#fff}.dk-new{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200}.dk-lk{background:linear-gradient(#5a8ae8,#2a5ab8);color:#fff}.dk-cs{background:radial-gradient(circle at 35% 30%,#e8b078,#a8602a);color:#2a1000}.dk-sp2{background:#000b;color:#ffd36a}
+@media(min-width:821px){.dk-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));padding:12px 20px 22px}.dk-top,.dk-flt{padding-left:20px;padding-right:20px}.dk-sh{align-items:center}.dk-sp{border-radius:22px;border-bottom:3px solid #a8803e}}
+@media(max-width:360px){.dk-cost .tx i{display:none}.dk-top{gap:6px;padding-left:8px;padding-right:8px}.dk-b{padding:8px 10px}.dk-flt{gap:4px;padding-left:8px;padding-right:8px}.dk-flt button{padding:5px 10px;font-size:12px}.dk-flt small{display:none}.dk-grid{padding-left:8px;padding-right:8px;gap:12px 8px}}
+@media(max-height:480px){.sc header{flex-wrap:nowrap!important}.sc header .tabs{flex-basis:auto!important;margin-left:auto!important}.dk{overflow:auto}.dk-grid{flex:none;overflow:visible}.dk-bar{position:sticky;bottom:0}.dk-top{padding-top:6px}.dk-sp{max-height:92vh}}
+.dk-cost .tx .c{white-space:nowrap}
+@media(max-width:430px){.dk-cost .tx .c i{display:none}}
 
 .dg-g{padding-top:16px}
 </style></head><body>
@@ -7940,66 +7990,81 @@ async function starterOpen(f, again) {
   };
 }
 
-// 보관함·덱 편성
+// 보관함·덱 편성 화면 (초안). 확인 페이지(dist/deck_lab.html)에서 보고, 마음에 들면 `npm run deck:apply`로 게임에 반영.
 let deF = null, deT = 'all';
+const dkSheet = html => { // 아래에서 올라오는 시트(상세·덱 정보·더보기)
+  document.getElementById('dksh')?.remove();
+  const o = document.createElement('div'); o.id = 'dksh'; o.className = 'dk-sh'; o.innerHTML = `<div class="dk-sp"><button class="dk-x" aria-label="닫기">✕</button>${html}</div>`;
+  o.onclick = e => { if (e.target === o) o.remove(); }; o.querySelector('.dk-x').onclick = () => o.remove();
+  document.body.appendChild(o); return o;
+};
 function deckEdit(f) {
   if (!svLoad()) return starterPick();
   deF = f || (hasFac(deF) ? deF : SV.fav);
   const facs = ['wei', 'shu', 'wu', 'qun'], nNew = x => Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === x).length;
-  const body = scr('보관함 · 덱 편성', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); deckEdit(facs[i]); });
+  const body = scr('보관함', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); deckEdit(facs[i]); });
   const fresh = new Set(Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === deF)); // 이번에 처음 보는 새 장수: 맨 앞에 표시
   if (fresh.size) { fresh.forEach(id => delete SV.fresh[id]); svSave(); }
   if (deT === 'new' && !fresh.size) deT = 'all';
-  body.innerHTML = `<div class="dg-l"><div class="flt" id="def"></div><div class="dg-g" id="deg"></div><div class="dei" id="dei"><span class="hint">카드를 누르면 덱에 넣고 빼요</span></div></div><div class="de-r" id="der"></div>`;
-  const get = () => SV.decks[deF] || (SV.decks[deF] = []), deck = () => myDeck(deF);
+  body.innerHTML = `<div class="dk"><div class="dk-top" id="dkt"></div><div class="dk-flt" id="dkf"></div><div class="dk-grid" id="dkg"></div><div class="dk-bar" id="dkb"></div></div>`;
+  const get = () => SV.decks[deF] || (SV.decks[deF] = []);
   let info = null;
-  const kwOf = c => [...(c.kw || []).map(x => KWKO[x]), c.ability && ABKO[c.ability.key], c.sk && SKKO[c.sk]].filter(Boolean).map(x => x.split(':')[0]);
-  const showInfo = c => { info = c.id; const isIn = get().includes(c.id); $('dei').innerHTML = `<b class="t${c.tier}">${c.name}</b> <span>${c.tier}급 · 전력 <b>${c.power}</b> · 코스트 <b>${costOf(c)}</b>${spare(c.id) ? ` · 잔여 ${spare(c.id)}` : ''}</span> ${isIn ? '<em class="on">덱에 있음</em>' : ''}<br><small>${[ROWKO[c.row[0]], TN[c.troop], ...kwOf(c)].filter(Boolean).join(' · ')}${c.bond.length ? ' · 연계 ' + c.bond.join('·') : ''}</small>`; };
+  const detail = c => {
+    const ch = chipsOf(c), isIn = get().includes(c.id);
+    const o = dkSheet(`<div class="dk-dt"><div class="dk-big" id="dkbig"></div><div class="dk-dtx"><h3>${c.name}</h3><div class="dk-tags"><i class="t${c.tier}">${c.tier}급</i><i>전력 ${c.power}</i><i>코스트 ${costOf(c)}</i>${spare(c.id) ? `<i>잔여 ${spare(c.id)}</i>` : ''}</div>${ch.map(x => `<div class="it"><b class="k ${x.cls}">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('')}${c.bond.length ? `<div class="it"><b class="k">연계</b>${c.bond.join(' · ')}</div>` : ''}</div></div><button class="dk-b pri dk-w" id="dkdt">${isIn ? '덱에서 빼기' : '덱에 넣기'}</button>`);
+    const k = cardEl(c, ''); k.onmouseenter = null; o.querySelector('#dkbig').append(k);
+    o.querySelector('#dkdt').onclick = () => { o.remove(); toggle(c); };
+  };
+  const toggle = c => {
+    const a = get(), isIn = a.includes(c.id); info = c.id;
+    if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
+    else {
+      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return toast('덱이 가득 찼어요'); }
+      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return toast(er[0]); }
+      a.push(c.id); SFX.play('place');
+    }
+    svSave(); draw();
+  };
+  const bonds = () => { const d = myDeck(deF), have = new Set(owned().map(c => c.name)), inN = new Set(d.map(c => c.name));
+    return { inN, have, list: BONDS.map(b => ({ b, n: b.who.filter(n => inN.has(n)).length })).filter(x => x.n >= 1 && x.b.who.filter(n => have.has(n)).length >= 2).sort((x, y) => (y.n >= y.b.k) - (x.n >= x.b.k) || y.n / y.b.k - x.n / x.b.k) }; };
+  const deckSheet = () => {
+    const d = myDeck(deF), ids = get(), cost = deckCost(d), cnt = t => ids.filter(id => CID[id]?.tier === t).length, rows = r => d.filter(c => c.row[0] === r).length, { inN, have, list } = bonds();
+    dkSheet(`<h3>${FAC[deF]} 덱 정보</h3><div class="dk-st"><div class="tS"><b>${cnt('S')}<small>/4</small></b>S</div><div class="tA"><b>${cnt('A')}</b>A</div><div class="tB"><b>${cnt('B')}</b>B</div><div class="tT"><b>${d.filter(c => c.soldier).length}</b>병사</div></div>
+      <div class="dk-line"><span>코스트 <b>${cost}</b>/${DECK_CAP}</span><span>전열 <b>${rows('front')}</b></span><span>중열 <b>${rows('ranged')}</b></span><span>후열 <b>${rows('tactic')}</b></span></div>
+      <h4>연계 <small>같은 덱에 모이면 보너스</small></h4>${list.length ? list.map(({ b, n }) => `<div class="dk-bd${n >= b.k ? ' on' : ''}"><div><b>${b.name}</b><em>${n}/${b.k}</em><small>+${b.bonus}</small></div><p>${b.who.map(nm => `<span class="${inN.has(nm) ? 'in' : have.has(nm) ? 'hv' : ''}">${nm}</span>`).join('')}</p></div>`).join('') : '<p class="dk-mut">덱에 연계 장수가 없어요</p>'}
+      <p class="dk-mut">초록=덱 안 · 점선=보유(덱 밖) · 회색=미보유. 코스트: S 5 · A 3 · B 2 · 병사 1, 빈칸은 병사가 채워요.</p>`);
+  };
+  const more = () => {
+    const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="combo">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
+    o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">▢</i> 초록 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">3</i> 코스트 (덱 합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
+  };
   const draw = () => {
-    const ids = get(), d = deck(), cost = deckCost(d), inD = new Set(ids), have = new Set(owned().map(c => c.name)), inN = new Set(d.map(c => c.name));
-    const cnt = t => ids.filter(id => CID[id]?.tier === t).length, sol = d.filter(c => c.soldier).length;
-    const bondL = BONDS.map(b => ({ b, n: b.who.filter(n => inN.has(n)).length })).filter(x => x.n >= 1 && x.b.who.filter(n => have.has(n)).length >= 2).sort((x, y) => (y.n >= y.b.k) - (x.n >= x.b.k) || y.n / y.b.k - x.n / x.b.k);
-    const hint = new Map(); // 덱에 넣으면 연계가 진행되는 카드 → 진행도
-    for (const { b, n } of bondL) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
-    $('def').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱 안'], ['out', '덱 밖'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<span class="sp"></span><small style="opacity:.7;align-self:center">보유 ${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
-    $('def').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
-    const g = $('deg'); g.innerHTML = '';
-    const pass = c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : deT === 'out' ? !inD.has(c.id) : deT === 'new' ? fresh.has(c.id) : c.tier === deT);
-    const list = owned(deF).filter(pass).sort((a, b) => fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) || 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
-    for (const c of list) {
-      const isIn = inD.has(c.id), nd0 = [...ids.map(id => CID[id]), c], full = () => [...nd0, ...soldierFill(SOLDIERS, deF, DECK_N - nd0.length)], blocked = !isIn && (nd0.length > DECK_N || checkDeck(full(), DECK_CAP).length > 0);
-      const w = document.createElement('div'); w.className = 'dec' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
-      w.insertAdjacentHTML('beforeend', `<i class="cst t${c.tier}">${costOf(c)}</i>${isIn ? '<i class="sel">덱</i>' : ''}${fresh.has(c.id) ? '<i class="nwb">NEW</i>' : ''}${spare(c.id) ? `<i class="spr">+${spare(c.id)}</i>` : ''}${!isIn && hint.has(c.name) ? `<i class="hnt">🔗 ${hint.get(c.name)}</i>` : ''}`);
-      w.onmouseenter = () => showInfo(c);
-      w.onclick = () => {
-        const a = get(); showInfo(c);
-        if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
-        else {
-          if (nd0.length > DECK_N) return toast('덱이 가득 찼어요');
-          const er = checkDeck(full(), DECK_CAP); if (er.length) return toast(er[0]);
-          a.push(c.id); SFX.play('place');
-        }
-        svSave(); draw();
-      };
+    const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
+    const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
+    const pct = Math.min(100, cost / DECK_CAP * 100), done = list.filter(x => x.n >= x.b.k).length;
+    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
+    $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
+    $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
+    $('dkf').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
+    const pass = c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : deT === 'new' ? fresh.has(c.id) : c.tier === deT);
+    const lst = owned(deF).filter(pass).sort((a, b) => fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) || 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
+    const g = $('dkg'); g.innerHTML = lst.length ? '' : '<p class="dk-mut" style="grid-column:1/-1;text-align:center;margin-top:30px">해당하는 카드가 없어요</p>';
+    for (const c of lst) {
+      const isIn = inD.has(c.id), nd = [...ids.map(id => CID[id]), c], blocked = !isIn && (nd.length > DECK_N || checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP).length > 0);
+      const w = document.createElement('div'); w.className = 'dk-c' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : '');
+      const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
+      w.insertAdjacentHTML('beforeend', `<div class="cap"><i class="cs t${c.tier}">${costOf(c)}</i>${!isIn && hint.has(c.name) ? '<i class="lk">🔗</i>' : ''}${spare(c.id) ? `<i class="sp">+${spare(c.id)}</i>` : ''}${fresh.has(c.id) ? '<em class="nw">NEW</em>' : ''}</div>`);
+      w.onclick = () => toggle(c); w.oncontextmenu = e => { e.preventDefault(); detail(c); };
+      let lp; w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') lp = setTimeout(() => { lp = 0; detail(c); w.dataset.lp = 1; }, 450); }); // 길게 누르면 상세
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => w.addEventListener(ev, () => { clearTimeout(lp); }));
+      w.addEventListener('click', e => { if (w.dataset.lp) { delete w.dataset.lp; e.stopImmediatePropagation(); } }, true);
       g.append(w);
     }
-    if (!list.length) g.innerHTML = '<div class="emp" style="grid-column:1/-1;text-align:center;opacity:.6;margin-top:40px">해당하는 카드가 없어요</div>';
-    if (info && CID[info]) showInfo(CID[info]);
-    const pct = Math.min(100, cost / DECK_CAP * 100), avg = (d.reduce((a, c) => a + c.power, 0) / d.length).toFixed(1), rows = r => d.filter(c => c.row[0] === r).length;
-    const left = DECK_CAP - cost, tot = d.reduce((a, c) => a + c.power, 0);
-    $('der').innerHTML = `<h3>${FAC[deF]} 덱 <small>${d.length}/${DECK_N}장 + 날씨 3</small></h3>
-      <div class="cbar"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i><b>코스트 ${cost} / ${DECK_CAP}</b></div>
-      <div class="dnote2">${left > 0 ? `남은 코스트 <b>${left}</b> · 병사 1장을 B급(+1)으로 바꿀 수 있어요` : '코스트가 가득 찼어요. 더 좋은 카드를 넣으려면 다른 카드를 빼야 해요'}</div>
-      <div class="dgrid"><div class="ds tS"><b>${cnt('S')}<small>/4</small></b><span>S급</span></div><div class="ds tA"><b>${cnt('A')}</b><span>A급</span></div><div class="ds tB"><b>${cnt('B')}</b><span>B급</span></div><div class="ds tT"><b>${sol}</b><span>병사</span></div></div>
-      <div class="dsum"><span>평균 전력 <b>${avg}</b></span><span>전력 합 <b>${tot}</b></span></div>
-      <div class="drow"><span>전열 <b>${rows('front')}</b></span><span>중열 <b>${rows('ranged')}</b></span><span>후열 <b>${rows('tactic')}</b></span></div>
-      <div class="dbh">연계 <small>덱 안 장수끼리 모이면 보너스</small></div>
-      <div class="dbond2">${bondL.length ? bondL.map(({ b, n }) => `<div class="bd${n >= b.k ? ' on' : ''}"><div class="bh"><b>${b.name}</b><em>${n}/${b.k}</em><small>+${b.bonus}</small></div><div class="bm">${b.who.map(nm => `<span class="${inN.has(nm) ? 'in' : have.has(nm) ? 'hv' : ''}">${nm}</span>`).join('')}</div></div>`).join('') : '<div class="dnote">덱에 연계 장수가 없어요. 카드의 🔗 표시는 넣으면 연계가 진행되는 장수예요.</div>'}</div>
-      <div class="dbt"><button onclick="deAuto()">자동 편성</button><button onclick="deClear()">모두 빼기</button></div><div class="dbt"><button onclick="leaderShop(deF)">지도자 구매</button><button onclick="combineHome()">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button></div>
-      <div class="dnote">코스트: S 5 · A 3 · B 2 · 병사 1. 빈칸은 병사가 자동으로 채워요. 같은 장수는 1장만, S급은 4장까지.<br>카드 표시: <b style="color:#8fe08a">덱</b> 덱에 있음 · <b style="color:#ffd84a">NEW</b> 새 장수 · 어둡게 = 코스트 초과 · 🔗 연계 진행</div>`;
+    const c = info && CID[info];
+    $('dkb').innerHTML = c ? `<b class="t${c.tier}">${c.name}</b><span>${c.tier}급 · 전력 <b>${c.power}</b> · 코스트 <b>${costOf(c)}</b></span><button class="dk-b" id="dkd">상세</button>` : '<span class="dk-mut">카드를 누르면 덱에 넣고 빼요 · 길게 누르면 상세</span>';
+    if (c) $('dkd').onclick = () => detail(c);
   };
-  window.deAuto = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
-  window.deClear = () => { SV.decks[deF] = []; svSave(); draw(); };
   draw();
 }
 
