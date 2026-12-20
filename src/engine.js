@@ -150,15 +150,24 @@ export const COMBOS = [
   { id: 'hebuk', name: '하북 맹장', who: ['원소', '안량', '문추'], need: 3, aura: { '*': 2 }, desc: '원소·안량·문추가 함께 있으면 세 명 모두 +2' },
   { id: 'ganeon', name: '전풍의 간언', who: ['원소', '전풍'], need: 2, onComplete: 'ganeon', desc: '둘이 모이면 전풍의 간언으로 상대 최강 일반 유닛 -3 (한 번)' },
   { id: 'mosa', name: '하북 모사', who: ['저수', '전풍', '심배'], need: 2, aura: { '*': 2 }, desc: '저수·전풍·심배 중 2명 이상이면 이 모사들 모두 +2' },
-  { id: 'dongdang', name: '서량 도당', who: ['동탁', '이각', '곽사', '화웅'], need: 3, aura: { '*': 2 }, desc: '동탁·이각·곽사·화웅 중 3명 이상이면 이 장수들 모두 +2' },
+  { id: 'dongdang', name: '서량 도당', who: ['동탁', '이각', '곽사', '화웅', '이유'], need: 3, aura: { '*': 2 }, desc: '동탁·이각·곽사·화웅 중 3명 이상이면 이 장수들 모두 +2' },
   { id: 'seoryang', name: '서량 연합', who: ['마등', '한수'], need: 2, aura: { '*': 2 }, desc: '마등과 한수가 함께 있으면 둘 다 +2' },
+  { id: 'hapbi', name: '합비 800 돌격', who: ['장료', '악진', '이전'], need: 3, onComplete: 'ganeon', desc: '장료·악진·이전이 모이면 상대 최강 일반 유닛 -3 (한 번)' },
+  { id: 'beonseong', name: '번성 사수', who: ['조인', '만총', '서황'], need: 3, aura: { '*': 2 }, desc: '조인·만총·서황이 함께 있으면 셋 모두 +2' },
+  { id: 'eupcham', name: '읍참마속', who: ['제갈량', '마속'], need: 2, onComplete: 'eupcham', desc: '제갈량이 마속을 벱니다. 마속은 사라지고 제갈량·왕평 +3 (영구)' },
+  { id: 'chulsa', name: '출사표', who: ['제갈량', '위연', '왕평', '마대', '요화', '강유'], req: '제갈량', need: 3, aura: { '*': 2 }, desc: '제갈량과 북벌 장수 2명 이상이면 이들 모두 +2' },
+  { id: 'jeokbyeok', name: '적벽 화공', who: ['주유', '황개', '감택'], need: 3, onComplete: 'jeokbyeok', desc: '주유·황개·감택이 모이면 상대 후열에 화공 (한 번)' },
+  { id: 'baegui', name: '백의도강', who: ['여몽', '육손'], need: 2, onComplete: 'baegui', desc: '여몽·육손이 모이면 상대 최강 일반 유닛 -4 (한 번)' },
 ];
-export const combosOf = P => { const names = new Set(mates(P).map(u => u.card.name)); return COMBOS.map(c => { const have = c.who.filter(n => names.has(n)).length; return { c, have, on: have >= c.need }; }); };
+export const combosOf = P => { const names = new Set(mates(P).map(u => u.card.name)); return COMBOS.map(c => { const have = c.who.filter(n => names.has(n)).length; return { c, have, on: have >= c.need && (!c.req || names.has(c.req)) }; }); };
 const comboAura = (P, u) => { let b = 0; for (const { c, on } of combosOf(P)) if (on && c.aura && c.who.includes(u.card.name)) b += c.aura[u.card.name] ?? c.aura['*'] ?? 0; return b; };
 function comboFx(s, p, cb) {
   const P = s.players[p], O = s.players[1 - p]; (s.comboLog ||= []).push({ p, id: cb.id, round: s.round });
   if (cb.onComplete === 'diaochan') { const d = mates(P).find(u => u.card.name === '동탁'), l = mates(P).find(u => u.card.name === '여포'), c = mates(P).find(u => u.card.name === '초선'); if (d) kill(P, d); if (l) l.power += 6; if (c) c.power += 2; }
   if (cb.onComplete === 'ganeon') dmg(O, pickBy(foes(O, 'any'), 'max'), 3);
+  if (cb.onComplete === 'baegui') dmg(O, pickBy(foes(O, 'any'), 'max'), 4);
+  if (cb.onComplete === 'eupcham') { const m = mates(P).find(u => u.card.name === '마속'); if (m) kill(P, m); for (const u of mates(P)) if (u.card.name === '제갈량' || u.card.name === '왕평') u.power += 3; }
+  if (cb.onComplete === 'jeokbyeok') { const r = WEATHER_ROW.fire; s.weather[r] = 'fire'; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = p; }
 }
 // ── 연승 모드 보스 규칙: boss={p, rule}. 라운드 시작마다 발동(첫 라운드 포함). 효과는 s.bossLog에 남겨 UI가 알려줌 ──
 export const BOSS_RULES = {
