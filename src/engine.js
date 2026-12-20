@@ -130,7 +130,7 @@ export function unitPower(s, p, u) {
   const O = s.players[1 - p], T = u.card.troop;
   if (T === 5 && !s.lanes) v += Math.min(TUNE.spear.max, TUNE.spear.perCav * units(O).filter(x => x.card.troop === 1).length); // 창병 카운터: 상대 기병 1기당 +2 (최대 +4)
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
-  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 1; // 위 군단
+  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
   if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
