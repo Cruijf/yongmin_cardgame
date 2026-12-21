@@ -666,6 +666,8 @@ html,body{background:
 .dk-cost .tx .c{white-space:nowrap}
 @media(max-width:430px){.dk-cost .tx .c i{display:none}}
 
+.dk-bt2{display:flex;flex-direction:column;gap:6px;flex:none}.dk-bt2 .dk-b{padding:7px 14px;flex:1}.dk-cmb.on{background:linear-gradient(#ffd98a,#e8b95b);color:#2a1800;border-color:#fff2c0}.dk-cmb em{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;margin-left:2px;border-radius:99px;background:#c8402e;color:#fff;font-size:11px;line-height:18px}
+
 .dg-g{padding-top:16px}
 /* ══ UI v2 (12/21 개선 시안 반영): 먹색 바탕·금색 강조 한 가지, 보드는 판 없이 카드 크기 칸만, 전력은 카드 오른쪽 위 배지 ══ */
 :root{--ink:#17110B;--pan2:#221910;--gold2:#E8B95B;--gold3:#FFD98A;--txt2:#F4EADB;--dim:#C2B092;--meC:#4C8DF0;--opC:#E0604D;--ttl:'Gowun Batang','Noto Serif KR',serif}
@@ -7830,7 +7832,7 @@ function scr(title, tabs, cur, onTab) {
   d.innerHTML = `<header><button class="bk" onclick="lobby()" title="로비로" aria-label="로비로">‹</button><h2>${title}</h2><div class="mhud3"></div><div class="tabs">${tabs.map((t, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}">${t}</button>`).join('')}</div></header><div class="body"></div>${nv ? navBar(nv) : ''}`;
   if (nv) d.classList.add('hasnav');
   d.querySelectorAll('.tabs button').forEach(b => b.onclick = () => onTab(+b.dataset.i));
-  document.body.appendChild(d); return d.querySelector('.body');
+  document.body.appendChild(d); hudMerit(); return d.querySelector('.body');
 }
 const DG_TABS = ['장수', '진형·상성', '날씨·지도자', '콤보'];
 let dgF = 'all', dgT = 'all', dgCur = null;
@@ -8467,14 +8469,16 @@ function deckEdit(f) {
       <p class="dk-mut">초록=덱 안 · 점선=보유(덱 밖) · 회색=미보유. 코스트: S 5 · A 3 · B 2 · 병사 1, 빈칸은 병사가 채워요.</p>`);
   };
   const more = () => {
-    const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="combo">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
+    const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
     o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">▢</i> 초록 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">3</i> 코스트 (덱 합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
   };
   const draw = () => {
     const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
     const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
     const pct = Math.min(100, cost / DECK_CAP * 100), done = list.filter(x => x.n >= x.b.k).length;
-    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    const nSp = Object.keys(SV.own).reduce((n, id) => n + (spare(id) > 0 ? spare(id) : 0), 0);
+    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><span class="dk-bt2"><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-cmb${nSp ? ' on' : ''}" id="dkcmb">장수 조합${nSp ? ` <em>${nSp}</em>` : ''}</button></span><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    $('dkcmb').onclick = () => { SFX.play('click'); combineHome(); };
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
     $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
@@ -8524,7 +8528,7 @@ function packHome() {
   if (!svLoad()) return starterPick();
   const body = scr('장수팩', [], 0, () => { });
   pkBg(0);
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>${pkMode === 'std' ? `공훈 ${PACK_PRICE} 또는 팩권 1장` : pkMode === 'pick' ? `공훈 ${PICK_PRICE} · A급 3장 중 1장을 골라요 (S급이 섞일 수 있어요)` : `공훈 ${PREM_PRICE} · 딱 1장, S급 50%`}</small></div><div class="pkmode">${[['std', '일반 팩'], ['pick', 'A급 선택팩'], ['prem', '프리미엄']].map(([k, t]) => `<button class="${pkMode === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f, pkMode === 'prem', pkMode)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b>${pkMode === 'std' ? `<div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div>` : `<div class="pity"><small>🎖 ${pkMode === 'pick' ? PICK_PRICE : PREM_PRICE}</small></div>`}</div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">카드 조합 룰렛</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">${pkMode === 'std' ? '1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.' : pkMode === 'pick' ? '<b>A급 장수 3장</b>이 나오고, 마음에 드는 1장만 가져가요. S급은 나오지 않아요. 아직 없는 장수가 2배 잘 나와요.<br>가져가지 않은 카드는 사라져요.' : '딱 <b>1장</b>만 나와요. <b>S급 50%</b>, A급 50%. 아직 없는 장수가 2배 잘 나와요.<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.'}</div></div>`;
+  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>${pkMode === 'std' ? `공훈 ${PACK_PRICE} 또는 팩권 1장` : pkMode === 'pick' ? `공훈 ${PICK_PRICE} · A급 3장 중 1장을 골라요 (S급이 섞일 수 있어요)` : `공훈 ${PREM_PRICE} · 딱 1장, S급 50%`}</small></div><div class="pkmode">${[['std', '일반 팩'], ['pick', 'A급 선택팩'], ['prem', '프리미엄']].map(([k, t]) => `<button class="${pkMode === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f, pkMode === 'prem', pkMode)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b>${pkMode === 'std' ? `<div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div>` : `<div class="pity"><small>🎖 ${pkMode === 'pick' ? PICK_PRICE : PREM_PRICE}</small></div>`}</div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">장수 조합</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">${pkMode === 'std' ? '1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.' : pkMode === 'pick' ? '<b>A급 장수 3장</b>이 나오고, 마음에 드는 1장만 가져가요. S급은 나오지 않아요. 아직 없는 장수가 2배 잘 나와요.<br>가져가지 않은 카드는 사라져요.' : '딱 <b>1장</b>만 나와요. <b>S급 50%</b>, A급 50%. 아직 없는 장수가 2배 잘 나와요.<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.'}</div></div>`;
   hudMerit();
   body.querySelectorAll('.pktile').forEach(t => t.onclick = () => pkMode === 'std' ? buyPack(t.dataset.f) : buySpecial(t.dataset.f, pkMode));
   body.querySelectorAll('.pkmode button').forEach(b => b.onclick = () => { pkMode = b.dataset.k; packHome(); });
@@ -8550,7 +8554,7 @@ function buyPack(f) {
   R.kit = kit; svSave(); packOpen(f, R);
 }
 
-// ── 카드 조합 룰렛(마구마구식): 잔여 장수 카드 3~5장 → 재료 등급 구성에 따라 결과 등급 S/A/B 확률 결정(src/combine.js) ──
+// ── 장수 조합(마구마구식): 잔여 장수 카드 3~5장 → 재료 등급 구성에 따라 결과 등급 S/A/B 확률 결정(src/combine.js) ──
 const TCOL = { S: '#ffd84a', A: '#dfe6f0', B: '#c88a52' }, TNM = { S: 'S급', A: 'A급', B: 'B급' };
 let cmF = 'all', cmPick = [], cmBoost = false;
 const pctS = x => { const v = x * 100; return (v < 1 && v > 0 ? v.toFixed(1) : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)) + '%'; };

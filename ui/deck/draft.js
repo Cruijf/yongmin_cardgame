@@ -43,14 +43,16 @@ function deckEdit(f) {
       <p class="dk-mut">초록=덱 안 · 점선=보유(덱 밖) · 회색=미보유. 코스트: S 5 · A 3 · B 2 · 병사 1, 빈칸은 병사가 채워요.</p>`);
   };
   const more = () => {
-    const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="combo">카드 조합 룰렛${Object.keys(SV.own).some(id => spare(id) > 0) ? ' ✨' : ''}</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
+    const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
     o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">▢</i> 초록 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">3</i> 코스트 (덱 합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
   };
   const draw = () => {
     const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
     const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
     const pct = Math.min(100, cost / DECK_CAP * 100), done = list.filter(x => x.n >= x.b.k).length;
-    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    const nSp = Object.keys(SV.own).reduce((n, id) => n + (spare(id) > 0 ? spare(id) : 0), 0);
+    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><span class="dk-bt2"><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-cmb${nSp ? ' on' : ''}" id="dkcmb">장수 조합${nSp ? ` <em>${nSp}</em>` : ''}</button></span><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    $('dkcmb').onclick = () => { SFX.play('click'); combineHome(); };
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
     $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
