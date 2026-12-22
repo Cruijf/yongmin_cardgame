@@ -832,6 +832,20 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:820px) and (orientation:portrait) and (max-height:720px){.gside .ic:nth-child(2){display:none}.gside .ldd{font-size:10px;margin:0}#board{padding-top:40px}}
 /* 장수 조합: 버튼이 화면 밖으로 잘리지 않게 */
 @media(max-width:820px){#cmr{max-height:none;flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}#cmr h3{margin:0}#cmr .cms{width:44px}#cmr>.dnote:last-child{display:none}.sc .body:has(#cmr) .dg-l{flex:1;min-height:0}}
+/* 로비(폰): 장수 카드 부채를 버튼과 아래 탭 사이 남는 자리에 맞춰 통째로 보이게 */
+@media(max-width:820px) and (orientation:portrait){
+  #lobby{justify-content:flex-start;padding:56px 0 100px;box-sizing:border-box;gap:0}
+  #lobby .ttl{margin-top:clamp(0px,3dvh,34px);flex:none}#lobby .mn{margin-top:clamp(10px,2.4dvh,20px);flex:none}
+  #lobby .fan{position:relative;inset:auto;order:3;flex:1 1 0;min-height:0;height:auto;width:100%;container-type:size;align-items:center;justify-content:center;overflow:visible;opacity:1}
+  #lobby .fan i{width:min(23cqw,56cqh,130px);margin:0 -1cqw;border-width:2px;flex:none}
+  #lobby .fan i:nth-child(1){transform:rotate(-14deg) translateY(18%)}#lobby .fan i:nth-child(4){transform:rotate(14deg) translateY(18%)}
+  #lobby{padding-bottom:86px}#lobby .ver{left:14px;right:auto;bottom:auto;top:20px}
+}
+@media(max-width:820px) and (orientation:portrait) and (max-height:720px){
+  #lobby{padding-top:48px}#lobby h1{font-size:32px}#lobby .ttl{margin-top:0}#lobby .sub{display:none}#lobby .mn{gap:8px;margin-top:8px}
+  .lcont{padding:8px 12px}.lcont .card{width:44px;height:62px}#lobby .mn button.pri{padding:11px 0}#lobby .mn .lt2 button,#lobby .mn .lpk{padding:9px 14px;gap:2px}
+}
+@media(max-width:820px) and (orientation:portrait) and (max-height:580px){#lobby .fan{display:none}}
 </style></head><body>
 <div id="app">
   <div id="side">
