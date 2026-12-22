@@ -659,14 +659,27 @@ html,body{background:
 .dk-dtx .it{margin:7px 0;font-size:12px;line-height:1.5}.dk-dtx .it b{display:inline-block;margin-right:4px;font-size:11px;border-radius:6px;padding:1px 6px}.dk-dtx .fl{display:block;opacity:.65;font-style:italic}
 .dk-sp>.dk-b{display:block}
 .dk-sp>.dk-b[data-k]{margin-top:10px}
-.dk-help p{margin:10px 0;font-size:13px;display:flex;gap:12px;align-items:center}.dk-help i{font-style:normal;font:900 11px/20px sans-serif;border-radius:99px;min-width:36px;height:22px;text-align:center;padding:0 6px;box-shadow:0 2px 0 #000a}.dk-in{background:linear-gradient(#4acb6a,#2a9a4a);color:#fff}.dk-new{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200}.dk-lk{background:linear-gradient(#5a8ae8,#2a5ab8);color:#fff}.dk-cs{background:radial-gradient(circle at 35% 30%,#e8b078,#a8602a);color:#2a1000}.dk-sp2{background:#000b;color:#ffd36a}
+.dk-help p{margin:10px 0;font-size:13px;display:flex;gap:12px;align-items:center}.dk-help i{font-style:normal;font:900 11px/20px sans-serif;border-radius:99px;min-width:36px;height:22px;text-align:center;padding:0 6px;box-shadow:0 2px 0 #000a}.dk-in{background:#e8b95b;color:#2a1800}.dk-new{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200}.dk-lk{background:linear-gradient(#5a8ae8,#2a5ab8);color:#fff}.dk-cs{background:radial-gradient(circle at 35% 30%,#e8b078,#a8602a);color:#2a1000}.dk-sp2{background:#000b;color:#ffd36a}
 @media(min-width:821px){.dk-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));padding:12px 20px 22px}.dk-top,.dk-flt{padding-left:20px;padding-right:20px}.dk-sh{align-items:center}.dk-sp{border-radius:22px;border-bottom:3px solid #a8803e}}
 @media(max-width:360px){.dk-cost .tx i{display:none}.dk-top{gap:6px;padding-left:8px;padding-right:8px}.dk-b{padding:8px 10px}.dk-flt{gap:4px;padding-left:8px;padding-right:8px}.dk-flt button{padding:5px 10px;font-size:12px}.dk-flt small{display:none}.dk-grid{padding-left:8px;padding-right:8px;gap:12px 8px}}
 @media(max-height:480px){.sc header{flex-wrap:nowrap!important}.sc header .tabs{flex-basis:auto!important;margin-left:auto!important}.dk{overflow:auto}.dk-grid{flex:none;overflow:visible}.dk-bar{position:sticky;bottom:0}.dk-top{padding-top:6px}.dk-sp{max-height:92vh}}
 .dk-cost .tx .c{white-space:nowrap}
 @media(max-width:430px){.dk-cost .tx .c i{display:none}}
 
-.dk-bt2{display:flex;flex-direction:column;gap:6px;flex:none}.dk-bt2 .dk-b{padding:7px 14px;flex:1}.dk-cmb.on{background:linear-gradient(#ffd98a,#e8b95b);color:#2a1800;border-color:#fff2c0}.dk-cmb em{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;margin-left:2px;border-radius:99px;background:#c8402e;color:#fff;font-size:11px;line-height:18px}
+.dk-cmb.on{background:#e8b95b;color:#2a1800;border-color:#e8b95b}.dk-cmb em{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;margin-left:2px;border-radius:99px;background:#c8402e;color:#fff;font-size:11px;line-height:18px}
+/* 12/22 시안 반영: 코스트 패널에 결속 안내, 덱 안 카드는 금색 체크, 주요 버튼은 아래 */
+.dk{background:none}.dk-cost{background:#221910;border:1px solid #e8b95b44;box-shadow:none;gap:6px;padding:9px 14px}.dk-cost .cb{height:7px}.dk-cost .cb i{background:#e8b95b;box-shadow:none}.dk-cost .tx .pw b{color:#ffd98a}
+.dk-cost .bc{display:flex;flex-wrap:wrap;gap:5px}.dk-cost .bc:empty{display:none}.dk-cost .bc em{font:600 12px/1.3 sans-serif;border:1px solid #e8b95b55;border-radius:99px;padding:3px 10px;color:#f4eadb}.dk-cost .bc em.on{color:#7ce08f;border-color:#3fa35b}
+.dk-ic{box-shadow:none;border:1px solid #e8b95b44;background:#221910;padding:8px 12px}
+.dk-c .ckm{position:absolute;left:-5px;top:-6px;width:22px;height:22px;border-radius:50%;background:#e8b95b;color:#2a1800;border:2px solid #17110b;font:900 13px/22px sans-serif;text-align:center;z-index:2}
+.dk-c.in .card{outline:2.5px solid #e8b95b;box-shadow:0 5px 10px #0008}.dk-c.in.fresh .card{outline-color:#ffd84a;box-shadow:0 0 14px #ffd84a99}
+.dk-bar{border-top:1px solid #e8b95b33;background:#17110b;box-shadow:none;padding:7px 14px;min-height:30px}
+.dk-act{flex:none;display:flex;gap:10px;padding:0 14px 10px;background:#17110b}.dk-act .dk-b{flex:1;min-height:48px;font-size:15px;box-shadow:none;border-width:1.5px}.dk-act .dk-b:not(.on){background:#221910;border-color:#e8b95b;color:#f4eadb}
+@media(max-width:820px){.dk-grid{grid-template-columns:repeat(4,1fr);gap:10px 9px;padding-top:12px}.dk-c .cap{gap:2px;margin-top:4px}}
+@media(min-width:821px){.dk-act{justify-content:center}.dk-act .dk-b{flex:0 1 260px}}
+@media(max-width:820px){.dk-cost .bc{flex-wrap:nowrap;overflow:hidden}.dk-cost .bc em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.dk-cost .bc em.on{flex:none}}
+@media(max-width:820px) and (max-height:740px){.dk-top{padding:8px 14px 3px}.dk-cost{padding:6px 12px;gap:4px}.dk-cost>small{display:none}.dk-cost .tx b{font-size:20px}.dk-flt{padding:4px 14px}.dk-bar{padding:4px 14px}.dk-act{padding-bottom:6px}.dk-act .dk-b{min-height:44px;padding:6px}}
+@media(max-width:820px){.dk-c .cap em.nw{font-size:9px;padding:0 4px;min-width:0;flex:none}}
 
 .dg-g{padding-top:16px}
 /* ══ UI v2 (12/21 개선 시안 반영): 먹색 바탕·금색 강조 한 가지, 보드는 판 없이 카드 크기 칸만, 전력은 카드 오른쪽 위 배지 ══ */
@@ -679,7 +692,7 @@ html,body{background:
 .gmid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);border:1px solid #E8B95B88;border-radius:99px;padding:1px 10px;font:800 11px sans-serif;color:var(--gold3);white-space:nowrap;z-index:2}.gmid.dn span{color:#ffab9c;border-color:#e0604d88}
 .gmid{position:relative}
 @media(max-width:820px) and (orientation:portrait){
-  :root{--sw:clamp(78px,23vw,100px);--hh:clamp(70px,10.5dvh,100px);--ch:clamp(44px,min(calc((100dvh - var(--hh) - 206px) / 6),calc((100vw - var(--sw) - 62px) / 3 / .71)),140px)}
+  :root{--sw:clamp(78px,23vw,100px);--hh:clamp(70px,10.5dvh,100px);--ch:clamp(44px,min(calc((100dvh - var(--hh) - 216px) / 6),calc((100vw - var(--sw) - 62px) / 3 / .71)),140px)}
   #grid{grid-template-columns:var(--sw) repeat(3,var(--cw)) 10px;gap:9px 8px;padding:6px 4px 4px!important}
   .gh{font-size:9px;letter-spacing:1px;opacity:.55;min-width:10px}
   .gmid{height:2px;border:0;margin:2px 0;background:linear-gradient(90deg,transparent calc(var(--sw) + 6px),#E8B95B77 calc(var(--sw) + 6px))}.gmid span{left:calc(50% + var(--sw) / 2)}
@@ -785,6 +798,41 @@ html,body{background:
 @media(min-width:821px){#fxb{top:54px}}
 .cbr{flex-wrap:wrap}.cbr .cbf{flex:0 1 auto;flex-wrap:wrap;max-width:100%}.cbr>div:last-child{flex:1 1 220px;min-width:min(220px,100%)}
 .sbn small{display:block;margin:3px 0 0;line-height:1.4}
+/* ── 12/22 장수팩 화면(시안): 가운데 팩·양옆 국가, 확정 막대, 아래 버튼 ── */
+body{word-break:keep-all;overflow-wrap:anywhere}
+.pkh2{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 14px 14px;overflow:hidden auto}
+.pkfs{display:flex;gap:6px;flex:none}.pkfs button{font:700 13px sans-serif;padding:5px 16px;min-height:34px;border-radius:99px;border:1.5px solid #E8B95B66;background:#17110Bd9;color:var(--txt2);cursor:pointer}.pkfs button.on{background:var(--gold2);color:#2a1800;border-color:var(--gold2)}
+.pkstage{flex:1 1 0;min-height:170px;width:100%;max-width:640px;position:relative;container-type:size;overflow:hidden}
+.pks{position:absolute;top:50%;left:50%;background:none;border:0;box-shadow:none;padding:0;cursor:pointer;transition:filter .15s}.pks .pkart{display:block;width:min(52cqh,46cqw,230px)}
+.pks.c{transform:translate(-50%,-50%);z-index:2}.pks.l{transform:translate(-50%,-50%) translateX(-36cqw) scale(.66)}.pks.r{transform:translate(-50%,-50%) translateX(36cqw) scale(.66)}.pks.l,.pks.r{filter:brightness(.5)}.pks.l:hover,.pks.r:hover{filter:brightness(.8)}
+.pkinfo{flex:none;width:min(100%,460px);background:#221910ee;border:1px solid #E8B95B44;border-radius:14px;padding:10px 14px}
+.pki-h{display:flex;justify-content:space-between;font:700 15px sans-serif;color:var(--txt2)}.pki-h em{font-style:normal;color:var(--gold3)}
+.pkpb{display:block;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:8px 0 2px}.pkpb u{display:block;height:100%;background:var(--gold2)}
+.pki-s{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 13px/1.4 sans-serif;color:var(--dim)}.pki-s button{background:none;border:0;box-shadow:none;color:var(--gold3);font:700 13px sans-serif;text-decoration:underline;min-height:36px;padding:0 4px;cursor:pointer;flex:none}
+.pkcta{flex:none;width:min(100%,460px);display:flex;gap:10px}.pkcta button{flex:1;min-height:50px;font:800 15px sans-serif;border-radius:14px;border:1.5px solid var(--gold2);background:#221910;color:var(--txt2);cursor:pointer;padding:0 8px;box-shadow:none}.pkcta .pri{background:var(--gold2);color:#2a1800}.pkcta .no{background:#3a3026;color:var(--dim);border-color:#ffffff22}
+.pkod p{margin:0 0 10px;font-size:14px;line-height:1.5}.pkod b{color:var(--gold3)}
+/* 세로 대전: 누른 장수 정보 칸 */
+.uinf{display:none}
+@media(max-width:820px) and (orientation:portrait){
+  .gside.ai.hasinf .ld,.gside.ai.hasinf h3{display:none}
+  .uinf{order:2;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;width:calc(100% - 6px);box-sizing:border-box;background:#17110Bee;border:1.5px solid var(--opC);border-radius:9px;padding:5px 7px;cursor:pointer;gap:1px}.uinf.me{border-color:var(--meC)}
+  .uinf b{font:800 13px sans-serif;color:var(--txt2)}.uinf strong{font:900 22px/1.05 sans-serif;color:var(--gold3)}.uinf p{margin:0;display:flex;justify-content:space-between;font:600 11.5px/1.35 sans-serif;color:var(--dim)}.uinf em{font-style:normal;color:var(--txt2)}.uinf .up{color:#7cf08a}.uinf .dn{color:#ff8a7a}
+  .uinf small{font:500 11px/1.3 sans-serif;color:var(--txt2);overflow:hidden;min-height:0;flex:0 1 auto}.uinf u{margin-top:auto;font:700 11px sans-serif;color:var(--gold3);padding:3px 0 1px;flex:none}
+  #grid .card.isel{outline:3px solid var(--gold3)!important}
+}
+/* 세로 대전: 왼쪽 기둥이 보드 세 줄보다 길어져 아래가 손패에 가리지 않게 칸 크기에 맞춤 */
+@media(max-width:820px) and (orientation:portrait){
+  .gside{gap:3px;padding:4px 3px}
+  .gside .pl .ld{width:min(calc(var(--sw) - 20px),calc(var(--ch) * .8))}.gside.me #ctl #bLeader{width:min(calc(var(--sw) - 20px),calc(var(--ch) * .7))}
+  .gside.me #ctl #bPass{width:clamp(44px,calc(var(--ch) * .6),58px);height:clamp(44px,calc(var(--ch) * .6),58px)}
+  .gside .tot{font-size:clamp(22px,calc(var(--ch) * .36),34px)}
+  .gside .ic.ps{background:none;color:#ffb08a}
+  .fmn{left:-3px;max-width:none;overflow:visible;padding:0 3px}#bLeader em{white-space:nowrap}
+  .cell.thr .thn{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;font-size:9px;padding:1px 3px;bottom:2px}.cell .card .pw{z-index:4}
+}
+@media(max-width:820px) and (orientation:portrait) and (max-height:720px){.gside .ic:nth-child(2){display:none}.gside .ldd{font-size:10px;margin:0}#board{padding-top:40px}}
+/* 장수 조합: 버튼이 화면 밖으로 잘리지 않게 */
+@media(max-width:820px){#cmr{max-height:none;flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}#cmr h3{margin:0}#cmr .cms{width:44px}#cmr>.dnote:last-child{display:none}.sc .body:has(#cmr) .dg-l{flex:1;min-height:0}}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -7049,7 +7097,7 @@ function cardEl(u, cls = '', s, p) {
     const v = unitPower(s, p, u);
     const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : v < c.power ? 'dn' : 'eq'); b.textContent = v; el.appendChild(b); // 보드 카드는 현재 전력을 늘 오른쪽 위 배지로
   }
-  el.onmouseenter = () => { if (el.closest('.cell')) showZoom(el); const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
+  el.onmouseenter = () => { if (el.closest('.cell')) { if (POR.matches) return; showZoom(el); } const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
   el.onmouseleave = () => { hideZoom(); const pc = pinnedCard(); if (pc && pc !== c) peek(pc); };
   let lp = null, fired = false, p0 = null;
   el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; fired = false; p0 = [e.clientX, e.clientY]; lp = setTimeout(() => { fired = true; peek(c, true); navigator.vibrate?.(12); }, 420); });
@@ -7300,19 +7348,19 @@ function cellEl(p, r, c, hl, tag) {
   if (hl[p].has(key)) { d.classList.add('fm'); const ft = ftM[p].get(key); if (ft) d.classList.add('fa-' + ft); }
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv');
   if (u) {
-    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k);
+    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
     if (isNew && !busyDeal()) setTimeout(() => slamImpact(k), 230);
     if (!exposed(P, u)) d.classList.add('guard');
     if (u.home != null && u.home !== p) { d.classList.add('alien'); d.dataset.al = (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
-  } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; t.textContent = '⚠ ' + thrM.get(key).slice(0, 2).join('·'); d.appendChild(t); }
+  } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
     const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; const isPv = pv && pv.type === 'play' && pv.uid === sel.uid && pv.row === r && pv.col === c;
     if (isPv) { t.classList.add('pvt'); const hu = S.players[ME].hand.find(x => x.uid === sel.uid), g = cardEl(hu, 'pvghost'); Object.assign(g.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0' }); const bd = document.createElement('div'); bd.className = 'pw ' + (pvInfo.ghost > hu.card.power ? 'up' : pvInfo.ghost < hu.card.power ? 'dn' : 'eq'); bd.textContent = pvInfo.ghost ?? '?'; g.appendChild(bd); t.textContent = ''; t.appendChild(g); }
     const g = !isPv && cellGains()?.get(key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
-  if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai'); n.textContent = tag[p].get(key).join('·'); d.appendChild(n); }
+  if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai'); { const L = tag[p].get(key); n.textContent = POR.matches && L.length > 1 ? `${L[L.length - 1]}+${L.length - 1}` : L.join('·'); } d.appendChild(n); }
   return d;
 }
 // ── 정보 전달: 칸별 예상 점수(고른 카드를 그 칸에 냈을 때 합계 변화). 엔진 apply를 복제 상태에 돌려 계산 ──
@@ -7456,6 +7504,20 @@ function leadChip() { // 패스 판단 도우미: 지금 점수차와, 상대가
   if (O.passed) return d > 0 ? `<div class="ldd up">지금 이겨요</div>` : `<div class="ldd dn">${1 - d}점 더 필요</div>`;
   return `<div class="ldd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? d + '점 앞섬' : d < 0 ? -d + '점 뒤짐' : '동점'}</div>`;
 }
+// 세로 모드: 보드 장수를 누르면 상대 지도자 카드 자리에 그 장수의 전력 구성을 보여줘요(다시 누르면 닫힘)
+let infoUid = null;
+function unitInfo() {
+  const sd = document.querySelector('.gside.ai'); document.querySelector('.uinf')?.remove(); sd?.classList.remove('hasinf');
+  document.querySelectorAll('#grid .card.isel').forEach(e => e.classList.remove('isel'));
+  if (!POR.matches || infoUid == null || !sd) return;
+  const p = [0, 1].find(q => units(S.players[q]).some(u => u.uid === infoUid)); if (p == null) { infoUid = null; return; }
+  const P = S.players[p], u = units(P).find(x => x.uid === infoUid), c = u.card, v = unitPower(S, p, u), al = isAlien(P, u);
+  const fm = !al && S.grid ? formationBonus(S, p, u) : 0, bd = al ? 0 : bondBonus(S, P, u), etc = v - u.power - fm - bd, sg = n => (n > 0 ? '+' : '') + n;
+  const ab = chipsOf(c).filter(x => x.sec === '능력').map(x => x.tt), d = document.createElement('div'); d.className = 'uinf ' + (p === ME ? 'me' : 'ai');
+  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ['진형', fm], ['결속', bd], ['기타', etc]].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${ab.length ? `<small>${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
+  d.onclick = () => { infoUid = null; unitInfo(); }; d.querySelector('u').onclick = e => { e.stopPropagation(); peek(c, true); };
+  sd.appendChild(d); sd.classList.add('hasinf'); document.querySelector(`#grid [data-uid="${infoUid}"]`)?.classList.add('isel');
+}
 function render() {
   hideZoom();
   if (pinShown && !pinnedCard()) { pinShown = false; clearTimeout(pkT); pkT = setTimeout(() => $('peek').classList.remove('show'), 2500); }
@@ -7472,6 +7534,7 @@ function render() {
     el.querySelector('.tot').onclick = e => { e.stopPropagation(); scoreBk(); };
     const ld = el.querySelector('.ld'); ld.onmouseenter = () => peekLeader(p); ld.onclick = () => { if (!lpFired) peekLeader(p); }; lpLeader(ld, p);
   }
+  unitInfo();
   const O = S.players[AI], rev = new Set(S.players[ME].revealed);
   $('ophand').innerHTML = O.hand.map(u => rev.has(u.uid) ? `<i class="rev" style="background-image:${imgOf(u.card) || 'none'}" title="${u.card.name}"></i>` : '<i></i>').join('');
   const H = $('hand'); H.innerHTML = '';
@@ -8455,7 +8518,7 @@ function deckEdit(f) {
   const fresh = new Set(Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === deF)); // 이번에 처음 보는 새 장수: 맨 앞에 표시
   if (fresh.size) { fresh.forEach(id => delete SV.fresh[id]); svSave(); }
   if (deT === 'new' && !fresh.size) deT = 'all';
-  body.innerHTML = `<div class="dk"><div class="dk-top" id="dkt"></div><div class="dk-flt" id="dkf"></div><div class="dk-grid" id="dkg"></div><div class="dk-bar" id="dkb"></div></div>`;
+  body.innerHTML = `<div class="dk"><div class="dk-top" id="dkt"></div><div class="dk-flt" id="dkf"></div><div class="dk-grid" id="dkg"></div><div class="dk-bar" id="dkb"></div><div class="dk-act" id="dkact"></div></div>`;
   const get = () => SV.decks[deF] || (SV.decks[deF] = []);
   let info = null;
   const detail = c => {
@@ -8485,14 +8548,17 @@ function deckEdit(f) {
   };
   const more = () => {
     const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
-    o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">▢</i> 초록 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">3</i> 코스트 (덱 합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
+    o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">✓</i> 체크와 금색 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">3</i> 코스트 (덱 합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
   };
   const draw = () => {
     const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
     const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
-    const pct = Math.min(100, cost / DECK_CAP * 100), done = list.filter(x => x.n >= x.b.k).length;
+    const pct = Math.min(100, cost / DECK_CAP * 100);
     const nSp = Object.keys(SV.own).reduce((n, id) => n + (spare(id) > 0 ? spare(id) : 0), 0);
-    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="tx"><span class="c"><b>${cost}</b><u>/${DECK_CAP}</u><i> 코스트</i></span><span class="pw">⚔<i> 전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><small>S ${nS}/4${done ? ` · 연계 ${done}` : ''} · 덱 정보 ›</small></button><span class="dk-bt2"><button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-cmb${nSp ? ' on' : ''}" id="dkcmb">장수 조합${nSp ? ` <em>${nSp}</em>` : ''}</button></span><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    const act = list.filter(x => x.n >= x.b.k), near = list.filter(x => x.n < x.b.k).sort((x, y) => (x.b.k - x.n) - (y.b.k - y.n))[0];
+    const nearWho = near && owned(deF).filter(c => near.b.who.includes(c.name) && !inN.has(c.name)).map(c => c.name).slice(0, 2);
+    $('dkt').innerHTML = `<button class="dk-cost" id="dkci"><span class="tx"><span class="c"><b>${cost}</b><u> / ${DECK_CAP}</u><i> 코스트</i></span><span class="pw"><i>전투력</i> <b>${d.reduce((a, c) => a + c.power, 0)}</b></span></span><span class="cb"><i style="width:${pct}%" class="${cost > DECK_CAP ? 'ov' : ''}"></i></span><span class="bc">${act.length ? `<em class="on">${act[0].b.name} 발동${act.length > 1 ? ` 외 ${act.length - 1}` : ''}</em>` : ''}${near && nearWho.length ? `<em>${nearWho.join('·')} 넣으면 ${near.b.name} ${near.n + nearWho.length >= near.b.k ? '발동' : '진행'}</em>` : ''}</span><small>S ${nS}/4 · 덱 정보 ›</small></button><button class="dk-b dk-ic" id="dkmore" aria-label="메뉴">⋯</button>`;
+    $('dkact').innerHTML = `<button class="dk-b" id="dkauto">자동 편성</button><button class="dk-b dk-cmb${nSp ? ' on' : ''}" id="dkcmb">장수 조합${nSp ? ` <em>${nSp}</em>` : ''}</button>`;
     $('dkcmb').onclick = () => { SFX.play('click'); combineHome(); };
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
@@ -8504,7 +8570,7 @@ function deckEdit(f) {
     for (const c of lst) {
       const isIn = inD.has(c.id), nd = [...ids.map(id => CID[id]), c], blocked = !isIn && (nd.length > DECK_N || checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP).length > 0);
       const w = document.createElement('div'); w.className = 'dk-c' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : '');
-      const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
+      const k = cardEl(c, ''); k.onmouseenter = null; w.append(k); if (isIn) w.insertAdjacentHTML('beforeend', '<i class="ckm">✓</i>');
       w.insertAdjacentHTML('beforeend', `<div class="cap"><i class="cs t${c.tier}">${costOf(c)}</i>${!isIn && hint.has(c.name) ? '<i class="lk">🔗</i>' : ''}${spare(c.id) ? `<i class="sp">+${spare(c.id)}</i>` : ''}${fresh.has(c.id) ? '<em class="nw">NEW</em>' : ''}</div>`);
       w.onclick = () => toggle(c); w.oncontextmenu = e => { e.preventDefault(); detail(c); };
       let lp; w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') lp = setTimeout(() => { lp = 0; detail(c); w.dataset.lp = 1; }, 450); }); // 길게 누르면 상세
@@ -8539,14 +8605,30 @@ function leaderShop(f) {
 }
 // 장수팩 상점: 공훈 100 또는 팩권 1. 3연승 전에는 잠김
 let pkMode = 'std';
+let pkF = null; // 장수팩 화면에서 지금 고른 국가
+const PKODDS = {
+  std: '<p>1~3번 칸: B급 75% · A급 25%</p><p>4번 칸: A급</p><p>5번 칸: S급 18% · A급 82%</p><p>아주 가끔(1%) <b>갓팩</b>이 나와요: A급 3장 + S급 2장</p><p>12팩 안에 S급이 꼭 한 번은 나와요</p><p>아직 없는 장수가 2배 잘 나오고, 이미 가진 장수는 <b>잔여 카드</b>로 쌓여요</p>',
+  pick: '<p>A급 장수 3장이 나오고 <b>1장만</b> 골라 가져가요</p><p>칸마다 3.3% 확률로 S급이 섞여요</p><p>아직 없는 장수가 2배 잘 나와요. 고르지 않은 카드는 사라져요</p>',
+  prem: '<p>딱 <b>1장</b>만 나와요: S급 50% · A급 50%</p><p>아직 없는 장수가 2배 잘 나오고, 이미 가진 장수는 <b>잔여 카드</b>로 쌓여요</p>',
+};
 function packHome() {
   if (!svLoad()) return starterPick();
-  const body = scr('장수팩', [], 0, () => { });
+  const fs = ['wei', 'shu', 'wu', 'qun'], MD = ['std', 'pick', 'prem'], f = pkF ||= SV.fav || 'wei', k = fs.indexOf(f);
+  const body = scr('장수팩', ['일반 팩', 'A급 선택팩', '프리미엄'], MD.indexOf(pkMode), i => { pkMode = MD[i]; packHome(); });
   pkBg(0);
-  body.innerHTML = `<div class="pkhome"><div class="pkth">팩을 골라 뜯어 보세요 <small>${pkMode === 'std' ? `공훈 ${PACK_PRICE} 또는 팩권 1장` : pkMode === 'pick' ? `공훈 ${PICK_PRICE} · A급 3장 중 1장을 골라요 (S급이 섞일 수 있어요)` : `공훈 ${PREM_PRICE} · 딱 1장, S급 50%`}</small></div><div class="pkmode">${[['std', '일반 팩'], ['pick', 'A급 선택팩'], ['prem', '프리미엄']].map(([k, t]) => `<button class="${pkMode === k ? 'on' : ''}" data-k="${k}">${t}</button>`).join('')}</div><div class="mhud2"></div><div class="pkrow0">${['wei', 'shu', 'wu', 'qun'].map(f => { const p = SV.pity[f] || 0; return `<div class="pktile" data-f="${f}"><div class="pkart">${packSVG(f, pkMode === 'prem', pkMode)}</div><b>${FAC[f]}${hasFac(f) ? '' : ' <small class="nw">+기본 장수</small>'}</b>${pkMode === 'std' ? `<div class="pity"><i style="width:${p / PITY * 100}%"></i><small>S급 확정까지 ${PITY - p}팩</small></div>` : `<div class="pity"><small>🎖 ${pkMode === 'pick' ? PICK_PRICE : PREM_PRICE}</small></div>`}</div>`; }).join('')}</div><div class="pkbt" style="margin-top:14px"><button onclick="combineHome()">장수 조합</button><button onclick="deckEdit()">덱 편성</button></div><div class="pkn">${pkMode === 'std' ? '1~3번 칸 B 75%·A 25%, 4번 A, 5번 칸 S 18%·A 82%. 아직 없는 장수가 2배 잘 나와요. 아주 가끔 <b>갓팩</b>(1%).<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.' : pkMode === 'pick' ? '<b>A급 장수 3장</b>이 나오고, 마음에 드는 1장만 가져가요. S급은 나오지 않아요. 아직 없는 장수가 2배 잘 나와요.<br>가져가지 않은 카드는 사라져요.' : '딱 <b>1장</b>만 나와요. <b>S급 50%</b>, A급 50%. 아직 없는 장수가 2배 잘 나와요.<br>이미 가진 장수는 <b>잔여 카드</b>로 쌓여요.'}</div></div>`;
-  hudMerit();
-  body.querySelectorAll('.pktile').forEach(t => t.onclick = () => pkMode === 'std' ? buyPack(t.dataset.f) : buySpecial(t.dataset.f, pkMode));
-  body.querySelectorAll('.pkmode button').forEach(b => b.onclick = () => { pkMode = b.dataset.k; packHome(); });
+  const p = SV.pity[f] || 0, price = { std: PACK_PRICE, pick: PICK_PRICE, prem: PREM_PRICE }[pkMode], can = SV.merit >= price, tk = pkMode === 'std' && SV.tickets > 0;
+  const art = (x, c) => `<button class="pks ${c}" data-f="${x}" aria-label="${FAC[x]} 장수팩"><span class="pkart">${packSVG(x, pkMode === 'prem', pkMode)}</span></button>`;
+  body.innerHTML = `<div class="pkh2"><div class="pkfs">${fs.map(x => `<button class="${x === f ? 'on' : ''}" data-f="${x}">${FAC[x]}</button>`).join('')}</div>
+    <div class="pkstage">${art(fs[(k + 3) % 4], 'l')}${art(f, 'c')}${art(fs[(k + 1) % 4], 'r')}</div>
+    <div class="pkinfo"><div class="pki-h"><b>${pkMode === 'std' ? 'S급 확정까지' : pkMode === 'pick' ? 'A급 3장 중 1장 선택' : '딱 1장, S급 50%'}</b>${pkMode === 'std' ? `<em>${PITY - p}팩 남음</em>` : ''}</div>${pkMode === 'std' ? `<i class="pkpb"><u style="width:${p / PITY * 100}%"></u></i>` : ''}
+      <div class="pki-s"><span>${hasFac(f) ? { std: '5장 · 마지막 칸 S급 18%', pick: '칸마다 S급 3.3%', prem: '나머지 50%는 A급' }[pkMode] : `처음 열면 ${FAC[f]} 기본 장수도 함께 받아요`}</span><button id="pkodds">확률표</button></div></div>
+    <div class="pkcta">${tk ? `<button id="pktk" class="pri">팩권으로 열기 (${SV.tickets}장)</button>` : ''}<button id="pkbuy" class="${tk ? '' : 'pri'}${can ? '' : ' no'}">${can ? `공훈 ${price}으로 열기` : `공훈 ${price - SV.merit} 부족`}</button></div></div>`;
+  const go = x => { pkF = x; SFX.play('click'); packHome(); };
+  body.querySelectorAll('.pkfs button,.pks.l,.pks.r').forEach(b => b.onclick = () => go(b.dataset.f));
+  $('pkbuy').onclick = () => pkMode === 'std' ? buyPack(f, 'merit') : buySpecial(f, pkMode);
+  if (tk) $('pktk').onclick = () => buyPack(f, 'ticket');
+  body.querySelector('.pks.c').onclick = () => (tk ? $('pktk') : $('pkbuy')).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 300); // 가운데 팩은 눌러도 바로 사지 않고 버튼을 알려 줌
+  $('pkodds').onclick = () => dkSheet(`<h3>${['일반 팩', 'A급 선택팩', '프리미엄'][MD.indexOf(pkMode)]} 확률</h3><div class="pkod">${PKODDS[pkMode]}</div>`);
 }
 const PICK_PRICE = 300, PREM_PRICE = 1000, PICK_S_RATE = .033;
 function rollSpecial(f, mode) { // A급 선택팩: A급(칸마다 5%는 S급) 3장 중 1장 선택 / 프리미엄: 딱 1장, S 50%·A 50%
@@ -8562,8 +8644,8 @@ function buySpecial(f, mode) {
   if (mode === 'prem') R.cards.forEach(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; });
   R.kit = kit; svSave(); packOpen(f, R);
 }
-function buyPack(f) {
-  if (SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return toast(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
+function buyPack(f, pay) { // pay: 'merit'면 팩권이 있어도 공훈으로, 없으면 팩권 먼저
+  if (pay !== 'merit' && SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return toast(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
   SFX.play('click'); const R = rollPack(f), kit = hasFac(f) ? null : grantStarter(f);
   R.res = R.cards.map(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; return nw; });
   R.kit = kit; svSave(); packOpen(f, R);
@@ -8592,7 +8674,7 @@ function combineHome() {
     if (!spares.length) g.innerHTML = '<div class="emp" style="grid-column:1/-1;text-align:center;opacity:.6;margin-top:50px">잔여 카드가 없어요. 장수팩에서 겹친 카드가 여기 쌓여요.</div>';
     for (const c of spares) {
       const w = document.createElement('div'); w.className = 'dec' + (cnt(c.id) ? ' in' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
-      w.insertAdjacentHTML('beforeend', `<i class="spr">잔여 ${spare(c.id) - cnt(c.id)}</i><i class="cst t${c.tier}">${c.tier} · ${FAC[c.faction]}</i>${cnt(c.id) ? `<i class="chk">×${cnt(c.id)}</i>` : ''}`);
+      w.insertAdjacentHTML('beforeend', `<i class="spr">잔여 ${spare(c.id) - cnt(c.id)}</i><i class="cst t${c.tier}">${c.tier}</i>${cnt(c.id) ? `<i class="chk">×${cnt(c.id)}</i>` : ''}`);
       w.onclick = () => { if (cmPick.length >= COMBO_MAX || cnt(c.id) >= spare(c.id)) return toast(cmPick.length >= COMBO_MAX ? '슬롯이 가득 찼어요' : '잔여 카드가 모자라요'); cmPick.push(c.id); SFX.play('place'); draw(); };
       w.oncontextmenu = e => { e.preventDefault(); const i = cmPick.lastIndexOf(c.id); if (i >= 0) { cmPick.splice(i, 1); draw(); } };
       g.append(w);
