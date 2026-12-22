@@ -2,7 +2,7 @@
 //
 // 상태 R (JSON 저장 가능)
 //   { v, f 국가, leader, seed, k 난수 순번, food 군량, deck:[카드 id], acts:[정벌할 나라 순서], at 다음에 꺼낼 경로 번호,
-//     queue:[할 일...], wins, losses, log:[기록...], end: null|'clear'|'over'|'quit' }
+//     up:{카드 id: 단련으로 오른 전력}, queue:[할 일...], wins, losses, log:[기록...], end: null|'clear'|'over'|'quit' }
 // 할 일(step)은 queue[0]부터 처리한다. 새 요소(갈림길 시설, 정예전 등)는 RUN_STEPS에 종류를 추가하고 run.json에 끼워 넣으면 된다.
 //   make(R, D, def) → 저장할 step,  act(R, D, step, 입력) → { done, pay?, push? },  fix(R, D, step) → 고친 step 또는 null
 // 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
@@ -22,9 +22,24 @@ export const runNow = R => R.queue[0] || null;
 export const runFoe = R => R.queue.find(s => s.t === 'fight') || null;
 /** 지도에서 지금 위치 */
 export const runPos = R => R.queue.find(s => s.n != null)?.n ?? R.at;
-export const runDeck = (R, D) => R.deck.map(id => runCard(D, id));
-/** 영입하면 빠질 병사(가장 약한 병사). 없으면 null → 덱이 1장 늘어남 */
-export const runLeaves = (R, D) => runDeck(R, D).filter(c => c.soldier).sort((a, b) => a.power - b.power || a.id.localeCompare(b.id))[0] || null;
+export const runUp = (R, id) => R.up?.[id] || 0;
+/** 내 덱의 카드(단련으로 오른 전력 포함) */
+export const runDeck = (R, D) => R.deck.map(id => { const c = runCard(D, id), u = runUp(R, id); return u ? { ...c, power: c.power + u } : c; });
+/** 갈림길 시설. can: 지금 쓸 수 있는지, cards: 고를 카드 id 목록(없으면 고르지 않음), act: 효과 적용(이어질 할 일을 돌려줄 수 있음). 수치는 run.json의 sites */
+export const RUN_SITES = {
+  barracks: { // 병영: 병사를 덱에서 뺌
+    cards: (R, D) => [...new Set(runDeck(R, D).filter(c => c.soldier).sort((a, b) => a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
+    can: (R, D) => R.deck.length > D.cfg.minDeck && R.deck.some(id => runCard(D, id).soldier),
+    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); },
+  },
+  drill: { // 연무장: 장수 1명 전력 상승
+    cards: (R, D) => runDeck(R, D).filter(c => !c.soldier && runUp(R, c.id) < D.cfg.sites.drill.max).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).map(c => c.id),
+    can(R, D) { return this.cards(R, D).length > 0; },
+    act(R, D, id) { (R.up ||= {})[id] = runUp(R, id) + D.cfg.sites.drill.power; },
+  },
+  inn: { can: () => true, act: (R, D) => [{ t: 'recruit', rate: D.cfg.sites.inn.rate }] }, // 객잔: 한 번 더 영입
+  depot: { can: (R, D) => R.food < D.cfg.food, act(R, D) { R.food = Math.min(D.cfg.food, R.food + D.cfg.sites.depot.food); } }, // 군량고
+};
 
 export const RUN_STEPS = {
   // 전투. 입력 { w: 0 승 | 1 패 | -1 무 }. 지거나 비기면 같은 상대와 새 패로 다시
@@ -42,7 +57,7 @@ export const RUN_STEPS = {
     },
     fix(R, D, st) { return D.cfg.nations[st.f] && runLeader(D, st.leader) && Array.isArray(st.deck) && st.deck.length && st.deck.every(id => runCard(D, id)) ? st : null; },
   },
-  // 영입. 입력 { id: 카드 id | null(거르기) }. 영입하면 가장 약한 병사와 교체
+  // 영입. 입력 { id: 카드 id | null(거르기) }. 영입한 장수는 덱에 더해짐
   recruit: {
     make(R, D, def) {
       const r = runRoll(R), p = D.cfg.rates[def.rate], ln = runLeader(D, R.leader).name, offers = [], pool = D.cards.filter(c => c.faction === R.f && c.name !== ln && !R.deck.includes(c.id));
@@ -56,10 +71,25 @@ export const RUN_STEPS = {
     act(R, D, st, { id }) {
       if (id !== null && !st.offers.includes(id)) throw new Error('영입 후보가 아님');
       R.log.push({ t: 'recruit', offers: st.offers, id });
-      if (id) { const s = runLeaves(R, D); if (s) R.deck.splice(R.deck.indexOf(s.id), 1); R.deck.push(id); }
+      if (id) R.deck.push(id);
       return { done: true };
     },
     fix(R, D, st) { const offers = (st.offers || []).filter(id => runCard(D, id) && !R.deck.includes(id)); return offers.length ? { ...st, offers } : null; },
+  },
+  // 갈림길·정비. 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름
+  fork: {
+    make(R, D, def) {
+      const F = D.cfg.forks[def.at], options = runMix(F.from.filter(k => RUN_SITES[k].can(R, D)), runRoll(R)).slice(0, F.n);
+      return options.length ? { t: 'fork', at: def.at, options } : null;
+    },
+    act(R, D, st, { pick, id }) {
+      if (pick === null) { R.log.push({ t: 'fork', at: st.at, options: st.options, pick }); return { done: true }; }
+      const T = RUN_SITES[pick]; if (!st.options.includes(pick) || !T.can(R, D)) throw new Error('고를 수 없는 시설');
+      if (T.cards && !T.cards(R, D).includes(id)) throw new Error('고를 수 없는 카드');
+      const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
+      return { done: true, push };
+    },
+    fix(R, D, st) { const options = (st.options || []).filter(k => RUN_SITES[k]?.can(R, D)); return options.length && D.cfg.forks[st.at] ? { ...st, options } : null; },
   },
 };
 
@@ -71,7 +101,7 @@ function runFill(R, D) { // 경로의 다음 할 일을 미리 만들어 둔다.
 export function newRun(f, leader, D, seed) {
   const N = D.cfg.nations[f]; if (!N || runLeader(D, leader)?.faction !== f) throw new Error('국가나 지도자가 이상함');
   const heroes = N.starter.map(n => D.cards.find(c => c.name === n && c.faction === f).id);
-  const R = { v: RUN_V, f, leader, seed, k: 0, food: D.cfg.food, deck: [...heroes, ...soldierFill(D.soldiers, f, D.cfg.soldiers).map(c => c.id)], acts: [], at: 0, queue: [], wins: 0, losses: 0, log: [], end: null };
+  const R = { v: RUN_V, f, leader, seed, k: 0, food: D.cfg.food, deck: [...heroes, ...soldierFill(D.soldiers, f, D.cfg.soldiers).map(c => c.id)], acts: [], at: 0, up: {}, queue: [], wins: 0, losses: 0, log: [], end: null };
   R.acts = runMix(RUN_NATIONS.filter(x => x !== f), runRoll(R)); runFill(R, D); return R;
 }
 const runEndPay = (R, D) => R.wins * D.cfg.endMerit;
@@ -99,7 +129,7 @@ export function runFromV1(o) {
   const q = [];
   if (o.phase === 'recruit' && o.offers) q.push({ t: 'recruit', offers: o.offers });
   if (o.foe) q.push({ t: 'fight', ...o.foe, ai: 0, seed: (o.seed + o.k * 31) >>> 0, n: o.step });
-  return { v: RUN_V, f: o.f, leader: o.leader, seed: o.seed, k: o.k, food: o.food, deck: o.deck, acts: o.acts, at: o.step + 1, queue: q, wins: o.step, losses: 0, log: [], end: null };
+  return { v: RUN_V, f: o.f, leader: o.leader, seed: o.seed, k: o.k, food: o.food, deck: o.deck, acts: o.acts, at: o.step + 1, up: {}, queue: q, wins: o.step, losses: 0, log: [], end: null };
 }
 /** 저장된 런 점검·복구: 없어진 카드는 병사로, 깨진 할 일은 다시 만든다. 살릴 수 없으면 null */
 export function runFix(R, D) {
@@ -111,6 +141,7 @@ export function runFix(R, D) {
     R.food = Math.min(R.food, D.cfg.food);
     const size = R.deck.length; R.deck = R.deck.filter(id => runCard(D, id)); R.deck.push(...soldierFill(D.soldiers, R.f, size - R.deck.length).map(c => c.id));
     if (!R.deck.length) return null;
+    R.up = Object.fromEntries(Object.entries(R.up || {}).filter(([id, n]) => R.deck.includes(id) && Number.isInteger(n) && n > 0).map(([id, n]) => [id, Math.min(n, D.cfg.sites.drill.max)]));
     const route = runRoute(D);
     R.queue = R.queue.map(s => { const T = RUN_STEPS[s?.t]; if (!T) return null; const ok = T.fix(R, D, s); if (ok || s.n == null || !route[s.n]) return ok; const m = RUN_STEPS[route[s.n].t].make(R, D, route[s.n]); return m && { ...m, n: s.n }; }).filter(Boolean);
     runFill(R, D); return R.end ? null : R;
@@ -130,6 +161,6 @@ export const runKey = R => { const s = runNow(R); return s?.t === 'fight' ? `${R
 /** 끝난 런을 기록으로 옮김 */
 export function runArchive(store, R, when) {
   if (R.end === 'clear') store.wins[R.f] = (store.wins[R.f] || 0) + 1;
-  store.hist.push({ at: when, f: R.f, leader: R.leader, end: R.end, wins: R.wins, losses: R.losses, deck: R.deck, log: R.log });
+  store.hist.push({ at: when, f: R.f, leader: R.leader, end: R.end, wins: R.wins, losses: R.losses, deck: R.deck, up: R.up, log: R.log });
   store.hist = store.hist.slice(-RUN_HIST); store.run = null; store.fight = null; return store;
 }

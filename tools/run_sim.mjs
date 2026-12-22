@@ -4,18 +4,22 @@ import fs from 'fs';
 import { newGame, apply } from '../src/engine.js';
 import { chooseMove, chooseMoveSearch } from '../src/ai.js';
 import { SCN_AI } from '../src/scenario.js';
-import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS } from '../src/run.js';
+import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES } from '../src/run.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
-const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), RAND = process.env.PICK === 'rand', L = runRoute(D).length;
+const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'barracks,drill,inn,depot').split(','), L = runRoute(D).length;
 const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); return c.power + (c.tier === 'S' ? 2 : 0) + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
 for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
-  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0;
+  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; const picks = {};
   for (let i = 0; i < N; i++) {
     const R = newRun(f, D.cfg.nations[f].lord, D, SB * 100003 + i * 7919); let last = -1;
     while (!R.end) {
       const st = runNow(R);
       if (st.t === 'recruit') { const o = [...st.offers]; if (!RAND) o.sort((a, b) => val(R, b) - val(R, a)); runDo(R, { t: 'recruit', id: o[0] }, D); continue; } // 후보 순서 자체가 무작위
+      if (st.t === 'fork') { // 군량이 1개면 군량고, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
+        const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, pick = RAND ? st.options[0] : pref.find(k => st.options.includes(k)) || st.options[0], T = RUN_SITES[pick];
+        runDo(R, { t: 'fork', pick, id: T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
+      }
       if (st.t !== 'fight') throw new Error(`봇이 모르는 할 일: ${st.t}`);
       const s = newGame(runSetup(R, D, bonds)), [r, top] = SCN_AI[st.ai]; let k = 0;
       while (s.phase === 'play' && k++ < 600) { const p = s.turn; apply(s, p, p === 1 && r ? chooseMoveSearch(s, 1, { rollouts: r, top }) : chooseMove(s, p)); }
@@ -24,5 +28,5 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
     }
     if (R.end === 'clear') clear++; wins += R.wins;
   }
-  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '));
+  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '), JSON.stringify(picks));
 }
