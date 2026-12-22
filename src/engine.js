@@ -304,10 +304,13 @@ function fireEvents(s, p, u) {
     if (e.owner !== P.faction || e.vs !== O.faction || s.eventUsed[p][e.id] || u.owner !== p || !e.when(u.card, u.row)) continue;
     s.eventUsed[p][e.id] = true;
     if (e.gain) s.bonus[p] += e.gain; // 사건 발동 시 아군 사기(합계 보너스)
+    const rec = { p, id: e.id, round: s.round, hits: [] }; (s.evLog ||= []).push(rec); // UI 표시용 기록(규칙 영향 없음)
     if (e.hit.stay) { s.noStay[1 - p] = true; continue; }
+    const was = new Map(units(O).map(x => [x, x.power]));
     const pool = foes(O, e.hit.row);
     if (e.hit.pick === 'all') pool.forEach(t => dmg(O, t, e.hit.n));
     else dmg(O, pickBy(pool, e.hit.pick), e.hit.n);
+    for (const [x, v] of was) if (x.power !== v) rec.hits.push([x.uid, x.power - v]);
   }
 }
 

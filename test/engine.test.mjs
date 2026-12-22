@@ -368,3 +368,10 @@ test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
   apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
 });
+
+test('evLog: 사건 상성 발동과 실제 피해를 기록', () => {
+  let n = 0;
+  for (let seed = 1; seed < 6; seed++) { const s = mk('wei', 'wu', seed); let k = 0; while (s.phase === 'play' && k++ < 200) { const m = legalMoves(s, s.turn).filter(x => x.type === 'play'); apply(s, s.turn, m[0] || { type: 'pass' }); }
+    for (const e of s.evLog || []) { n++; assert.ok(e.hits.every(h => h[1] < 0)); } }
+  assert.ok(n > 0);
+});

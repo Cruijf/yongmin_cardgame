@@ -28,6 +28,10 @@ await p.evaluate(async ports => {
 }, ports);
 const imgs = await p.evaluate(({ cards, scale }) => cards.map(c => [c.id, renderCard(c, scale).toDataURL('image/png')]), { cards, scale });
 for (const [id, url] of imgs) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
+// 그림에 새긴 전력 기록: 전력만 바꾸고 그림을 다시 만들지 않으면 테스트가 잡아냄(test/card_art.test.mjs)
+const pf = path.join(out, '_powers.json'), pw = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
+for (const c of cards) pw[c.id] = c.power;
+fs.writeFileSync(pf, JSON.stringify(pw, Object.keys(pw).sort(), 0) + '\n');
 // 진영·등급 순 한 장짜리 미리보기
 const order = { wei: 0, shu: 1, wu: 2, qun: 3 }, tord = { S: 0, A: 1, B: 2, T: 3 };
 const sorted = [...cards].sort((a, c) => order[a.faction] - order[c.faction] || tord[a.tier] - tord[c.tier] || c.power - a.power);
