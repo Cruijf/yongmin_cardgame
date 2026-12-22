@@ -1,4 +1,4 @@
-// 연승 모드 승률 점검(실제 런 규칙 사용): node tools/run_sim.mjs [국가당 런 수=40]  (env F=wei,shu SB=시드 PICK=smart|rand)
+// 연승 모드 승률 점검(실제 런 규칙 사용): node tools/run_sim.mjs [국가당 런 수=40]  (env F=wei,shu SB=시드 PICK=smart|rand ELITE=smart|always|never(smart=군량이 가득할 때만 정예전))
 // 완주율은 군량 규칙대로 끝까지 돌린 비율, 전투별 승률은 그 전투까지 간 런의 첫 도전만 센다. 플레이어도 기본 봇이라 사람과는 다르다.
 import fs from 'fs';
 import { newGame, apply } from '../src/engine.js';
@@ -7,15 +7,17 @@ import { SCN_AI } from '../src/scenario.js';
 import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES } from '../src/run.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
-const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'barracks,drill,inn,depot').split(','), L = runRoute(D).length;
+const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), ELITE = process.env.ELITE || 'smart', RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'barracks,drill,inn,depot').split(','), L = runRoute(D).length;
 const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); return c.power + (c.tier === 'S' ? 2 : 0) + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
 for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
-  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; const picks = {};
+  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; let elite = 0; const picks = {};
   for (let i = 0; i < N; i++) {
     const R = newRun(f, D.cfg.nations[f].lord, D, SB * 100003 + i * 7919); let last = -1;
     while (!R.end) {
       const st = runNow(R);
       if (st.t === 'recruit') { const o = [...st.offers]; if (!RAND) o.sort((a, b) => val(R, b) - val(R, a)); runDo(R, { t: 'recruit', id: o[0] }, D); continue; } // 후보 순서 자체가 무작위
+      if (st.t === 'nation') { runDo(R, { t: 'nation', f: st.options[(i + R.acts.length) % st.options.length] }, D); continue; }
+      if (st.t === 'choose') { const e = ELITE === 'always' || (ELITE === 'smart' && R.food === D.cfg.food); elite += e; runDo(R, { t: 'choose', k: +e }, D); continue; }
       if (st.t === 'fork') { // 군량이 1개면 군량고, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
         const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, pick = RAND ? st.options[0] : pref.find(k => st.options.includes(k)) || st.options[0], T = RUN_SITES[pick];
         runDo(R, { t: 'fork', pick, id: T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
@@ -28,5 +30,5 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
     }
     if (R.end === 'clear') clear++; wins += R.wins;
   }
-  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '), JSON.stringify(picks));
+  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '), JSON.stringify(picks), `정예전 ${elite}`);
 }

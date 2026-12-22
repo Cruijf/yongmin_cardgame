@@ -3,7 +3,7 @@
   "soldiers": 10,
   "endMerit": 5,
   "offers": 3,
-  "rates": {"normal": {"S": 0.05, "A": 0.45}, "boss": {"S": 1, "A": 0}},
+  "rates": {"normal": {"S": 0.05, "A": 0.45}, "elite": {"S": 0.2, "A": 0.45}, "boss": {"S": 1, "A": 0}},
   "minDeck": 12,
   "sites": {"barracks": {}, "drill": {"power": 1, "max": 2}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
   "forks": {"road": {"n": 2, "from": ["barracks", "drill", "inn", "depot"]}, "camp": {"n": 2, "from": ["barracks", "drill"]}},
@@ -12,19 +12,25 @@
     [
       {"t": "fight", "cap": 24, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "fight", "cap": 27, "hc": -1, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 30, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "choose", "of": [
+        {"t": "fight", "cap": 30, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 33, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "recruit", "rate": "elite"}, {"t": "fork", "at": "camp"}]}]},
       {"t": "fight", "cap": 30, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}]}
     ],
     [
       {"t": "fight", "cap": 34, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "fight", "cap": 37, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 40, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "choose", "of": [
+        {"t": "fight", "cap": 40, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 44, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "recruit", "rate": "elite"}, {"t": "fork", "at": "camp"}]}]},
       {"t": "fight", "cap": 40, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}]}
     ],
     [
       {"t": "fight", "cap": 44, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "fight", "cap": 48, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 52, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "choose", "of": [
+        {"t": "fight", "cap": 52, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 56, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "recruit", "rate": "elite"}, {"t": "fork", "at": "camp"}]}]},
       {"t": "fight", "cap": 52, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": []}
     ]
   ]

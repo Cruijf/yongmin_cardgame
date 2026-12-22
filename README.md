@@ -18,4 +18,4 @@
 - Pages 설정(Settings → Pages): Branch `main`, 폴더 `/ (root)` 또는 `/docs` 중 하나.
 
 ## 연승 모드 런(12/22)
-- `src/run.js` 규칙(할 일 종류 `RUN_STEPS`: 전투·영입·갈림길, 시설은 `RUN_SITES`, 새 요소는 여기에 추가) · `data/run.json` 수치·진행 순서·초기 덱·보상 · `ui/run/` 화면(할 일마다 `RUNVIEW` 하나) · 저장 `jjg_run`(보관함 `jjg_save`와 분리, 내 차례마다 전투도 저장, 깨진 저장은 복구) · `tools/run_sim.mjs` 승률 점검 · `test/run.test.mjs`
+- `src/run.js` 규칙(할 일 종류 `RUN_STEPS`: 전투·상대 고르기·나라 고르기·영입·갈림길, 시설은 `RUN_SITES`, 새 요소는 여기에 추가) · `data/run.json` 수치·진행 순서·초기 덱·보상 · `ui/run/` 화면(할 일마다 `RUNVIEW` 하나) · 저장 `jjg_run`(보관함 `jjg_save`와 분리, 내 차례마다 전투도 저장, 깨진 저장은 복구) · `tools/run_sim.mjs` 승률 점검 · `test/run.test.mjs`

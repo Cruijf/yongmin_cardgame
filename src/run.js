@@ -1,10 +1,10 @@
 // 연승 모드 런: UI·저장소 없는 순수 로직. 수치와 진행 순서는 전부 data/run.json(D.cfg)에 있고, 여기는 규칙만 있다.
 //
 // 상태 R (JSON 저장 가능)
-//   { v, f 국가, leader, seed, k 난수 순번, food 군량, deck:[카드 id], acts:[정벌할 나라 순서], at 다음에 꺼낼 경로 번호,
+//   { v, f 국가, leader, seed, k 난수 순번, food 군량, deck:[카드 id], acts:[고른 나라 순서], at 다음에 꺼낼 경로 번호,
 //     up:{카드 id: 단련으로 오른 전력}, queue:[할 일...], wins, losses, log:[기록...], end: null|'clear'|'over'|'quit' }
 // 할 일(step)은 queue[0]부터 처리한다. 새 요소(갈림길 시설, 정예전 등)는 RUN_STEPS에 종류를 추가하고 run.json에 끼워 넣으면 된다.
-//   make(R, D, def) → 저장할 step,  act(R, D, step, 입력) → { done, pay?, push? },  fix(R, D, step) → 고친 step 또는 null
+//   make(R, D, def) → 저장할 step,  act(R, D, step, 입력) → { done, pay?, push?: [def], next?: [완성된 step] },  fix(R, D, step) → 고친 step 또는 null
 // 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
 import { autoDeck, soldierFill, weatherOf } from './deck.js';
 import { rng } from './engine.js';
@@ -20,8 +20,13 @@ export const runRoute = D => D.cfg.acts.flatMap((a, act) => a.map(d => ({ ...d, 
 export const runNow = R => R.queue[0] || null;
 /** 다음에 싸울 상대(영입 중에도 미리 보임) */
 export const runFoe = R => R.queue.find(s => s.t === 'fight') || null;
+/** 지도 위의 다음 할 일(전투 또는 상대 고르기) */
+export const runNext = R => R.queue.find(s => s?.n != null) || null;
+export const runLeft = R => RUN_NATIONS.filter(f => f !== R.f && !R.acts.includes(f));
+/** 전투 step의 원래 설정(상대 고르기에서 왔으면 고른 쪽) */
+export const runDef = (D, st) => { const d = runRoute(D)[st.n]; return d?.of ? d.of[st.k || 0] : d; };
 /** 지도에서 지금 위치 */
-export const runPos = R => R.queue.find(s => s.n != null)?.n ?? R.at;
+export const runPos = R => runNext(R)?.n ?? R.at;
 export const runUp = (R, id) => R.up?.[id] || 0;
 /** 내 덱의 카드(단련으로 오른 전력 포함) */
 export const runDeck = (R, D) => R.deck.map(id => { const c = runCard(D, id), u = runUp(R, id); return u ? { ...c, power: c.power + u } : c; });
@@ -46,16 +51,28 @@ export const RUN_STEPS = {
   fight: {
     make(R, D, def) {
       const r = runRoll(R), f = R.acts[def.act], N = D.cfg.nations[f], ls = runLeaders(D, f), L = def.boss ? runLeader(D, N.lord) : ls[Math.floor(r() * ls.length)];
-      return { t: 'fight', f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, def.cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc: def.hc || 0, ai: def.ai || 0, boss: def.boss ? N.boss : null, seed: Math.floor(r() * 1e9) };
+      return { t: 'fight', f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, def.cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc: def.hc || 0, ai: def.ai || 0, boss: def.boss ? N.boss : null, elite: !!def.elite, seed: Math.floor(r() * 1e9) };
     },
     act(R, D, st, { w }) {
       if (![0, 1, -1].includes(w)) throw new Error('전투 결과가 이상함');
-      R.log.push({ t: 'fight', n: st.n, f: st.f, boss: !!st.boss, w });
-      if (w === 0) { const def = runRoute(D)[st.n]; R.wins++; return { done: true, pay: def?.pay, push: def?.win }; }
+      R.log.push({ t: 'fight', n: st.n, f: st.f, boss: !!st.boss, elite: !!st.elite, w });
+      if (w === 0) { const def = runDef(D, st); R.wins++; return { done: true, pay: def?.pay, push: def?.win }; }
       if (w === 1) { R.losses++; if (--R.food <= 0) R.end = 'over'; }
       st.seed = Math.floor(runRoll(R)() * 1e9); return { done: false };
     },
     fix(R, D, st) { return D.cfg.nations[st.f] && runLeader(D, st.leader) && Array.isArray(st.deck) && st.deck.length && st.deck.every(id => runCard(D, id)) ? st : null; },
+  },
+  // 상대 고르기(일반전/정예전). 입력 { k: 번호 }. 고르면 이길 때까지 바꿀 수 없음
+  choose: {
+    make: (R, D, def) => ({ t: 'choose', options: def.of.map(d => RUN_STEPS[d.t].make(R, D, { ...d, act: def.act })) }),
+    act(R, D, st, { k }) { if (!Number.isInteger(k) || !st.options[k]) throw new Error('고를 수 없는 상대'); R.log.push({ t: 'choose', n: st.n, k }); return { done: true, next: [{ ...st.options[k], n: st.n, k }] }; },
+    fix: (R, D, st) => Array.isArray(st.options) && st.options.length && st.options.every(s => RUN_STEPS.fight.fix(R, D, s)) ? st : null,
+  },
+  // 다음에 정벌할 나라. 입력 { f }
+  nation: {
+    make: R => ({ t: 'nation', options: runLeft(R) }),
+    act(R, D, st, { f }) { if (!runLeft(R).includes(f)) throw new Error('고를 수 없는 나라'); R.acts.push(f); R.log.push({ t: 'nation', f }); return { done: true }; },
+    fix: R => RUN_STEPS.nation.make(R),
   },
   // 영입. 입력 { id: 카드 id | null(거르기) }. 영입한 장수는 덱에 더해짐
   recruit: {
@@ -95,14 +112,21 @@ export const RUN_STEPS = {
 
 function runFill(R, D) { // 경로의 다음 할 일을 미리 만들어 둔다. 더 없고 할 일도 비면 천하통일
   const route = runRoute(D);
-  while (!R.queue.some(s => s.n != null) && R.at < route.length) { const def = route[R.at++], s = RUN_STEPS[def.t].make(R, D, def); if (s) R.queue.push({ ...s, n: def.n }); }
+  while (!runNext(R) && R.at < route.length) {
+    const def = route[R.at];
+    if (!R.acts[def.act]) { // 새 막: 나라를 먼저 고름. 하나만 남았으면 자동
+      const left = runLeft(R); if (left.length > 1) { if (!R.queue.some(s => s.t === 'nation')) R.queue.push(RUN_STEPS.nation.make(R)); break; }
+      R.acts.push(left[0]);
+    }
+    R.at++; const s = RUN_STEPS[def.t].make(R, D, def); if (s) R.queue.push({ ...s, n: def.n });
+  }
   if (!R.queue.length) R.end = 'clear';
 }
 export function newRun(f, leader, D, seed) {
   const N = D.cfg.nations[f]; if (!N || runLeader(D, leader)?.faction !== f) throw new Error('국가나 지도자가 이상함');
   const heroes = N.starter.map(n => D.cards.find(c => c.name === n && c.faction === f).id);
   const R = { v: RUN_V, f, leader, seed, k: 0, food: D.cfg.food, deck: [...heroes, ...soldierFill(D.soldiers, f, D.cfg.soldiers).map(c => c.id)], acts: [], at: 0, up: {}, queue: [], wins: 0, losses: 0, log: [], end: null };
-  R.acts = runMix(RUN_NATIONS.filter(x => x !== f), runRoll(R)); runFill(R, D); return R;
+  runFill(R, D); return R;
 }
 const runEndPay = (R, D) => R.wins * D.cfg.endMerit;
 /** 지금 할 일(queue[0])을 처리하고 받을 보상 { merit, tickets }을 돌려준다. 잘못된 입력은 상태를 바꾸지 않고 오류 */
@@ -110,7 +134,7 @@ export function runDo(R, input, D) {
   const st = R.queue[0]; if (R.end || !st) throw new Error('이미 끝난 런');
   if (input.t !== st.t) throw new Error(`지금은 ${st.t} 차례`);
   const res = RUN_STEPS[st.t].act(R, D, st, input), pay = { merit: res.pay?.merit || 0, tickets: res.pay?.tickets || 0 };
-  if (res.done) { R.queue.shift(); R.queue.unshift(...(res.push || []).map(d => RUN_STEPS[d.t].make(R, D, d)).filter(Boolean)); runFill(R, D); }
+  if (res.done) { R.queue.shift(); R.queue.unshift(...(res.next || []), ...(res.push || []).map(d => RUN_STEPS[d.t].make(R, D, d)).filter(Boolean)); runFill(R, D); }
   if (R.end) pay.merit += runEndPay(R, D);
   return pay;
 }
@@ -136,13 +160,14 @@ export function runFix(R, D) {
   try {
     if (!R || R.v !== RUN_V || R.end || !D.cfg.nations[R.f] || !Number.isInteger(R.food) || R.food < 1 || !Number.isInteger(R.at) || R.at < 0 || !Number.isInteger(R.wins) || !Number.isFinite(R.seed) || !Number.isInteger(R.k)) return null;
     if (!Array.isArray(R.deck) || !Array.isArray(R.queue) || !Array.isArray(R.log)) return null;
-    if (!Array.isArray(R.acts) || [...R.acts, R.f].sort().join() !== [...RUN_NATIONS].sort().join()) return null;
+    const route = runRoute(D), act = route[runPos(R)]?.act ?? D.cfg.acts.length - 1, keep = R.queue.some(s => s?.t === 'nation') ? act : act + 1; // 지금 막까지만 유지(예전 저장은 순서가 미리 정해져 있었음)
+    if (!Array.isArray(R.acts) || R.acts.length < keep) return null;
+    R.acts = R.acts.slice(0, keep); if (new Set([...R.acts, R.f]).size !== keep + 1 || !R.acts.every(f => RUN_NATIONS.includes(f))) return null;
     if (runLeader(D, R.leader)?.faction !== R.f) R.leader = D.cfg.nations[R.f].lord;
     R.food = Math.min(R.food, D.cfg.food);
     const size = R.deck.length; R.deck = R.deck.filter(id => runCard(D, id)); R.deck.push(...soldierFill(D.soldiers, R.f, size - R.deck.length).map(c => c.id));
     if (!R.deck.length) return null;
     R.up = Object.fromEntries(Object.entries(R.up || {}).filter(([id, n]) => R.deck.includes(id) && Number.isInteger(n) && n > 0).map(([id, n]) => [id, Math.min(n, D.cfg.sites.drill.max)]));
-    const route = runRoute(D);
     R.queue = R.queue.map(s => { const T = RUN_STEPS[s?.t]; if (!T) return null; const ok = T.fix(R, D, s); if (ok || s.n == null || !route[s.n]) return ok; const m = RUN_STEPS[route[s.n].t].make(R, D, route[s.n]); return m && { ...m, n: s.n }; }).filter(Boolean);
     runFill(R, D); return R.end ? null : R;
   } catch { return null; }
