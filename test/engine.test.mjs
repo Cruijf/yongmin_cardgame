@@ -382,3 +382,10 @@ test('진형 하나만: 가로(군단진)와 세로(장사진)를 함께 채워�
   at(5, 'front', 1); at(6, 'front', 2); assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'gundan').inst.length, 1);
   assert.equal(formationBonus(s, 0, last), 1); // 나중에 만든 줄로 옮겨가지 않음
 });
+
+test('evLog: 사건 상성 발동과 실제 피해를 기록', () => {
+  let n = 0;
+  for (let seed = 1; seed < 6; seed++) { const s = mk('wei', 'wu', seed); let k = 0; while (s.phase === 'play' && k++ < 200) { const m = legalMoves(s, s.turn).filter(x => x.type === 'play'); apply(s, s.turn, m[0] || { type: 'pass' }); }
+    for (const e of s.evLog || []) { n++; assert.ok(e.hits.every(h => h[1] < 0)); } }
+  assert.ok(n > 0);
+});
