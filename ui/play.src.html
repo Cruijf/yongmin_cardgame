@@ -2063,7 +2063,7 @@ function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pit
 /** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
 function myDeck(f, ln = '') {
   const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
-  return [...hs, ...soldierFill(SOLDIERS, f, DECK_N - hs.length)];
+  return [...hs, ...soldierFill(SOLDIERS, f, DECK_N - hs.length, hs)];
 }
 const fullDeck = (f, units) => [...units, ...weatherOf(WEATHER, f)];
 /** AI 덱: 코스트 상한 안에서 자동 편성(약간 무작위) */

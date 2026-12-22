@@ -38,10 +38,16 @@ export const DECK_N = 24;
 export const COST = { S: 5, A: 3, B: 2, T: 1 };
 export const costOf = c => COST[c.tier] ?? 1;
 export const deckCost = ids => ids.reduce((a, c) => a + costOf(c), 0);
-/** 병사 채우기 순서: 전력 높은 병종부터 돌아가며 */
-export function soldierFill(soldiers, faction, n) {
-  const own = soldiers.filter(c => c.faction === faction).sort((a, b) => b.power - a.power);
-  return Array.from({ length: Math.max(0, n) }, (_, i) => own[i % own.length]);
+/** 병사로 빈칸 채우기: 진형 재료(보병·기병·궁노)가 고르게 되도록 가장 모자란 병종부터, 같은 병종 안에서는 전력 높은 순으로 돌아가며. have: 이미 넣은 장수 */
+const MIX = { i: 11, c: 5, a: 8 }, clsOf = c => (c.troop === 1 ? 'c' : c.troop === 4 || c.troop === 6 ? 'a' : 'i');
+export function soldierFill(soldiers, faction, n, have = []) {
+  const own = soldiers.filter(c => c.faction === faction).sort((a, b) => b.power - a.power), cnt = { i: 0, c: 0, a: 0 }, at = { i: 0, c: 0, a: 0 }, out = [];
+  have.forEach(c => cnt[clsOf(c)]++);
+  while (out.length < n) {
+    const k = Object.keys(MIX).sort((a, b) => cnt[a] / MIX[a] - cnt[b] / MIX[b])[0], pool = own.filter(c => clsOf(c) === k);
+    out.push(pool[at[k]++ % pool.length]); cnt[k]++;
+  }
+  return out;
 }
 /** 시작 보관함: 진영 B급 전부 + 전력 낮은 A급 3장 + S급 1장(전력 가장 낮은 장수) */
 export function starterKit(cards, faction) {
@@ -64,7 +70,7 @@ export function autoDeck(pool, soldiers, faction, cap, { exclude = '', jitter = 
     if (kw(c, 'uihyeongje') && b >= RULES.maxBrother) continue;
     out.push(c); cost += costOf(c); if (c.tier === 'S') s++; if (kw(c, 'yongbyeong')) m++; if (kw(c, 'uihyeongje')) b++;
   }
-  return [...out, ...soldierFill(soldiers, faction, DECK_N - out.length)];
+  return [...out, ...soldierFill(soldiers, faction, DECK_N - out.length, out)];
 }
 /** 보관함 덱 검사: 24장, 코스트 상한, 같은 장수 1장(병사 제외), S·용병·의형제 제한 */
 export function checkDeck(deck, cap) {

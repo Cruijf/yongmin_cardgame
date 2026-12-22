@@ -1,5 +1,6 @@
 // 밸런스 수치 모음: 병종 효과와 진영 특성 조건. 시뮬(tools/sim.mjs)이 CFG.tune으로 덮어써서 실험한다.
 export const TUNE = {
+  bond: { 3: 12, 4: 14, 5: 16, 8: 20 },  // 결속 배율(÷10): 진형 칸 수별. 3칸 ×1.2, 4칸 ×1.4, 5칸 ×1.6, 8칸 ×2
   sword: { per: 1, max: 2 },            // 검병 방어: 같은 줄 아군 보병 1명당 +per (최대 max)
   spear: { perCav: 2, max: 4, hit: 2 }, // 창병 카운터: 상대 기병 1기당 +perCav (최대 max), 낼 때 상대 기병 1기 -hit
   crossbow: { dmg: 3 },                 // 연노병 저격: 상대 최강 1기 -dmg

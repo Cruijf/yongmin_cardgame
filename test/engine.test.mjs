@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import { TUNE } from '../src/tune.js';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, formationBonus } from '../src/engine.js';
+import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, bondScore, skillState, skillParts, FBEATS } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -164,29 +164,6 @@ test('지형: 해당 병종은 그 전선에서 +2, 지형은 라운드마다 3�
 const mkG = (a, b, ha, hb) => { const s = fixture(a, b, ha, hb); s.grid = true; s.players.forEach(P => { P.gridMode = true; }); return s; };
 const putG = (s, p, name, troop, row, col, power = 5) => { const u = s.players[p].hand.find(x => x.card.name === name && !x.t); u.t = 1; u.card = T(name, troop, row === 'tactic' ? 'tactic' : row, power); u.power = power; s.turn = p; apply(s, p, { type: 'play', uid: u.uid, row, col }); return u; };
 const names = (s, p) => formationsOf(s.players[p]).filter(x => x.inst.length).map(x => x.f.id);
-const fv = (s, id) => formationsOf(s.players[0]).find(x => x.f.id === id).inst.reduce((a, i) => a + i.cells.length * i.v, 0);
-test('진형: 전열 3칸이 보병이면 방진, 가운데 +2 양옆 +1', () => {
-  const s = mkG('shu', 'wei', ['조인', '조인', '조인', '조인'], ['조인', '조인']);
-  putG(s, 0, '조인', 3, 'front', 0); putG(s, 0, '조인', 5, 'front', 1); assert.equal(names(s, 0).includes('bangjin'), false);
-  const u = putG(s, 0, '조인', 2, 'front', 2); assert.equal(names(s, 0).includes('bangjin'), true); assert.equal(unitPower(s, 0, u), 6); assert.equal(fv(s, 'bangjin'), 4);
-});
-test('진형: 안행진은 사선 3칸을 채우면 그 3칸 +1', () => {
-  const s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인'], ['조인', '조인']);
-  const a = putG(s, 0, '조인', 3, 'front', 0), b = putG(s, 0, '조인', 4, 'ranged', 1), c = putG(s, 0, '조인', 6, 'tactic', 2);
-  assert.deepEqual(names(s, 0).filter(x => x === 'hakik'), ['hakik']); assert.equal(unitPower(s, 0, a), 6); assert.equal(unitPower(s, 0, c), 6);
-});
-test('진형: 봉시진·언월진·팔문금쇄진', () => {
-  let s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인', '조인'], ['조인', '조인']);
-  const a = putG(s, 0, '조인', 3, 'front', 1); [[ 'ranged', 0], ['ranged', 2], ['tactic', 0], ['tactic', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
-  assert.equal(names(s, 0).includes('bongsi'), true); assert.equal(fv(s, 'bongsi'), 11);
-  s = mkG('wei', 'shu', ['조인', '조인', '조인', '조인', '조인'], ['조인', '조인']);
-  const b = putG(s, 0, '조인', 3, 'tactic', 1); [['front', 0], ['front', 2], ['ranged', 0], ['ranged', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
-  assert.equal(names(s, 0).includes('eonwol'), true); assert.equal(fv(s, 'eonwol'), 11);
-  s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
-  const ring = [['front', 0], ['front', 1], ['front', 2], ['ranged', 0], ['ranged', 2], ['tactic', 0], ['tactic', 1], ['tactic', 2]].map(([r, c]) => putG(s, 0, '조인', 3, r, c));
-  assert.equal(names(s, 0).includes('palmun'), true); assert.equal(fv(s, 'palmun'), 16);
-  putG(s, 0, '조인', 3, 'ranged', 1); assert.equal(names(s, 0).includes('palmun'), false);
-});
 test('진형: 같은 칸 줄의 앞 유닛이 있으면 뒤 유닛은 공격 효과에서 보호', () => {
   const s = mkG('wei', 'shu', ['조인', '조인', '조인'], ['조인', '조인', '조인']);
   const f = putG(s, 1, '조인', 3, 'front', 0), bk = putG(s, 1, '조인', 6, 'ranged', 0), other = putG(s, 1, '조인', 6, 'ranged', 1);
@@ -229,14 +206,6 @@ test('눈덩이: 이번 판에 낸 카드 수에 비례', () => {
   const un = pg(s, 0, n, 'front', 0); const v0 = unitPower(s, 0, un); s.turn = 0; pg(s, 0, a, 'front', 1); s.turn = 0; pg(s, 0, b, 'front', 2);
   assert.equal(unitPower(s, 0, un), v0 + 2);
 });
-test('진형 상성: 방진(방어형)이 장사진을 이기면 상대 장사진 칸 유닛 -1', () => {
-  const A = [van('shu', 3), van('shu', 3), van('shu', 3)], J = [van('wei', 3), { ...van('wei', 3), row: ['ranged'] }, { ...van('wei', 3), row: ['tactic'] }];
-  const s = fixG('shu', 'wei', [...A, van('shu')], [...J, van('wei')]), at = (p, c, r, col) => { s.turn = p; return pg(s, p, c, r, col); };
-  A.forEach((c, i) => at(0, c, 'front', i)); const j0 = at(1, J[0], 'front', 1); at(1, J[1], 'ranged', 1); at(1, J[2], 'tactic', 1);
-  assert.ok(matchupsOf(s, 0).some(x => x.mine === 'bang' && x.theirs === 'jang' && x.kind === 'def'));
-  assert.equal(unitPower(s, 1, j0), 3 + 1 - 1); // 장사진 +1, 상성 -1
-  assert.equal(unitPower(s, 0, s.players[0].board.front[0]), 3 + 1 + 2); // 방진 양옆 +1, 검병: 같은 줄 보병 2명 → +2
-});
 test('보상: 판 사이에 3장 중 1장 영입(+강화), 자동 선택 플레이어는 즉시 처리', () => {
   const s = newGame({ decks: [deck('wei'), deck('shu')], factions: ['wei', 'shu'], bonds, seed: 5, grid: true, reward: true, pool: [raw.filter(c => c.faction === 'wei'), raw.filter(c => c.faction === 'shu')], auto: [false, true] });
   apply(s, s.turn, { type: 'pass' }); apply(s, s.turn, { type: 'pass' });
@@ -244,13 +213,14 @@ test('보상: 판 사이에 3장 중 1장 영입(+강화), 자동 선택 플레�
   const h = s.players[0].hand.length, o = s.offers[0][0]; pickReward(s, 0, 0);
   assert.equal(s.phase, 'play'); assert.equal(s.players[0].hand.length, h + 1); assert.equal(s.players[0].hand.at(-1).power, o.card.power + o.bonus);
 });
-test('손패 간섭: 정찰·파기·교체', () => {
-  const sc = van('wei', 3, 3, ['jeongchal']), pk = van('wei', 3, 3, ['pagi']), gy = van('wei', 3, 3, ['gyoche']);
-  const hb = [1, 2, 3, 4].map(() => van('shu')), s = fixG('wei', 'shu', [sc, pk, gy], hb);
-  pg(s, 0, sc, 'front', 0); assert.equal(s.players[0].revealed.length, 2);
+test('손패 간섭: 정찰·파기·교체는 다음 차례 발동으로', () => {
+  const A = (...kw) => ({ ...van('wei', 3, 3, kw), tier: 'A' }), sc = A('jeongchal'), pk = A('pagi'), gy = A('gyoche');
+  const hb = [1, 2, 3, 4].map(() => van('shu')), s = fixG('wei', 'shu', [sc, pk, gy, van('wei')], hb), act = u => { s.turn = 0; apply(s, 0, { type: 'skill', uid: u.uid }); };
+  const [us, up, ug] = [sc, pk, gy].map((c, i) => { s.turn = 0; return pg(s, 0, c, 'front', i); }); assert.equal(s.players[0].revealed.length, 0);
+  act(us); assert.equal(s.players[0].revealed.length, 2);
   const known = s.players[1].hand.filter(x => s.players[0].revealed.includes(x.uid)).map(x => x.uid);
-  s.turn = 0; pg(s, 0, pk, 'front', 1); assert.equal(s.players[1].grave.length, 1); assert.ok(known.includes(s.players[1].grave[0].uid));
-  const hl = s.players[1].hand.length; s.turn = 0; pg(s, 0, gy, 'front', 2);
+  act(up); assert.equal(s.players[1].grave.length, 1); assert.ok(known.includes(s.players[1].grave[0].uid));
+  const hl = s.players[1].hand.length; act(ug);
   assert.equal(s.players[1].grave.length, 3); assert.equal(s.players[1].hand.length, hl);
 });
 test('날씨: 낸 사람 유닛은 영향 없고 상대 열만 전력 1', () => {
@@ -298,23 +268,13 @@ test('연승 보스 규칙: 유비 +1드로우·동탁 최강패 파기·조조 
 
 // ── 병종 개편: 극·검·창, 연노·궁 역할 분리 ──
 const at = (s, p, c, row, col) => { s.turn = p; s.players[p].passed = false; return pg(s, p, c, row, col); };
-test('병종 개편: 창병은 상대 기병 1기당 +2(최대 +4), 낼 때 상대 기병 -2', () => {
+test('병종: 창병은 상대 기병 1기당 +2(최대 +4), 낼 때 피해는 없음', () => {
   const cav = [van('shu', 1, 6), van('shu', 1, 6)], sp = van('wei', 5, 4), s = fixG('wei', 'shu', [sp, van('wei')], [...cav, van('shu')]);
-  const c0 = at(s, 1, cav[0], 'front', 0), c1 = at(s, 1, cav[1], 'front', 1);
-  const u = at(s, 0, sp, 'front', 0);
-  assert.equal(unitPower(s, 0, u), 4 + 4); // 기병 2기 → +4(최대)
-  assert.equal(c0.power + c1.power, 6 + 6 - 2); // 한 기병이 -2
+  const c0 = at(s, 1, cav[0], 'front', 0), c1 = at(s, 1, cav[1], 'front', 1), u = at(s, 0, sp, 'front', 0);
+  assert.equal(unitPower(s, 0, u), 4 + 4); assert.equal(c0.power + c1.power, 12);
 });
-test('병종 개편: 연노병은 상대 최강 1기를 -3', () => {
-  const xb = van('wei', 4, 3), foe = [van('shu', 3, 9), van('shu', 3, 5)], s = fixG('wei', 'shu', [xb, van('wei')], [...foe, van('shu')]);
-  const a = at(s, 1, foe[0], 'front', 0); at(s, 1, foe[1], 'front', 1);
-  xb.row = ['front']; at(s, 0, xb, 'front', 2); assert.equal(a.power, 6);
-});
-test('병종 개편: 궁병은 상대 같은 세로줄 전체 -1', () => {
-  const ar = van('wei', 6, 3), f0 = van('shu', 3, 6), f1 = { ...van('shu', 3, 6), row: ['ranged'] }, s = fixG('wei', 'shu', [ar, van('wei')], [f0, f1, van('shu')]);
-  const a = at(s, 1, f0, 'front', 1), b = at(s, 1, f1, 'ranged', 1);
-  ar.row = ['front']; at(s, 0, ar, 'front', 1); assert.equal(a.power, 5); assert.equal(b.power, 5);
-});
+
+
 
 test('결속은 같은 편 필드의 장수끼리만 성립한다(적 장수와는 이어지지 않음)', () => {
   const s = newGame({ decks: [deck('shu'), deck('shu')], factions: ['shu', 'shu'], bonds, seed: 3, grid: true });
@@ -326,33 +286,6 @@ test('결속은 같은 편 필드의 장수끼리만 성립한다(적 장수와�
   assert.ok(unitPower(s, 0, a) > a.power); // 내 편에 모이면 보너스
 });
 
-// ── 진형 빌드업: 계보 승급·배타·한 번만 적용 ──
-test('진형 빌드업: 방진을 먼저 만들면 장사진·안행진은 잠기고, 팔문금쇄진으로 승급한다', () => {
-  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
-  [0, 1, 2].forEach(c => putG(s, 0, '조인', 3, 'front', c));
-  assert.ok(names(s, 0).includes('bangjin'));
-  putG(s, 0, '조인', 3, 'ranged', 0); putG(s, 0, '조인', 3, 'tactic', 0); // 왼쪽 세로 한 줄 → 장사진 모양이지만 방진 계보에 잠김
-  assert.equal(names(s, 0).includes('jangsa'), false);
-  assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'jangsa').locked);
-  const u = s.players[0].board.front.find(x => x.col === 1); assert.equal(formationBonus(s, 0, u), 2); // 방진 가운데 +2 한 번만
-  [['ranged', 2], ['tactic', 1], ['tactic', 2]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c));
-  assert.ok(names(s, 0).includes('palmun'));
-  const w = s.players[0].board.front.find(x => x.col === 1); assert.equal(formationBonus(s, 0, w), 2); // 팔문금쇄 +2 (방진 +2와 더해지지 않음)
-});
-test('진형 빌드업: 장사진 → 어린진 → 원진 승급은 더 강한 하나만 적용', () => {
-  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
-  const a = putG(s, 0, '조인', 3, 'front', 1), c = putG(s, 0, '조인', 3, 'ranged', 1); putG(s, 0, '조인', 3, 'tactic', 1);
-  assert.ok(names(s, 0).includes('jangsa')); assert.equal(formationBonus(s, 0, c), 1);
-  putG(s, 0, '조인', 3, 'ranged', 0); assert.ok(names(s, 0).includes('eorin')); assert.equal(formationBonus(s, 0, c), 2);
-  putG(s, 0, '조인', 3, 'ranged', 2); assert.ok(names(s, 0).includes('wonjin')); assert.equal(formationBonus(s, 0, c), 3);
-  assert.equal(formationBonus(s, 0, a), 2);
-});
-test('진형 빌드업: 모두 무너지면 계보 잠금이 풀린다', () => {
-  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
-  [0, 1, 2].forEach(c => putG(s, 0, '조인', 3, 'front', c));
-  assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'hakik').locked, true);
-  s.players[0].board.front = []; assert.equal(formationsOf(s.players[0]).some(x => x.locked), false);
-});
 
 test('HOOK.end: 라운드 정리 전 필드를 넘겨주고 규칙 결과는 바꾸지 않음', async () => {
   const E = await import('../src/engine.js');
@@ -367,18 +300,71 @@ test('HOOK.end: 라운드 정리 전 필드를 넘겨주고 규칙 결과는 바
   assert.deepEqual(a, b);
 });
 
-// ── 진형은 한 번에 하나만 ──
-test('진형 하나만: 상하좌우를 먼저 두고 가운데를 두면 원진만 발동', () => {
-  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
-  [['front', 1], ['ranged', 0], ['ranged', 2], ['tactic', 1]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c)); assert.deepEqual(names(s, 0), []);
-  putG(s, 0, '조인', 3, 'ranged', 1); assert.deepEqual(names(s, 0), ['wonjin']); assert.equal(fv(s, 'wonjin'), 11);
+// ── 진형 14종(병종 지정)과 결속 ──
+const IN = 3, CAV = 1, ARC = 6, RN = ['front', 'ranged', 'tactic'];
+const bd = (a = 'wu', b = 'wu') => fixG(a, b, Array.from({ length: 9 }, () => van(a)), Array.from({ length: 9 }, () => van(b)));
+/** 'i@01' = 전열 가운데 보병. 원하는 칸에 병종 유닛을 차례대로 배치 */
+const lay = (s, p, spec, over = {}) => spec.split(' ').map(x => { const [k, rc] = x.split('@'), [r, c] = [+rc[0], +rc[1]], P = s.players[p], u = P.hand.shift();
+  u.card = { ...van(P.faction, { i: IN, c: CAV, a: ARC }[k], 5), row: [r === 2 ? 'tactic' : r === 1 ? 'ranged' : 'front'], ...over }; u.power = 5; P.hand.unshift(u); s.turn = p; s.players[1 - p].passed = false; apply(s, p, { type: 'play', uid: u.uid, row: RN[r], col: c }); return u; });
+const bond = (s, p) => s.players[p].bond?.id ?? null;
+test('진형: 모든 칸의 병종이 맞아야 완성되고 좌우 반전도 인정', () => {
+  const S14 = { bangjin: 'i@00 i@01 i@02', jangsa: 'i@01 i@11 a@21', hakik: 'c@00 i@11 a@22', chuhaeng: 'c@01 i@10 i@12', eorin: 'i@01 i@11 i@10 a@21', hagik: 'c@00 c@02 i@11 a@21', wonjin: 'i@01 i@11 c@10 c@12 a@21', bongsi: 'c@01 i@10 i@12 a@20 a@22', eonwol: 'c@00 c@02 i@10 i@12 a@21', palmun: 'i@00 i@01 i@02 c@10 c@12 a@20 a@21 a@22' };
+  for (const [id, sp] of Object.entries(S14)) { const s = bd(); lay(s, 0, sp); assert.equal(bond(s, 0), id, id); const m = bd(); lay(m, 0, sp.split(' ').map(x => x.slice(0, 3) + (2 - +x[3])).join(' ')); assert.equal(bond(m, 0), id, id + ' 반전'); }
+  const s = bd(); lay(s, 0, 'i@00 c@01 i@02'); assert.equal(bond(s, 0), null); assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'bangjin').blocked);
 });
-test('진형 하나만: 가로(군단진)와 세로(장사진)를 함께 채워도 하나만, 같은 진형 두 줄도 한 줄만', () => {
-  const W = Array.from({ length: 7 }, () => ({ ...van('wei', 1), row: ['front', 'ranged'] }));
-  const s = fixG('wei', 'shu', W, [van('shu')]), at = (i, r, c) => { s.turn = 0; return pg(s, 0, W[i], r, c); };
-  at(0, 'ranged', 0); at(1, 'ranged', 1); const last = at(2, 'ranged', 2); assert.deepEqual(names(s, 0), ['gundan']);
-  at(3, 'front', 0); at(4, 'tactic', 0); assert.deepEqual(names(s, 0), ['gundan']); assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'jangsa').sub);
-  assert.equal(s.players[0].board.front.reduce((t, u) => t + formationBonus(s, 0, u), 0), 0); assert.equal(formationBonus(s, 0, last), 1);
-  at(5, 'front', 1); at(6, 'front', 2); assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'gundan').inst.length, 1);
-  assert.equal(formationBonus(s, 0, last), 1); // 나중에 만든 줄로 옮겨가지 않음
+test('진형: 진영 고유 진형 4종', () => {
+  let s = bd('wei'); lay(s, 0, 'c@00 i@01 c@02'); assert.equal(bond(s, 0), 'gundan');
+  s = bd('qun'); lay(s, 0, 'c@00 c@02'); lay(s, 0, 'i@01', { tier: 'S' }); assert.equal(bond(s, 0), 'hamjin');
+  s = bd('wu'); lay(s, 0, 'i@00', { name: '손견' }); lay(s, 0, 'i@01'); lay(s, 0, 'c@02', { name: '손권' }); assert.equal(bond(s, 0), 'gangdong');
+  s = bd('shu'); lay(s, 0, 'i@01 a@10 a@12'); lay(s, 0, 'a@11', { name: '제갈량' }); assert.equal(bond(s, 0), 'paljin');
+});
+test('결속: 구성 카드 전력 합에 배율(소수점 버림), 진형은 하나만', () => {
+  const s = bd(); lay(s, 0, 'i@01 i@11 a@21'); const b = bondScore(s, 0), raw = s.players[0].board; const sum = RN.flatMap(r => raw[r]).reduce((t, u) => t + unitPower(s, 0, u), 0);
+  assert.equal(b.sum, sum); assert.equal(b.total, Math.floor(sum * 1.2)); assert.equal(score(s, 0), sum + b.gain);
+  lay(s, 0, 'i@00 i@02'); assert.equal(formationsOf(s.players[0]).filter(x => x.inst.length).length, 1); assert.equal(bond(s, 0), 'jangsa'); // 가로 방진까지 갖춰도 하나만(쓰던 것 유지)
+  assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'bangjin').sub);
+});
+test('결속: 2·4·6·8을 두고 5를 두면 원진만', () => { const s = bd(); lay(s, 0, 'i@01 c@10 c@12 a@21'); assert.equal(bond(s, 0), null); lay(s, 0, 'i@11'); assert.equal(bond(s, 0), 'wonjin'); assert.equal(bondScore(s, 0).mult, 1.6); });
+test('상성: 형마다 하나만 이기고 한 바퀴 돈다', () => { let k = 'bang'; const seen = []; for (let i = 0; i < 5; i++) { assert.equal(FBEATS[k].length, 1); seen.push(k); k = FBEATS[k][0]; } assert.equal(k, 'bang'); assert.equal(new Set(seen).size, 5); });
+test('결속 파괴: 상대가 상성 진형을 갖추면 깨지고 그 라운드엔 같은 진형으로 복구 불가, 더 키우면 새로 결속', () => {
+  const s = bd(); lay(s, 1, 'i@01 i@11 a@21'); assert.equal(bond(s, 1), 'jangsa');
+  lay(s, 0, 'i@00 i@01 i@02'); assert.equal(bond(s, 1), null); assert.equal(s.players[1].broken.jangsa, 'counter'); assert.equal(bond(s, 0), 'bangjin'); assert.equal(bondScore(s, 1), null);
+  s.players[0].board.front = []; lay(s, 0, 'a@20'); assert.equal(s.players[0].broken.bangjin, 'lost'); assert.equal(bond(s, 1), null); // 상성이 사라져도 그대로
+  lay(s, 1, 'i@10'); assert.equal(bond(s, 1), 'eorin'); // 어린진으로 승급
+});
+test('결속 파괴: 상대가 이미 상성 진형을 갖고 있으면 완성해도 결속되지 않음, 라운드가 바뀌면 초기화', () => {
+  const s = bd(); lay(s, 0, 'i@00 i@01 i@02'); lay(s, 1, 'i@01 i@11 a@21'); assert.equal(bond(s, 1), null); assert.equal(s.players[1].broken.jangsa, 'counter');
+  s.turn = 0; apply(s, 0, { type: 'pass' }); apply(s, 1, { type: 'pass' }); assert.equal(s.round, 2); assert.deepEqual(s.players[1].broken, {});
+});
+test('결속 파괴: 구성 카드가 쓰러지면 깨지고, 깨진 진형의 일부로는 되살아나지 않음', () => {
+  const s = bd(); lay(s, 0, 'i@01 i@11 i@10 a@21'); assert.equal(bond(s, 0), 'eorin');
+  lay(s, 1, 'c@01 c@10'); // 아무 일 없음
+  const P = s.players[0]; P.broken = { eorin: 'counter' }; P.bond = null; lay(s, 0, 'a@20'); assert.equal(bond(s, 0), null);
+});
+
+// ── 턴 분리: 배치와 발동 ──
+const hero = (f, sk, o = {}) => ({ ...van(f, 3, 6), tier: 'S', sk, ...o });
+test('발동: 배치할 때는 아무 일도 없고, 다음 내 차례부터 대상을 골라 한 번만', () => {
+  const h = hero('qun', 'huaxiong'), s = fixG('qun', 'qun', [h, van('qun'), van('qun')], [van('qun', 3, 9), van('qun', 3, 4), van('qun'), van('qun')]);
+  const foe = s.players[1].hand.map(u => u); s.turn = 1; apply(s, 1, { type: 'play', uid: foe[0].uid, row: 'front', col: 0 });
+  const u = pg(s, 0, h, 'front', 0); assert.equal(foe[0].power, 9); assert.equal(skillState(s, 0, u).state, 'wait');
+  apply(s, 1, { type: 'play', uid: foe[1].uid, row: 'front', col: 1 });
+  u.fresh = false; assert.deepEqual(skillState(s, 0, u).targets.sort(), [foe[0].uid, foe[1].uid].sort());
+  assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid }));
+  assert.equal(legalMoves(s, 0).filter(m => m.type === 'skill').length, 2);
+  apply(s, 0, { type: 'skill', uid: u.uid, target: foe[1].uid }); assert.equal(foe[1].power, 1); assert.equal(foe[0].power, 9); assert.equal(s.turn, 1);
+  apply(s, 1, { type: 'play', uid: foe[2].uid, row: 'front', col: 2 }); assert.equal(skillState(s, 0, u).state, 'used'); assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid, target: foe[0].uid }));
+});
+test('발동: B급·병사와 병종 등장 공격은 없고, S급 일반 능력은 쓰이지 않음', () => {
+  assert.equal(skillParts({ ...van('wei'), ability: { key: 'vanguard', val: 3 } }), null); assert.equal(skillParts(hero('shu', 'yi', { ability: { key: 'vanguard', val: 3 } })), null);
+  const s = fixG('wei', 'shu', [van('wei', 4), van('wei', 1)], [van('shu', 3, 9), van('shu')]), f = s.players[1].hand[0]; s.turn = 1; apply(s, 1, { type: 'play', uid: f.uid, row: 'front', col: 0 });
+  apply(s, 0, { type: 'play', uid: s.players[0].hand[0].uid, row: 'front', col: 1 }); assert.equal(f.power, 9);
+});
+test('발동: 조건이 안 맞으면 이유를 알려주고, 손패가 없어도 발동할 장수가 있으면 자동 패스하지 않음', () => {
+  const h = hero('qun', 'bijang'), s = fixG('qun', 'wei', [h], [van('wei', 3, 3), van('wei'), van('wei')]); const u = pg(s, 0, h, 'front', 0); assert.equal(s.players[0].passed, false);
+  apply(s, 1, { type: 'play', uid: s.players[1].hand[0].uid, row: 'front', col: 0 }); u.fresh = false; const st = skillState(s, 0, u); assert.equal(st.state, 'cond'); assert.ok(st.why);
+});
+test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
+  const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
+  apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
 });

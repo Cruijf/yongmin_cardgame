@@ -25,7 +25,7 @@ export function scnAllyDeck(sc, { owned, cards, soldiers, weather, leaders, cap 
     if (c.tier === 'S' && s >= RULES.maxS) continue;
     out.push(c); cost += costOf(c); if (c.tier === 'S') s++;
   }
-  const units = [...out, ...soldierFill(soldiers, sc.nation, DECK_N - out.length)];
+  const units = [...out, ...soldierFill(soldiers, sc.nation, DECK_N - out.length, out)];
   const wx = [...weatherOf(weather, sc.nation), ...(sc.ally.weather || []).map(id => weather.find(w => w.id === id))].filter(Boolean);
   return units.map(c => (sc.ally.boost?.[c.name] ? { ...c, power: c.power + sc.ally.boost[c.name] } : c)).concat(wx);
 }
@@ -33,7 +33,7 @@ export function scnAllyDeck(sc, { owned, cards, soldiers, weather, leaders, cap 
 export function scnEnemyDeck(sc, { cards, soldiers, weather, leaders }) {
   const ln = leaderName(leaders, sc.enemy.leader);
   const heroes = sc.enemy.cards.filter(n => n !== ln).map(n => byName(cards, n)).filter(Boolean).slice(0, DECK_N);
-  return [...heroes, ...soldierFill(soldiers, sc.enemy.faction, DECK_N - heroes.length), ...weatherOf(weather, sc.enemy.faction)];
+  return [...heroes, ...soldierFill(soldiers, sc.enemy.faction, DECK_N - heroes.length, heroes), ...weatherOf(weather, sc.enemy.faction)];
 }
 /** newGame 옵션. 플레이어는 0번, 적은 1번 */
 export function scnSetup(sc, data, seed = 1) {
