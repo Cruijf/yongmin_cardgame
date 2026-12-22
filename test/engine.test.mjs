@@ -365,4 +365,18 @@ test('HOOK.end: 라운드 정리 전 필드를 넘겨주고 규칙 결과는 바
   assert.equal(seen.players[0].board.front.length, 1);
   assert.equal(a.players[0].board.front.length, 0);
   assert.deepEqual(a, b);
+// ── 진형은 한 번에 하나만 ──
+test('진형 하나만: 상하좌우를 먼저 두고 가운데를 두면 원진만 발동', () => {
+  const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
+  [['front', 1], ['ranged', 0], ['ranged', 2], ['tactic', 1]].forEach(([r, c]) => putG(s, 0, '조인', 3, r, c)); assert.deepEqual(names(s, 0), []);
+  putG(s, 0, '조인', 3, 'ranged', 1); assert.deepEqual(names(s, 0), ['wonjin']); assert.equal(fv(s, 'wonjin'), 11);
+});
+test('진형 하나만: 가로(군단진)와 세로(장사진)를 함께 채워도 하나만, 같은 진형 두 줄도 한 줄만', () => {
+  const W = Array.from({ length: 7 }, () => ({ ...van('wei', 1), row: ['front', 'ranged'] }));
+  const s = fixG('wei', 'shu', W, [van('shu')]), at = (i, r, c) => { s.turn = 0; return pg(s, 0, W[i], r, c); };
+  at(0, 'ranged', 0); at(1, 'ranged', 1); const last = at(2, 'ranged', 2); assert.deepEqual(names(s, 0), ['gundan']);
+  at(3, 'front', 0); at(4, 'tactic', 0); assert.deepEqual(names(s, 0), ['gundan']); assert.ok(formationsOf(s.players[0]).find(x => x.f.id === 'jangsa').sub);
+  assert.equal(s.players[0].board.front.reduce((t, u) => t + formationBonus(s, 0, u), 0), 0); assert.equal(formationBonus(s, 0, last), 1);
+  at(5, 'front', 1); at(6, 'front', 2); assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'gundan').inst.length, 1);
+  assert.equal(formationBonus(s, 0, last), 1); // 나중에 만든 줄로 옮겨가지 않음
 });
