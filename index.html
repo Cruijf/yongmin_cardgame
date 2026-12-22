@@ -851,6 +851,20 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .scroad .snode.done .sst{background:#3fa35b2e;border-color:#6fc985;color:#c9f5d3}.scroad .snode.cur .sst{border-color:var(--gold2)}
 .scroad .snode b{align-self:end}.scroad .snode small{align-self:start;margin-top:3px}
 @media(max-width:820px){.sc header .tabs{flex:0 0 calc(100% + 46px);margin-right:-46px}}
+/* 시나리오 목록(12/22): 적 지도자 카드 크게 + 함께 나오는 적 장수 카드 + 보상 아이콘. 글자는 최소로 */
+.scroad{gap:10px}
+.scroad .snode{display:flex;flex-direction:row;align-items:stretch;gap:12px;padding:9px 12px 9px 9px}
+.slead{position:relative;flex:none}.scroad .snode .sfc{width:72px;height:101px;display:block;border-radius:6px}
+.scroad .snode .sst{position:static;transform:none;flex:none;width:24px;height:24px;background:#17110B}.scroad .snode.done .sst{background:#2a6b3d;color:#fff}
+.sbody{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.stl{display:flex;align-items:center;gap:6px;min-width:0}.scroad .snode .stl b{font:700 16px sans-serif;white-space:nowrap}.scroad .snode .stl em{margin-left:auto;font:900 16px sans-serif}.scroad .snode.done .stl em span{color:var(--gold3)}
+.sbs2{font:700 11px sans-serif;font-style:normal;color:#ffb0a0;border:1px solid #e0604d88;border-radius:99px;padding:1px 7px;white-space:nowrap}.sbs2.hd{color:#a8ccff;border-color:#4c8df088}
+.sfoes{display:flex;align-items:center;gap:5px}.sfoes .card{width:39px;height:55px;flex:none;border-radius:4px;background-size:cover;box-shadow:0 2px 5px #000a}.sfoes u{text-decoration:none;font:800 13px sans-serif;color:var(--dim);margin-left:2px}
+.sft{display:flex;align-items:center;justify-content:space-between;gap:8px}.scroad .snode .sft small{margin:0;font:600 12px sans-serif;color:var(--dim);opacity:1;white-space:nowrap}.sgift{display:flex;gap:8px;font:700 12px sans-serif;color:var(--txt2);white-space:nowrap}.snode.done .sgift{opacity:.55}
+.scroad .snode.cur{padding:12px;scroll-margin:14px}.scroad .snode.cur .sfc{width:122px;height:172px}.scroad .snode.cur .stl b{font-size:19px}.scroad .snode.cur .sfoes .card{width:46px;height:65px}
+.sgo{font:800 16px sans-serif;min-height:42px;border:0;border-radius:11px;background:var(--gold2);color:#2a1800;cursor:pointer;box-shadow:none;width:100%;padding:0}
+@media(max-width:400px){.scroad .snode.cur .sfc{width:104px;height:147px}.scroad .snode.cur .sfoes .card{width:40px;height:56px}.scroad .snode.cur .stl b{font-size:17px}}
+.scm{padding-top:0}.scn-h{position:sticky;top:0;z-index:3;width:100%;padding:10px 0 10px;background:linear-gradient(#1d150d 86%,#1d150d00)}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -8824,9 +8838,14 @@ function scnHome(f) {
   const list = SCN.filter(s => s.nation === scF), pg = scProg(scF);
   body.innerHTML = `<div class="scm"><div class="mhud2"></div><div class="scn-h">${FAC[scF]} 시나리오 <b>${Math.min(pg.cleared, list.length)}/${list.length}</b>${pg.cleared >= list.length ? ' · 완주!' : ''}<i class="scbar"><u style="width:${Math.min(pg.cleared, list.length) / list.length * 100}%"></u></i></div><div class="scroad">${list.map(sc => {
     const done = pg.cleared >= sc.step, cur = pg.cleared + 1 === sc.step, lock = sc.step > pg.cleared + 1, lc = scLeaderCard(sc.enemy.leader), rev = pg.reversed.includes(sc.id);
-    return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><i class="sst">${sc.step}</i><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div><b>${sc.title}</b><small>${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}${sc.rules.win === 'hold' ? ' · 방어전' : ''}</small><em>${lock ? '🔒' : done ? (rev ? '★ 역사 뒤집기' : '✓ 클리어') : '▶ 도전'}</em></div>`; }).join('<u class="slink"></u>')}</div></div>`;
+    const ln = LEADERS.find(l => l.id === sc.enemy.leader)?.name, foes = sc.enemy.cards.filter(n => n !== ln).map(n => CARDS.find(c => c.name === n)).filter(Boolean).sort((a, b) => b.power - a.power), mx = 4;
+    const rw = sc.reward, gift = `<span>🎖 ${done ? REPLAY_MERIT : rw.merit}</span>${!done && rw.tickets ? `<span>🎫 ${rw.tickets}</span>` : ''}${!done && rw.leader ? `<span>👑 ${LEADERS.find(l => l.id === rw.leader).name}</span>` : ''}${!done && rw.card ? `<span>🃏 ${rw.card}</span>` : ''}`;
+    return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><div class="slead"><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div></div>
+      <div class="sbody"><div class="stl"><i class="sst">${sc.step}</i><b>${sc.title}</b>${sc.kind === 'normal' ? '' : `<i class="sbs2">${sc.kind === 'final' ? '최종 보스' : '보스'}</i>`}${sc.rules.win === 'hold' ? '<i class="sbs2 hd">방어전</i>' : ''}<em>${lock ? '🔒' : done ? (rev ? '<span title="역사 뒤집기">★</span>' : '✓') : ''}</em></div>
+      <div class="sfoes">${foes.slice(0, mx).map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}${foes.length > mx ? `<u>+${foes.length - mx}</u>` : ''}</div>
+      <div class="sft"><small>${yrs(sc)}</small><span class="sgift">${gift}</span></div>${cur ? '<button class="sgo">출전</button>' : ''}</div></div>`; }).join('<u class="slink"></u>')}</div></div>`;
   body.querySelectorAll('.snode').forEach(n => n.onclick = () => { if (n.classList.contains('lock')) return toast('앞 전투를 먼저 깨야 해요'); SFX.play('click'); scnBrief(n.dataset.id); });
-  hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'nearest' });
+  hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'center' });
 }
 function scnBrief(id) {
   const sc = SCN.find(s => s.id === id), pg = scProg(sc.nation), first = pg.cleared < sc.step, r = sc.rules;
