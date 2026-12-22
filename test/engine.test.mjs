@@ -353,3 +353,16 @@ test('진형 빌드업: 모두 무너지면 계보 잠금이 풀린다', () => {
   assert.equal(formationsOf(s.players[0]).find(x => x.f.id === 'hakik').locked, true);
   s.players[0].board.front = []; assert.equal(formationsOf(s.players[0]).some(x => x.locked), false);
 });
+
+test('HOOK.end: 라운드 정리 전 필드를 넘겨주고 규칙 결과는 바꾸지 않음', async () => {
+  const E = await import('../src/engine.js');
+  const c = { id: 'x', name: '시험', faction: 'wei', tier: 'B', troop: 3, row: ['front'], power: 5, kw: [] };
+  const mk = () => { const s = E.newGame({ decks: [Array(12).fill(c), Array(12).fill(c)], factions: ['wei', 'wei'], grid: true, seed: 3 }); s.turn = 0; E.apply(s, 0, { type: 'play', uid: s.players[0].hand[0].uid, row: 'front', col: 0 }); E.apply(s, 1, { type: 'pass' }); return s; };
+  const a = mk(), b = mk(); let seen = null;
+  E.HOOK.end = s => { seen = structuredClone(s); };
+  try { E.apply(a, 0, { type: 'pass' }); } finally { E.HOOK.end = null; }
+  E.apply(b, 0, { type: 'pass' });
+  assert.equal(seen.players[0].board.front.length, 1);
+  assert.equal(a.players[0].board.front.length, 0);
+  assert.deepEqual(a, b);
+});

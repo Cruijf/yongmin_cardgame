@@ -446,7 +446,10 @@ function roundWinner(s) {
   return -1;
 }
 
+// 라운드가 끝나는 순간(정산·카드 정리 전)을 UI가 받아 보는 자리. 규칙에는 영향 없음
+export const HOOK = { end: null };
 function endRound(s) {
+  HOOK.end?.(s);
   const a = score(s, 0), b = score(s, 1), w = roundWinner(s);
   s.history.push({ round: s.round, scores: [a, b], winner: w, lanes: s.lanes ? [0, 1].map(p => laneWins(s, p)) : undefined });
   if (w !== 0) s.players[0].lives--;
