@@ -24,7 +24,7 @@ const bgd = path.join(root, 'assets/bg'), bgo = {};
 if (fs.existsSync(bgd)) for (const f of fs.readdirSync(bgd)) if (/\.webp$/.test(f)) bgo[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(bgd, f)).toString('base64');
 const bgj = JSON.stringify(bgo);
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
-const tpl = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json')).replace('/*SOLDIERS*/[]', () => J('soldiers.json')).replace('/*SCENARIOS*/[]', () => J('scenarios.json'))
+const tpl = R('ui/play.src.html').replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json')).replace('/*SOLDIERS*/[]', () => J('soldiers.json')).replace('/*SCENARIOS*/[]', () => J('scenarios.json')).replace('/*RUNUI_JS*/', () => R('ui/run/run.js').replace('/*RUNCFG*/{}', () => J('run.json'))).replace('/*RUNUI_CSS*/', () => R('ui/run/run.css'))
   .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*BG*/{}', () => bgj).replace('/*PORT*/[]', () => port);
 const pre = "window.DECKLAB=true;(function(){const m=new Map();Storage.prototype.getItem=function(k){return m.has(k)?m.get(k):null};Storage.prototype.setItem=function(k,v){m.set(k,String(v))};Storage.prototype.removeItem=function(k){m.delete(k)};})();";
 // 보관함 화면: ui/deck/live.* = 게임에 반영된 것, draft.* = 확인 페이지(dist/deck_lab.html)에서 보는 초안. 반영은 `npm run deck:apply`

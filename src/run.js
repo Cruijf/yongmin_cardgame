@@ -1,70 +1,135 @@
-// 연승 모드 런(덱 모으기): 국가를 골라 약한 덱으로 시작해 12전(3막 × 4전) 동안 덱을 키운다. UI 없는 순수 로직, 상태는 JSON 저장 가능.
-// 상태 R = { f, leader, step(이긴 전투 수), food, deck:[카드 id], acts:[정벌할 나라 순서], foe, offers, phase:'fight'|'recruit'|'clear'|'over', seed, k }
+// 연승 모드 런: UI·저장소 없는 순수 로직. 수치와 진행 순서는 전부 data/run.json(D.cfg)에 있고, 여기는 규칙만 있다.
+//
+// 상태 R (JSON 저장 가능)
+//   { v, f 국가, leader, seed, k 난수 순번, food 군량, deck:[카드 id], acts:[정벌할 나라 순서], at 다음에 꺼낼 경로 번호,
+//     queue:[할 일...], wins, losses, log:[기록...], end: null|'clear'|'over'|'quit' }
+// 할 일(step)은 queue[0]부터 처리한다. 새 요소(갈림길 시설, 정예전 등)는 RUN_STEPS에 종류를 추가하고 run.json에 끼워 넣으면 된다.
+//   make(R, D, def) → 저장할 step,  act(R, D, step, 입력) → { done, pay?, push? },  fix(R, D, step) → 고친 step 또는 null
+// 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
 import { autoDeck, soldierFill, weatherOf } from './deck.js';
 import { rng } from './engine.js';
-export const RUN_FOOD = 3, RUN_ACT = 4, RUN_SOLDIERS = 10;
-export const RUN_STARTER = {
-  wei: ['조인', '만총', '조휴', '조진', '문빙', '곽회'],
-  shu: ['손건', '미축', '간옹', '유봉', '오반', '주창'],
-  wu: ['제갈근', '제갈각', '감택', '우번', '육항', '보즐'],
-  qun: ['국의', '원담', '순우경', '고람', '황조', '포신'],
-};
-/** 전투별 [적 덱 코스트 상한, 라운드마다 적 추가 점수]. 4번째마다 보스 */
-export const RUN_FOES = [[24, -2], [27, -1], [30, 0], [30, 0], [34, 0], [37, 0], [40, 0], [40, 0], [44, 0], [48, 0], [52, 0], [52, 0]];
-export const RUN_LEN = RUN_FOES.length;
-export const RUN_LORD = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' }; // 보스전 지도자(군주)
-export const RUN_BOSS = { wei: 'cao', shu: 'liu', wu: 'sun', qun: 'dong' };
-/** 영입 후보 등급 확률 [S, A] (나머지 B) */
-export const RUN_RATE = { normal: [.05, .45], boss: [1, 0] };
-export const runBoss = step => step % RUN_ACT === RUN_ACT - 1;
-export const runAct = step => Math.floor(step / RUN_ACT);
-const roll = R => rng((R.seed + ++R.k * 7919) >>> 0); // 저장된 k로 이어 뽑아서 새로고침해도 결과가 바뀌지 않음
-const mix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const RUN_V = 2, RUN_NATIONS = ['wei', 'shu', 'wu', 'qun'], RUN_HIST = 30;
 
-/** D = { cards, soldiers, weather, leaders } */
-export function newRun(f, leader, D, seed) {
-  const heroes = RUN_STARTER[f].map(n => D.cards.find(c => c.name === n && c.faction === f).id);
-  const R = { f, leader, step: 0, food: RUN_FOOD, deck: [...heroes, ...soldierFill(D.soldiers, f, RUN_SOLDIERS).map(c => c.id)], acts: [], foe: null, offers: null, phase: 'fight', seed, k: 0 };
-  R.acts = mix(['wei', 'shu', 'wu', 'qun'].filter(x => x !== f), roll(R));
-  makeFoe(R, D); return R;
-}
-function makeFoe(R, D) { // 다음 상대를 미리 정해 저장(지고 다시 붙어도 같은 덱)
-  const r = roll(R), f = R.acts[runAct(R.step)], ls = D.leaders.filter(l => l.faction === f && !l.scenarioOnly), boss = runBoss(R.step);
-  const L = boss ? ls.find(l => l.id === RUN_LORD[f]) : ls[Math.floor(r() * ls.length)], [cap, hc] = RUN_FOES[R.step];
-  R.foe = { f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc, boss: boss ? RUN_BOSS[f] : null };
-}
-const cardOf = (D, id) => D.cards.find(c => c.id === id) || D.soldiers.find(c => c.id === id);
-export const runDeck = (R, D) => R.deck.map(id => cardOf(D, id));
-/** newGame 설정. 런에서는 라운드 사이 영입(reward)을 끈다 */
-export function runSetup(R, D, bonds, seed) {
-  const L = id => D.leaders.find(l => l.id === id);
-  return { decks: [[...runDeck(R, D), weatherOf(D.weather, R.f)[0]], [...R.foe.deck.map(id => cardOf(D, id)), ...weatherOf(D.weather, R.foe.f)]], factions: [R.f, R.foe.f], leaders: [L(R.leader), L(R.foe.leader)], bonds, seed,
-    grid: true, firstEdge: .4, handicap: [0, R.foe.hc], boss: R.foe.boss ? { p: 1, rule: R.foe.boss } : null };
-}
-/** 전투 결과 반영. w: 0 승리, 1 패배, -1 무승부(군량 그대로 재도전) */
-export function runResult(R, w, D) {
-  if (R.phase !== 'fight') return R;
-  if (w === 1) { if (--R.food <= 0) R.phase = 'over'; return R; }
-  if (w !== 0) return R;
-  const boss = runBoss(R.step); R.step++;
-  if (R.step >= RUN_LEN) { R.phase = 'clear'; R.foe = null; return R; }
-  R.offers = runOffers(R, D, boss); makeFoe(R, D); R.phase = R.offers.length ? 'recruit' : 'fight'; return R;
-}
-function runOffers(R, D, boss) {
-  const r = roll(R), [pS, pA] = RUN_RATE[boss ? 'boss' : 'normal'], ln = D.leaders.find(l => l.id === R.leader).name, out = [];
-  const pool = D.cards.filter(c => c.faction === R.f && c.name !== ln && !R.deck.includes(c.id));
-  for (let i = 0; i < 3; i++) {
-    const z = r(), t = z < pS ? 'S' : z < pS + pA ? 'A' : 'B', left = pool.filter(c => !out.includes(c.id));
-    const a = [t, 'A', 'B', 'S'].map(x => left.filter(c => c.tier === x)).find(x => x.length); // 그 등급이 바닥나면 다른 등급에서
-    if (a) out.push(a[Math.floor(r() * a.length)].id);
-  }
-  return out;
-}
-/** 영입하면 빠질 병사(가장 약한 병사). 병사가 없으면 null → 덱이 1장 늘어남 */
+const runRoll = R => rng((R.seed + ++R.k * 7919) >>> 0); // 순번 k를 저장하므로 새로고침해도 같은 결과
+const runMix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const runCard = (D, id) => D.cards.find(c => c.id === id) || D.soldiers.find(c => c.id === id);
+const runLeader = (D, id) => D.leaders.find(l => l.id === id);
+const runLeaders = (D, f) => D.leaders.filter(l => l.faction === f && !l.scenarioOnly);
+/** 전체 경로를 한 줄로: [{...def, act, n}] */
+export const runRoute = D => D.cfg.acts.flatMap((a, act) => a.map(d => ({ ...d, act }))).map((d, n) => ({ ...d, n }));
+export const runNow = R => R.queue[0] || null;
+/** 다음에 싸울 상대(영입 중에도 미리 보임) */
+export const runFoe = R => R.queue.find(s => s.t === 'fight') || null;
+/** 지도에서 지금 위치 */
+export const runPos = R => R.queue.find(s => s.n != null)?.n ?? R.at;
+export const runDeck = (R, D) => R.deck.map(id => runCard(D, id));
+/** 영입하면 빠질 병사(가장 약한 병사). 없으면 null → 덱이 1장 늘어남 */
 export const runLeaves = (R, D) => runDeck(R, D).filter(c => c.soldier).sort((a, b) => a.power - b.power || a.id.localeCompare(b.id))[0] || null;
-/** 영입(id) 또는 거르기(null) */
-export function runRecruit(R, id, D) {
-  if (R.phase !== 'recruit' || (id && !R.offers.includes(id))) throw new Error('영입할 수 없음');
-  if (id) { const s = runLeaves(R, D); if (s) R.deck.splice(R.deck.indexOf(s.id), 1); R.deck.push(id); }
-  R.offers = null; R.phase = 'fight'; return R;
+
+export const RUN_STEPS = {
+  // 전투. 입력 { w: 0 승 | 1 패 | -1 무 }. 지거나 비기면 같은 상대와 새 패로 다시
+  fight: {
+    make(R, D, def) {
+      const r = runRoll(R), f = R.acts[def.act], N = D.cfg.nations[f], ls = runLeaders(D, f), L = def.boss ? runLeader(D, N.lord) : ls[Math.floor(r() * ls.length)];
+      return { t: 'fight', f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, def.cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc: def.hc || 0, ai: def.ai || 0, boss: def.boss ? N.boss : null, seed: Math.floor(r() * 1e9) };
+    },
+    act(R, D, st, { w }) {
+      if (![0, 1, -1].includes(w)) throw new Error('전투 결과가 이상함');
+      R.log.push({ t: 'fight', n: st.n, f: st.f, boss: !!st.boss, w });
+      if (w === 0) { const def = runRoute(D)[st.n]; R.wins++; return { done: true, pay: def?.pay, push: def?.win }; }
+      if (w === 1) { R.losses++; if (--R.food <= 0) R.end = 'over'; }
+      st.seed = Math.floor(runRoll(R)() * 1e9); return { done: false };
+    },
+    fix(R, D, st) { return D.cfg.nations[st.f] && runLeader(D, st.leader) && Array.isArray(st.deck) && st.deck.length && st.deck.every(id => runCard(D, id)) ? st : null; },
+  },
+  // 영입. 입력 { id: 카드 id | null(거르기) }. 영입하면 가장 약한 병사와 교체
+  recruit: {
+    make(R, D, def) {
+      const r = runRoll(R), p = D.cfg.rates[def.rate], ln = runLeader(D, R.leader).name, offers = [], pool = D.cards.filter(c => c.faction === R.f && c.name !== ln && !R.deck.includes(c.id));
+      for (let i = 0; i < D.cfg.offers; i++) {
+        const z = r(), t = z < p.S ? 'S' : z < p.S + p.A ? 'A' : 'B', left = pool.filter(c => !offers.includes(c.id));
+        const a = [t, 'A', 'B', 'S'].map(x => left.filter(c => c.tier === x)).find(x => x.length); // 그 등급이 바닥나면 다른 등급에서
+        if (a) offers.push(a[Math.floor(r() * a.length)].id);
+      }
+      return offers.length ? { t: 'recruit', offers } : null;
+    },
+    act(R, D, st, { id }) {
+      if (id !== null && !st.offers.includes(id)) throw new Error('영입 후보가 아님');
+      R.log.push({ t: 'recruit', offers: st.offers, id });
+      if (id) { const s = runLeaves(R, D); if (s) R.deck.splice(R.deck.indexOf(s.id), 1); R.deck.push(id); }
+      return { done: true };
+    },
+    fix(R, D, st) { const offers = (st.offers || []).filter(id => runCard(D, id) && !R.deck.includes(id)); return offers.length ? { ...st, offers } : null; },
+  },
+};
+
+function runFill(R, D) { // 경로의 다음 할 일을 미리 만들어 둔다. 더 없고 할 일도 비면 천하통일
+  const route = runRoute(D);
+  while (!R.queue.some(s => s.n != null) && R.at < route.length) { const def = route[R.at++], s = RUN_STEPS[def.t].make(R, D, def); if (s) R.queue.push({ ...s, n: def.n }); }
+  if (!R.queue.length) R.end = 'clear';
+}
+export function newRun(f, leader, D, seed) {
+  const N = D.cfg.nations[f]; if (!N || runLeader(D, leader)?.faction !== f) throw new Error('국가나 지도자가 이상함');
+  const heroes = N.starter.map(n => D.cards.find(c => c.name === n && c.faction === f).id);
+  const R = { v: RUN_V, f, leader, seed, k: 0, food: D.cfg.food, deck: [...heroes, ...soldierFill(D.soldiers, f, D.cfg.soldiers).map(c => c.id)], acts: [], at: 0, queue: [], wins: 0, losses: 0, log: [], end: null };
+  R.acts = runMix(RUN_NATIONS.filter(x => x !== f), runRoll(R)); runFill(R, D); return R;
+}
+const runEndPay = (R, D) => R.wins * D.cfg.endMerit;
+/** 지금 할 일(queue[0])을 처리하고 받을 보상 { merit, tickets }을 돌려준다. 잘못된 입력은 상태를 바꾸지 않고 오류 */
+export function runDo(R, input, D) {
+  const st = R.queue[0]; if (R.end || !st) throw new Error('이미 끝난 런');
+  if (input.t !== st.t) throw new Error(`지금은 ${st.t} 차례`);
+  const res = RUN_STEPS[st.t].act(R, D, st, input), pay = { merit: res.pay?.merit || 0, tickets: res.pay?.tickets || 0 };
+  if (res.done) { R.queue.shift(); R.queue.unshift(...(res.push || []).map(d => RUN_STEPS[d.t].make(R, D, d)).filter(Boolean)); runFill(R, D); }
+  if (R.end) pay.merit += runEndPay(R, D);
+  return pay;
+}
+export function runQuit(R, D) { if (R.end) throw new Error('이미 끝난 런'); R.end = 'quit'; return { merit: runEndPay(R, D), tickets: 0 }; }
+/** 전투 step → newGame 설정. 같은 step이면 항상 같은 패(seed 저장)라서 나갔다 들어와도 패가 바뀌지 않는다 */
+export function runSetup(R, D, bonds) {
+  const st = runNow(R); if (st?.t !== 'fight') throw new Error('전투 차례가 아님');
+  return { decks: [[...runDeck(R, D), weatherOf(D.weather, R.f)[0]], [...st.deck.map(id => runCard(D, id)), ...weatherOf(D.weather, st.f)]], factions: [R.f, st.f], leaders: [runLeader(D, R.leader), runLeader(D, st.leader)], bonds, seed: st.seed,
+    grid: true, firstEdge: .4, handicap: [0, st.hc], boss: st.boss ? { p: 1, rule: st.boss } : null };
+}
+
+// ── 저장: { v, run, fight, wins:{국가:천하통일 횟수}, hist:[끝난 런 요약] } ──
+export const runBlank = () => ({ v: RUN_V, run: null, fight: null, wins: {}, hist: [] });
+/** v1(첫 공개판, SV.run) → v2 */
+export function runFromV1(o) {
+  const q = [];
+  if (o.phase === 'recruit' && o.offers) q.push({ t: 'recruit', offers: o.offers });
+  if (o.foe) q.push({ t: 'fight', ...o.foe, ai: 0, seed: (o.seed + o.k * 31) >>> 0, n: o.step });
+  return { v: RUN_V, f: o.f, leader: o.leader, seed: o.seed, k: o.k, food: o.food, deck: o.deck, acts: o.acts, at: o.step + 1, queue: q, wins: o.step, losses: 0, log: [], end: null };
+}
+/** 저장된 런 점검·복구: 없어진 카드는 병사로, 깨진 할 일은 다시 만든다. 살릴 수 없으면 null */
+export function runFix(R, D) {
+  try {
+    if (!R || R.v !== RUN_V || R.end || !D.cfg.nations[R.f] || !Number.isInteger(R.food) || R.food < 1 || !Number.isInteger(R.at) || R.at < 0 || !Number.isInteger(R.wins) || !Number.isFinite(R.seed) || !Number.isInteger(R.k)) return null;
+    if (!Array.isArray(R.deck) || !Array.isArray(R.queue) || !Array.isArray(R.log)) return null;
+    if (!Array.isArray(R.acts) || [...R.acts, R.f].sort().join() !== [...RUN_NATIONS].sort().join()) return null;
+    if (runLeader(D, R.leader)?.faction !== R.f) R.leader = D.cfg.nations[R.f].lord;
+    R.food = Math.min(R.food, D.cfg.food);
+    const size = R.deck.length; R.deck = R.deck.filter(id => runCard(D, id)); R.deck.push(...soldierFill(D.soldiers, R.f, size - R.deck.length).map(c => c.id));
+    if (!R.deck.length) return null;
+    const route = runRoute(D);
+    R.queue = R.queue.map(s => { const T = RUN_STEPS[s?.t]; if (!T) return null; const ok = T.fix(R, D, s); if (ok || s.n == null || !route[s.n]) return ok; const m = RUN_STEPS[route[s.n].t].make(R, D, route[s.n]); return m && { ...m, n: s.n }; }).filter(Boolean);
+    runFill(R, D); return R.end ? null : R;
+  } catch { return null; }
+}
+/** 저장 글자 → { store, lost }. lost = 진행 중이던 런을 살리지 못함 */
+export function runParse(text, D) {
+  let o; try { o = JSON.parse(text); } catch { return { store: runBlank(), lost: true }; }
+  if (!o) return { store: runBlank(), lost: false };
+  const store = { ...runBlank(), wins: o.wins || {}, hist: Array.isArray(o.hist) ? o.hist : [] }, had = !!o.run;
+  store.run = had ? runFix(o.run, D) : null;
+  if (store.run && o.fight?.key === runKey(store.run)) store.fight = o.fight; // 다른 전투의 중간 저장은 버림
+  return { store, lost: had && !store.run };
+}
+/** 전투 중간 저장이 어느 전투의 것인지 */
+export const runKey = R => { const s = runNow(R); return s?.t === 'fight' ? `${R.seed}.${s.n}.${s.seed}` : ''; };
+/** 끝난 런을 기록으로 옮김 */
+export function runArchive(store, R, when) {
+  if (R.end === 'clear') store.wins[R.f] = (store.wins[R.f] || 0) + 1;
+  store.hist.push({ at: when, f: R.f, leader: R.leader, end: R.end, wins: R.wins, losses: R.losses, deck: R.deck, log: R.log });
+  store.hist = store.hist.slice(-RUN_HIST); store.run = null; store.fight = null; return store;
 }
