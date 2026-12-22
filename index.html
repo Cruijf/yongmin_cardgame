@@ -846,6 +846,11 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   .lcont{padding:8px 12px}.lcont .card{width:44px;height:62px}#lobby .mn button.pri{padding:11px 0}#lobby .mn .lt2 button,#lobby .mn .lpk{padding:9px 14px;gap:2px}
 }
 @media(max-width:820px) and (orientation:portrait) and (max-height:580px){#lobby .fan{display:none}}
+/* 시나리오 단계 번호: 원 가운데 정렬, 상태별 색(클리어=초록, 도전=금색, 잠김=흐림) */
+.scroad .snode .sst{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:26px;height:26px;left:9px;padding:0;font:800 13px/1 sans-serif;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0}
+.scroad .snode.done .sst{background:#3fa35b2e;border-color:#6fc985;color:#c9f5d3}.scroad .snode.cur .sst{border-color:var(--gold2)}
+.scroad .snode b{align-self:end}.scroad .snode small{align-self:start;margin-top:3px}
+@media(max-width:820px){.sc header .tabs{flex:0 0 calc(100% + 46px);margin-right:-46px}}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -8821,7 +8826,7 @@ function scnHome(f) {
     const done = pg.cleared >= sc.step, cur = pg.cleared + 1 === sc.step, lock = sc.step > pg.cleared + 1, lc = scLeaderCard(sc.enemy.leader), rev = pg.reversed.includes(sc.id);
     return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><i class="sst">${sc.step}</i><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div><b>${sc.title}</b><small>${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}${sc.rules.win === 'hold' ? ' · 방어전' : ''}</small><em>${lock ? '🔒' : done ? (rev ? '★ 역사 뒤집기' : '✓ 클리어') : '▶ 도전'}</em></div>`; }).join('<u class="slink"></u>')}</div></div>`;
   body.querySelectorAll('.snode').forEach(n => n.onclick = () => { if (n.classList.contains('lock')) return toast('앞 전투를 먼저 깨야 해요'); SFX.play('click'); scnBrief(n.dataset.id); });
-  hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'center', inline: 'center' });
+  hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'nearest' });
 }
 function scnBrief(id) {
   const sc = SCN.find(s => s.id === id), pg = scProg(sc.nation), first = pg.cleared < sc.step, r = sc.rules;
