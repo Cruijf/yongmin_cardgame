@@ -3,7 +3,6 @@ import fs from 'fs';
 import { newGame, apply, formationsOf, FORMATIONS, score } from '../src/engine.js';
 import { starterDeck } from '../src/deck.js';
 import { chooseMove } from '../src/ai.js';
-if (process.env.FS) { const FS = JSON.parse(process.env.FS); for (const f of FORMATIONS) if (FS[f.id] !== undefined) { const o = f.find; f.find = m => o(m).map(i => ({ ...i, v: i.v * FS[f.id] })); } } // 진형 보너스 배율 실험
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const cards = J('cards.json'), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
 const F = ['wei', 'shu', 'wu', 'qun'], N = +process.argv[2] || 60, SB = +(process.env.SB || 7);

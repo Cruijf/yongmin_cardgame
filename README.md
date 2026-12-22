@@ -3,13 +3,14 @@
 - `src/engine.js` 규칙 엔진(순수 JS, UI 없음) · `test/` 단위 테스트(`npm test`)
 - `tools/build_cards.mjs` 짭국지 데이터 → `data/cards.json`(161장), `data/bonds.json`(26 결속)
 - 전선 모드: `newGame({ lanes: true })` 3전선·전선당 4장·병종 상성(창>기병>궁·연노>검·극>창)·후위 보호, `tools/sim_lanes.mjs`로 승률 확인
-- 진형 모드(플레이 샘플 기본): `newGame({ grid: true })` 3x3 칸(전·중·후열 × 3칸), 방진·안행진·장사진·어린진·원진·봉시진·언월진·팔문금쇄진 + 진영 고유 진형(군단진·팔진도·강동진·함진영). 조건을 채우면 자동 시너지(한 번에 하나만 적용, `formationsOf`), 같은 줄 앞 유닛이 뒤 유닛을 보호
+- 진형 모드(플레이 샘플 기본): `newGame({ grid: true })` 3x3 칸(전·중·후열 × 3칸). 진형 14종은 칸마다 병종이 정해져 있고(`FORMATIONS`의 `shape`: i 보병·c 기병·a 궁노), 완성하면 결속되어 그 카드 합계에 배율(`TUNE.bond`: 3칸 ×1.2, 4칸 ×1.4, 5칸 ×1.6, 8칸 ×2)이 붙음. 한 번에 하나만 적용(`formationsOf`·`syncBonds`·`bondScore`), 상성에 막히거나 카드가 쓰러지면 깨지고 그 라운드에는 복구 불가. 같은 줄 앞 유닛이 뒤 유닛을 보호
+- 차례마다 배치·발동·지도자·패스 중 하나. 발동(`{type:'skill', uid, target}`, `skillState`)은 배치한 다음 내 차례부터 라운드마다 한 번, S·A급만
 - `tools/render_cards.mjs` 짭국지 장수 스프라이트(Scale2x)로 카드 이미지 생성 → `assets/cards/<id>.png`(330x462), `_sheet.png`
 - `ui/play.src.html` + `tools/build_play.mjs` → `dist/play.html` 플레이 샘플(엔진·AI·카드 이미지 인라인 단일 HTML)
 
 ## 재미 강화(12/17)
 - 성장·눈덩이·대기만성·불사 카드, 정찰·파기·교체(상대 손패 간섭) 키워드: `data/cards.json` kw, 규칙은 `src/engine.js`.
-- 판 사이 보상(`newGame({reward:true, pool})`): 라운드 후 3장 중 1장 영입. 진형 상성: `matchupsOf`, `FBEATS`.
+- 판 사이 보상(`newGame({reward:true, pool})`): 라운드 후 3장 중 1장 영입. 진형 상성은 형마다 하나만 이김: 방진→장사진→어린진→원진→안행진→방진(`matchupsOf`, `FBEATS`).
 - 날씨는 낸 사람 유닛에 영향 없이 상대 줄만. 승률 시뮬: `GRID=1 REWARD=1 node tools/sim.mjs 25` (FE=선공 보정 확률, FM=0 상성 끔).
 
 ## 웹에서 플레이(GitHub Pages)
