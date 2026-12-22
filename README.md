@@ -15,3 +15,6 @@
 ## 웹에서 플레이(GitHub Pages)
 - `npm run pages`로 단일 HTML(`index.html`, `docs/index.html`)을 갱신해 커밋하면 https://cruijf.github.io/yongmin_cardgame/ 에 반영돼요.
 - Pages 설정(Settings → Pages): Branch `main`, 폴더 `/ (root)` 또는 `/docs` 중 하나.
+
+## 연승 모드 런(12/22)
+- `src/run.js`: 국가 선택 → 초기 덱(장수 6·병사 10) → 12전(3막 × 4전, 4번째마다 보스). 군량 3개, 지면 1개 소모 후 같은 상대 재도전. 이기면 3장 중 1장 영입(가장 약한 병사와 교체). 상태는 `SV.run`에 전투 사이마다 저장, 테스트 `test/run.test.mjs`.
