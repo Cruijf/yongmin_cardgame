@@ -128,21 +128,10 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .gh{text-align:center;font-size:11px;opacity:.85;min-height:16px;position:relative}.gh .bw{font-style:normal;font-size:10px;color:#fff;border-radius:6px;padding:0 4px;margin-left:3px}
 .cell{width:var(--cw);height:var(--ch);border-radius:6px;border:1px dashed #ffffff26;background:#0002;position:relative;display:flex;align-items:center;justify-content:center}
 .cell.guard{box-shadow:0 0 0 2px #6a9ad488}.cell.guard::after{content:"";position:absolute;right:2px;bottom:2px;width:9px;height:11px;border-radius:2px 2px 6px 6px;background:#6a9ad4;z-index:2;opacity:.9}
-.cell.fm{--fa:#ffd36a;border-color:var(--fa);background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fa) 30%,transparent),transparent 74%)}
-.cell.fm.fa-bang{--fa:#ffcf5a}.cell.fm.fa-hak{--fa:#6ccaff}.cell.fm.fa-jang{--fa:#ff7a5a}.cell.fm.fa-eor{--fa:#4af0b4}.cell.fm.fa-won{--fa:#c88aff}
-.cell.fm .card{box-shadow:0 0 0 2px var(--fa),0 0 14px 3px color-mix(in srgb,var(--fa) 66%,transparent);animation:aurap 2.2s ease-in-out infinite}
-@keyframes aurap{50%{box-shadow:0 0 0 2px var(--fa),0 0 26px 8px color-mix(in srgb,var(--fa) 85%,transparent)}}
-.cell.fm::before{content:"";position:absolute;inset:-8px -4px -4px;border-radius:14px;pointer-events:none;z-index:5;mix-blend-mode:screen;opacity:.8;
-  background-image:radial-gradient(circle,var(--fa) 0 1.6px,#0000 2.6px),radial-gradient(circle,#fff 0 1px,#0000 2px);background-size:22px 30px,31px 41px;background-position:0 0,9px 14px;
-  -webkit-mask-image:linear-gradient(to top,#000,#0000 88%);mask-image:linear-gradient(to top,#000,#0000 88%);animation:auraup 2.4s linear infinite}
-@keyframes auraup{to{background-position:0 -30px,9px -27px}}
-.cell.fm::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:4;background:linear-gradient(105deg,#0000 35%,color-mix(in srgb,var(--fa) 45%,#fff8) 50%,#0000 65%);background-size:260% 100%;mix-blend-mode:screen;animation:aurash 3.2s ease-in-out infinite}
-@keyframes aurash{0%{background-position:140% 0}60%,100%{background-position:-60% 0}}
-.cell.ai.fm::before,.cell.ai.fm::after{display:none}.cell.ai.fm .card{animation:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--fa) 70%,transparent),0 0 8px 1px color-mix(in srgb,var(--fa) 40%,transparent)}.cell.ai.fm{background:none}
 .sd{grid-column:span 3;text-align:center;font:800 13px sans-serif;border-radius:8px;padding:2px 0;letter-spacing:1px}.sd.ai{background:#c8483a44;color:#ffb0a0}.sd.me{background:#3a72c444;color:#a8c8ff}
 .cell.ai{background:#c8483a16;border-color:#c8483a55}.cell.me{background:#3a72c418;border-color:#4a82d466}
 .gh.ai{color:#ff9a8a}.gh.me{color:#8ab4ff}
-.cell.ai.fm{border-color:#ff8a6a;background:#ff8a6a22}.cell.ai.fm .card{box-shadow:0 0 0 2px #ff8a6a,0 0 14px 3px #ff8a6aaa}.fmn.ai{background:#ff8a6a}
+.fmn.ai{background:#ff8a6a}
 .cell.fmpv{border:2px solid #6a9ad4;background:#6a9ad433}
 .cell.alien::before{content:attr(data-al);position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#7a4ab0;color:#fff;font:800 10px sans-serif;border-radius:8px;padding:0 6px;z-index:3;pointer-events:none}.cell.alien .card{filter:saturate(.55)}
 .fmn{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--gold);color:#000;font:800 10px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:3;pointer-events:none}
@@ -820,6 +809,39 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .mkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px}.mkl div{display:flex;align-items:center;gap:8px;font:500 13px/1.4 sans-serif}.mkl .mk{width:26px;flex:none}
 .kptag{position:absolute;left:50%;top:64%;transform:translateX(-50%);z-index:5;white-space:nowrap;padding:2px 6px;border-radius:9px;background:var(--kc);border:1.5px solid #fff3d0;color:#fff;font:900 clamp(10px,calc(var(--cw) * .13),16px)/1.2 sans-serif;box-shadow:0 2px 6px #000c}
 .card.keepfx{z-index:7;animation:keepfx 1.1s ease-in-out infinite alternate!important}@keyframes keepfx{from{box-shadow:0 0 0 2px var(--kc),0 0 10px 2px var(--kc)}to{box-shadow:0 0 0 4px var(--kc),0 0 30px 10px var(--kc)}}
+/* ── 결속: 결계 테두리(3칸 은빛 t3, 4~5칸 금빛 t5, 8칸 보랏빛 t8), 깨진 진형, 합체 연출, 발동 버튼 ── */
+.t3{--b1:#dfeaf5;--b2:#7fb6e6}.t5{--b1:#ffe9a8;--b2:#f0a92a}.t8{--b1:#f0d4ff;--b2:#a45cf0}
+.cell.bond{border:0;background:none}
+.cell.bond.t3 .card,.cell.bond.t5 .card,.cell.bond.t8 .card{box-shadow:0 0 0 2px var(--b1),0 0 0 4px var(--b2),0 0 14px 3px color-mix(in srgb,var(--b2) 70%,transparent)}
+.cell.bond.t3 .card::before,.cell.bond.t5 .card::before,.cell.bond.t8 .card::before,.bcard .glass{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:linear-gradient(118deg,#fff9 0 7%,#0000 7.5% 31%,#fff3 31.5% 39%,#0000 39.5% 68%,#ffffff2e 68.5% 72%,#0000 72.5%),linear-gradient(205deg,color-mix(in srgb,var(--b1) 38%,transparent),#0000 36%,#0000 70%,color-mix(in srgb,var(--b2) 34%,transparent));box-shadow:inset 0 0 0 1.5px #ffffff9c,inset 0 0 12px color-mix(in srgb,var(--b2) 60%,transparent)}
+.cell.crked .card{box-shadow:0 0 0 1.5px #8d98a366}
+.fmn{z-index:6}.fmn.off{background:#6b7078;color:#e6e9ec}
+.crk{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}.crk path{fill:none;stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:crkin .28s ease-out forwards;filter:drop-shadow(0 0 1px #0008)}.crk path:last-child{animation-delay:.14s}@keyframes crkin{to{stroke-dashoffset:0}}
+.cell.brkpv .crk path{stroke:#ffd8d0;stroke-width:2}.cell.brkpv{outline:2px solid #ff8a7a;outline-offset:1px;border-radius:7px}
+#fx.dim{background:#000d}
+.bstage{position:fixed;inset:0;z-index:20;pointer-events:none}
+.bcard{position:absolute;background-size:cover;transform-origin:0 0;border-radius:3px;will-change:transform}
+.bcard .glass{opacity:0;border-radius:0}
+.bstage.hard .bcard{outline:3px solid var(--b1);box-shadow:0 0 0 7px var(--b2),0 0 38px 10px color-mix(in srgb,var(--b2) 80%,transparent)}
+.bstage.hard .glass{animation:harden .5s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes harden{0%{opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,6% 4%,6% 96%,94% 96%,94% 4%,6% 4%);filter:brightness(3)}55%{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,48% 49%,48% 51%,52% 51%,52% 49%,48% 49%);filter:brightness(3.4)}100%{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%);filter:brightness(1)}}
+.bstage.still .glass{animation:none;opacity:1}
+.bcap{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;color:#fff4d0;font:900 clamp(22px,4.6vh,36px)/1.15 'Gowun Batang',serif;text-shadow:0 2px 0 #000,0 0 14px #000}.bcap b{display:block}.bcap small{display:block;font:700 14px sans-serif;margin-top:3px;white-space:normal;width:min(88vw,420px)}.bcap.on b{color:var(--b1)}.bcap.bad b{color:#ff9a86}.bcap.out{opacity:0;transition:opacity .2s}
+.bnum{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;font:900 clamp(26px,5vh,40px)/1 sans-serif;color:#fff;text-shadow:0 3px 0 #000,0 0 14px #000}.bnum em{font-style:normal;color:var(--b1);animation:bnin .3s cubic-bezier(.2,1.8,.4,1)}.bnum .up{color:#a8f09a}.bnum.gone{animation:bngone .5s ease-in forwards}@keyframes bnin{from{transform:scale(2.4);opacity:0}}@keyframes bngone{to{transform:translate(-50%,60px) rotate(16deg);opacity:0}}
+.bwave{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 24px #ff9a6a,inset 0 0 14px #ff9a6a;animation:bwv .5s ease-out forwards}@keyframes bwv{to{transform:scale(22);opacity:0}}
+.shbox{position:fixed;z-index:21;pointer-events:none}.shard{position:absolute;inset:0;background-size:cover;will-change:transform}
+.actb{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);z-index:6;min-width:44%;height:clamp(18px,calc(var(--cw) * .24),28px);padding:0 6px;border-radius:99px;border:1.5px solid #0008;font:900 clamp(10px,calc(var(--cw) * .14),15px)/1 sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;background:#5b5148;color:#d8cdbd;cursor:default}
+.actb svg{width:.95em;height:.95em;fill:currentColor}.actb.s-ready{background:linear-gradient(#ffe58a,#e2a21c);color:#352000;border-color:#fff3c0}.actb.s-ready.can{cursor:pointer;animation:actp 1.1s ease-in-out infinite alternate}.actb.s-cond.can{cursor:pointer}.actb.s-cond{background:#7a6432;color:#f3e2b0}.actb.s-used{background:#3c3835;color:#8d867e}
+i.actb{min-width:0;width:clamp(18px,calc(var(--cw) * .24),26px);padding:0}
+button.actb::after{content:"";position:absolute;inset:-8px -10px}
+@keyframes actp{to{box-shadow:0 0 14px 4px #ffd24a}}
+.cell.tgt .card{outline:3px solid #ff6a4a;box-shadow:0 0 18px 4px #ff6a4acc;cursor:crosshair;animation:tgtp .8s ease-in-out infinite alternate}@keyframes tgtp{to{outline-color:#ffd0a0}}.cell.casting .card{outline:3px solid #ffd36a}
+.acti{font:800 10px sans-serif;font-style:normal;background:#e2a21c;color:#2a1800;border-radius:7px;padding:0 5px;vertical-align:1px}
+.mg u.z-i{background:#5b86c9;color:#fff}.mg u.z-c{background:#d98a3a;color:#fff}.mg u.z-a{background:#4f9d62;color:#fff}.mg u.z-h{background:#a067c9;color:#fff}.fmc.done .mg u.on{background:var(--gold);color:#2a1800}
+.shp u.z-i{background:#5b86c9!important;color:#fff!important}.shp u.z-c{background:#d98a3a!important;color:#fff!important}.shp u.z-a{background:#4f9d62!important;color:#fff!important}.shp u.z-h{background:#a067c9!important;color:#fff!important}
+.fmc s,.fmx s{text-decoration:none;font-size:.86em;opacity:.8;font-weight:700}.fmc.brkn .fn small{color:#ff9a8a}
+@media(prefers-reduced-motion:reduce){.actb,.cell.tgt .card{animation:none!important}}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -843,10 +865,10 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 const SCN = /*SCENARIOS*/[];
 const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, BG = /*BG*/{}, PORT = /*PORT*/[];
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '중열', tactic: '후열' }, RSH = { front: '전', ranged: '중', tactic: '후' };
-const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 낼 때 맞은편 가장 약한 장수에게 피해', desperate: '역전: 지고 있을 때 내면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 가장 강한 일반 장수 파괴' };
-const KWKO = { jeongbyeong: '정예: 같은 열에 A·S급 장수가 있으면 +1', yeonhwan: '강동 연계: 같은 열 오 장수 2장 이상이면 +2', chungui: '결속 강화: 결속 보너스 +1', uihyeongje: '의형제: 낼 때 결속 동료 1장 뽑기', mojak: '염탐: 낼 때 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 낼 때 상대 손패 2장을 봐요', pagi: '파기: 낼 때 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 낼 때 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
-const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 낼 때 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수이 남음', palgin: '팔진도: 낼 때 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 낼 때 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 낼 때 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 낼 때 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 낼 때 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 일반 장수 전체 -1', bijang: '비장: 지고 있을 때 내면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 최강 일반 장수 1장을 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 낼 때 상대 전열 최강 일반 장수 -3', xianzhen: '함진영: 여포가 내 필드에 있으면 +4', chen: '진궁의 계책: 낼 때 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 필드에 안량·문추가 함께 있으면 +3', first: '기선: 이 라운드 첫 카드로 내면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 낼 때 상대 전력 2 이하 일반 장수 1장 파괴', night: '백기야습: 지고 있을 때 내면 상대 일반 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 낼 때 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 낼 때 상대 최강 일반 장수과 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 낼 때 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 최강 일반 장수 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 낼 때 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 낼 때 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 낼 때 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열이 있으면 그 최강 일반 장수 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수은 날씨 면역' };
-const TKO = { 1: '기병: 낼 때 상대 중·후열 최약 장수 -1', 2: '극병: 낼 때 상대 전열 최강 장수 -2 (파쇄)', 3: '검병: 같은 줄 아군 보병 1명당 +1, 최대 +2 (수비)', 4: '연노병: 낼 때 상대 최강 장수 1장 -3 (저격)', 5: '창병: 상대 기병 1기당 +2, 최대 +4. 낼 때 상대 기병 1기 -2 (대기병)', 6: '궁병: 낼 때 상대 같은 세로줄 전체 -1 (일제사격)' };
+const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
+const KWKO = { jeongbyeong: '정예: 같은 열에 A·S급 장수가 있으면 +1', yeonhwan: '강동 연계: 같은 열 오 장수 2장 이상이면 +2', chungui: '결속 강화: 결속 보너스 +1', uihyeongje: '의형제: 결속 동료 1장 뽑기', mojak: '염탐: 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 상대 손패 2장을 봐요', pagi: '파기: 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
+const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수이 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 일반 장수 전체 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 일반 장수 1장을 골라 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 상대 전열 일반 장수 1장을 골라 -3', xianzhen: '함진영: 여포가 내 필드에 있으면 +4', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 필드에 안량·문추가 함께 있으면 +3', first: '기선: 내 필드에 혼자 있을 때 발동하면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 일반 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 일반 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열 일반 장수 1장을 골라 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수은 날씨 면역' };
+const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 보병이에요. 진형의 보병 칸을 채워요', 3: '검병: 보병이에요. 같은 줄 아군 보병 1명당 +1, 최대 +2', 4: '연노병: 진형의 궁노 칸을 채워요', 5: '창병: 보병이에요. 상대 기병 1기당 +2, 최대 +4', 6: '궁병: 진형의 궁노 칸을 채워요' };
 const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +2', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열 +1 · 결속 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
@@ -923,6 +945,9 @@ const SFX = (() => {
     kill: () => { S.hit(); tone(95, .45, 'sawtooth', .26, .05, 35); noise(.35, .32, 500, .05, 'lowpass', 120); },
     buff: () => arp([523, 659, 784], .07, 'sine', .15, .22),
     formation: () => { arp([523, 659, 784, 1047, 1319], .075, 'triangle', .17, .3); noise(.5, .08, 6000, .05, 'highpass'); },
+    harden: () => { arp([1568, 2093, 2637, 3136], .05, 'sine', .14, .5); tone(196, .5, 'triangle', .3, .16, 98); noise(.25, .12, 7000, .1, 'highpass'); },
+    crack: () => { for (let i = 0; i < 6; i++) noise(.03, .3, 5000 + i * 500, i * .045, 'highpass'); },
+    shatter: () => { noise(.5, .4, 4200, 0, 'highpass'); [3520, 4186, 2794, 4699, 3136, 5274].forEach((f, i) => tone(f, .28, 'sine', .09, .03 + i * .05)); tone(90, .3, 'sine', .4, 0, 40); },
     brk: () => arp([392, 330, 262, 196], .09, 'sawtooth', .1, .25),
     leader: () => { tone(130, .8, 'sawtooth', .17, 0, 160); tone(196, .8, 'sawtooth', .13, 0, 240); tone(262, .7, 'square', .06, .1, 300); noise(.7, .15, 300, 0, 'bandpass', 2200, 2); },
     whoosh: () => noise(.55, .28, 300, 0, 'bandpass', 2600, 1.2),
@@ -1063,7 +1088,7 @@ const MARKS = {
 };
 const KWMARK = { bulsa: 'bulsa', manseong: 'manseong', seongjang: 'seongjang', nundeongi: 'nundeongi', jeongchal: 'eye', mojak: 'eye', pagi: 'pagi', gyoche: 'gyoche', yongbyeong: 'yongbyeong', baesin: 'baesin' };
 const SKMARK = { mangwik: 'stay', changban: 'stay', baiyi: 'eye', chen: 'eye', dokssa: 'pagi' };
-const marksOf = c => [...new Set([...(c.kw || []).map(k => KWMARK[k]), SKMARK[c.sk]].filter(Boolean))];
+const marksOf = c => [...new Set([...(c.kw || []).filter(k => !ACT_KW.includes(k) || skillParts(c)?.kws.includes(k)).map(k => KWMARK[k]), SKMARK[c.sk]].filter(Boolean))];
 const markI = k => `<i class="mk" style="--mk:${MARKS[k][1]}" title="${MARKS[k][0]}: ${MARKS[k][3]}"><svg viewBox="0 0 24 24">${MARKS[k][2]}</svg></i>`;
 let carry = new Set(); // 지난 라운드에서 넘어온 카드(uid)
 function cardEl(u, cls = '', s, p) {
@@ -1102,8 +1127,9 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   if (c.immune) o.push({ sec: '병종', cls: 'k-hero', html: '영웅', tt: '영웅', ds: '상대의 피해·파괴·약화 효과와 날씨의 영향을 받지 않아요.' });
   const al = allowedRows(c);
   o.push({ sec: '배치', cls: 'k-row', html: `<span class="rowp">${ROWS.map(r => `<i class="${al.includes(r) ? 'on' : ''}">${RSH[r]}</i>`).join('')}</span>`, tt: '배치 가능한 줄', ds: `${al.map(r => ROWKO[r]).join('·')}에 놓을 수 있어요. 칸 위치에 따라 진형이 만들어져요.` });
-  if (c.ability && ABKO[c.ability.key]) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d }); }
-  for (const k of c.kw || []) if (KWKO[k]) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', mk: KWMARK[k], html: n, tt: n, ds: d }); }
+  const act = skillParts(c);
+  if (c.ability && ABKO[c.ability.key] && (act?.ab || !ACT_AB.includes(c.ability.key))) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d, act: act?.ab }); }
+  for (const k of c.kw || []) if (KWKO[k] && (act?.kws.includes(k) || !ACT_KW.includes(k))) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', mk: KWMARK[k], html: n, tt: n, ds: d, act: act?.kws.includes(k) }); }
   for (const cb of COMBOS) if (cb.who.includes(c.name)) o.push({ sec: '콤보', cls: 'k-bond', html: '🔗 ' + cb.name, tt: '콤보 · ' + cb.name, ds: `${cb.who.join('·')} — ${cb.desc}` });
   for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '결속', cls: 'k-bond', html: '♥ ' + n, tt: '결속 · ' + n, ds: `${z.who.join('·')} 중 ${z.k}명이 내 필드에 있으면 이 카드 +${z.bonus}${(c.kw || []).includes('chungui') ? ' (충의로 +1 더)' : ''}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
@@ -1117,8 +1143,8 @@ function peek(c, full) {
   const chip = x => `<i class="pk-c ${x.cls}" data-tt="${esc(x.tt)}" data-ds="${esc(x.ds)}" data-fl="${esc(x.fl)}">${x.html}</i>`;
   const item = (cl, n, d, tt) => `<div class="pk-i ${cl}"${tt ? ` data-tt="${esc(tt[0])}" data-ds="${esc(tt[1])}" data-fl="${esc(tt[2])}"` : ''}><b>${n}</b><span>${d}</span></div>`;
   const items = [];
-  if (c.sk) items.push(item('sk', (SKMARK[c.sk] ? markI(SKMARK[c.sk]) : '★ ') + SKN(c.sk), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()));
-  for (const x of ch.filter(x => x.sec === '능력')) items.push(item(x.cls === 'k-ab' ? 'ab' : 'kw', (x.mk ? markI(x.mk) : '') + x.tt, x.ds));
+  if (c.sk) items.push(item('sk', (SKMARK[c.sk] ? markI(SKMARK[c.sk]) : '★ ') + SKN(c.sk) + (skillParts(c)?.sk ? ACTI : ''), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()));
+  for (const x of ch.filter(x => x.sec === '능력')) items.push(item(x.cls === 'k-ab' ? 'ab' : 'kw', (x.mk ? markI(x.mk) : '') + x.tt + (x.act ? ACTI : ''), x.ds));
   for (const x of ch.filter(x => x.sec === '콤보')) items.push(item('cb', x.html, `${COMBOS.find(k => '콤보 · ' + k.name === x.tt).who.filter(n => n !== c.name).join('·')}와 함께`, [x.tt, x.ds, '']));
   for (const x of ch.filter(x => x.sec === '결속')) items.push(item('bd', x.html, x.ds.split(' 중 ').slice(1).join(' 중 ').replace('명이 내 필드에 있으면 이 카드 ', '명 모이면 ').replace(/\(.*?\)/g, '').trim(), [x.tt, x.ds, x.fl]));
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div>
@@ -1127,6 +1153,7 @@ function peek(c, full) {
   PKALL = `<div class="pk-h"><i class="fc f-${c.faction}">${FAC[c.faction]}</i><b class="nm">${c.name}</b><span class="pw2${c.immune ? ' hero' : ''}">${c.power}</span></div><div class="pk-tags">${ch.filter(x => x.sec === '병종' || x.sec === '배치').map(chip).join('')}</div><div class="pk-list">${items.join('')}</div>`;
 }
 let PKALL = '';
+const ACTI = ' <i class="acti">발동</i>';
 // PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
 function hzShow(el, c) {
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
@@ -1174,35 +1201,34 @@ document.addEventListener('mouseout', e => { if (e.target.closest?.('[data-tt]')
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') setTimeout(hideTip, 150); }, true));
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
-const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
 let fxResolve = null, fxSkip = false; const SPD = 1.8;
 const tick = ms => new Promise(r => { if (fxSkip) return r(); const done = () => { clearTimeout(t); fxResolve = null; r(); }, t = setTimeout(done, ms * SPD); fxResolve = done; });
 const lab = t => (t || '').split(':')[0];
 const SKN = k => lab(SKKO[k]), ABN = k => lab(ABKO[k]);
-const TNAME = { 1: '기병 돌격', 2: '극병 파쇄', 4: '연노병 저격', 5: '창병 대기병', 6: '궁병 일제사격' };
+const skName = c => { const q = skillParts(c); return !q ? '' : q.sk ? SKN(c.sk) : [q.ab ? ABN(c.ability.key) : '', ...q.kws.map(k => lab(KWKO[k]))].filter(Boolean).join('·'); };
 const DMGSK = new Set(['goyuk', 'pogjeong', 'duel', 'fireriver', 'ambush', 'huaxiong', 'arrow', 'night', 'igan', 'fireloop', 'taiping']);
-const DMGAB = new Set(['vanguard', 'firestrike', 'breakthrough']);
-function causes(c) {
-  const o = [];
-  if (c.sk && DMGSK.has(c.sk)) o.push('★ ' + SKN(c.sk));
-  if (TNAME[c.troop]) o.push(TNAME[c.troop]);
-  if (c.ability && DMGAB.has(c.ability.key)) o.push(ABN(c.ability.key));
-  return o.filter(Boolean);
-}
 const FACPAS = (f, c, r) => f === 'qun' && c.troop === 1 ? '경기병' : f === 'wu' && r === 'tactic' ? '수전' : f === 'shu' && c.troop === 4 ? '제갈연노' : f === 'wei' ? '군단·정병' : '';
 function buffCause(c, isSelf, sameRow, fac, row) {
-  if (isSelf) return c.sk ? '★ ' + SKN(c.sk) : c.ability?.key === 'desperate' ? '역전' : FACPAS(fac, c, row) || '결속·진영 효과';
+  if (isSelf) return FACPAS(fac, c, row) || '결속·진영 효과';
   if (c.ability?.key === 'morale' && sameRow) return '응원';
-  if (c.sk && !DMGSK.has(c.sk)) return '★ ' + SKN(c.sk);
+  if (c.sk && !skillParts(c)?.sk) return '★ ' + SKN(c.sk);
   return '결속·진영 효과';
 }
-const fmList = (st, p) => (st.grid ? formationsOf(st.players[p]).flatMap(x => x.inst.map(i => ({ id: x.f.id, name: x.f.name, cells: i.cells, v: i.v }))) : []);
-const fmCnt = (st, p) => { const m = new Map(); for (const x of fmList(st, p)) m.set(x.id, (m.get(x.id) || 0) + x.cells.length * x.v); return m; }; // 적용 중인 진형 → 합계 보너스
-// 진형 변화: 적용 진형은 하나뿐이라 승급·교체는 '완성' 하나, 약한 진형으로 내려가면 '붕괴' 하나만 알린다
-const fmDelta = (a, b) => { const [x, vx] = [...a][0] || [], [y, vy] = [...b][0] || [], nm = id => FORMATIONS.find(f => f.id === id).name; return x === y ? { up: [], dn: [] } : y && (!x || vy >= vx) ? { up: [nm(y)], dn: [] } : { up: [], dn: [nm(x)] }; };
-function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), fb: st.grid ? formationBonus(st, p, u) : 0, p, c: u.card, r }); m.fm = [fmCnt(st, 0), fmCnt(st, 1)]; m.mu = new Set(st.grid ? [0, 1].flatMap(q => matchupsOf(st, q).map(x => `${q}:${x.mine}:${x.theirs}`)) : []); return m; }
+const F_OF = id => FORMATIONS.find(f => f.id === id);
+/** 두 상태 사이의 결속 변화: form(결속) / break(파괴) / fail(완성했지만 상성에 막힘). S0·S1은 bondSnap 결과 */
+const bondSnap = st => (st.grid ? [0, 1].map(p => { const P = st.players[p], h = heldOf(P); return { bond: P.bond && { ...P.bond }, sc: bondScore(st, p), brk: { ...P.broken }, held: h && { id: h.f.id, cells: h.inst[0].cells } }; }) : null);
+function bondEvents(a, b, first = 0) {
+  if (!a || !b) return []; const o = { form: [[], []], brk: [[], []] };
+  for (const q of [0, 1]) {
+    for (const id of Object.keys(b[q].brk)) if (!a[q].brk[id]) { const was = a[q].bond?.id === id; o.brk[q].push({ q, id, why: b[q].brk[id], t: was ? 'break' : 'fail', cells: was ? a[q].bond.cells : b[q].held?.id === id ? b[q].held.cells : [], sc: was ? a[q].sc : null }); }
+    if (b[q].bond && b[q].bond.id !== a[q].bond?.id) o.form[q].push({ q, id: b[q].bond.id, t: 'form', cells: b[q].bond.cells, sc: b[q].sc });
+  }
+  return [...o.brk[first], ...o.form[first], ...o.brk[1 - first], ...o.form[1 - first]];
+}
+function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r }); m.bd = bondSnap(st); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -1237,42 +1263,82 @@ function shot(a, b, kind) { // 원거리 투사체
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
 const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= z.k)?.name; };
-const MUC = { atk: '#ff9a3a', df: '#5ab4ff' }, MUI = { atk: '⚔', df: '⛨' };
-function matchupFx(g, p) { // 진형 상성 발동 연출: 이긴 진형(주황/파랑) → 눌린 진형(빨강) 으로 번쩍이는 선
-  const out = [];
-  for (const k of g) {
-    const [q, mine, theirs] = k.split(':'), Q = +q, atk = FATK[mine], col = atk ? MUC.atk : MUC.df;
-    const cellsOf = (pl, t) => [...new Set(fmList(S, pl).filter(f => FTYPE[f.id] === t).flatMap(f => f.cells))].map(([r, c]) => ROWS[r] && S.players[pl].board[ROWS[r]].find(u => u.col === c)).filter(Boolean).map(u => elOf(u.uid)).filter(Boolean);
-    out.push({ Q, mine, theirs, atk, col, win: cellsOf(Q, mine), lose: cellsOf(1 - Q, theirs) });
+// ── 결속 연출: 구성 카드를 가운데로 합쳐 확대 → 배율 → 결정이 자라 굳음 → 제자리. 깨질 때는 유리처럼 금이 가고 조각나 흩어짐 ──
+const bondTier = n => (n >= 8 ? 't8' : n >= 4 ? 't5' : 't3');
+const POLY = (n => { // 유리 조각 다각형: 살짝 어긋난 중심에서 테두리로 뻗은 부채꼴을 안쪽 삼각형·바깥 조각으로 나눔
+  const c = [46, 44], edge = a => { const x = Math.cos(a), y = Math.sin(a), k = Math.min(...[x > 0 ? (100 - c[0]) / x : x < 0 ? -c[0] / x : 1e9, y > 0 ? (100 - c[1]) / y : y < 0 ? -c[1] / y : 1e9]); return [c[0] + x * k, c[1] + y * k]; };
+  const cr = [[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => (Math.atan2(y - c[1], x - c[0]) + 6.2832) % 6.2832), an = [...new Set([...Array.from({ length: n }, (_, i) => (i / n * 6.2832 + [.12, .3, 0, .22][i % 4]) % 6.2832), ...cr])].sort((a, b) => a - b), o = [];
+  an.forEach((a, i) => { const b = an[(i + 1) % an.length], p = edge(a), q = edge(b), f = i % 2 ? .42 : .6, g = (i + 1) % an.length % 2 ? .42 : .6, m = (z, k) => [c[0] + (z[0] - c[0]) * k, c[1] + (z[1] - c[1]) * k]; o.push([c, m(p, f), m(q, g)], [m(p, f), p, q, m(q, g)]); });
+  return o.map(P => ({ d: P.map(z => z.map(v => v.toFixed(1) + '%').join(' ')).join(','), x: P.reduce((t, z) => t + z[0], 0) / P.length - 50, y: P.reduce((t, z) => t + z[1], 0) / P.length - 50 }));
+});
+function shatter(el, n, dir) { // el을 유리 조각으로 부숴 흩날림
+  const b = el.getBoundingClientRect(), box = document.createElement('div'); box.className = 'shbox'; box.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+  for (const s of POLY(n)) {
+    const d = document.createElement('i'); d.className = 'shard'; d.style.clipPath = `polygon(${s.d})`; d.style.backgroundImage = `linear-gradient(${120 + s.x}deg,#ffffffd0,#bfe6ff55 45%,#ffffff20 60%,#e8f7ffb0),${el.style.backgroundImage || 'none'}`; box.appendChild(d);
+    const r = Math.random, dx = s.x / 50 * b.width * (.7 + r() * .9) + dir[0] * b.width * (.3 + r() * .7), dy = s.y / 50 * b.height * (.5 + r() * .7) + dir[1] * b.height * (.2 + r() * .5), fall = b.height * (1.1 + r() * 1.1), rot = (r() - .5) * 420;
+    d.animate([{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.1,.8,.4,1)' }, { transform: `translate(${dx * .8}px,${dy * .8}px) rotate(${rot * .4}deg) scale(1.04)`, opacity: 1, offset: .35, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: `translate(${dx * 1.25}px,${dy + fall}px) rotate(${rot}deg) scale(.7)`, opacity: 0 }], { duration: 1000 + r() * 350, fill: 'forwards' });
   }
-  return out;
+  document.body.appendChild(box); setTimeout(() => box.remove(), 1450);
+}
+const CRACK = `<svg class="crk" viewBox="0 0 100 140" preserveAspectRatio="none">${['M46 62L20 30L0 22', 'M46 62L58 24L52 0', 'M46 62L84 44L100 20', 'M46 62L78 84L100 92', 'M46 62L56 104L48 140', 'M46 62L18 88L0 118', 'M20 30L58 24L84 44L78 84L56 104L18 88Z'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`;
+async function bondFx(e) { // e = bondEvents의 항목
+  const f = F_OF(e.id), P = S.players[e.q], mine = e.q === ME, who = mine ? '내' : '상대', wait = ms => tick(ms / SPD), n = f.need;
+  const ls = e.cells.map(([r, c]) => { const u = P.board[ROWS[r]].find(x => x.col === c); return { r, c, el: u && elOf(u.uid) }; }).filter(x => x.el);
+  const g = document.createElement('div'); g.className = `bstage ${bondTier(n)}${e.t === 'form' ? '' : ' br'}`; document.body.appendChild(g); $('fx').classList.add('on', 'dim');
+  const cap = document.createElement('div'); cap.className = 'bcap';
+  const say = (h, s, cls = '') => { cap.className = 'bcap ' + cls; cap.innerHTML = `<b>${h}</b><small>${s}</small>`; };
+  // 화면 방향에 맞춰 줄 단위로 빈틈없이 모으기(떨어진 칸도 붙여서)
+  const line = x => (POR.matches ? (mine ? x.r : 2 - x.r) : x.c), pos = x => (POR.matches ? x.c : mine ? x.r : 2 - x.r), rows = [0, 1, 2].map(i => ls.filter(x => line(x) === i).sort((a, b) => pos(a) - pos(b))).filter(a => a.length);
+  const w0 = ls[0]?.el.offsetWidth || 80, h0 = ls[0]?.el.offsetHeight || 112, mx = Math.max(1, ...rows.map(a => a.length)), k = Math.min(1.75, innerWidth * .8 / (mx * w0), innerHeight * .56 / (Math.max(1, rows.length) * h0)), W = w0 * k, H = h0 * k, cx = innerWidth / 2, cy = innerHeight * .46;
+  const cl = []; rows.forEach((a, i) => a.forEach((x, j) => {
+    const b = x.el.getBoundingClientRect(), d = document.createElement('div'); d.className = 'bcard'; const X = cx + (j - a.length / 2) * W, Y = cy + (i - rows.length / 2) * H;
+    d.style.cssText = `width:${W}px;height:${H}px;left:${X}px;top:${Y}px;background-image:${x.el.style.backgroundImage.replace(/"/g, "'")}`; d.innerHTML = `<i class="glass"></i>`; g.appendChild(d); x.el.style.visibility = 'hidden';
+    cl.push({ d, x, home: `translate(${b.left - X}px,${b.top - Y}px) scale(${b.width / W},${b.height / H})` });
+  }));
+  g.appendChild(cap); cap.style.top = Math.min(innerHeight - 90, cy + rows.length * H / 2 + 14) + 'px';
+  const go = (back, dur) => cl.forEach(({ d, home }, i) => d.animate(back ? [{ transform: 'none' }, { transform: home }] : [{ transform: home }, { transform: 'none' }], { duration: dur, delay: back ? 0 : i * 35, easing: back ? 'ease-in' : 'cubic-bezier(.2,1.25,.4,1)', fill: 'both' }));
+  const num = document.createElement('div'); num.className = 'bnum'; num.style.top = Math.max(34, cy - rows.length * H / 2 - 40) + 'px';
+  if (e.t === 'form') {
+    SFX.play('whoosh'); say(`${f.name}`, `${who} 진형 완성`); go(false, 460); await wait(560);
+    if (e.sc) { num.innerHTML = `<span>${e.sc.sum}</span><em>×${e.sc.mult}</em>`; g.appendChild(num); SFX.play('coin'); await wait(480); num.innerHTML = `<span class="up">${e.sc.total}</span><em>+${e.sc.gain}</em>`; await wait(300); }
+    SFX.play('harden'); g.classList.add('hard'); say(`${f.name} 결속!`, `${who} 진형 카드 합계 ×${bondMult(n) / 10}`, 'on'); await wait(1050);
+    num.remove(); go(true, 300); cap.classList.add('out'); await wait(320);
+  } else if (e.t === 'break') {
+    g.classList.add('hard', 'still'); say(`${f.name} 결속`, `×${bondMult(n) / 10}`); num.innerHTML = `<em>×${bondMult(n) / 10}</em>`; g.appendChild(num); go(false, 300); await wait(420);
+    const dir = POR.matches ? [0, mine ? 1 : -1] : [mine ? 1 : -1, 0], wv = document.createElement('div'); wv.className = 'bwave'; wv.style.cssText = `left:${cx - dir[0] * innerWidth * .3}px;top:${cy - dir[1] * innerHeight * .3}px`; g.appendChild(wv);
+    SFX.play('hit'); await wait(200); cl.forEach(({ d }) => d.insertAdjacentHTML('beforeend', CRACK)); SFX.play('crack'); g.animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(6px,-3px)' }, { transform: 'none' }], { duration: 160, iterations: 2 }); await wait(430);
+    SFX.play('shatter'); g.classList.remove('hard', 'still'); cl.forEach(({ d }) => { d.querySelector('.crk')?.remove(); shatter(d, innerWidth < 821 ? 6 : 10, dir); }); num.classList.add('gone');
+    say('결속 파괴!', e.why === 'counter' ? `${mine ? '상대' : '내'} ${FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(FTYPE[e.id]))]}형 진형이 ${f.name} 진형을 깼어요` : `${f.name} 카드가 쓰러졌어요`, 'bad'); await wait(1150);
+    go(true, 260); cap.classList.add('out'); await wait(280);
+  } else {
+    go(false, 380); say(f.name, `${who} 진형 완성`); await wait(480); SFX.play('crack'); cl.forEach(({ d }) => d.insertAdjacentHTML('beforeend', CRACK)); say('결속 실패', `상대 진형의 상성에 막혀 배율이 붙지 않아요`.replace('상대', mine ? '상대' : '내'), 'bad'); await wait(1000); go(true, 260); await wait(280);
+  }
+  ls.forEach(x => { x.el.style.visibility = ''; }); g.remove(); $('fx').classList.remove('dim');
 }
 async function playSeq(before, mv, p) {
-  if (!before || (mv.type !== 'play' && mv.type !== 'leader')) return;
-  const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, c = played?.c;
-  const hits = [], buffs = [], kills = [], fmFx = [];
-  for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const fd = (n.fb || 0) - (o.fb || 0), d = n.v - o.v - fd; if (d) (d < 0 ? hits : buffs).push({ uid, d, o: n, was: o }); if (fd) fmFx.push({ uid, d: fd, o: n }); } }
-  if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power - (n.fb || 0); if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); if (n.fb) fmFx.push({ uid: mv.uid, d: n.fb, o: n }); } }
-  const fmChg = [0, 1].map(q => { const d = fmDelta(before.fm?.[q] || new Map(), after.fm[q]); return { g: d.up, l: d.dn }; });
-  const muNew = [...(after.mu || [])].filter(k => !before.mu?.has(k)), muGone = [...(before.mu || [])].filter(k => !after.mu?.has(k));
-  if (!hits.length && !buffs.length && !kills.length && !fmFx.length && !fmChg.some(x => x.g.length || x.l.length) && !muNew.length && !muGone.length) return;
+  if (!before || !['play', 'leader', 'skill'].includes(mv.type)) return;
+  const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' ? before.get(mv.uid) : null, c = (played || cast)?.c;
+  const hits = [], buffs = [], kills = [], bev = bondEvents(before.bd, after.bd, p);
+  for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : buffs).push({ uid, d, o: n, was: o }); } }
+  if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
+  if (!cast && !hits.length && !buffs.length && !kills.length && !bev.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
-  let cs = c ? causes(c) : [S.players[p].leader.text];
-  const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : (c.sk ? '★ ' + SKN(c.sk) : '효과 발동')}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
+  let cs = cast ? ['발동: ' + skName(c)] : c ? [] : [S.players[p].leader.text];
+  const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : hits.length || kills.length ? '사건 효과' : '연계 효과'}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
   bn.classList.add('on');
-  const onlyFm = !hits.length && !buffs.length && !kills.length, att = c && !onlyFm && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
+  const onlyFm = !cast && !hits.length && !buffs.length && !kills.length, att = c && !onlyFm && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
   if (onlyFm) bn.classList.remove('on');
   else if (att) {
-    spot(att);
+    spot(att); if (cast) { ring(att, '#ffd36a'); sparks(att, '#ffd36a'); chip(att, skName(c), '#ffd36a', '★'); await tick(550); }
     const tgt = foes.map(h => elOf(h.uid)).filter(Boolean)[0], ranged = c.troop === 4 || c.troop === 6 || c.ability?.key === 'firestrike', dir = p === ME ? -1 : 1;
     await tick(180);
     if (tgt && ranged) shot(att, tgt, c.ability?.key === 'firestrike' ? 'fire' : 'arrow');
     else if (tgt) att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 700, easing: 'ease-out' });
     await tick(foes.length ? 300 : 450);
   } else await tick(350);
-  const dmgLab = c ? (cs.length ? cs.join(' · ') : '피해') : cs[0];
+  const dmgLab = c ? (cast ? skName(c) : '사건 피해') : cs[0];
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
@@ -1299,41 +1365,23 @@ async function playSeq(before, mv, p) {
     oth.forEach((h, i) => { const el = elOf(h.uid); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a'); if (src) beam(src, el, '#8fe08a'); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 }); floatNum(el, '+' + h.d, '#8fe08a'); if (i === 0) chip(el, `+${h.d} · ${cause}${oth.length > 1 ? ` · ${oth.length}장` : ''}`, colL(cause), icoL(cause)); });
     await tick(1800);
   }
-  for (const q of [0, 1]) { // 진형 완성·붕괴
-    const { g, l } = fmChg[q], fx_ = fmFx.filter(x => x.o.p === q); if (!g.length && !l.length) continue;
-    SFX.play(g.length ? 'formation' : 'brk'); unspot(); bn.classList.add('on'); bn.innerHTML = `<b>${q === ME ? '나' : 'AI'}</b> <span>${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}</span>`;
-    const col = g.length ? '#ffd36a' : '#ff6a5a', mem = []; // 진형 구성 카드 전체에 이펙트 + 연결선
-    for (const cell of fmList(S, q).filter(f => g.includes(f.name)).flatMap(f => f.cells)) { const u = S.players[q].board[ROWS[cell[0]]].find(x => x.col === cell[1]); const el = u && elOf(u.uid); if (el && !mem.includes(el)) mem.push(el); }
-    for (const x of fx_) { const el = elOf(x.uid); if (el && !mem.includes(el)) mem.push(el); }
-    mem.forEach((el, i) => { spot(el); ring(el, col); sparks(el, col); if (i) beam(mem[i - 1], el, col); });
-    fx_.forEach((x, i) => { const el = elOf(x.uid); if (!el) return; floatNum(el, (x.d > 0 ? '+' : '') + x.d, col); if (i === 0) chip(el, `${x.d > 0 ? '+' : ''}${x.d} · 진형 ${x.d > 0 ? g.join('·') : '붕괴'}${fx_.length > 1 ? ` · ${fx_.length}장` : ''}`, col, '▲'); });
-    const bg = document.createElement('div'); bg.className = 'fxbig'; bg.style.setProperty('--tc', col); bg.innerHTML = `${g.length ? g.join('·') + ' 완성!' : l.join('·') + ' 붕괴'}<small>${q === ME ? '내' : '상대'} 진형</small>`; document.body.appendChild(bg); setTimeout(() => bg.remove(), 1950);
-    await tick(2400);
-  }
-  for (const m of matchupFx(muNew, p)) { // 진형 상성 발동
-    unspot(); SFX.play('formation'); bn.classList.add('on'); bn.innerHTML = `<b>${m.Q === ME ? '내' : '상대'}</b> <span>${m.atk ? '공격' : '방어'} 상성 우위 · ${FNAME[m.mine]} ▶ ${FNAME[m.theirs]}</span>`;
-    m.win.forEach(el => { spot(el); ring(el, m.col); sparks(el, m.col); el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }], { duration: 800 }); });
-    await tick(500);
-    if (m.win[0]) m.lose.forEach(el => { const A = m.win[0].getBoundingClientRect(), B = el.getBoundingClientRect(), x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2, d = document.createElement('div'); d.className = 'mxl'; d.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.hypot(x1 - x0, y1 - y0)}px;transform:rotate(${Math.atan2(y1 - y0, x1 - x0)}rad);background:linear-gradient(90deg,#0000,${m.col},#fff);--tc:${m.col}`; document.body.appendChild(d); d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 450, fill: 'forwards', easing: 'ease-in' }); });
-    SFX.play('hit');
-    const first = m.atk ? m.win[0] : m.lose[0]; if (first) chip(first, m.atk ? '내 진형 칸 +2' : '상대 진형 칸 -1', m.col, MUI[m.atk ? 'atk' : 'df']);
-    (m.atk ? m.win : m.lose).forEach(el => floatNum(el, m.atk ? '+2' : '-1', m.atk ? '#ffb060' : '#ff6a5a'));
-    const bg = document.createElement('div'); bg.className = 'fxbig'; bg.style.setProperty('--tc', m.col); bg.innerHTML = `${MUI[m.atk ? 'atk' : 'df']} 상성 우위!<small>${FNAME[m.mine]} ▶ ${FNAME[m.theirs]}</small>`; document.body.appendChild(bg); setTimeout(() => bg.remove(), 1950);
-    await tick(2000);
-  }
-  if (muGone.length) { unspot(); bn.classList.add('on'); bn.innerHTML = `<span>${muGone.map(k => { const [q, a, b] = k.split(':'); return `${q == ME ? '내' : '상대'} ${FNAME[a]} ▶ ${FNAME[b]} 상성 해제`; }).join(' · ')}</span>`; SFX.play('brk'); await tick(1100); }
+  if (cast && !hits.length && !buffs.length && !kills.length) await tick(500);
+  for (const e of bev) { unspot(); bn.classList.remove('on'); await bondFx(e); }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
-let thrM = new Map(), ftM = [new Map(), new Map()];
+let thrM = new Map(), bdM = [new Map(), new Map()]; // bdM: 칸 → 결속 테두리 등급(깨진 진형은 crked)
+let skSel = null; // 발동 대상을 고르는 중 {uid, targets}
 function cellEl(p, r, c, hl, tag) {
   const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
-  if (hl[p].has(key)) { d.classList.add('fm'); const ft = ftM[p].get(key); if (ft) d.classList.add('fa-' + ft); }
-  if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv');
+  if (hl[p].has(key)) d.classList.add('bond', hl[p].get(key));
+  if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv'); if (pvInfo?.brkCells?.[p]?.has(key)) { d.classList.add('brkpv'); d.insertAdjacentHTML('beforeend', CRACK); }
   if (u) {
-    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
+    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
     if (isNew && !busyDeal()) setTimeout(() => slamImpact(k), 230);
+    if (skSel?.targets.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
+    const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (u.home != null && u.home !== p) { d.classList.add('alien'); d.dataset.al = (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
@@ -1344,8 +1392,24 @@ function cellEl(p, r, c, hl, tag) {
     const g = !isPv && cellGains()?.get(key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
-  if (tag[p].has(key)) { const n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai'); { const L = tag[p].get(key); n.textContent = POR.matches && L.length > 1 ? `${L[L.length - 1]}+${L.length - 1}` : L.join('·'); } d.appendChild(n); }
+  if (tag[p].has(key)) { const [tx, on] = tag[p].get(key), n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai') + (on ? '' : ' off'); n.textContent = tx; d.appendChild(n); }
   return d;
+}
+// ── 발동 버튼: 배치한 장수 카드 아래. 금색=지금 가능, 모래시계=다음 차례부터, 흐림=조건 미충족(누르면 이유), 회색=사용함 ──
+function skillBtn(p, u) {
+  const st = S.grid && S.phase !== 'over' && skillState(S, p, u); if (!st) return null;
+  const my = p === ME, can = my && S.turn === ME && !busy && mode === 'play' && S.phase === 'play', b = document.createElement(my ? 'button' : 'i'); b.className = `actb s-${st.state}${can ? ' can' : ''}`;
+  b.innerHTML = st.state === 'used' ? '✓' : st.state === 'wait' ? '<svg viewBox="0 0 24 24"><path d="M6 2h12v3c0 4-4 5-4 7s4 3 4 7v3H6v-3c0-4 4-5 4-7S6 9 6 5z"/></svg>' : my ? '발동' : '★';
+  b.title = `${skName(u.card)} · ${{ ready: '발동할 수 있어요', wait: '배치한 다음 차례부터 쓸 수 있어요', used: '이번 라운드에 썼어요', cond: st.why }[st.state]}`;
+  if (my) b.onclick = e => { e.stopPropagation(); if (can) clickSkill(u, st); };
+  return b;
+}
+function clickSkill(u, st) {
+  if (skSel?.uid === u.uid || pv?.type === 'skill' && pv.uid === u.uid) { skSel = null; return setPv(null); }
+  pv = null; pvInfo = null; sel = null; skSel = null; peek(u.card);
+  if (st.state !== 'ready') { render(); return toast(st.state === 'cond' ? st.why : st.state === 'wait' ? '배치한 다음 차례부터 쓸 수 있어요' : '이번 라운드에 이미 썼어요'); }
+  if (st.targets) { skSel = { uid: u.uid, targets: st.targets }; toast(`${skName(u.card)}: 대상을 고르세요`); return render(); }
+  setPv({ type: 'skill', uid: u.uid });
 }
 // ── 정보 전달: 칸별 예상 점수(고른 카드를 그 칸에 냈을 때 합계 변화). 엔진 apply를 복제 상태에 돌려 계산 ──
 let gainC = { k: null, m: null };
@@ -1371,13 +1435,13 @@ function bkOf(p) {
   let sum = 0, noWx = 0;
   for (const u of units(P)) {
     sum += unitPower(S, p, u); o.base += u.power;
-    if (!isAlien(P, u)) { if (S.grid) o.fm += formationBonus(S, p, u); o.bond += bondBonus(S, P, u); }
+    if (!isAlien(P, u)) { o.bond += bondBonus(S, P, u); }
     const w = W.players[p].board[u.row].find(x => x.uid === u.uid); noWx += w ? unitPower(W, p, w) : 0;
   }
-  o.wx = sum - noWx; o.etc = noWx - o.base - o.fm - o.bond; return o;
+  o.fm = bondGain(S, p); o.wx = sum - noWx; o.etc = noWx - o.base - o.bond; return o;
 }
 function scoreBk() {
-  const a = bkOf(ME), b = bkOf(AI), L = [['base', '기본 전력'], ['fm', '진형·상성'], ['bond', '결속'], ['etc', '능력·병종·응원'], ['wx', '날씨'], ['beast', '야수'], ['bonus', '라운드 보정']];
+  const a = bkOf(ME), b = bkOf(AI), L = [['base', '기본 전력'], ['fm', '진형 결속 배율'], ['bond', '결속'], ['etc', '능력·병종·응원'], ['wx', '날씨'], ['beast', '야수'], ['bonus', '라운드 보정']];
   const f = v => `<td class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</td>`;
   const rows = L.filter(([k]) => a[k] || b[k]).map(([k, t], i) => `<tr><th>${t}</th>${i ? f(a[k]) + f(b[k]) : `<td>${a[k]}</td><td>${b[k]}</td>`}</tr>`).join('');
   const d = a.tot - b.tot, O = S.players[AI];
@@ -1387,18 +1451,18 @@ function scoreBk() {
 }
 // ── 진형 상성 순환도 ──
 function fmCycle() {
-  const T = ['bang', 'hak', 'eor', 'won', 'jang'], mine = doneTypes(S.players[ME]), foe = doneTypes(S.players[AI]);
+  const T = ['bang', 'jang', 'eor', 'won', 'hak'], mine = doneTypes(S.players[ME]), foe = doneTypes(S.players[AI]);
   const P = T.map((t, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [150 + 98 * Math.cos(a), 128 + 98 * Math.sin(a)]; });
   let ar = '';
   T.forEach((a, i) => FBEATS[a].forEach(b => { const j = T.indexOf(b), [x0, y0] = P[i], [x1, y1] = P[j], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-    const on = mine.has(a) && foe.has(b) ? ' on' : foe.has(a) && mine.has(b) ? ' bad' : ''; ar += `<line class="ca ${FATK[a] ? 'at' : 'df'}${on}" x1="${x0 + ux * 30}" y1="${y0 + uy * 30}" x2="${x1 - ux * 34}" y2="${y1 - uy * 34}" marker-end="url(#ah${on ? on.trim() : FATK[a] ? 'at' : 'df'})"/>`; }));
-  const nd = T.map((t, i) => `<g class="cn ${FATK[t] ? 'at' : 'df'}${mine.has(t) ? ' me' : ''}${foe.has(t) ? ' op' : ''}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="27"/><text x="${P[i][0]}" y="${P[i][1] + 5}">${FNAME[t]}</text>${mine.has(t) ? `<text class="tg me" x="${P[i][0]}" y="${P[i][1] - 32}">나</text>` : ''}${foe.has(t) ? `<text class="tg op" x="${P[i][0]}" y="${P[i][1] + 43}">상대</text>` : ''}</g>`).join('');
+    const on = mine.has(a) && foe.has(b) ? ' on' : foe.has(a) && mine.has(b) ? ' bad' : ''; ar += `<line class="ca at${on}" x1="${x0 + ux * 30}" y1="${y0 + uy * 30}" x2="${x1 - ux * 34}" y2="${y1 - uy * 34}" marker-end="url(#ah${on ? on.trim() : 'at'})"/>`; }));
+  const nd = T.map((t, i) => `<g class="cn at${mine.has(t) ? ' me' : ''}${foe.has(t) ? ' op' : ''}"><circle cx="${P[i][0]}" cy="${P[i][1]}" r="27"/><text x="${P[i][0]}" y="${P[i][1] + 5}">${FNAME[t]}</text>${mine.has(t) ? `<text class="tg me" x="${P[i][0]}" y="${P[i][1] - 32}">나</text>` : ''}${foe.has(t) ? `<text class="tg op" x="${P[i][0]}" y="${P[i][1] + 43}">상대</text>` : ''}</g>`).join('');
   const mk = (id, c) => `<marker id="ah${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
   const act = [...matchupsOf(S, ME).map(m => `<span class="mu up">내 ${FNAME[m.mine]} ▶ 상대 ${FNAME[m.theirs]}</span>`), ...matchupsOf(S, AI).map(m => `<span class="mu dn">상대 ${FNAME[m.mine]} ▶ 내 ${FNAME[m.theirs]}</span>`)].join(' ');
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>진형 상성</h3>
-    <svg class="cyc" viewBox="0 0 300 262"><defs>${mk('at', '#e8a24a')}${mk('df', '#6aa8e8')}${mk('on', '#4cd06a')}${mk('bad', '#e05a4a')}</defs>${ar}${nd}</svg>
-    <p class="bkn">화살표는 이기는 방향이에요. <b style="color:#e8a24a">공격형</b>이 이기면 내 진형 칸 +2, <b style="color:#6aa8e8">방어형</b>이 이기면 상대 진형 칸 -1. 양쪽 진형이 모두 완성돼야 발동해요.</p>
-    <div class="mm">${act || '<span style="opacity:.7">지금 발동 중인 상성은 없어요</span>'}</div>`;
+    <svg class="cyc" viewBox="0 0 300 262"><defs>${mk('at', '#e8a24a')}${mk('on', '#4cd06a')}${mk('bad', '#e05a4a')}</defs>${ar}${nd}</svg>
+    <p class="bkn">화살표는 이기는 방향이에요. 이기는 형의 진형을 갖추면 상대 진형의 <b>결속이 깨지고</b>, 그 라운드에는 같은 진형으로 되돌릴 수 없어요.</p>
+    <div class="mm">${act || '<span style="opacity:.7">지금 걸려 있는 상성은 없어요</span>'}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
 // 상대 진형 경고: 상대가 그 빈칸 하나만 채우면 완성되는 진형(보병 가정)을 상대 판에 점선으로 표시
@@ -1406,7 +1470,7 @@ function oppThreats() {
   const P = S.players[AI], m = new Map(), have = new Map(formationsOf(P).map(x => [x.f.id, x.inst.length]));
   for (const r of ROWS) for (const c of emptyCols(P, r)) {
     const nm = [...new Set([2, 1, 4].flatMap(tr => { const B = { ...P, board: { ...P.board, [r]: [...P.board[r], { uid: -1, card: { troop: tr, name: '', faction: P.faction }, power: 1, row: r, col: c, owner: AI, home: AI }] } };
-      return formationsOf(B).filter(x => x.inst.length > (have.get(x.f.id) || 0)).map(x => x.f.name); }))];
+      return formationsOf(B).filter(x => !x.broken && x.inst.length > (have.get(x.f.id) || 0)).map(x => x.f.name); }))];
     if (nm.length) m.set(ROWS.indexOf(r) * 3 + c, nm);
   }
   return m;
@@ -1416,8 +1480,8 @@ function renderGrid() {
   if (!POR.matches && pA.closest('#grid')) { const sd = $('side'); sd.prepend(pA); sd.append(pM); sd.children[1].prepend(ctl); layoutDesk(); }
   else if (!POR.matches && $('rcol') && !$('rcol').contains(pM)) layoutDesk();
   el.innerHTML = '';
-  const hl = [new Set(), new Set()], tag = [new Map(), new Map()]; thrM = S.grid ? oppThreats() : new Map(); ftM = [new Map(), new Map()]; for (const q of [0, 1]) for (const x of fmList(S, q)) x.cells.forEach(([r, c]) => { const k = r * 3 + c; if (!ftM[q].has(k)) ftM[q].set(k, FTYPE[x.id]); });
-  for (const p of [0, 1]) for (const x of fmList(S, p)) { x.cells.forEach(([r, c]) => hl[p].add(r * 3 + c)); const k = x.cells[0][0] * 3 + x.cells[0][1]; tag[p].set(k, [...(tag[p].get(k) || []), x.name]); }
+  thrM = S.grid ? oppThreats() : new Map(); bdM = [0, 1].map(() => new Map()); const hl = bdM, tag = [new Map(), new Map()];
+  if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const cs = h.inst[0].cells, on = h.bonded, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
   const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
   const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
@@ -1455,31 +1519,29 @@ function renderFmp() {
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   for (const x of formationsOf(S.players[ME])) {
-    const done = x.inst.length > 0, d = document.createElement('div'); d.className = 'fmc' + (done ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.locked || x.sub ? ' lock' : '');
-    const cl = (r, c) => { const ch = x.f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; };
-    const g = [0, 1, 2].map(a => [0, 1, 2].map(b => POR.matches ? cl(a, b) : cl(b, a)).join('')).join('');
-    const ty = FTYPE[x.f.id];
-    d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>${x.locked ? '잠김' : x.sub ? '대체됨' : done ? '완성' : x.have + '/' + x.f.need}</small><em class="fb ${FATK[ty] ? 'at' : 'df'}" title="${FATK[ty] ? '공격형' : '방어형'}">▶${FBEATS[ty].map(t => FNAME[t][0]).join('·')}</em></span>`;
-    if (mUp.has(ty)) d.classList.add('mu-up'); else if (mDn.has(ty)) d.classList.add('mu-dn');
-    else if (!done && !x.locked && !x.sub) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상성 우위' : '완성하면 상성에 눌림'; } }
+    const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
+    const g = [0, 1, 2].map(a => [0, 1, 2].map(b => (POR.matches ? slotU(x.f, a, b) : slotU(x.f, b, a))).join('')).join(''), ty = FTYPE[x.f.id];
+    d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name} <s>×${x.mult / 10}</s></b><small>${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
+    if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
+    else if (!x.inst.length && !x.sub && !x.broken && !x.blocked) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상대 결속을 깨요' : '상대 진형의 상성에 막혀요'; } }
     d.onclick = e => { e.stopPropagation(); fmPop(x); };
     row.appendChild(d);
   }
   renderFmd();
 }
-// 아직 완성 전인 내 진형이 완성되면 상성이 어떻게 될지: 1=우위, -1=눌림, 0=없음
-const fmPred = (ty, foeT) => FATK[ty] && FBEATS[ty].some(x => foeT.has(x)) ? 1 : [...foeT].some(a => !FATK[a] && FBEATS[a].includes(ty)) ? -1 : 0;
+// 아직 완성 전인 내 진형이 완성되면 상성이 어떻게 될지: 1=상대 결속을 깸, -1=상대에게 막힘, 0=없음
+const fmPred = (ty, foeT) => [...foeT].some(a => FBEATS[a].includes(ty)) ? -1 : FBEATS[ty].some(x => foeT.has(x)) ? 1 : 0;
+const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영' };
+const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u>' : `<u class="on z-${slotTroop(k)}">${SLT[k]}</u>`; };
+const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '자리 막힘' : x.have + '/' + x.need);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
-const LINE_TXT = { bangjin: '계보: 방진 → 팔문금쇄진', palmun: '계보: 방진 → 팔문금쇄진 (방진 위에 칸을 더 채우면 승급)', jangsa: '계보: 장사진 → 어린진 → 원진', eorin: '계보: 장사진 → 어린진 → 원진 (장사진에 옆칸을 더하면 승급)', wonjin: '계보: 장사진 → 어린진 → 원진 (최종 단계)', hakik: '단독 계보', bongsi: '단독 계보', eonwol: '단독 계보' };
+const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
-  const f = x.f, t = FTYPE[f.id], done = x.inst.length > 0;
-  const g = [0, 1, 2].map(r => [0, 1, 2].map(c => { const ch = f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; }).join('')).join('');
-  const mine = matchupsOf(S, ME).filter(m => m.mine === t), foe = matchupsOf(S, AI).filter(m => m.theirs === t);
-  $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb ${FATK[t] ? 'at' : 'df'}">${FATK[t] ? '공격형' : '방어형'}</em></h3>
-    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}</p><p class="st ${done ? 'ok' : ''}">${x.locked ? '🔒 다른 계보 진형이 먼저 완성돼서 잠겨 있어요' : x.sub ? '모양은 갖췄지만 더 강한 진형 하나만 적용돼요' : done ? '✔ 지금 완성돼 있어요' : '진행 ' + x.have + ' / ' + f.need}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
-    <div class="mm"><b>상성</b> ${FBEATS[t].map(k => FNAME[k]).join('·')}에 우위 → ${FATK[t] ? '내 진형 칸 +2' : '상대 그 진형 칸 -1'}
-      ${mine.length ? `<span class="mu up">지금 상성 우위!</span>` : ''}${foe.length ? `<span class="mu dn">지금 상성 열세</span>` : ''}
-      ${!done && !mine.length && !foe.length ? (p => p > 0 ? '<span class="mu up">상대 진형 기준, 완성하면 상성 우위</span>' : p < 0 ? '<span class="mu dn">상대 진형 기준, 완성하면 상성에 눌림</span>' : '')(fmPred(t, doneTypes(S.players[AI]))) : ''}</div>`;
+  const f = x.f, t = FTYPE[f.id], g = [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
+  const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
+  $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
+    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}. 좌우를 뒤집어도 돼요.</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
+    <div class="mm"><b>${FNAME[t]}형</b> · ${FNAME[FBEATS[t][0]]}형의 결속을 깨고, ${by}형에게 깨져요 ${x.broken || x.bonded ? '' : pr > 0 ? '<span class="mu up">완성하면 상대 결속을 깨요</span>' : pr < 0 ? '<span class="mu dn">지금 상대 진형에 막혀요</span>' : ''}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
 function fmClose() { $('fmpop').classList.remove('show'); $('fmbg').classList.remove('show'); }
@@ -1496,9 +1558,9 @@ function unitInfo() {
   if (!POR.matches || infoUid == null || !sd) return;
   const p = [0, 1].find(q => units(S.players[q]).some(u => u.uid === infoUid)); if (p == null) { infoUid = null; return; }
   const P = S.players[p], u = units(P).find(x => x.uid === infoUid), c = u.card, v = unitPower(S, p, u), al = isAlien(P, u);
-  const fm = !al && S.grid ? formationBonus(S, p, u) : 0, bd = al ? 0 : bondBonus(S, P, u), etc = v - u.power - fm - bd, sg = n => (n > 0 ? '+' : '') + n;
+  const bs = !al && bondScore(S, p), fm = 0, inB = bs && bs.cells.some(([r, c]) => ROWS[r] === u.row && c === u.col), bd = al ? 0 : bondBonus(S, P, u), etc = v - u.power - bd, sg = n => (n > 0 ? '+' : '') + n;
   const ab = chipsOf(c).filter(x => x.sec === '능력').map(x => x.tt), d = document.createElement('div'); d.className = 'uinf ' + (p === ME ? 'me' : 'ai');
-  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ['진형', fm], ['결속', bd], ['기타', etc]].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${ab.length ? `<small>${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
+  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ['진형', fm], ['결속', bd], ['기타', etc]].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${inB ? `<p><span>${F_OF(bs.id).name}</span><em class="up">×${bs.mult}</em></p>` : ''}${ab.length ? `<small>${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
   d.onclick = () => { infoUid = null; unitInfo(); }; d.querySelector('u').onclick = e => { e.stopPropagation(); peek(c, true); };
   sd.appendChild(d); sd.classList.add('hasinf'); document.querySelector(`#grid [data-uid="${infoUid}"]`)?.classList.add('isel');
 }
@@ -1540,7 +1602,7 @@ function render() {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
     pb.innerHTML = `<span class="pt">미리보기</span>` + (i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
       ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') +
-      (i.fm[0].up.length ? `<span class="pc up">${i.fm[0].up.join('·')} 완성</span>` : '') + (i.fm[0].dn.length ? `<span class="pc dn">내 ${i.fm[0].dn.join('·')} 붕괴</span>` : '') + (i.fm[1].dn.length ? `<span class="pc up">상대 ${i.fm[1].dn.join('·')} 붕괴</span>` : '') +
+      i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
       (i.kills ? `<span class="pc up">격파 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
       i.wx.map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
       `<button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button>`;
@@ -1587,7 +1649,7 @@ function synScan(hu) {
   const f0 = formationsOf(P);
   for (const [r, c] of cells) {
     const s = structuredClone(S); putSim(s, p, X, r, c); const f1 = formationsOf(s.players[p]), done = [], adv = [];
-    f1.forEach((x, i) => { const b = f0[i]; if (x.inst.length > b.inst.length) done.push(x.f.name); else if (!x.inst.length && !x.locked && !x.sub && x.have > b.have && x.have >= 2) adv.push([x.f.name, x.have, x.f.need]); });
+    f1.forEach((x, i) => { const b = f0[i]; if (x.inst.length > b.inst.length) done.push(x.f.name); else if (!x.inst.length && !x.broken && !x.sub && x.have > b.have && x.have >= 2) adv.push([x.f.name, x.have, x.f.need]); });
     adv.sort((a, b) => b[1] / b[2] - a[1] / a[2]);
     if (done.length || adv.length) res.cells.set(ROWS.indexOf(r) * 3 + c, { done, adv: adv[0] });
   }
@@ -1634,8 +1696,8 @@ function setPv(mv) {
   for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : 'up', d: n.v - o.v }); }
   const ended = C.round !== S.round || C.phase !== 'play', info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
   if (!ended) {
-    const fd = p => fmDelta(fmCnt(S, p), fmCnt(C, p));
-    info.fm = [fd(ME), fd(AI)]; info.fmCells = new Set(); for (const x of fmList(C, ME)) if (info.fm[0].up.includes(x.name)) x.cells.forEach(([r, c]) => info.fmCells.add(r * 3 + c));
+    info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
+    for (const e of info.bev) for (const [r, c] of e.cells) (e.t === 'form' ? (e.q === ME ? info.fmCells : new Set()) : info.brkCells[e.q]).add(r * 3 + c);
     info.tot = [score(S, ME), score(C, ME), score(S, AI), score(C, AI)];
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
     info.ohand = C.players[AI].hand.length - S.players[AI].hand.length;
@@ -1643,10 +1705,10 @@ function setPv(mv) {
   } else { const h = C.history[C.history.length - 1]; info.winner = h?.winner; info.scores = h?.scores; }
   pv = mv; pvInfo = info; render();
 }
-const pvCancel = () => { pv = null; pvInfo = null; render(); };
-function pvConfirm() { const mv = pv; pv = null; pvInfo = null; doMove(mv); }
+const pvCancel = () => { pv = null; pvInfo = null; skSel = null; render(); };
+function pvConfirm() { const mv = pv; pv = null; pvInfo = null; skSel = null; doMove(mv); }
 function clickHand(u) {
-  if (pv) { pv = null; pvInfo = null; }
+  skSel = null; if (pv) { pv = null; pvInfo = null; }
   if (mode === 'mull') {
     if (!mullReady || busy) return; peek(u.card);
     const i = mullSel.indexOf(u.uid);
@@ -1660,7 +1722,7 @@ function clickHand(u) {
   if (u.card.row.length === 1 && u.card.type === 'weather') return setPv({ type: 'play', uid: u.uid, row: u.card.row[0] });
   render();
 }
-function sfxMove(mv, p) { if (mv.type !== 'play') return; const u = S.players[p].board.front.concat(S.players[p].board.ranged, S.players[p].board.tactic).find(x => x.uid === mv.uid); const c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card; SFX.play(c?.type === 'weather' || mv.row && !u ? 'weather' : 'place'); }
+function sfxMove(mv, p) { if (mv.type === 'skill') return SFX.play('leader'); if (mv.type !== 'play') return; const u = S.players[p].board.front.concat(S.players[p].board.ranged, S.players[p].board.tactic).find(x => x.uid === mv.uid); const c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card; SFX.play(c?.type === 'weather' || mv.row && !u ? 'weather' : 'place'); }
 // 라운드를 끝내는 수: 정리 전 마지막 필드를 먼저 보여주고(S=마지막 모습), 정리 연출 뒤에 다음 라운드 상태(real)로 바꿔요
 let pend = null;
 function applyMain(p, mv) {
@@ -1692,7 +1754,7 @@ async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, �
 }
 async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
-  const before = S.round; sel = null; mode = 'play'; busy = true;
+  const before = S.round; sel = null; skSel = null; mode = 'play'; busy = true;
   if (mv.type === 'leader') await leaderReveal(ME);
   log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
   if (S.round === before && S.phase === 'play') await comboFxUI(cb4, ME);
@@ -1874,6 +1936,7 @@ lpLeader($('bLeader'), ME);
 $('bLeader').onclick = () => {
   if (lpFired) return;
   const L = S.players[ME].leader;
+  skSel = null;
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; toast('버릴 손패 선택'); return render(); }
   if (L.arg === 'weather') return overlay(`<h2>발동할 날씨</h2><div class="pick">${['fire', 'flood', 'fog'].map(k => `<button onclick="closeOv();doMove({type:'leader',arg:'${k}'})">${WXKO[k]}</button>`).join('')}</div>`);
@@ -1984,17 +2047,17 @@ function dgDetail(c) {
   r.innerHTML = `<button class="bk" style="display:none">닫기</button><div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
     chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('') + `<button class="bk" style="margin-top:8px;font:700 12px sans-serif;padding:5px 12px;border-radius:8px;border:1.5px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer" onclick="$('dgr').classList.remove('show')">닫기</button>`;
 }
-function shapeHTML(f) { return [0, 1, 2].map(c => [0, 1, 2].map(r => { const ch = f.shape[r][c]; return `<u class="${ch === '.' ? '' : 'on'}">${ch === '.' || ch === '#' ? '' : ch}</u>`; }).join('')).join(''); }
+function shapeHTML(f) { return [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''); }
 function wheelSVG() {
   const order = ['bang', 'jang', 'eor', 'won', 'hak'], P = {}; order.forEach((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; P[k] = [150 + 108 * Math.cos(a), 140 + 100 * Math.sin(a)]; });
-  let ln = ''; for (const a of order) for (const b of FBEATS[a]) { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ln += `<line x1="${x1 + ux * 30}" y1="${y1 + uy * 30}" x2="${x2 - ux * 32}" y2="${y2 - uy * 32}" stroke="${FATK[a] ? '#ff8a5a' : '#6ab4ff'}" stroke-width="2.2" marker-end="url(#ar${FATK[a] ? 'a' : 'd'})" opacity=".85"/>`; }
-  const nd = order.map(k => `<g><circle cx="${P[k][0]}" cy="${P[k][1]}" r="28" fill="${FATK[k] ? '#8a3a1e' : '#1e4a8a'}" stroke="#f0d890" stroke-width="2.5"/><text x="${P[k][0]}" y="${P[k][1] + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${FNAME[k]}</text></g>`).join('');
+  let ln = ''; for (const a of order) for (const b of FBEATS[a]) { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ln += `<line x1="${x1 + ux * 30}" y1="${y1 + uy * 30}" x2="${x2 - ux * 32}" y2="${y2 - uy * 32}" stroke="#ff8a5a" stroke-width="2.2" marker-end="url(#ara)" opacity=".85"/>`; }
+  const nd = order.map(k => `<g><circle cx="${P[k][0]}" cy="${P[k][1]}" r="28" fill="#8a3a1e" stroke="#f0d890" stroke-width="2.5"/><text x="${P[k][0]}" y="${P[k][1] + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${FNAME[k]}</text></g>`).join('');
   return `<svg class="wheel" viewBox="0 0 300 280"><defs><marker id="ara" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ff8a5a"/></marker><marker id="ard" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6ab4ff"/></marker></defs>${ln}${nd}</svg>`;
 }
 function dgFormations(body) {
-  body.innerHTML = `<div class="pg"><h3>진형 상성</h3><p>화살표는 "이긴다"는 뜻이에요. 나와 상대의 진형이 둘 다 완성돼 있고 내 진형이 이기면 상성 우위!</p>${wheelSVG()}
-  <ul><li><b style="color:#ff8a5a">공격형</b> (안행진·어린진·장사진): 우위면 내 진형 칸 장수 <b>+2</b></li><li><b style="color:#6ab4ff">방어형</b> (방진·원진): 우위면 상대의 그 진형 칸 장수 <b>-1</b></li><li>진영 고유 진형은 닮은 형을 따라가요: 군단진=방진형, 강동진=안행형, 함진영=어린형, 팔진도=원진형.</li></ul>
-  <h3>진형 빌드업</h3><ul><li>진형은 <b>계보</b>를 따라 한 단계씩 강해져요: <b>방진 → 팔문금쇄진</b>, <b>장사진 → 어린진 → 원진</b>. 이미 만든 진형 위에 칸을 더 채우면 승급하고, 이전 단계 효과는 새 단계로 <b>대체</b>돼요(겹쳐 더해지지 않아요).</li><li>한 번에 <b>한 계보</b>만 쓸 수 있어요. 먼저 완성한 계보가 정해지면 다른 계보 진형(안행진·봉시진·언월진 포함)은 효과가 없어요. 진형이 모두 무너지면 다시 고를 수 있어요.</li><li>진형 효과는 <b>한 번에 하나</b>만 적용돼요. 가로·세로를 함께 채우거나 진영 고유 진형까지 완성해도 합계 보너스가 가장 큰 진형 하나만 발동해요.</li></ul><h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''}<small>${f.desc}</small></div></div>`).join('')}</div></div>`;
+  body.innerHTML = `<div class="pg"><h3>결속</h3><ul><li>칸마다 정해진 <b>병종</b>을 모두 맞추면 진형이 완성되고 카드들이 <b>결속</b>돼요. 좌우를 뒤집은 모양도 인정돼요.</li><li>결속되면 그 카드들의 전력 합에 배율이 붙어요: 3칸 <b>×1.2</b>, 4칸 <b>×1.4</b>, 5칸 <b>×1.6</b>, 8칸 <b>×2</b> (소수점은 버려요).</li><li>진형은 <b>한 번에 하나</b>, 가장 큰 것만 적용돼요.</li><li>상대가 <b>상성 진형</b>을 갖추거나 구성 카드가 쓰러지면 결속이 깨져요. 깨진 진형은 그 라운드에 되돌릴 수 없지만, 카드를 더 놓아 다른 진형으로 키우면 새로 결속돼요.</li></ul>
+  <h3>진형 상성</h3><p>화살표 방향으로 이겨요. 이기는 형의 진형을 갖추면 상대 결속을 깨요.</p>${wheelSVG()}<p>다른 진형은 닮은 형을 따라가요. 추행진·함진영=어린진형, 학익진·언월진·강동진=안행진형, 봉시진=장사진형, 팔문금쇄진·팔진도=원진형, 군단진=방진형.</p>
+  <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''} <s>×${bondMult(f.need) / 10} · ${FNAME[FTYPE[f.id]]}형</s><small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgCombos(body) {
   const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? cardEl(c, '').outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.join(' · ')}</p><p>${desc}</p></div></div>`;
@@ -2010,7 +2073,7 @@ function dgWeather(body) {
 function howto() {
   const body = scr('게임 방법', [], 0, () => { });
   body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 필드 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 3라운드를 버텨야 하니, 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
-  <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>정해진 모양으로 칸을 채우면 진형 완성! 보너스가 붙어요.</li><li>같은 줄에서 앞 장수이 뒤 장수을 지켜 줘요.</li><li>상대 진형과의 <b>상성</b>이 있어요. (도감 → 진형·상성)</li></ul>
+  <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>내 차례에는 <b>카드 배치, 장수 발동, 지도자 능력, 패스</b> 중 하나만 해요.</li><li>배치한 장수의 <b>발동</b> 버튼은 다음 내 차례부터, 라운드마다 한 번 쓸 수 있어요.</li><li>병종까지 맞춰 진형을 완성하면 카드들이 <b>결속</b>되어 전력 합에 배율이 붙어요.</li><li>같은 줄에서 앞 장수이 뒤 장수을 지켜 줘요.</li><li>상성 진형을 갖추면 상대의 결속을 깨뜨려요. (도감 → 진형·상성)</li></ul>
   <h3>반전 요소</h3><ul><li><b>성장·눈덩이·대기만성</b> 카드는 시간이 갈수록 강해져요. <b>불사</b> 카드는 쓰러져도 손패로 돌아와요.</li><li><b>정찰·파기·교체</b> 카드는 상대 손패를 보고 버리게 해요.</li><li>라운드가 끝나면 카드 3장 중 1장을 영입해요. 진 쪽은 영웅(S급)이 나올 수도 있어요.</li><li>날씨 카드 한 장이 상대 줄 하나를 무너뜨려요.</li></ul>
   <h3>카드 왼쪽의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div>
   <h3>지도자</h3><ul><li>진영마다 지도자가 있고, 한 판에 한 번 강력한 능력을 써요.</li></ul></div>`;
@@ -2395,7 +2458,7 @@ async function scnStart(id) {
   const sc = SCN.find(s => s.id === id); gen++; STK = null; SCO = { sc }; myF = sc.nation; closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove()); $('stk')?.remove();
   S = newGame(scnSetup(sc, scData(), Date.now() % 1e9)); S.auto = [false, true]; bossShown = 0;
   setBg(S.boss ? 'boss' : myF);
-  logs = []; seen.clear(); carry.clear(); pend = null; sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
+  logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
   let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? 1100 : 340; });
@@ -2454,7 +2517,7 @@ async function start(f) {
     S = newGame({ decks: [fullDeck(myF, myDeck(myF, leads[0].name)), fullDeck(opF, oppDeck(opF, leads[1].name, Math.max(40, deckCost(myDeck(myF)))))], factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 });
   }
   setBg(boss ? 'boss' : myF);
-  logs = []; seen.clear(); carry.clear(); pend = null; sel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
+  logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
   let dt = 500; S.players[ME].hand.forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? 1100 : 340; });
