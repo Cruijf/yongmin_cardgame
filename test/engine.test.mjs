@@ -365,6 +365,8 @@ test('HOOK.end: 라운드 정리 전 필드를 넘겨주고 규칙 결과는 바
   assert.equal(seen.players[0].board.front.length, 1);
   assert.equal(a.players[0].board.front.length, 0);
   assert.deepEqual(a, b);
+});
+
 // ── 진형은 한 번에 하나만 ──
 test('진형 하나만: 상하좌우를 먼저 두고 가운데를 두면 원진만 발동', () => {
   const s = mkG('wei', 'shu', Array(9).fill('조인'), ['조인', '조인']);
