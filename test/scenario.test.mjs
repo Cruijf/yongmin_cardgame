@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import { newGame, apply, beastsOf } from '../src/engine.js';
+import { chooseMove } from '../src/ai.js';
 import { starterKit, DECK_N } from '../src/deck.js';
 import { scnSetup, scnResult, scnReward, scnUnlocked, scnAllyDeck, inEra, scnConsolation } from '../src/scenario.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
@@ -61,4 +62,14 @@ test('시나리오 패배: 한 라운드라도 이겼을 때만 위로 공훈', 
   assert.equal(scnConsolation({ history: [{ winner: 1 }, { winner: 1 }] }), 0);
   assert.equal(scnConsolation({ history: [{ winner: 0 }, { winner: 1 }, { winner: 1 }] }), 3);
   assert.equal(scnConsolation({ history: [{ winner: -1 }, { winner: 1 }] }), 0);
+});
+
+test('순차 해금: 꺼 둔 규칙은 적용되지 않고 위 5단계부터 모두 열림', () => {
+  const off = n => S.find(s => s.id === `wei_0${n}`).rules.off || [];
+  assert.deepEqual([1, 2, 3, 4, 5].map(n => off(n).length), [4, 3, 2, 1, 0]);
+  const g = scnSetup(S.find(s => s.id === 'wei_01'), { owned: cards, cards, soldiers, weather, leaders, bonds }, 5);
+  assert.equal(g.decks.flat().some(c => c.type === 'weather'), false);
+  const s = newGame(g); let k = 0;
+  while (s.phase === 'play' && k++ < 600) { apply(s, s.turn, chooseMove(s, s.turn)); assert.equal(s.players.some(P => P.bond), false); }
+  assert.equal(s.phase, 'over'); assert.equal((s.comboLog || []).length, 0);
 });

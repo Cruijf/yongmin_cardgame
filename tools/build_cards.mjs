@@ -69,9 +69,8 @@ for (const c of cards) if (SKILL[c.name] && c.tier === 'S') c.sk = SKILL[c.name]
 const MERC = ['이각', '곽사', '순우경', '포신'];
 for (const c of cards) {
   const kw = [];
-  if (c.faction === 'wei') { if (c.tier !== 'S') kw.push('jeongbyeong'); if (c.row.includes('tactic')) kw.push('mojak'); }
-  if (c.faction === 'shu' && c.bond.length) { kw.push('chungui'); if (c.tier !== 'S') kw.push('uihyeongje'); }
-  if (c.faction === 'wu' && c.tier !== 'S') kw.push('yeonhwan');
+  if (c.faction === 'wei') { if (c.row.includes('tactic')) kw.push('mojak'); }
+  if (c.faction === 'shu' && c.bond.length) { if (c.tier !== 'S') kw.push('uihyeongje'); }
   if (c.name === '여포') kw.push('baesin');
   if (MERC.includes(c.name)) kw.push('yongbyeong');
   c.kw = kw;

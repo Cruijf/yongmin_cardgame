@@ -3,13 +3,10 @@ import fs from 'fs';
 import { newGame, apply, FORMATIONS } from '../src/engine.js';
 import { starterDeck } from '../src/deck.js';
 import { chooseMove } from '../src/ai.js';
-import { EVENTS } from '../src/events.js';
 import { TUNE } from '../src/tune.js';
 const CFG = JSON.parse(process.env.CFG || '{}'), SB = +(process.env.SB || 7);
 for (const [g, o] of Object.entries(CFG.tune || {})) Object.assign(TUNE[g], o); // 수치 덮어쓰기 실험
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
-for (const e of EVENTS) if (e.hit.n !== undefined && (CFG.ev || {})[e.id] !== undefined) e.hit.n = Math.max(0, e.hit.n + CFG.ev[e.id]);
-for (const e of EVENTS) if ((CFG.gain || {})[e.id] !== undefined) e.gain = CFG.gain[e.id];
 const cards = J('cards.json').map(c => { const a = (CFG.adj || {})[c.faction] || {}; return { ...c, power: Math.max(2, c.power + (a[c.tier] || 0) + (a[c.row[0]] || 0)) }; }), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
 const F = ['wei', 'shu', 'wu', 'qun'], N = +process.argv[2] || 100;
 const lead = (f, i) => (CFG.leader && CFG.leader[f]) ? leaders.find(l => l.id === CFG.leader[f]) : leaders.filter(l => l.faction === f)[i % 3];

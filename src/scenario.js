@@ -39,9 +39,9 @@ export function scnEnemyDeck(sc, { cards, soldiers, weather, leaders }) {
 export function scnSetup(sc, data, seed = 1) {
   const L = id => data.leaders.find(l => l.id === id), r = sc.rules || {};
   return {
-    decks: [scnAllyDeck(sc, data), scnEnemyDeck(sc, data)], factions: [sc.nation, sc.enemy.faction], leaders: [L(sc.leader), L(sc.enemy.leader)], bonds: data.bonds, seed,
+    decks: [scnAllyDeck(sc, data), scnEnemyDeck(sc, data)].map(d => (r.off?.includes('wx') ? d.filter(c => c.type !== 'weather') : d)), factions: [sc.nation, sc.enemy.faction], leaders: [L(sc.leader), L(sc.enemy.leader)], bonds: data.bonds, seed,
     grid: true, firstEdge: 0.4, handicap: [0, sc.enemy.handicap || 0], boss: sc.enemy.boss ? { p: 1, rule: sc.enemy.boss } : null, lives: r.lives || 2,
-    scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, hold: r.win === 'hold' ? r.margin : null },
+    scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, off: r.off, hold: r.win === 'hold' ? r.margin : null },
   };
 }
 /** 결과 판정: clear(클리어 여부), reverse(역사 뒤집기 = 방어전 또는 reverse 전투에서 승리) */

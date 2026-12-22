@@ -40,10 +40,6 @@ test('할거: 군웅 유닛 1장이 라운드 후 필드에 남는다', () => {
   const s = fixture('qun', 'wei', ['안량'], []); play(s, 0, '안량'); finish(s);
   assert.equal(s.players[0].board.front.length + s.players[0].board.ranged.length + s.players[0].board.tactic.length, 1);
 });
-test('남만 정벌: 촉이 후열을 내면 군웅의 잔류가 무효', () => {
-  const s = fixture('shu', 'qun', ['황충'], ['안량']); play(s, 0, '황충', 'ranged'); play(s, 1, '안량'); finish(s);
-  assert.equal(s.players[1].board.front.length + s.players[1].board.ranged.length, 0);
-});
 test('장강: 오 책략열은 화공 날씨 면역', () => {
   const s = fixture('wu', 'wei', ['주유'], ['w_fire']); const u = play(s, 0, '주유', 'tactic');
   apply(s, 1, { type: 'play', uid: s.players[1].hand[0].uid, row: 'tactic' });
@@ -54,15 +50,6 @@ test('날씨: 일반 유닛 전력 1, S급은 면역, 동남풍이 해제', () =
   const a = play(s, 0, '장합', 'front'); play(s, 1, 'w_flood'); play(s, 0, '조조', 'front');
   assert.equal(unitPower(s, 0, a), 1); assert.ok(unitPower(s, 0, s.players[0].board.front.find(u => u.card.name === '조조')) >= 9);
   play(s, 1, 'w_wind'); assert.ok(unitPower(s, 0, a) > 1);
-});
-test('적벽대전: 오가 책략열을 내면 위 책략열 -1', () => {
-  const s = fixture('wei', 'wu', ['순유'], ['노숙']); s.players[1].hand[0].card = { ...card('노숙'), troop: 0 }; const t = play(s, 0, '순유', 'tactic');
-  play(s, 1, '노숙', 'tactic'); assert.equal(t.power, card('순유').power - 1);
-});
-test('이릉대전은 라운드당 1회', () => {
-  const s = fixture('shu', 'wu', ['마속', '엄안'], ['한당', '정봉']);
-  const a = play(s, 0, '마속', 'ranged'); play(s, 1, '한당', 'ranged'); const after1 = a.power;
-  play(s, 0, '엄안', 'ranged'); play(s, 1, '정봉', 'ranged'); assert.equal(a.power, after1);
 });
 test('모략: 위 책략열 카드가 상대 손패 1장을 공개', () => {
   const s = fixture('wei', 'qun', ['곽가'], ['안량']); play(s, 0, '곽가', 'tactic'); assert.equal(s.players[0].revealed.length, 1);
@@ -367,11 +354,4 @@ test('발동: 조건이 안 맞으면 이유를 알려주고, 손패가 없어�
 test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
   apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
-});
-
-test('evLog: 사건 상성 발동과 실제 피해를 기록', () => {
-  let n = 0;
-  for (let seed = 1; seed < 6; seed++) { const s = mk('wei', 'wu', seed); let k = 0; while (s.phase === 'play' && k++ < 200) { const m = legalMoves(s, s.turn).filter(x => x.type === 'play'); apply(s, s.turn, m[0] || { type: 'pass' }); }
-    for (const e of s.evLog || []) { n++; assert.ok(e.hits.every(h => h[1] < 0)); } }
-  assert.ok(n > 0);
 });
