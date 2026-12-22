@@ -17,4 +17,4 @@
 - Pages 설정(Settings → Pages): Branch `main`, 폴더 `/ (root)` 또는 `/docs` 중 하나.
 
 ## 연승 모드 런(12/22)
-- `src/run.js`: 국가 선택 → 초기 덱(장수 6·병사 10) → 12전(3막 × 4전, 4번째마다 보스). 군량 3개, 지면 1개 소모 후 같은 상대 재도전. 이기면 3장 중 1장 영입(가장 약한 병사와 교체). 상태는 `SV.run`에 전투 사이마다 저장, 테스트 `test/run.test.mjs`.
+- `src/run.js` 규칙(할 일 종류 `RUN_STEPS`: 전투·영입, 새 요소는 여기에 추가) · `data/run.json` 수치·진행 순서·초기 덱·보상 · `ui/run/` 화면(할 일마다 `RUNVIEW` 하나) · 저장 `jjg_run`(보관함 `jjg_save`와 분리, 내 차례마다 전투도 저장, 깨진 저장은 복구) · `tools/run_sim.mjs` 승률 점검 · `test/run.test.mjs`
