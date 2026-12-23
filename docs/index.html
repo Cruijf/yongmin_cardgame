@@ -107,7 +107,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #fxb{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:8;display:none;text-align:center;background:#1a130df5;border:2px solid var(--gold);border-radius:12px;padding:6px 16px;box-shadow:0 6px 28px #000;max-width:96vw;pointer-events:none}
 #fxb.on{display:block;animation:fxin .25s ease-out}#fxb b{font-size:16px;color:var(--gold)}#fxb span{font-size:14px;margin:0 8px}#fxb small{opacity:.7;font-size:12px}#fxb u{pointer-events:auto;cursor:pointer;margin-left:8px}
 @keyframes fxin{from{opacity:0;transform:translate(-50%,-14px)}}
-.spot{position:relative;z-index:7;box-shadow:0 0 0 3px #ffd36a,0 0 26px 8px #ffd36acc!important;transform:scale(1.25);transition:transform .2s}
+body:has(#fx.on) #board{isolation:auto}.spot{position:relative;z-index:7;box-shadow:0 0 0 3px #ffd36a,0 0 26px 8px #ffd36acc!important;transform:scale(1.25);transition:transform .2s}
 .fxchip.pop{animation:tagpop .5s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 2px 8px #000,0 0 18px var(--tc,#fff8),inset 0 0 8px #ffffff18;font-size:15px;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 6px;background:linear-gradient(#241a10f8,#14100cf8)}
 .fxchip .ti{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--tc);color:#14100c;font-size:13px;line-height:1}
 .fxchip.pop::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2px solid var(--tc);animation:tagring .7s ease-out both;pointer-events:none}
@@ -170,8 +170,8 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 
 #pvbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#1a130d;border-top:2px solid #6a9ad4;padding:6px 10px;min-height:54px}
 #pvbar.show{display:flex}.pt{font-weight:800;color:#6a9ad4}.pc{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px;background:#0006;border:1px solid #ffffff30}.pc.up{color:#8fe08a;border-color:#8fe08a66}.pc.dn{color:#ff8a7a;border-color:#ff8a7a66}
-.tile.pvt{position:relative;border-style:solid;animation:none;background:none;padding:0}.pvghost{opacity:.72;outline:2px dashed #6a9ad4}.pvghost
-.card .pvchip{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:900 18px sans-serif;border-radius:10px;padding:0 7px;background:#000d;border:2px solid;z-index:3;pointer-events:none}.pvchip.up{color:#8fe08a}.pvchip.dn,.pvchip.kill{color:#ff6a5a}.pvchip.steal{color:#ffd36a}
+.tile.pvt{position:relative;border-style:solid;animation:none;background:none;padding:0}.pvghost{opacity:.72;outline:2px dashed #6a9ad4}
+.card .pvchip{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:900 18px sans-serif;border-radius:10px;padding:0 7px;background:#000d;border:2px solid;z-index:5;pointer-events:none}.pvchip.up{color:#8fe08a}.pvchip.dn,.pvchip.kill{color:#ff6a5a}.pvchip.steal{color:#ffd36a}.card .pvchip.react{color:#ffb03a;font-size:clamp(11px,calc(var(--cw) * .15),17px);padding:1px 5px}.card.pv-react{box-shadow:0 0 0 2px #ffb03a,0 0 14px 4px #ff8a1a}
 .card.pv-kill{filter:grayscale(.7) brightness(.6)}.card.pv-up{box-shadow:0 0 12px 3px #8fe08a}.card.pv-dn{box-shadow:0 0 12px 3px #ff6a5a}
 
 /* ── 카드 정보 패널(정렬·꾸밈) ── */
@@ -1443,6 +1443,14 @@ function weatherHits(s, P, u) {
 }
 /** 창병 카운터: 상대 기병 1기당 +perCav (최대 max). 상대가 기병을 내면 오르므로 화면에 이유를 표시한다 */
 const spearGain = (s, p, u) => u.card.troop === 5 && !s.lanes && !u.card.immune && !isAlien(s.players[p], u) && !weatherHits(s, s.players[p], u) ? Math.min(TUNE.spear.max, TUNE.spear.perCav * units(s.players[1 - p]).filter(x => x.card.troop === 1).length) : 0;
+/** 대응: 상대가 한 일(기병 배치·S급 배치·패스) 때문에 오르는 전력. 내 시너지와 구별해 보여주려고 이유(k)를 함께 돌려준다 */
+function reactOf(s, p, u) {
+  const P = s.players[p], O = s.players[1 - p]; if (isAlien(P, u) || !u.card.immune && weatherHits(s, P, u)) return null;
+  const g = spearGain(s, p, u); if (g) return { k: 'cav', n: g };
+  if (u.card.sk === 'hubal' && O.passed) return { k: 'pass', n: 4 }; // 사마의 후발제인
+  if (u.card.sk === 'dingjun' && units(O).some(x => x.card.tier === 'S')) return { k: 'S', n: 4 }; // 황충 노장
+  return null;
+}
 function unitPower(s, p, u) {
   const P = s.players[p];
   if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
@@ -1450,23 +1458,20 @@ function unitPower(s, p, u) {
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const aura = cUp - cDn + (reactOf(s, p, u)?.n || 0) + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + comboAura(P, u) // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
-    + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
     + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
     + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
-    + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
-    + (u.card.sk === 'dingjun' && units(s.players[1 - p]).some(x => x.card.tier === 'S') ? 4 : 0); // 황충 노장
+    + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
   if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
   let v = u.power + bond + aura;
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   const O = s.players[1 - p], T = u.card.troop;
-  v += spearGain(s, p, u);
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
@@ -7614,7 +7619,7 @@ const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { fron
 const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
 const KWKO = { uihyeongje: '의형제: 인연 동료 1장 뽑기', mojak: '염탐: 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 상대 손패 2장을 봐요', pagi: '파기: 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
 const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수이 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 일반 장수 전체 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 일반 장수 1장을 골라 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 상대 전열 일반 장수 1장을 골라 -3', xianzhen: '함진영: 여포가 내 필드에 있으면 +4', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 필드에 안량·문추가 함께 있으면 +3', first: '기선: 내 필드에 혼자 있을 때 발동하면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 일반 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 일반 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열 일반 장수 1장을 골라 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수은 날씨 면역' };
-const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 보병이에요. 진형의 보병 칸을 채워요', 3: '검병: 보병이에요. 같은 줄 아군 보병 1명당 +1, 최대 +2', 4: '연노병: 진형의 궁노 칸을 채워요', 5: '창병: 보병이에요. 상대 기병 1기당 +2, 최대 +4', 6: '궁병: 진형의 궁노 칸을 채워요' };
+const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 보병이에요. 진형의 보병 칸을 채워요', 3: '검병: 보병이에요. 같은 줄 아군 보병 1명당 +1, 최대 +2', 4: '연노병: 진형의 궁노 칸을 채워요', 5: '창병: 보병이에요. 기병 대응으로 상대 기병 1기당 +2, 최대 +4', 6: '궁병: 진형의 궁노 칸을 채워요' };
 const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +2', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열 +1 · 인연 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +1' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
@@ -7845,8 +7850,8 @@ function cardEl(u, cls = '', s, p, opt = {}) {
   else { el.style.backgroundImage = imgOf(c); if (c.tier === 'S') el.classList.add('tS'); else if (c.tier === 'A') el.classList.add('tA'); }
   if (c.type !== 'weather') {
     const kept = s && carry.has(u.uid), mk = marksOf(c); if (kept && !mk.includes('manseong') && !mk.includes('stay')) mk.unshift('stay');
-    // 전력(필드 카드는 현재 값)과 특성은 카드 그림에 같은 도트로 덧그림(ui/skin/cardmark.js). 상대 기병 때문에 오른 전력은 꼬리표로
-    const live = s && p != null && u.row, v = live ? unitPower(s, p, u) : opt.v ?? null, g = live ? spearGain(s, p, u) : 0, o = cardOver(c, { v, marks: mk.slice(0, 3), tag: g ? `기병 상대 +${g}` : '' });
+    // 전력(필드 카드는 현재 값)과 특성은 카드 그림에 같은 도트로 덧그림(ui/skin/cardmark.js). 상대 때문에 오른 전력(대응)은 주황 숫자와 꼬리표로
+    const live = s && p != null && u.row, v = live ? unitPower(s, p, u) : opt.v ?? null, o = cardOver(c, { v, marks: mk.slice(0, 3), rx: live ? reactOf(s, p, u) : null });
     if (o) el.appendChild(o); if (kept) el.insertAdjacentHTML('beforeend', `<i class="kpt" style="top:${markTop(c, v) / 1.54}%"></i>`);
   }
   if (c.alien && !u.row) el.insertAdjacentHTML('beforeend', '<i class="altag">투항</i>');
@@ -7988,7 +7993,7 @@ function bondEvents(a, b, first = 0) {
   }
   return [...o.brk[first], ...o.form[first], ...o.brk[1 - first], ...o.form[1 - first]];
 }
-function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r }); m.bd = bondSnap(st); return m; }
+function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, rx: reactOf(st, p, u) }); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -8075,20 +8080,32 @@ async function bondFx(e) { // e = bondEvents의 항목
   }
   ls.forEach(x => { x.el.style.visibility = ''; }); g.remove(); $('fx').classList.remove('dim');
 }
+/** 대응 연출: p가 한 일에 맞서 상대 카드가 강해짐. 시너지(초록·연결선)와 달리 주황색으로, 맞서는 쪽에서 원인 카드로 창끝이 향함 */
+async function reactFx(list, p, src, wx) {
+  const h0 = list[0], k = h0.o.rx && h0.o.rx.n > (h0.was.rx?.n || 0) ? h0.o.rx.k : null, mine = p === ME ? '내' : '상대', foe = p === ME ? '상대' : '내', C = RXCOL, bn = $('fxb');
+  const why = k === 'cav' ? `${mine} 기병에 맞서 강해졌어요` : k === 'S' ? `${mine} S급 장수에 맞서 강해졌어요` : k === 'pass' ? `${mine} 패스를 보고 강해졌어요` : wx ? '날씨가 바뀌어 힘을 되찾았어요' : '강해졌어요', nm0 = k ? RXN[k] : wx ? '날씨 변화' : '강화';
+  bn.innerHTML = `<b style="color:${C}">${foe} ${h0.o.c.name}${list.length > 1 ? ` 외 ${list.length - 1}장` : ''}</b> <span>${why}</span>`; bn.classList.add('on');
+  if (src && k) { src.classList.add('spot'); ring(src, C); src.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260, iterations: 2 }); await tick(420); }
+  SFX.play('thud');
+  list.forEach((h, i) => { const el = elOf(h.uid); if (!el) return; el.classList.add('spot'); ring(el, C); if (src && k) beam(el, src, C); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 520 }); floatNum(el, '+' + h.d, C); if (i === 0) chip(el, `${nm0} +${h.d}`, C, '!'); });
+  await tick(1900); document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam').forEach(e => e.remove());
+}
 async function playSeq(before, mv, p) {
-  if (!before || !['play', 'leader', 'skill'].includes(mv.type)) return;
+  if (!before || !['play', 'leader', 'skill', 'pass'].includes(mv.type)) return;
   const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' ? before.get(mv.uid) : null, c = (played || cast)?.c;
-  const hits = [], buffs = [], kills = [], bev = bondEvents(before.bd, after.bd, p);
-  for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : buffs).push({ uid, d, o: n, was: o }); } }
+  const hits = [], buffs = [], kills = [], rxs = [], bev = bondEvents(before.bd, after.bd, p);
+  for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
+  if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
-  if (!cast && !hits.length && !buffs.length && !kills.length && !bev.length) return;
+  if (!cast && !hits.length && !buffs.length && !kills.length && !rxs.length && !bev.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
   let cs = cast ? ['발동: ' + skName(c)] : c ? [] : [S.players[p].leader.text];
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : hits.length || kills.length ? '사건 효과' : '연계 효과'}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>`;
   bn.classList.add('on');
-  const onlyFm = !cast && !hits.length && !buffs.length && !kills.length, att = c && !onlyFm && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
+  const onlyFm = !cast && !hits.length && !buffs.length && !kills.length, // 결속·대응만 있음(각자 자기 연출을 가짐)
+     att = c && !onlyFm && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
   if (onlyFm) bn.classList.remove('on');
   else if (att) {
     spot(att); if (cast) { ring(att, '#ffd36a'); sparks(att, '#ffd36a'); chip(att, skName(c), '#ffd36a', '★'); await tick(550); }
@@ -8102,7 +8119,7 @@ async function playSeq(before, mv, p) {
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
-    const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
+    const lbl = (h.was.rx?.n || 0) - (h.o.rx?.n || 0) === -h.d ? RXN[h.was.rx.k] + ' 사라짐' : (h.o.p === p ? '자해 ' : '') + dmgLab;
     SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a', '✖'); await tick(900);
   }
   for (const k of kills) {
@@ -8117,7 +8134,7 @@ async function playSeq(before, mv, p) {
   for (const h of buffs.filter(x => x.self)) {
     const el = elOf(h.uid); if (!el) continue; SFX.play('buff'); unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
     el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 });
-    const sl = cast ? '★ ' + skName(c) : fixL(buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)); floatNum(el, '+' + h.d, colL(sl)); chip(el, `+${h.d} · ${sl}`, colL(sl), icoL(sl)); await tick(1100);
+    const sl = h.o.rx?.n === h.d ? RXN[h.o.rx.k] : cast ? '★ ' + skName(c) : fixL(buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)); floatNum(el, '+' + h.d, colL(sl)); chip(el, `+${h.d} · ${sl}`, colL(sl), icoL(sl)); await tick(1100);
   }
   const oth = buffs.filter(x => !x.self && elOf(x.uid));
   if (oth.length) { // 같은 시너지를 받는 카드들에 한꺼번에 이펙트
@@ -8126,6 +8143,7 @@ async function playSeq(before, mv, p) {
     await tick(1800);
   }
   if (cast && !hits.length && !buffs.length && !kills.length) await tick(500);
+  if (rxs.length) { unspot(); await reactFx(rxs, p, c && elOf(mv.uid), before.wx !== after.wx); }
   for (const e of bev) { unspot(); bn.classList.remove('on'); await bondFx(e); }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
   for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
@@ -8144,7 +8162,7 @@ function cellEl(p, r, c, hl, tag) {
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
-    const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
+    const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.k === 'react' ? RXN[ch.rx.k] + ' ' : '') + (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
   } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
     const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; const isPv = pv && pv.type === 'play' && pv.uid === sel.uid && pv.row === r && pv.col === c;
@@ -8342,9 +8360,9 @@ function unitInfo() {
   if (!POR.matches || infoUid == null || !sd) return;
   const p = [0, 1].find(q => units(S.players[q]).some(u => u.uid === infoUid)); if (p == null) { infoUid = null; return; }
   const P = S.players[p], u = units(P).find(x => x.uid === infoUid), c = u.card, v = unitPower(S, p, u), al = isAlien(P, u);
-  const bs = !al && bondScore(S, p), inB = bs && bs.cells.some(([r, c]) => ROWS[r] === u.row && c === u.col), bd = al ? 0 : bondBonus(S, P, u) + comboAura(P, u), etc = v - u.power - bd, sg = n => (n > 0 ? '+' : '') + n;
+  const bs = !al && bondScore(S, p), inB = bs && bs.cells.some(([r, c]) => ROWS[r] === u.row && c === u.col), bd = al ? 0 : bondBonus(S, P, u) + comboAura(P, u), rx = reactOf(S, p, u), etc = v - u.power - bd - (rx?.n || 0), sg = n => (n > 0 ? '+' : '') + n;
   const ab = chipsOf(c).filter(x => x.sec === '능력').map(x => x.tt), d = document.createElement('div'); d.className = 'uinf ' + (p === ME ? 'me' : 'ai');
-  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ['인연', bd], ['기타', etc]].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${inB ? `<p><span>${F_OF(bs.id).name}</span><em class="up">×${bs.mult}</em></p>` : ''}${ab.length ? `<small>${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
+  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ['인연', bd], [rx ? RXN[rx.k] : '', rx?.n || 0], ['기타', etc]].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${inB ? `<p><span>${F_OF(bs.id).name}</span><em class="up">×${bs.mult}</em></p>` : ''}${ab.length ? `<small>${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
   d.onclick = () => { infoUid = null; unitInfo(); }; d.querySelector('u').onclick = e => { e.stopPropagation(); peek(c, true); };
   sd.appendChild(d); sd.classList.add('hasinf'); document.querySelector(`#grid [data-uid="${infoUid}"]`)?.classList.add('isel');
 }
@@ -8489,7 +8507,7 @@ function setPv(mv) {
   const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
   if (!ok) { pv = null; pvInfo = null; return render(); }
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
-  for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : 'up', d: n.v - o.v }); }
+  for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
   const ended = C.round !== S.round || C.phase !== 'play', info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
   if (!ended) {
     info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
@@ -9065,15 +9083,15 @@ const CMARK = {
 /** 진영색 [어둠, 기본, 밝음] (tools/card_art.js FAC와 같음) */
 const CMFAC = { wei: ['#1e2c58', '#3a5aa8', '#6a8cdc'], shu: ['#183e24', '#2f8a4a', '#5cbc6e'], wu: ['#4e1612', '#b03a30', '#e0685a'], qun: ['#4a3608', '#b08a22', '#dcb448'] };
 const CMDIGI = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
-/** 전력 구성 꼬리표 글자(Galmuri11 12px) */
+/** 대응 꼬리표 글자(Galmuri11 12px) */
 const CMTAG = {
-  '기병 상대 +1': ['111111...1..1....1...1..........1.....1..111111.1.1.................1.', '.....1...1..1....1.111..........1.....1..1......1.1................11.', '.....1...1..111111...1..........1.....11.1......1.1..........1......1.', '.....1...1..1....1.111.........1.1....1..1......1.1..........1......1.', '.....1...1..1....1...1........1...1...1..1......1.1..........1......1.', '....1....1..111111...1.......1.....1..1..1......111.......1111111...1.', '....1....1...............................1......1.1..........1......1.', '...1.....1....1111111..........1111111...1......1.1..........1......1.', '..1......1...1.......1........1.......1..1......1.1..........1......1.', '11.......1...1.......1........1.......1..111111.1.1.................1.', '.........1....1111111..........1111111..........1.1................111'],
-  '기병 상대 +2': ['111111...1..1....1...1..........1.....1..111111.1.1.................111..', '.....1...1..1....1.111..........1.....1..1......1.1................1...1.', '.....1...1..111111...1..........1.....11.1......1.1..........1....1.....1', '.....1...1..1....1.111.........1.1....1..1......1.1..........1..........1', '.....1...1..1....1...1........1...1...1..1......1.1..........1.........1.', '....1....1..111111...1.......1.....1..1..1......111.......1111111....11..', '....1....1...............................1......1.1..........1......1....', '...1.....1....1111111..........1111111...1......1.1..........1.....1.....', '..1......1...1.......1........1.......1..1......1.1..........1....1......', '11.......1...1.......1........1.......1..111111.1.1...............1......', '.........1....1111111..........1111111..........1.1...............1111111'],
-  '기병 상대 +3': ['111111...1..1....1...1..........1.....1..111111.1.1.................111..', '.....1...1..1....1.111..........1.....1..1......1.1................1...1.', '.....1...1..111111...1..........1.....11.1......1.1..........1....1.....1', '.....1...1..1....1.111.........1.1....1..1......1.1..........1..........1', '.....1...1..1....1...1........1...1...1..1......1.1..........1.........1.', '....1....1..111111...1.......1.....1..1..1......111.......1111111...111..', '....1....1...............................1......1.1..........1.........1.', '...1.....1....1111111..........1111111...1......1.1..........1..........1', '..1......1...1.......1........1.......1..1......1.1..........1....1.....1', '11.......1...1.......1........1.......1..111111.1.1................1...1.', '.........1....1111111..........1111111..........1.1.................111..'],
-  '기병 상대 +4': ['111111...1..1....1...1..........1.....1..111111.1.1...................11.', '.....1...1..1....1.111..........1.....1..1......1.1..................1.1.', '.....1...1..111111...1..........1.....11.1......1.1..........1.......1.1.', '.....1...1..1....1.111.........1.1....1..1......1.1..........1......1..1.', '.....1...1..1....1...1........1...1...1..1......1.1..........1......1..1.', '....1....1..111111...1.......1.....1..1..1......111.......1111111..1...1.', '....1....1...............................1......1.1..........1.....1...1.', '...1.....1....1111111..........1111111...1......1.1..........1....1....1.', '..1......1...1.......1........1.......1..1......1.1..........1....1111111', '11.......1...1.......1........1.......1..111111.1.1....................1.', '.........1....1111111..........1111111..........1.1....................1.'],
-  '기병 상대 +5': ['111111...1..1....1...1..........1.....1..111111.1.1...............1111111', '.....1...1..1....1.111..........1.....1..1......1.1...............1......', '.....1...1..111111...1..........1.....11.1......1.1..........1....1......', '.....1...1..1....1.111.........1.1....1..1......1.1..........1....1......', '.....1...1..1....1...1........1...1...1..1......1.1..........1....1.111..', '....1....1..111111...1.......1.....1..1..1......111.......1111111.11...1.', '....1....1...............................1......1.1..........1..........1', '...1.....1....1111111..........1111111...1......1.1..........1..........1', '..1......1...1.......1........1.......1..1......1.1..........1....1.....1', '11.......1...1.......1........1.......1..111111.1.1................1...1.', '.........1....1111111..........1111111..........1.1.................111..'],
-  '기병 상대 +6': ['111111...1..1....1...1..........1.....1..111111.1.1..................11..', '.....1...1..1....1.111..........1.....1..1......1.1.................1....', '.....1...1..111111...1..........1.....11.1......1.1..........1.....1.....', '.....1...1..1....1.111.........1.1....1..1......1.1..........1.....1.....', '.....1...1..1....1...1........1...1...1..1......1.1..........1....1.111..', '....1....1..111111...1.......1.....1..1..1......111.......1111111.11...1.', '....1....1...............................1......1.1..........1....1.....1', '...1.....1....1111111..........1111111...1......1.1..........1....1.....1', '..1......1...1.......1........1.......1..1......1.1..........1....1.....1', '11.......1...1.......1........1.......1..111111.1.1................1...1.', '.........1....1111111..........1111111..........1.1.................111..'],
+  '기병 대응 +2': ['111111...1..1....1...1.......111111.1.1....1111111..................111..', '.....1...1..1....1.111.......1......1.1...1.......1................1...1.', '.....1...1..111111...1.......1......1.1...1.......1..........1....1.....1', '.....1...1..1....1.111.......1......1.1....1111111...........1..........1', '.....1...1..1....1...1.......1......1.1......................1.........1.', '....1....1..111111...1.......1......111..11111111111......1111111....11..', '....1....1...................1......1.1......................1......1....', '...1.....1....1111111........1......1.1....1111111...........1.....1.....', '..1......1...1.......1.......1......1.1...1.......1..........1....1......', '11.......1...1.......1.......111111.1.1...1.......1...............1......', '.........1....1111111...............1.1....1111111................1111111'],
+  '기병 대응 +4': ['111111...1..1....1...1.......111111.1.1....1111111....................11.', '.....1...1..1....1.111.......1......1.1...1.......1..................1.1.', '.....1...1..111111...1.......1......1.1...1.......1..........1.......1.1.', '.....1...1..1....1.111.......1......1.1....1111111...........1......1..1.', '.....1...1..1....1...1.......1......1.1......................1......1..1.', '....1....1..111111...1.......1......111..11111111111......1111111..1...1.', '....1....1...................1......1.1......................1.....1...1.', '...1.....1....1111111........1......1.1....1111111...........1....1....1.', '..1......1...1.......1.......1......1.1...1.......1..........1....1111111', '11.......1...1.......1.......111111.1.1...1.......1....................1.', '.........1....1111111...............1.1....1111111.....................1.'],
+  'S급 대응 +4': ['..111....111111111.......111111.1.1....1111111....................11.', '.1...1...........1.......1......1.1...1.......1..................1.1.', '1.....1..........1.......1......1.1...1.......1..........1.......1.1.', '1................1.......1......1.1....1111111...........1......1..1.', '.1.......................1......1.1......................1......1..1.', '..111...11111111111......1......111..11111111111......1111111..1...1.', '.....1...................1......1.1......................1.....1...1.', '......1..1.......1.......1......1.1....1111111...........1....1....1.', '1.....1..111111111.......1......1.1...1.......1..........1....1111111', '.1...1...1.......1.......111111.1.1...1.......1....................1.', '..111....111111111..............1.1....1111111.....................1.'],
+  '패스 대응 +4': ['111111.1.1.......1...........111111.1.1....1111111....................11.', '.1..1..1.1.......1...........1......1.1...1.......1..................1.1.', '.1..1..1.1.......1...........1......1.1...1.......1..........1.......1.1.', '.1..1..1.1......1.1..........1......1.1....1111111...........1......1..1.', '.1..1..1.1.....1...1.........1......1.1......................1......1..1.', '.1..1..111....1.....1........1......111..11111111111......1111111..1...1.', '.1..1..1.1...1.......1.......1......1.1......................1.....1...1.', '.1..1..1.1...................1......1.1....1111111...........1....1....1.', '.1..1..1.1...................1......1.1...1.......1..........1....1111111', '111111.1.1..11111111111......111111.1.1...1.......1....................1.', '.......1.1..........................1.1....1111111.....................1.'],
 };
+/** 대응 이유(엔진 reactOf의 k) → 이름 */
+const RXN = { cav: '기병 대응', S: 'S급 대응', pass: '패스 대응' }, RXCOL = '#ffb03a';
 /** 발동 표시 그림 8x8: 모래시계(대기)·체크(사용함)·별(상대가 발동 가능) */
 const CMACT = {
   wait: [['11111111', '.3....3.', '.122221.', '..1221..', '...11...', '..1..1..', '.1.22.1.', '11111111'], ['#fff4d0', '#f0c050', '#a8804a']],
@@ -9102,13 +9120,14 @@ function cmStar(r, cx, cy) {
   const a = pts(17, 11.4), b = pts(15.8, 10.6), d = pts(13.4, 9.1);
   for (let y = 0; y < 36; y++) for (let x = 0; x < 34; x++) { const X = x + .5, Y = y + .5; if (inside(a, X, Y)) r(x, y, 1, 1, inside(d, X, Y) ? (y < 14 ? '#e07aff' : y < 22 ? '#a838e0' : '#7a1fb4') : inside(b, X, Y) ? '#fff3b0' : '#3a0a5a'); }
 }
-/** 카드 덧그림. v=현재 전력(필드 카드만), marks=특성, tag=아래 꼬리표. 그릴 것이 없으면 null */
-function cardOver(c, { v = null, marks = [], tag = '' } = {}) {
+/** 카드 덧그림. v=현재 전력(필드 카드만), marks=특성, rx=대응 {k, n}(주황 숫자와 꼬리표). 그릴 것이 없으면 null */
+function cardOver(c, { v = null, marks = [], rx = null } = {}) {
+  const tag = rx ? `${RXN[rx.k]} +${rx.n}` : '';
   marks = marks.filter(k => CMARK[k]); if (v == null && !marks.length && !CMTAG[tag]) return null;
   const st = v == null ? 0 : Math.sign(v - c.power), F = CMFAC[c.faction] || CMFAC.wei;
   const im = cmImg(['c', c.faction, c.row.length, !!c.immune, v, st, marks, tag].join('|'), 110, 154, (r, box, bits) => {
     if (v != null) {
-      const cx = c.immune ? 15.5 : 14, cy = c.immune ? 17 : 15, nc = st > 0 ? ['#efffb8', '#9cf04a'] : st < 0 ? ['#ffe0d0', '#ff8a68'] : ['#ffffff', '#ffffff'];
+      const cx = c.immune ? 15.5 : 14, cy = c.immune ? 17 : 15, nc = st > 0 && rx ? ['#ffe9b0', RXCOL] : st > 0 ? ['#efffb8', '#9cf04a'] : st < 0 ? ['#ffe0d0', '#ff8a68'] : ['#ffffff', '#ffffff'];
       if (c.immune) cmStar(r, cx, cy);
       else for (const [R, w, col] of [[14, 13, () => F[0]], [13, 12, j => j < 13 ? F[2] : F[1]]]) for (let j = 0; j < R * 2; j++) { const h = Math.round(Math.sqrt(1 - ((j - R + .5) / R) ** 2) * w); r(cx - h, 15 - R + j, h * 2, 1, col(j)); }
       const s = String(v), dw = ch => ch === '-' ? 3 : 4, n = [...s].reduce((a, ch) => a + dw(ch), -1), z = s.length > 2 ? 2 : 3; let x0 = Math.round(cx - n * z / 2); const y0 = Math.round(cy - 2.5 * z), cells = [];
@@ -9118,7 +9137,7 @@ function cardOver(c, { v = null, marks = [], tag = '' } = {}) {
       if (st) { const ax = 24, ay = (c.immune ? 25 : 22) + (s.length > 1 ? 2 : 0); box(ax - 5, ay - 2, 11, 9, cmInk); for (let i = 0; i < 4; i++) r(ax - i, st > 0 ? ay + i : ay + 3 - i, 1 + 2 * i, 1, nc[1]); }
     }
     marks.forEach((k, i) => cmChip(r, box, bits, k, 7, markTop(c, v) + i * 15, F));
-    const t = CMTAG[tag]; if (t) { box(5, 93, 100, 15, F[0], 1); box(6, 94, 98, 13, cmDark, 1); const x = (110 - t[0].length) >> 1, y = 101 - (t.length >> 1); bits(t, x + 1, y + 1, '#000'); bits(t, x, y, '#fff2a8'); }
+    const t = CMTAG[tag]; if (t) { box(5, 93, 100, 15, '#7a3c08', 1); box(6, 94, 98, 13, '#3a1c08', 1); r(7, 94, 96, 1, RXCOL); const x = (110 - t[0].length) >> 1, y = 101 - (t.length >> 1); bits(t, x + 1, y + 1, '#000'); bits(t, x, y, '#ffd08a'); }
   });
   im.className = 'cov'; return im;
 }
@@ -9362,6 +9381,7 @@ function howto() {
   body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 필드 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 3라운드를 버텨야 하니, 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
   <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>내 차례에는 <b>카드 배치, 장수 발동, 지도자 능력, 패스</b> 중 하나만 해요.</li><li>배치한 장수의 <b>발동</b> 버튼은 다음 내 차례부터, 라운드마다 한 번 쓸 수 있어요.</li><li>병종까지 맞춰 진형을 완성하면 카드들이 <b>결속</b>되어 전력 합에 배율이 붙어요.</li><li>같은 줄에서 앞 장수이 뒤 장수을 지켜 줘요.</li><li>상성 진형을 갖추면 상대의 결속을 깨뜨려요. (도감 → 진형·상성)</li></ul>
   <h3>반전 요소</h3><ul><li><b>성장·눈덩이·대기만성</b> 카드는 시간이 갈수록 강해져요. <b>불사</b> 카드는 쓰러져도 손패로 돌아와요.</li><li><b>정찰·파기·교체</b> 카드는 상대 손패를 보고 버리게 해요.</li><li>라운드가 끝나면 카드 3장 중 1장을 영입해요. 진 쪽은 영웅(S급)이 나올 수도 있어요.</li><li>날씨 카드 한 장이 상대 줄 하나를 무너뜨려요.</li></ul>
+  <h3>전력 숫자 색</h3><p><b style="color:#9cf04a">초록</b> 시너지·강화로 오름 · <b style="color:#ff8a68">빨강</b> 약해짐 · <b style="color:#ffb03a">주황</b> 대응: 상대가 한 일에 맞서 오름(창병은 상대 기병, 황충은 상대 S급, 사마의는 상대 패스)</p>
   <h3>카드 왼쪽의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div>
   <h3>지도자</h3><ul><li>진영마다 지도자가 있고, 한 판에 한 번 강력한 능력을 써요.</li></ul></div>`;
 }

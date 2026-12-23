@@ -107,6 +107,14 @@ function weatherHits(s, P, u) {
 }
 /** 창병 카운터: 상대 기병 1기당 +perCav (최대 max). 상대가 기병을 내면 오르므로 화면에 이유를 표시한다 */
 export const spearGain = (s, p, u) => u.card.troop === 5 && !s.lanes && !u.card.immune && !isAlien(s.players[p], u) && !weatherHits(s, s.players[p], u) ? Math.min(TUNE.spear.max, TUNE.spear.perCav * units(s.players[1 - p]).filter(x => x.card.troop === 1).length) : 0;
+/** 대응: 상대가 한 일(기병 배치·S급 배치·패스) 때문에 오르는 전력. 내 시너지와 구별해 보여주려고 이유(k)를 함께 돌려준다 */
+export function reactOf(s, p, u) {
+  const P = s.players[p], O = s.players[1 - p]; if (isAlien(P, u) || !u.card.immune && weatherHits(s, P, u)) return null;
+  const g = spearGain(s, p, u); if (g) return { k: 'cav', n: g };
+  if (u.card.sk === 'hubal' && O.passed) return { k: 'pass', n: 4 }; // 사마의 후발제인
+  if (u.card.sk === 'dingjun' && units(O).some(x => x.card.tier === 'S')) return { k: 'S', n: 4 }; // 황충 노장
+  return null;
+}
 export function unitPower(s, p, u) {
   const P = s.players[p];
   if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
@@ -114,23 +122,20 @@ export function unitPower(s, p, u) {
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = cUp - cDn + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const aura = cUp - cDn + (reactOf(s, p, u)?.n || 0) + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + comboAura(P, u) // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
-    + (u.card.sk === 'hubal' && s.players[1 - p].passed ? 4 : 0) // 사마의 후발제인
     + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
     + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
     + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
-    + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0) // 원소 연합
-    + (u.card.sk === 'dingjun' && units(s.players[1 - p]).some(x => x.card.tier === 'S') ? 4 : 0); // 황충 노장
+    + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
   if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
   let v = u.power + bond + aura;
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   const O = s.players[1 - p], T = u.card.troop;
-  v += spearGain(s, p, u);
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
