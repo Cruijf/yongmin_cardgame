@@ -1651,6 +1651,7 @@ function render() {
     const P = S.players[p];
     const L = P.leader, el = $('p' + p);
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '') + (P.passed ? ' passed' : '');
+    for (const e of [el, el.closest('.gside')]) if (e) e.dataset.f = P.faction; // 지도자 칸 배경: 카드와 같은 진영 풍경
     el.closest('.gside')?.classList.toggle('turn', S.turn === p && S.phase === 'play');
     const lcard = lcardOf(L);
     el.innerHTML = `<span class="ld ${faceCls(lcard)} ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
