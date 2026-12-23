@@ -47,3 +47,11 @@ fs.writeFileSync(path.join(root, 'dist/play.html'), html);
 console.log('dist/play.html', (html.length / 1048576).toFixed(1) + 'MB');
 fs.writeFileSync(path.join(root, 'dist/deck_lab.html'), lab);
 console.log('dist/deck_lab.html', (lab.length / 1048576).toFixed(1) + 'MB');
+
+// 세로 스킨 시안: MSKIN=1 node tools/build_play.mjs → dist/play_m.html (게임 본편에는 넣지 않음)
+if (process.env.MSKIN) {
+  const pc = R('ui/skin/pc.css'), com = pc.slice(pc.indexOf('/* ── 공용 변수'), pc.indexOf('/* ── 로비 타이틀'));
+  const m = (com + R('ui/skin/m.css')).replace(/url\(skin:(\w+)\)/g, (_, n) => `url("data:image/svg+xml,${encodeURIComponent(R(`ui/skin/${n}.svg`))}")`);
+  fs.writeFileSync(path.join(root, 'dist/play_m.html'), html.replace('</style></head><body>', () => `@media(max-width:820px) and (orientation:portrait){\n${m}\n}\n</style></head><body>`));
+  console.log('dist/play_m.html');
+}
