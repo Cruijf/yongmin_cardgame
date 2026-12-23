@@ -1676,7 +1676,7 @@ function render() {
   H.style.overflow = dealSet.size ? 'visible' : '';
   if ((POR.matches || innerWidth > 820) && H.firstChild) { const n = H.children.length, hw = H.firstChild.offsetWidth, w = H.clientWidth - 16, st = n > 1 ? Math.min(hw + 4, (w - hw) / (n - 1)) : 0; H.style.setProperty('--hs', (st - hw) + 'px'); }
   const L = S.players[ME].leader;
-  $('bLeader').innerHTML = POR.matches ? `<em>${L.used ? '사용함' : '능력'}</em>` : L.used ? '지도자 능력 사용함' : `지도자 능력 쓰기 <small>${L.name}</small>`; $('bLeader').style.setProperty('--lbg', IMG[lcardOf(L)] ? `url(${IMG[lcardOf(L)]})` : 'none');
+  $('bLeader').innerHTML = POR.matches ? `<em>${L.used ? '사용함' : '능력'}</em>` : L.used ? '지도자 능력 사용함' : `지도자 능력 쓰기 <small>${L.name}</small>`; $('bLeader').className = faceCls(lcardOf(L)); $('bLeader').style.setProperty('--lbg', IMG[lcardOf(L)] ? `url(${IMG[lcardOf(L)]})` : 'none');
   $('bLeader').disabled = mode === 'mull' || !myTurn || L.used;
   $('bPass').disabled = !myTurn || mode === 'mull';
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', (!!pvInfo || !!skSel) && mode === 'play' && !busy);

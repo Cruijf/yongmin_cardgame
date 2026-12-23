@@ -24,7 +24,7 @@ function pcEmbers(cv, n = 46) {
   for (let i = 0; i < n; i++) P.push(born({}, true));
   const step = t => {
     if (!cv.isConnected) return; requestAnimationFrame(step);
-    if (!PCW.matches || CALM.matches || t - last < 30 || !cv.clientWidth) return; const dt = Math.min(.1, (t - last) / 1000); last = t;
+    if (CALM.matches || t - last < 30 || !cv.clientWidth) return; const dt = Math.min(.1, (t - last) / 1000); last = t;
     const W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     for (const p of P) {
