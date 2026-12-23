@@ -134,7 +134,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .fmn.ai{background:#ff8a6a}
 .cell.fmpv{border:2px solid #6a9ad4;background:#6a9ad433}
 .cell .spr{position:absolute;left:4px;top:-8px;z-index:4;background:#2f6a4a;color:#eafff0;font:800 10px/15px sans-serif;font-style:normal;border-radius:8px;padding:0 6px;white-space:nowrap;pointer-events:none}
-.cell.alien::before{content:attr(data-al);position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#7a4ab0;color:#fff;font:800 10px sans-serif;border-radius:8px;padding:0 6px;z-index:3;pointer-events:none}.cell.alien .card{filter:saturate(.55)}
+.cell.alien::before{content:attr(data-al);position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#7a4ab0;color:#fff;font:800 10px sans-serif;border-radius:8px;padding:0 6px;z-index:12;pointer-events:none}.cell.alien .card{filter:saturate(.55)}
 .fmn{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--gold);color:#000;font:800 10px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:3;pointer-events:none}
 .gmid{border-left:2px dashed #a8803e66;margin:0 auto;width:0}
 .cell .tile{width:100%;height:100%}
@@ -8005,7 +8005,7 @@ function cellEl(p, r, c, hl, tag) {
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
-    { const g = spearGain(S, p, u); if (g) d.insertAdjacentHTML('beforeend', `<i class="spr">기병 상대 +${g}</i>`); } // 상대 기병 때문에 오른 전력
+    { const g = spearGain(S, p, u); if (g) k.insertAdjacentHTML('beforeend', `<i class="spr">기병 상대 +${g}</i>`); } // 상대 기병 때문에 오른 전력
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
   } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
