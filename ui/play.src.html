@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Hahmlet:wght@500..900&family=Yeon+Sung&display=swap" rel="stylesheet">
 <title>짭국지 카드전</title>
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
 <style>
@@ -863,6 +863,8 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
   #fmp .fn{min-width:0}#fmp .fn b{font-size:14px;line-height:17px;white-space:nowrap}#fmp .fn small{font-size:12px;line-height:15px;white-space:nowrap}#fmp .fn em{font-size:11px;line-height:14px;align-self:flex-start}
 }
 @media(max-width:820px) and (orientation:portrait) and (max-height:700px){#fmp .fmr{max-height:72dvh;gap:4px;padding:7px}#fmp .fmc{padding:3px 7px;min-height:46px}}
+/* ══ PC 가로 전용 스킨(ui/skin/pc.css): 세로 화면에는 영향 없음 ══ */
+/*PCSKIN_CSS*/
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -884,7 +886,7 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 /*PRE*/
 /*ENGINE*/
 const SCN = /*SCENARIOS*/[];
-const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, BG = /*BG*/{}, PORT = /*PORT*/[];
+const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, BG = /*BG*/{}, PORT = /*PORT*/[], FACES = /*FACES*/{};
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '중열', tactic: '후열' }, RSH = { front: '전', ranged: '중', tactic: '후' };
 const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 일반 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
 const KWKO = { uihyeongje: '의형제: 인연 동료 1장 뽑기', mojak: '염탐: 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 상대 손패 2장을 봐요', pagi: '파기: 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
@@ -1621,7 +1623,7 @@ function render() {
     el.className = 'pl' + (S.turn === p && S.phase === 'play' ? ' turnmark' : '') + (P.passed ? ' passed' : '');
     el.closest('.gside')?.classList.toggle('turn', S.turn === p && S.phase === 'play');
     const lcard = lcardOf(L);
-    el.innerHTML = `<span class="ld ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
+    el.innerHTML = `<span class="ld ${faceCls(lcard)} ${L.used ? 'used' : ''}" style="background-image:url(${IMG[lcard]})"></span><div class="pm"><h3><span><i class="fc f-${P.faction}">${FAC[P.faction]}</i> ${p === ME ? '나' : 'AI'}</span><span class="lives">${[0, 1].map(i => `<span class="${i < P.lives ? '' : 'off'}"></span>`).join('')}</span></h3>
       <div class="tot" title="눌러서 점수 구성 보기">${S.fin ? S.fin[p] : score(S, p)}</div>${p === ME && S.phase === 'play' ? leadChip() : ''}</div>${S.fin ? '' : scoreF(p)}
       <div class="ics" style="grid-column:1/3"><span class="ic" title="손패"><i class="i-hand"></i>${P.hand.length}</span><span class="ic" title="덱"><i class="i-deck"></i>${P.deck.length}</span>${S.bonus[p] ? `<span class="ic bn">${S.bonus[p] > 0 ? '+' : ''}${S.bonus[p]}</span>` : ''}${P.passed ? '<span class="ic ps">✋ 패스</span>' : ''}</div>`;
     el.querySelector('.tot').onclick = e => { e.stopPropagation(); if (!S.fin) scoreBk(); };
@@ -1879,7 +1881,7 @@ function endScreen(w, st, rw0) {
   const wins = [ME, AI].map(q => S.history.filter(h => h.winner === q).length), L = S.players[ME].leader, lc = L && CARDS.find(x => x.id === lcardOf(L));
   const rows = S.history.map((h, i) => { const r = h.winner === ME ? 'w' : h.winner === AI ? 'l' : 'd'; return `<div class="er ${r}" style="--i:${i}"><i>${h.round}R</i><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b><em>${r === 'w' ? '승' : r === 'l' ? '패' : '무'}</em>${S.why?.[i]?.top.length ? `<small>${S.why[i].top.slice(0, 2).map(x => x.n + ' ' + sgn(x.d)).join(' · ')}</small>` : ''}</div>`; }).join('');
   const o = document.createElement('div'); o.className = 'ov endv ' + cls; o.id = 'ov';
-  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? st.html : ''}${rw && (rw.merit || rw.tickets) ? `<div class="erw">${rw.merit ? `<span>🎖 공훈 +${rw.merit}</span>` : ''}${rw.tickets ? `<span>🎫 팩권 +${rw.tickets}</span>` : ''}${rw.unlock ? '<b>시나리오 3개 클리어 보너스: 팩권 3장!</b>' : ''}</div>` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc && w === ME ? `<div class="elc" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? st.bt : `<button class="bp" onclick="start()">다시 하기</button><button onclick="lobby()">로비로</button>`}</div></div>`;
+  o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? st.html : ''}${rw && (rw.merit || rw.tickets) ? `<div class="erw">${rw.merit ? `<span>🎖 공훈 +${rw.merit}</span>` : ''}${rw.tickets ? `<span>🎫 팩권 +${rw.tickets}</span>` : ''}${rw.unlock ? '<b>시나리오 3개 클리어 보너스: 팩권 3장!</b>' : ''}</div>` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc ? `<div class="elc ${faceCls(lc.id)}${w === ME ? '' : ' lo'}" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? st.bt : `<button class="bp" onclick="start()">다시 하기</button><button onclick="lobby()">로비로</button>`}</div></div>`;
   if (w === ME) { const cf = document.createElement('div'); cf.className = 'cf'; const cols = ['#ffd24a', '#ff6a5a', '#6ab4ff', '#8fe08a', '#fff2b0', '#c88aff']; for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 6]};--d:${2.4 + Math.random() * 2.6}s;--dl:${Math.random() * 1.8 + .5}s;--r:${(Math.random() * 720 - 360) | 0}deg;--x:${(Math.random() * 120 - 60) | 0}px`; cf.appendChild(c); } o.appendChild(cf); }
   document.body.appendChild(o);
 }
@@ -1942,6 +1944,7 @@ function menu() {
   <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button> <button onclick="deckEdit()" style="margin-top:8px">덱 편성</button>`);
 }
 
+/*PCSKIN_JS*/
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
@@ -1952,8 +1955,8 @@ function lobby() {
   <div class="mhud"></div><div class="mn">${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">출전하기</button>
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
-  <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}`;
-  document.body.appendChild(d); hudMerit(); if (!SV) setTimeout(starterPick, 300);
+  <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
+  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(starterPick, 300);
 }
 function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나리오
   if (!SV) return null; const facs = SCN_NATIONS.filter(x => scnUnlocked(SCN, SV.scn, x));
@@ -2404,11 +2407,12 @@ function scnHome(f) {
   if (!hasFac(scF)) { grantStarter(scF); svSave(); toast(`${FAC[scF]} 기본 장수들이 보관함에 들어왔어요`); }
   const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return toast(`${FAC[facs[i - 1]]} 시나리오를 모두 깨면 열려요`); scnHome(facs[i]); });
   const list = SCN.filter(s => s.nation === scF), pg = scProg(scF);
+  body.closest('.sc').classList.add('nf-' + scF); // PC 배경: 그 나라 전장
   body.innerHTML = `<div class="scm"><div class="mhud2"></div><div class="scn-h">${FAC[scF]} 시나리오 <b>${Math.min(pg.cleared, list.length)}/${list.length}</b>${pg.cleared >= list.length ? ' · 완주!' : ''}<i class="scbar"><u style="width:${Math.min(pg.cleared, list.length) / list.length * 100}%"></u></i></div><div class="scroad">${list.map(sc => {
     const done = pg.cleared >= sc.step, cur = pg.cleared + 1 === sc.step, lock = sc.step > pg.cleared + 1, lc = scLeaderCard(sc.enemy.leader), rev = pg.reversed.includes(sc.id);
     const ln = LEADERS.find(l => l.id === sc.enemy.leader)?.name, foes = sc.enemy.cards.filter(n => n !== ln).map(n => CARDS.find(c => c.name === n)).filter(Boolean).sort((a, b) => b.power - a.power), mx = 4;
     const rw = sc.reward, gift = `<span>🎖 ${done ? REPLAY_MERIT : rw.merit}</span>${!done && rw.tickets ? `<span>🎫 ${rw.tickets}</span>` : ''}${!done && rw.leader ? `<span>👑 ${LEADERS.find(l => l.id === rw.leader).name}</span>` : ''}${!done && rw.card ? `<span>🃏 ${rw.card}</span>` : ''}`;
-    return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><div class="slead"><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div></div>
+    return `<div class="snode${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''} k-${sc.kind}" data-id="${sc.id}"><div class="slead"><i class="pface ${faceCls(lc?.id)}"></i><div class="sfc card" style="background-image:${lc ? imgOf(lc) : 'none'}"></div></div>
       <div class="sbody"><div class="stl"><i class="sst">${sc.step}</i><b>${sc.title}</b>${sc.kind === 'normal' ? '' : `<i class="sbs2">${sc.kind === 'final' ? '최종 보스' : '보스'}</i>`}${sc.rules.win === 'hold' ? '<i class="sbs2 hd">방어전</i>' : ''}<em>${lock ? '🔒' : done ? (rev ? '<span title="역사 뒤집기">★</span>' : '✓') : ''}</em></div>
       <div class="sfoes">${foes.slice(0, mx).map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}${foes.length > mx ? `<u>+${foes.length - mx}</u>` : ''}</div>
       <div class="sft"><small>${yrs(sc)}</small><span class="sgift">${gift}</span></div>${cur ? '<button class="sgo">출전</button>' : ''}</div></div>`; }).join('<u class="slink"></u>')}</div></div>`;
@@ -2423,7 +2427,7 @@ function scnBrief(id) {
   const win = r.win === 'hold' ? `🛡 방어전: 지는 라운드도 점수차 ${r.margin} 이하로 버티면 클리어. 이기면 역사 뒤집기 공훈 +${REVERSE_BONUS}` : r.lives ? `${r.lives[1]}라운드를 먼저 이기면 승리` : '2라운드를 먼저 이기면 승리';
   const rw = first ? `🎖 ${sc.reward.merit}${sc.reward.tickets ? ` · 🎫 ${sc.reward.tickets}` : ''}${sc.reward.leader ? ` · 지도자 ${LEADERS.find(l => l.id === sc.reward.leader).name} 해금` : ''}${sc.reward.card ? ` · ${sc.reward.card} 카드` : ''}` : `🎖 ${REPLAY_MERIT} (다시 클리어)`;
   const boss = sc.enemy.boss ? BOSS_RULES[sc.enemy.boss] : null;
-  overlay(`<div class="sbr"><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
+  overlay(`<div class="sbr"><i class="pface ${faceCls(elc?.id)}"></i><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
   <div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${sc.enemy.faction}">${FAC[sc.enemy.faction]}</i> <b>적 지도자 ${el.name}</b> <small>${el.text}</small></div>${boss ? `<div class="nr"><b>👑 ${boss.name}</b> ${boss.text}</div>` : ''}<div class="nc">${elc ? `<span class="card" style="background-image:${imgOf(elc)}"></span>` : ''}${foes.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 장수 ${foes.length}명 + 병사</small></div></div>
   ${r.learn ? `<div class="sbn lrn"><b>📘 새 규칙 · ${r.learn[0]}</b><br>${r.learn[1]}</div>` : ''}${r.note ? `<div class="sbn">📜 ${r.note}</div>` : ''}<div class="sbn">${win}</div>
   <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명 + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
@@ -2472,7 +2476,7 @@ function scnEnd(w) {
 let myF = null;
 // 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
 async function vsIntro() {
-  const mk = (p, cl) => { const L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); return `<div class="vsc ${cl}"><div class="lc${c && c.tier === 'S' ? ' tS' : ''}" style="background-image:${c ? imgOf(c) : 'none'}"></div><div class="lt"><i>${p === ME ? '내 지도자' : '적 지도자'} · ${FAC[S.players[p].faction]}</i><b>${L.name}</b><span>${L.text}</span></div></div>`; };
+  const mk = (p, cl) => { const L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); return `<div class="vsc ${cl} nf-${S.players[p].faction}"><div class="lc ${faceCls(c?.id)}${c && c.tier === 'S' ? ' tS' : ''}" style="background-image:${c ? imgOf(c) : 'none'}"></div><div class="lt"><i>${p === ME ? '내 지도자' : '적 지도자'} · ${FAC[S.players[p].faction]}</i><b>${L.name}</b><span>${L.text}</span></div></div>`; };
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'vsx'; d.innerHTML = mk(AI, 'ai') + '<div class="vsv">VS</div>' + mk(ME, 'me'); document.body.appendChild(d);
   const [a, v, m] = [d.querySelector('.vsc.ai'), d.querySelector('.vsv'), d.querySelector('.vsc.me')];
