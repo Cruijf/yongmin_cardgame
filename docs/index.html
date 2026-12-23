@@ -610,7 +610,7 @@ html,body{background:
   #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translate(var(--dx,0px),calc(var(--hh) * -1.1)) scale(2.15);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
   #pvbar{gap:6px;padding:8px}#pvbar button{font:900 16px sans-serif;padding:9px 22px;border-radius:10px}#pvbar button:first-of-type{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#fff2b0}
   #mull{bottom:calc(var(--hh) + 40px)}#mull button{font:900 15px sans-serif;padding:8px 20px;border-radius:10px}
-  #stk{top:40px;right:8px;font-size:12px;padding:2px 10px}
+  #stk{top:9px;right:58px;font-size:12px;padding:2px 10px;white-space:nowrap}
   #fmp{padding:8px 4px 2px}.fmc{padding:1px 4px}.fn b{font-size:10px;line-height:12px}.fn small,.fn em{font-size:8px;line-height:9px}#fmp .mg{grid-template-columns:repeat(3,7px)}#fmp .mg u{width:7px;height:7px;font-size:6px;line-height:7px}
 }
 #hz{position:fixed;z-index:70;display:none;gap:12px;padding:10px;background:linear-gradient(#34261a,#22180f);border:3px solid #a8803e;border-radius:14px;box-shadow:0 10px 30px #000;pointer-events:none;max-width:min(560px,90vw)}#hz .hzi{flex:none;border-radius:10px;background-size:cover;border:3px solid #e8c46a66}#hz .hzt{width:260px;min-width:0;font-size:13px}#hz .pk-list{display:flex;flex-direction:column;gap:5px;margin-top:6px}#hz .pk-i span{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:12.5px}#hz .pk-i b{white-space:normal}#hz .pk-tags{margin-top:6px}
@@ -706,7 +706,7 @@ html,body{background:
 .gmid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);border:1px solid #E8B95B88;border-radius:99px;padding:1px 10px;font:800 11px sans-serif;color:var(--gold3);white-space:nowrap;z-index:2}.gmid.dn span{color:#ffab9c;border-color:#e0604d88}
 .gmid{position:relative}
 @media(max-width:820px) and (orientation:portrait){
-  :root{--sw:clamp(78px,23vw,100px);--hh:clamp(70px,10.5dvh,100px);--ch:clamp(44px,min(calc((100dvh - var(--hh) - 216px) / 6),calc((100vw - var(--sw) - 62px) / 3 / .71)),140px)}
+  :root{--sw:clamp(78px,23vw,100px);--hh:clamp(70px,10.5dvh,100px);--ch:clamp(44px,min(calc((100dvh - var(--hh) - 186px) / 6),calc((100vw - var(--sw) - 62px) / 3 / .71)),140px)}
   #grid{grid-template-columns:var(--sw) repeat(3,var(--cw)) 10px;gap:9px 8px;padding:6px 4px 4px!important}
   .gh{font-size:9px;letter-spacing:1px;opacity:.55;min-width:10px}
   .gmid{height:2px;border:0;margin:2px 0;background:linear-gradient(90deg,transparent calc(var(--sw) + 6px),#E8B95B77 calc(var(--sw) + 6px))}.gmid span{left:calc(50% + var(--sw) / 2)}
@@ -936,6 +936,23 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 .shp u.z-i{background:#5b86c9!important;color:#fff!important}.shp u.z-c{background:#d98a3a!important;color:#fff!important}.shp u.z-a{background:#4f9d62!important;color:#fff!important}.shp u.z-h{background:#a067c9!important;color:#fff!important}
 .fmc s,.fmx s{text-decoration:none;font-size:.86em;opacity:.8;font-weight:700}.fmc.brkn .fn small{color:#ff9a8a}
 @media(prefers-reduced-motion:reduce){.actb,.cell.tgt .card{animation:none!important}}
+/* ── 세로 화면 진형 정보: 아래 한 줄(버튼 + 현재 상태·카드 안내), 누르면 목록이 위로 올라옴 ── */
+.fmh{display:none}
+@media(max-width:820px) and (orientation:portrait){
+  #fmp{padding:0;height:42px;min-height:0;border:0;background:none;overflow:visible}#fmp::before{display:none}
+  .fmh{display:flex;align-items:center;gap:8px;height:42px;padding:0 2px;cursor:pointer}
+  .fmb{flex:none;width:104px;height:36px;border-radius:10px;border:2px solid #a8803e;background:linear-gradient(#4a3420,#2a1c10);color:var(--gold);font:800 13px sans-serif;padding:0;white-space:nowrap}.fmb i{display:inline-block;font-style:normal;font-size:10px;transition:transform .2s}
+  .fms{flex:1;min-width:0;font-size:13px;color:#e4d6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fms b{color:var(--gold)}
+  body:has(#synbar .sy) .fms{visibility:hidden}
+  #synbar{left:120px;right:6px;bottom:4px;height:36px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#synbar:has(.sy){padding:0 6px}#synbar .sy,#synbar .sh0{flex:none;white-space:nowrap}
+  #fmp .fmr{position:absolute;left:0;right:0;bottom:calc(100% + 4px);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;max-height:62dvh;overflow-y:auto;background:linear-gradient(#34261a,#1c130b);border:2px solid #a8803e;border-radius:14px;box-shadow:0 -10px 34px #000d;transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .2s ease-out,opacity .15s,visibility 0s .2s}
+  body.fmopen #fmp{z-index:7}body.fmopen .fmb i{transform:rotate(180deg)}
+  body.fmopen #fmp .fmr{transform:none;opacity:1;visibility:visible;transition:transform .2s ease-out,opacity .15s}
+  #fmp .fmc{padding:6px 8px;gap:9px;min-width:0;min-height:52px}#fmp .fmc.lock{opacity:.6}
+  #fmp .mg,#fmp .fmc .mg{grid-template-columns:repeat(3,14px)}#fmp .mg u{width:14px;height:14px;font-size:10px;line-height:14px}
+  #fmp .fn{min-width:0}#fmp .fn b{font-size:14px;line-height:17px;white-space:nowrap}#fmp .fn small{font-size:12px;line-height:15px;white-space:nowrap}#fmp .fn em{font-size:11px;line-height:14px;align-self:flex-start}
+}
+@media(max-width:820px) and (orientation:portrait) and (max-height:700px){#fmp .fmr{max-height:72dvh;gap:4px;padding:7px}#fmp .fmc{padding:3px 7px;min-height:46px}}
 </style></head><body>
 <div id="app">
   <div id="side">
@@ -7873,10 +7890,15 @@ function setBg(k) { document.documentElement.style.setProperty('--bgimg', BG[k] 
 (() => { const r = document.documentElement.style; if (BG.card_back) r.setProperty('--cback', `url(${BG.card_back})`); for (const [k, v] of [['lobbyimg', 'lobby'], ['winimg', 'win'], ['loseimg', 'lose'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
 let fmSel = null;
 function renderFmp() {
-  const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild;
+  const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild, L = formationsOf(S.players[ME]);
+  { // 세로 화면: 버튼 한 줄만 두고, 누르면 진형 목록이 위로 올라옴
+    const h = document.createElement('div'), on = L.find(x => x.bonded), near = L.filter(x => x.have && !x.inst.length && !x.broken && !x.blocked).sort((a, b) => b.have / b.need - a.have / a.need)[0], open = document.body.classList.contains('fmopen');
+    h.className = 'fmh'; h.innerHTML = `<button class="fmb" aria-expanded="${open}">진형 정보 <i>▲</i></button><span class="fms">${on ? `<b>${on.f.name} 결속 중</b> ×${on.mult / 10}` : near ? `가까운 진형 <b>${near.f.name}</b> ${near.have}/${near.need}` : '카드를 놓아 진형을 만들어요'}</span>`;
+    h.onclick = e => { e.stopPropagation(); fmSheet(); }; el.prepend(h);
+  }
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
-  for (const x of formationsOf(S.players[ME])) {
+  for (const x of L) {
     const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
     const g = [0, 1, 2].map(a => [0, 1, 2].map(b => (POR.matches ? slotU(x.f, a, b) : slotU(x.f, b, a))).join('')).join(''), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
@@ -7891,7 +7913,9 @@ function renderFmp() {
 const fmPred = (ty, foeT) => [...foeT].some(a => FBEATS[a].includes(ty)) ? -1 : FBEATS[ty].some(x => foeT.has(x)) ? 1 : 0;
 const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영' };
 const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u>' : `<u class="on z-${slotTroop(k)}">${SLT[k]}</u>`; };
-const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '자리 막힘' : x.have + '/' + x.need);
+const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
+function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
