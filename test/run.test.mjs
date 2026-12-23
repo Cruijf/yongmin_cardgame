@@ -144,3 +144,11 @@ test('전공 판정과 이전 저장', () => {
   assert.deepEqual(Q.runFeatsOf(s()).sort(), ['beat', 'big', 'bond', 'comeback', 'hand']); assert.deepEqual(Q.runFeatsOf(s({ winner: 1 })), []);
   const R = mk('qun', 53); for (const k of ['lost', 'feats', 'twice']) delete R[k]; const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; assert.deepEqual(x.lost, []); assert.equal(x.twice, 0); assert.equal(x.feats.ids.length, 3); win(x);
 });
+test('투항한 적장·보스 용병은 시너지를 주지도 받지도 않음', () => {
+  const R = mk('shu', 60), s = newGame(Q.runSetup(R, D, bonds)); s.wsrc = { front: 1, ranged: 1, tactic: 1 }; s.leaders = null; const P = s.players[0], put = (id, row, col, alien) => { const c = { ...card(id), ...(alien ? { alien: true } : {}) }, u = { uid: 900 + P.board[row].length * 10 + col + row.length * 100, card: c, power: c.power, row, col, owner: 0, home: 0 }; P.board[row].push(u); return u; };
+  const by = f => D.cards.find(f).id, a = put(by(c => c.kw?.includes('manseong')), 'front', 0, true), w = put(by(c => c.sk === 'ward'), 'front', 1), pal = put(by(c => c.sk === 'palgin'), 'ranged', 0, true), t = put(by(c => c.faction === 'shu' && c.tier === 'B'), 'tactic', 0), m = put(by(c => c.faction === 'wei' && c.tier === 'B' && !(c.kw || []).length), 'front', 2);
+  P.leader = { ...D.leaders.find(l => l.id === 'shu_guanyu'), used: false }; s.turn = 0; const base = t.power; apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(a.power, a.card.power); assert.equal(m.power, m.card.power + 1); // 지도자 강화
+  s.turn = 0; s.round = 2; w.fresh = false; w.used = false; s.players[1].passed = true; apply(s, 0, { type: 'skill', uid: w.uid }); assert.equal(a.power, a.card.power); assert.equal(m.power, m.card.power + 2); // 허저의 호위
+  s.weather.tactic = 'fire'; assert.equal(t.power, base); assert.equal(unitPower(s, 0, t), 1); pal.card = { ...pal.card, alien: false }; assert.ok(unitPower(s, 0, t) > 1); pal.card.alien = true; // 용병 제갈량은 날씨를 막아 주지 않음
+  P.passed = false; s.turn = 0; const h = s.history.length; apply(s, 0, { type: 'pass' }); assert.equal(s.history.length, h + 1); assert.ok(!P.board.front.includes(a) || a.power === a.card.power); // 라운드가 끝나도 성장하지 않음
+});

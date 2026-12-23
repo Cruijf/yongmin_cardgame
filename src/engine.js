@@ -100,11 +100,13 @@ const bondBonus = (s, P, u) => {
 // 날씨 영향: 일반 유닛만. 철벽 면역. 오(장강): 후열·책략열은 화공·수공 면역
 function weatherHits(s, P, u) {
   const k = s.weather[u.row]; if (s.wsrc && s.wsrc[u.row] === P.idx) return false; // 날씨는 낸 사람의 유닛에는 영향 없음(상대 열만)
-  if (units(P).some(x => x.card.sk === 'taiping' || (x.card.sk === 'palgin' && u.row === 'tactic'))) return false;
+  if (!isAlien(P, u) && mates(P).some(x => x.card.sk === 'taiping' || (x.card.sk === 'palgin' && u.row === 'tactic'))) return false;
   if (!k || u.card.immune || u.card.ability?.key === 'ironwall') return false;
   if (P.faction === 'wu' && u.row !== 'front' && (k === 'fire' || k === 'flood')) return false;
   return true;
 }
+/** 창병 카운터: 상대 기병 1기당 +perCav (최대 max). 상대가 기병을 내면 오르므로 화면에 이유를 표시한다 */
+export const spearGain = (s, p, u) => u.card.troop === 5 && !s.lanes && !u.card.immune && !isAlien(s.players[p], u) && !weatherHits(s, s.players[p], u) ? Math.min(TUNE.spear.max, TUNE.spear.perCav * units(s.players[1 - p]).filter(x => x.card.troop === 1).length) : 0;
 export function unitPower(s, p, u) {
   const P = s.players[p];
   if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
@@ -128,7 +130,7 @@ export function unitPower(s, p, u) {
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   const O = s.players[1 - p], T = u.card.troop;
-  if (T === 5 && !s.lanes) v += Math.min(TUNE.spear.max, TUNE.spear.perCav * units(O).filter(x => x.card.troop === 1).length); // 창병 카운터: 상대 기병 1기당 +2 (최대 +4)
+  v += spearGain(s, p, u);
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
@@ -301,7 +303,7 @@ const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === '
 function applyWeather(s, p, kind) {
   // 날씨는 상대 쪽에만 큰 피해를 준다(낸 사람 유닛은 면역). 한 장으로 판을 뒤집을 수 있음
   s.wsrc ||= { front: null, ranged: null, tactic: null };
-  if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
+  if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').filter(u => !isAlien(s.players[p], u)).forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
   else if (kind === 'rain') { const O = s.players[1 - p]; normals(O, 'any').sort((a, b) => b.power - a.power).slice(0, 2).forEach(t => { t.power = Math.max(1, t.power - 4); }); } // 폭우: 상대 최강 2장 -4
   else { const r = WEATHER_ROW[kind]; s.weather[r] = kind; s.wsrc[r] = p; }
 }
@@ -343,8 +345,8 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'night': if (behind) foes(O, 'any').forEach(t => dmg(O, t, 1)); break;
     case 'hefei': u.power += Math.min(4, units(O).length); break;
     case 'baiyi': O.hand.slice(0, 3).forEach(x => P.revealed.push(x.uid)); draw(P); break;
-    case 'berserk': u.power += Math.min(3, units(P).length - 1); break;
-    case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune) x.power += 1; }); break;
+    case 'berserk': u.power += Math.min(3, mates(P).length - 1); break;
+    case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune && !isAlien(P, x)) x.power += 1; }); break;
     case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(foes(O, 'any'), 'max'), 4); break;
@@ -377,6 +379,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
 function onPlay(s, p, u) { // 카드를 낼 때. 진형 모드에서는 능동 효과가 터지지 않고(발동은 다음 내 차례부터 useSkill), 조합 완성만 처리
   const P = s.players[p], c = u.card;
   if (!s.grid) runEffects(s, p, u);
+  if (isAlien(P, u)) return; // 투항한 적장·보스 용병은 조합을 완성시키지 못함
   for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
 }
 // ── 장수 발동: 배치한 다음 내 차례부터, 라운드마다 한 번. 발동도 한 차례를 쓴다 ──
@@ -453,7 +456,7 @@ function useLeader(s, p, arg) {
     case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
     case 'shu_liubei': { const i = P.grave.findIndex(u => u.card.tier === 'B' && u.owner === p); if (i >= 0) { const [u] = P.grave.splice(i, 1); u.power = u.card.power; if (s.grid) { if (!place(P, u, allowedRows(u.card))) P.grave.push(u); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } } break; }
     case 'shu_zhuge': dmg(O, pickBy(foes(O, arg), 'max'), 3); break;
-    case 'shu_guanyu': normals(P, arg).forEach(u => u.power += 1); break;
+    case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
@@ -536,8 +539,8 @@ function endRound(s) {
   s.players.forEach((P, i) => {
     const stays = new Set(), own = units(P).filter(u => u.owner === i);
     if (P.faction === 'qun') { const pick = own[Math.floor(r() * 99) % Math.max(1, own.length)]; const m = own.find(u => u.card.sk === 'mangwik'); if (m || pick) stays.add(m || pick); } // 할거(맹획은 반드시 잔류)
-    if (w !== i && units(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
-    for (const u of own) if (hasKw(u, 'manseong')) { stays.add(u); if (u.power < u.card.power + GROW_CAP.manseong) u.power += 2; } // 대기만성: 잔류하며 +2
+    if (w !== i && mates(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
+    for (const u of own) if (hasKw(u, 'manseong') && !isAlien(P, u)) { stays.add(u); if (u.power < u.card.power + GROW_CAP.manseong) u.power += 2; } // 대기만성: 잔류하며 +2
     for (const row of ROWS) for (const u of P.board[row]) {
       if (stays.has(u)) continue;
       if (hasKw(u, 'baesin') && r() < .15) { u.owner = 1 - i; u.row = null; s.players[1 - i].hand.push(u); } // 배신: 상대 손패로

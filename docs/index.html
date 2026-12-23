@@ -133,6 +133,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 .gh.ai{color:#ff9a8a}.gh.me{color:#8ab4ff}
 .fmn.ai{background:#ff8a6a}
 .cell.fmpv{border:2px solid #6a9ad4;background:#6a9ad433}
+.cell .spr{position:absolute;left:4px;top:-8px;z-index:4;background:#2f6a4a;color:#eafff0;font:800 10px/15px sans-serif;font-style:normal;border-radius:8px;padding:0 6px;white-space:nowrap;pointer-events:none}
 .cell.alien::before{content:attr(data-al);position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#7a4ab0;color:#fff;font:800 10px sans-serif;border-radius:8px;padding:0 6px;z-index:3;pointer-events:none}.cell.alien .card{filter:saturate(.55)}
 .fmn{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--gold);color:#000;font:800 10px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:3;pointer-events:none}
 .gmid{border-left:2px dashed #a8803e66;margin:0 auto;width:0}
@@ -345,6 +346,82 @@ html,body{background:
 .rfeat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rfeat span{padding:8px 10px;border:2px solid #a8803e55;border-radius:10px;background:#0004}.rfeat b{display:block;font:800 14px sans-serif;color:#f0dca0}.rfeat small{font:600 12.5px/1.4 sans-serif;opacity:.9}.rfeat .on{border-color:#7ab86a;background:#3c6a3455}.rfeat .on b{color:#cfeec0}
 .rmiss{font:700 12.5px sans-serif;color:#ffb0a0;text-align:center;margin-top:4px}.rwc.foe{filter:none}.rtwo{color:#cfeec0;font-weight:800}#stk{cursor:pointer}
 @media(max-width:820px){.rfeat{grid-template-columns:1fr;gap:5px}.rfeat span{display:flex;gap:8px;align-items:baseline;padding:6px 10px}.rfeat b{flex:none}}
+/* 연승 모드 PC 가로 화면 (세로 화면은 run.css 그대로) */
+.rbg{display:none}
+@media(min-width:821px) and (orientation:landscape){
+.rsc{--rt:var(--f-title,'Gowun Batang',serif);--ru:var(--f-ui,sans-serif);--rg:var(--c-gold,#d9a94e);--rg2:var(--c-gold2,#ffe2a0);--rr:var(--c-red,#a8281c);overflow:hidden}
+.sc.rsc{background:#0d0a07!important}.sc.rsc>header::after{display:none}.sc.rsc>header h2{background:none}
+.rsc .rbg{display:block;position:absolute;inset:-2%;z-index:-1;background-size:cover;background-position:center 60%;animation:rdrift 40s ease-in-out infinite alternate}
+.rsc .rbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 35%,#0a0705b0 100%),linear-gradient(#0a0705a0,#0000 22%,#0000 55%,#0a0705d0)}
+@keyframes rdrift{to{transform:scale(1.06) translateX(-1%)}}
+.rsc>header{background:none!important;border:0!important;box-shadow:none!important;position:relative;z-index:5}
+.rsc .scm{padding:0 28px 24px;font-family:var(--ru);text-shadow:0 1px 3px #000}
+.rsc .ric{width:1em;height:1em;fill:currentColor;display:block}
+.rbust{image-rendering:pixelated;object-fit:contain;object-position:bottom;display:block}.rbust.alt{image-rendering:auto;background-size:cover}
+.rsc.r-new .scm,.rsc.r-map .scm{padding:0;display:block;position:relative;overflow:visible}
+/* 아래 지휘대 */
+.rhud{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:34px;padding:18px 36px 20px;background:linear-gradient(#1b130cf2,#0c0805fa);border-top:2px solid var(--rg);box-shadow:0 -1px 0 #000,0 -5px 0 -2px #6b4a1f,0 -6px 18px #0008;z-index:3}
+.rcol{min-width:0}.rcol.grow{flex:1}.rhud h4{margin:0 0 8px;font:400 20px/1 var(--rt)!important;color:var(--rg2)}.rhud h4 small{font:600 14px var(--ru);opacity:.75;margin-left:6px}
+.rtroop{display:flex;align-items:flex-end;min-height:118px}.rtroop .card{width:84px;height:118px;flex:none;margin:0;box-shadow:0 5px 12px #000b;transition:transform .16s ease-out}.rt1{flex:0 1 68px;min-width:0;position:relative;transition:transform .16s ease-out}.rt1 .card,.rt1 .rup{display:flex}.rt1:nth-last-child(2){flex:none}.rtroop.sm>*{position:relative;transition:transform .16s ease-out}
+.rt1:hover,.rtroop.sm>*:hover{z-index:9;transform:translateY(-14px) scale(1.5);transform-origin:50% 100%}
+.rstack{flex:none;width:76px;height:106px;margin-left:26px;border-radius:8px;border:2px solid #8a6a3a;background:repeating-linear-gradient(135deg,#3a2a18 0 6px,#33240f 6px 12px);box-shadow:4px -4px 0 -1px #2a1d10,4px -4px 0 1px #8a6a3a,8px -8px 0 -1px #22170c,8px -8px 0 1px #6b4a1f;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 14px var(--ru);color:#e6d3a8}.rstack b{font:400 34px/1 var(--rt)!important;color:var(--rg2)}
+.rtroop.sm{min-height:76px}.rtroop.sm .card{width:54px;height:76px}.rtroop.sm>*{margin-right:-8px!important}.rtroop.sm .rstack{width:52px;height:70px;font-size:12px;margin-left:0}.rtroop.sm .rstack b{font-size:22px}
+.rsail{flex:none;width:210px;height:112px;border:0;cursor:pointer;color:#fff3d6;background:radial-gradient(ellipse at 50% 20%,#d8452f,#a8281c 55%,#6d130c);clip-path:polygon(0 0,100% 0,100% 100%,50% 100%,0 100%);border-radius:10px;box-shadow:inset 0 0 0 3px #f0c877,inset 0 0 0 7px #6d130c,inset 0 0 0 8px #f0c87788;filter:drop-shadow(0 8px 14px #000c);transition:transform .12s,filter .12s}
+.rsail b{font:400 50px/1 var(--rt)!important;text-shadow:0 3px 0 #4a0a05,0 0 18px #ffb06a88}.rsail:hover{transform:translateY(-3px) scale(1.03);filter:drop-shadow(0 10px 22px #ff5a2a88) brightness(1.12)}.rsail:active{transform:translateY(2px) scale(.98)}
+.rsc button:focus-visible{outline:3px solid var(--rg2);outline-offset:3px}
+/* 출정 준비 */
+.rflags{position:absolute;left:44px;top:0;display:flex;gap:18px;z-index:2}
+.rflag{--fc:#2f4f8a;width:92px;height:228px;padding:0;border:0;cursor:pointer;background:linear-gradient(90deg,#0005,#0000 22% 70%,#0006),linear-gradient(var(--fc),color-mix(in srgb,var(--fc),#000 45%));clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);display:flex;flex-direction:column;align-items:center;padding-top:44px;gap:8px;color:#f6e6c0;filter:brightness(.6) saturate(.8);transform:translateY(-24px);transition:transform .3s cubic-bezier(.2,1.3,.4,1),filter .2s;transform-origin:50% 0}
+.rflag.f-wei{--fc:#2f4f8a}.rflag.f-shu{--fc:#2f7045}.rflag.f-wu{--fc:#a5352a}.rflag.f-qun{--fc:#a87a26}
+.rflag b{font:400 60px/1 var(--rt)!important;text-shadow:0 3px 0 #0006}.rflag.f-qun b{font-size:42px;line-height:60px}.rflag small{font:600 13px var(--ru);background:#0006;padding:2px 8px;border-radius:9px}
+.rflag:hover{filter:brightness(.9);transform:translateY(-12px)}.rflag.on{filter:none;transform:none;animation:rsway 5s ease-in-out infinite}@keyframes rsway{50%{transform:skewX(1.6deg)}}
+.rhero{position:absolute;left:0;right:0;bottom:190px;top:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.rhero::before{content:"";position:absolute;left:50%;bottom:-60px;width:70vh;height:70vh;transform:translateX(-50%);background:radial-gradient(circle,#ffd98a40,#0000 62%)}
+.rbust.big{height:min(62vh,560px);position:relative;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 26px #000c);animation:rin .45s cubic-bezier(.2,.9,.3,1),rbreath 3.600s .45s ease-in-out infinite;transform-origin:50% 100%}.rbust.big.alt{width:min(40vh,360px);height:min(56vh,504px)}
+@keyframes rin{from{transform:translateX(60px);opacity:0}}@keyframes rbreath{50%{transform:scale(1.012,1.018)}}
+.rplate{position:absolute;right:5vw;top:15%;width:300px;text-align:center;z-index:2}
+.rplate h1{margin:0;font:400 104px/1 var(--rt)!important;color:#fff1cf;text-shadow:0 4px 0 #0009,0 0 30px #000}.rplate p{margin:22px 0 0;padding:14px 18px;font:600 17px/1.5 var(--ru);color:#3a2410;text-shadow:none;background:linear-gradient(#efdfb8,#d8c08a);border:solid #7a5426;border-width:0 9px;border-radius:5px;box-shadow:0 8px 20px #000a;word-break:keep-all}
+.rmeds{display:flex;gap:14px}.rmeds button{background:none;border:0;padding:0;cursor:pointer;color:#cdb98e;text-align:center}.rmeds i{position:relative;display:block;width:96px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#5a452a,#1c130b);border:4px solid #7a5a2e;box-shadow:0 0 0 2px #120c07,0 6px 12px #000a;transition:.15s}
+.rmeds .rbust{width:100%;height:104%;margin-top:6px}.rmeds b{display:block;margin-top:6px;font:400 19px/1.1 var(--rt)!important}.rmeds button:hover i{border-color:var(--rg)}.rmeds .on i{border-color:var(--rg2);box-shadow:0 0 0 2px #120c07,0 0 22px #ffcf6a99}.rmeds .on b{color:var(--rg2)}
+.rmeds .lk .rbust{filter:brightness(.25)}.rmeds .lk .ric{position:absolute;inset:0;margin:auto;font-size:32px;color:#d9c08a}
+/* 정벌 지도 */
+.rsc:not(.r-new) .rhud{height:226px;box-sizing:border-box;gap:28px;padding:14px 32px}
+.rworld{position:absolute;left:0;right:0;top:0;bottom:226px;overflow:visible}
+.rland{position:absolute;top:-70px;bottom:-10px;-webkit-mask:linear-gradient(90deg,#0000,#000 24% 76%,#0000);mask:linear-gradient(90deg,#0000,#000 24% 76%,#0000)}.rland:first-child{-webkit-mask:linear-gradient(90deg,#000 76%,#0000);mask:linear-gradient(90deg,#000 76%,#0000)}
+.rland i{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(1.05)}.rland.done i{filter:saturate(.45) brightness(.6)}.rland.lock i{filter:grayscale(.8) brightness(.32) blur(2px)}
+.rroad{position:absolute;inset:0;width:100%;height:100%;z-index:1;filter:drop-shadow(0 2px 2px #000)}.rroad path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.rroad .b{stroke:#e8d7ac88;stroke-width:4;stroke-dasharray:3 13}.rroad .g{stroke:#ffc95a;stroke-width:5;stroke-dasharray:14 9}
+.rlname{position:absolute;top:0;transform:translateX(-50%);z-index:2;text-align:center;opacity:.55}.rlname.cur{opacity:1}.rlname b{font:400 54px/1 var(--rt)!important;color:#fff1cf;text-shadow:0 3px 0 #0009,0 0 20px #000}.rlname em{position:absolute;left:100%;top:-4px;margin-left:10px;padding:7px 9px;border:3px solid #d8412d;border-radius:6px;color:#f0573f;font:400 22px/1 var(--rt)!important;transform:rotate(-10deg);background:#1a060480;white-space:nowrap}
+.rcamp{position:absolute;z-index:2;width:0;height:0}.rcamp>i{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;color:#d9c79c;background:radial-gradient(circle at 40% 30%,#4a3822,#1c130b);border:3px solid #8a6a3a;box-shadow:0 0 0 2px #100a05,0 5px 10px #000c}
+.rcamp.done>i{color:#ffe2a0;background:radial-gradient(circle at 40% 30%,#b13323,#5a110a);border-color:#d9a94e}.rcamp.boss>i{width:78px;height:78px;font-size:42px;border-width:4px;border-color:#b8402e;overflow:hidden}.rcamp .lord .rbust{width:100%;height:100%;margin-top:8px}
+.rcamp.now>i{border-color:#ffe2a0;box-shadow:0 0 0 2px #100a05,0 0 24px 5px #ffb84a;animation:rpulse 1.300s ease-in-out infinite alternate}@keyframes rpulse{to{box-shadow:0 0 0 2px #100a05,0 0 36px 12px #ff9a3a}}
+.rme{position:absolute;left:0;bottom:24px;margin-left:-58px;width:116px;filter:drop-shadow(0 5px 5px #000);animation:rbob 1.600s ease-in-out infinite}.rme .rbust{width:116px;height:116px}.rcamp.boss .rme{margin-left:-150px;bottom:-32px}@keyframes rbob{50%{transform:translateY(-6px)}}
+.rfoe{flex:none;width:min(33vw,440px);height:100%;display:flex;gap:14px;align-items:flex-end}.rfoe>.rbust{flex:none;height:min(210px,30vh);margin:-34px 0 -14px;width:150px;filter:drop-shadow(0 0 12px #000);transform:scaleX(-1)}.rfoe>.rbust.alt{height:196px;width:138px;transform:none}.rfoe>div{min-width:0;align-self:center}
+.rfoe h3{margin:0;font:400 34px/1.1 var(--rt)!important;color:#fff1cf;white-space:nowrap}.rfoe h3 em{font:400 19px/1 var(--rt)!important;font-style:normal;color:#ffe8c8;background:var(--rr);padding:4px 9px;border-radius:4px;margin-right:9px;vertical-align:5px}.rfoe.elite h3 em{background:#c2621a}.rfoe p{margin:4px 0 9px;font:600 14.500px/1.4 var(--ru);color:#e6d3a8;word-break:keep-all}.rfoe.boss p{color:#ffb9a6}
+.rsc:not(.r-new) .rtroop:not(.sm){min-height:98px}.rsc:not(.r-new) .rtroop:not(.sm) .rt1{flex-basis:56px}.rsc:not(.r-new) .rtroop:not(.sm) .card{width:70px;height:98px}.rsc:not(.r-new) .rtroop:not(.sm)>.rstack{width:62px;height:86px}.rfoe+.rcol.grow{border-left:1px solid #d9a94e44;padding-left:26px}
+.rseals{display:flex;gap:10px;margin-top:12px}.rseals span{flex:1 1 0;min-width:0;padding:7px 10px;border-radius:5px;background:linear-gradient(#4a3520,#2e2012);border:1px solid #8a6a3a;box-shadow:inset 0 1px 0 #ffffff1a}.rseals b{font:400 18px/1 var(--rt)!important;color:var(--rg2);margin-right:7px}.rseals small{font:500 12.500px/1.3 var(--ru);color:#d8c59b}.rseals .on{background:linear-gradient(#b13323,#6d130c);border-color:#f0c877}.rseals .on small{color:#ffe8c8}
+.rgoes{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}.rgoes .rsail{width:196px;height:96px}.rgoes .rsail b{font-size:44px}.rgoes .rlink{padding:2px;font-size:13px}
+.rcol h4 .lost{color:#ff9f8a;opacity:1;margin-left:16px}.rseals .rw2{flex:none;background:none;border-style:dashed;text-align:center}.rseals .rw2 small{white-space:nowrap;display:block;margin-top:3px}
+/* 고르기 화면: 나라·상대·영입·갈림길 */
+.r-pickn .scm,.r-duel .scm,.r-pick .scm,.r-fork .scm{position:relative;justify-content:center;gap:12px;padding:0 28px 238px;overflow:visible}
+.rsc:not(.r-map):not(.r-new) .rtop{padding:0;font:400 44px/1.1 var(--rt)!important;color:#fff1cf;text-shadow:0 3px 0 #0009,0 0 24px #000}.rsc .rtop span{font-family:var(--rt)!important}.rsc .rtop .rfood{display:none}
+.rsc .meta{font:600 15px/1.4 var(--ru);color:#f0dfb8;opacity:1}.rsc .rlink{font:600 16px var(--ru);color:#ffe2a0;box-shadow:none}
+.rsc .rnats{display:flex;justify-content:center;gap:26px;width:auto}.rsc .rnats button{position:relative;overflow:hidden;width:min(27vw,400px);height:min(46vh,460px);padding:0;display:block;border:0;border-radius:8px;box-shadow:0 0 0 3px #d9a94e,0 0 0 8px #24180d,0 0 0 9px #8a6a3a,0 16px 34px #000c;transition:transform .2s,filter .2s;filter:brightness(.85)}
+.rnats button>i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s}.rsc .rnats button:hover{transform:translateY(-8px);filter:brightness(1.1)}.rnats button:hover>i{transform:scale(1.08)}
+.rnats .rbust{position:absolute;right:0;bottom:0;height:74%;max-width:78%;filter:drop-shadow(0 0 12px #000)}.rnats button>span:not(.rbust){position:absolute;left:0;right:0;bottom:0;padding:60px 18px 14px;background:linear-gradient(#0000,#0b0704e8 58%);text-align:left}
+.rsc .rnats b{position:absolute;left:18px;bottom:calc(100% + min(12vh,110px));font:400 76px/1 var(--rt)!important;color:#fff1cf;text-shadow:0 3px 0 #0009,0 0 20px #000}.rsc .rnats em{font:400 23px/1.1 var(--rt)!important;color:#ffb9a6;margin:4px 0}.rsc .rnats small{font:600 14px/1.4 var(--ru);word-break:keep-all}
+.rsc .rduel{display:flex;justify-content:center;gap:30px;width:auto}.rsc .rduel>div{position:relative;overflow:hidden;width:min(41vw,560px);min-height:min(47vh,430px);box-sizing:border-box;padding:18px 20px;border:0;border-radius:8px;justify-content:flex-end;box-shadow:0 0 0 3px #d9a94e,0 0 0 8px #24180d,0 0 0 9px #8a6a3a,0 16px 34px #000c}.rsc .rduel>.el{box-shadow:0 0 0 3px #ff7a3a,0 0 0 8px #2a0d06,0 0 0 9px #b8402e,0 0 44px #ff4a1a66}
+.rduel>div>i{position:absolute;inset:0;background-size:cover;background-position:center}.rduel>div>i::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 10%,#0b0704f0 72%)}.rduel>div>*:not(i){position:relative}.rduel>div>.rbust{position:absolute!important;right:6px;top:8px;height:min(27vh,250px);filter:drop-shadow(0 0 14px #000)}
+.rsc .rduel h4{position:absolute!important;left:22px;top:16px;font:400 46px/1 var(--rt)!important;color:#fff1cf;text-shadow:0 3px 0 #0009,0 0 20px #000}.rsc .rduel .el h4{color:#ffb060}.rsc .rduel .nxt{flex:none;background:none!important;border:0!important;padding:0;box-shadow:none}.rsc .rduel .nxt .nh{font:600 15px/1.4 var(--ru)}.rsc .rduel .nxt .nc .card{width:58px;height:81px}.rsc .rduel p{text-align:left;font:600 15px/1.4 var(--ru)}
+.rsc .rgo{border:0;border-radius:6px;font:400 28px/1 var(--rt)!important;padding:13px 30px;color:#fff3d6;background:linear-gradient(#c93a27,#7d170e);box-shadow:inset 0 0 0 2px #f0c877,0 6px 14px #000a;text-shadow:0 2px 0 #4a0a05}.rsc .rgo:hover{filter:brightness(1.15)}
+.rsc .rsites{display:flex;justify-content:center;gap:34px;width:auto}.rsc .rsites button{width:270px;height:min(38vh,300px);justify-content:center;gap:12px;border:0;border-radius:8px;color:#f4e4c0;background:linear-gradient(#0000,#0006),repeating-linear-gradient(92deg,#5b3d20 0 3px,#533719 3px 9px,#5f4124 9px 14px);box-shadow:inset 0 0 0 3px #2a1a0c,inset 0 0 0 5px #a87c42,inset 0 0 50px #000a,0 14px 30px #000c;transition:transform .2s,filter .2s}.rsc .rsites button:hover{transform:translateY(-8px) rotate(-.6deg);filter:brightness(1.2)}
+.rsc .rsites i{font-size:84px;color:#ffd98a;filter:drop-shadow(0 4px 3px #000a)}.rsc .rsites b{font:400 42px/1 var(--rt)!important;color:#fff1cf}.rsc .rsites small{font:600 15px/1.4 var(--ru)}
+.r-pick .rw{gap:30px;margin:0}.r-pick .rwc{width:auto}.r-pick .rwk{width:min(21vh,238px)!important;height:min(29.400vh,333px)!important;transition:transform .2s;box-shadow:0 14px 28px #000c}.r-pick .rwc:hover .rwk{transform:translateY(-10px) scale(1.05)}.r-pick .rwi{display:none}.r-pick .meta{margin:0}.r-pick .altag{font-size:15px;line-height:22px;top:-12px}
+.r-list .scm{padding-top:4px}.r-list .rpick{width:min(1100px,100%);grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.r-list .rpick button{background:#150e08d0}.r-list .rpick .card{width:100px;height:140px}.r-list .rstick{background:none}
+.rsacks{display:flex;gap:6px}.rsacks i{font-size:28px;color:#e9c987;filter:drop-shadow(0 2px 2px #000)}.rsacks .no{color:#ffffff26}
+.rsc .meta,.rsc .rlink,.r-pick .rwp,.r-pick .rwk2,.r-pick .rmiss{position:relative;z-index:2}
+}
+@media(min-width:821px) and (max-width:1500px) and (orientation:landscape){.rfoe{width:360px}.rfoe .rtroop.sm>*{margin-right:-18px!important}.rfoe>.rbust{width:128px;height:180px}.rsc:not(.r-new) .rhud{gap:20px;padding:10px 24px}.rhud h4{margin-bottom:6px}.rseals{gap:7px;margin-top:9px}.rseals span{padding:5px 8px}.rseals small{font-size:12px}.rseals .rw2 small{display:none}.rseals .rw2{display:flex;align-items:center}.rseals .rw2 b{margin:0}.rgoes .rsail{width:170px}}
+@media(prefers-reduced-motion:reduce){.rsc *,.rsc .rbg{animation:none!important}}
 
 .scm{flex:1;overflow:auto;padding:10px 14px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}.scn-h{font:800 16px sans-serif;color:#f0dca0}.scn-h b{color:var(--gold)}
 .scroad{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 0;max-width:1100px}.slink{display:block;width:18px;height:4px;background:#a8803e88;border-radius:2px}
@@ -1233,11 +1310,13 @@ const bondBonus = (s, P, u) => {
 // 날씨 영향: 일반 유닛만. 철벽 면역. 오(장강): 후열·책략열은 화공·수공 면역
 function weatherHits(s, P, u) {
   const k = s.weather[u.row]; if (s.wsrc && s.wsrc[u.row] === P.idx) return false; // 날씨는 낸 사람의 유닛에는 영향 없음(상대 열만)
-  if (units(P).some(x => x.card.sk === 'taiping' || (x.card.sk === 'palgin' && u.row === 'tactic'))) return false;
+  if (!isAlien(P, u) && mates(P).some(x => x.card.sk === 'taiping' || (x.card.sk === 'palgin' && u.row === 'tactic'))) return false;
   if (!k || u.card.immune || u.card.ability?.key === 'ironwall') return false;
   if (P.faction === 'wu' && u.row !== 'front' && (k === 'fire' || k === 'flood')) return false;
   return true;
 }
+/** 창병 카운터: 상대 기병 1기당 +perCav (최대 max). 상대가 기병을 내면 오르므로 화면에 이유를 표시한다 */
+const spearGain = (s, p, u) => u.card.troop === 5 && !s.lanes && !u.card.immune && !isAlien(s.players[p], u) && !weatherHits(s, s.players[p], u) ? Math.min(TUNE.spear.max, TUNE.spear.perCav * units(s.players[1 - p]).filter(x => x.card.troop === 1).length) : 0;
 function unitPower(s, p, u) {
   const P = s.players[p];
   if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
@@ -1261,7 +1340,7 @@ function unitPower(s, p, u) {
   v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
   if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
   const O = s.players[1 - p], T = u.card.troop;
-  if (T === 5 && !s.lanes) v += Math.min(TUNE.spear.max, TUNE.spear.perCav * units(O).filter(x => x.card.troop === 1).length); // 창병 카운터: 상대 기병 1기당 +2 (최대 +4)
+  v += spearGain(s, p, u);
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
@@ -1434,7 +1513,7 @@ const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === '
 function applyWeather(s, p, kind) {
   // 날씨는 상대 쪽에만 큰 피해를 준다(낸 사람 유닛은 면역). 한 장으로 판을 뒤집을 수 있음
   s.wsrc ||= { front: null, ranged: null, tactic: null };
-  if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
+  if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').filter(u => !isAlien(s.players[p], u)).forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
   else if (kind === 'rain') { const O = s.players[1 - p]; normals(O, 'any').sort((a, b) => b.power - a.power).slice(0, 2).forEach(t => { t.power = Math.max(1, t.power - 4); }); } // 폭우: 상대 최강 2장 -4
   else { const r = WEATHER_ROW[kind]; s.weather[r] = kind; s.wsrc[r] = p; }
 }
@@ -1476,8 +1555,8 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'night': if (behind) foes(O, 'any').forEach(t => dmg(O, t, 1)); break;
     case 'hefei': u.power += Math.min(4, units(O).length); break;
     case 'baiyi': O.hand.slice(0, 3).forEach(x => P.revealed.push(x.uid)); draw(P); break;
-    case 'berserk': u.power += Math.min(3, units(P).length - 1); break;
-    case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune) x.power += 1; }); break;
+    case 'berserk': u.power += Math.min(3, mates(P).length - 1); break;
+    case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune && !isAlien(P, x)) x.power += 1; }); break;
     case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(foes(O, 'any'), 'max'), 4); break;
@@ -1510,6 +1589,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
 function onPlay(s, p, u) { // 카드를 낼 때. 진형 모드에서는 능동 효과가 터지지 않고(발동은 다음 내 차례부터 useSkill), 조합 완성만 처리
   const P = s.players[p], c = u.card;
   if (!s.grid) runEffects(s, p, u);
+  if (isAlien(P, u)) return; // 투항한 적장·보스 용병은 조합을 완성시키지 못함
   for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
 }
 // ── 장수 발동: 배치한 다음 내 차례부터, 라운드마다 한 번. 발동도 한 차례를 쓴다 ──
@@ -1586,7 +1666,7 @@ function useLeader(s, p, arg) {
     case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
     case 'shu_liubei': { const i = P.grave.findIndex(u => u.card.tier === 'B' && u.owner === p); if (i >= 0) { const [u] = P.grave.splice(i, 1); u.power = u.card.power; if (s.grid) { if (!place(P, u, allowedRows(u.card))) P.grave.push(u); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } } break; }
     case 'shu_zhuge': dmg(O, pickBy(foes(O, arg), 'max'), 3); break;
-    case 'shu_guanyu': normals(P, arg).forEach(u => u.power += 1); break;
+    case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
@@ -1669,8 +1749,8 @@ function endRound(s) {
   s.players.forEach((P, i) => {
     const stays = new Set(), own = units(P).filter(u => u.owner === i);
     if (P.faction === 'qun') { const pick = own[Math.floor(r() * 99) % Math.max(1, own.length)]; const m = own.find(u => u.card.sk === 'mangwik'); if (m || pick) stays.add(m || pick); } // 할거(맹획은 반드시 잔류)
-    if (w !== i && units(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
-    for (const u of own) if (hasKw(u, 'manseong')) { stays.add(u); if (u.power < u.card.power + GROW_CAP.manseong) u.power += 2; } // 대기만성: 잔류하며 +2
+    if (w !== i && mates(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
+    for (const u of own) if (hasKw(u, 'manseong') && !isAlien(P, u)) { stays.add(u); if (u.power < u.card.power + GROW_CAP.manseong) u.power += 2; } // 대기만성: 잔류하며 +2
     for (const row of ROWS) for (const u of P.board[row]) {
       if (stays.has(u)) continue;
       if (hasKw(u, 'baesin') && r() < .15) { u.owner = 1 - i; u.row = null; s.players[1 - i].hand.push(u); } // 배신: 상대 손패로
@@ -7925,6 +8005,7 @@ function cellEl(p, r, c, hl, tag) {
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
+    { const g = spearGain(S, p, u); if (g) d.insertAdjacentHTML('beforeend', `<i class="spr">기병 상대 +${g}</i>`); } // 상대 기병 때문에 오른 전력
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
   } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
@@ -8469,7 +8550,10 @@ const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title
 const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
 const runOwnLeader = l => l.id === RUND.cfg.nations[l.faction].lord || !!SV.leaders?.[l.id];
-const runScr = () => { const b = scr('연승 모드', [], 0, () => {}); b.innerHTML = '<div class="scm"></div>'; return b.firstChild; };
+function runScr(bg = 'lobby', kind = 'etc') { // bg: 가로 화면에 깔 배경 그림, kind: 가로 화면 배치
+  const b = scr('연승 모드', [], 0, () => {}), sc = b.closest('.sc'); sc.classList.add('rsc', 'r-' + kind); b.innerHTML = '<div class="scm"></div>';
+  if (RUNWIDE.matches) sc.insertAdjacentHTML('afterbegin', `<i class="rbg" style="${runBg(bg)}"></i>`); return b.firstChild;
+}
 
 function runHome() { // 저장 상태에 맞는 화면으로
   if (!svLoad()) return starterPick();
@@ -8477,17 +8561,23 @@ function runHome() { // 저장 상태에 맞는 화면으로
   if (!R) return runNew();
   RUNVIEW[runNow(R).t]();
 }
+function runPickState() { // 나라·지도자 고르기 화면의 현재 선택
+  const f = RUN.f, N = RUND.cfg.nations[f], ls = LEADERS.filter(l => l.faction === f && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord));
+  return { f, N, ls, cur: ls.find(l => l.id === RUN.lead[f] && runOwnLeader(l)) || ls[0], wins: runLoad().wins };
+}
+function runPickLeader(id) { const l = LEADERS.find(x => x.id === id); if (!runOwnLeader(l)) return toast('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[l.faction] = id; runNew(); }
+function runStart(leader) { SFX.play('turn'); RUN.db.run = newRun(RUN.f, leader, RUND, Date.now() % 1e9); RUN.db.fight = null; runSave(); runHome(); }
 function runNew() {
-  const el = runScr(), f0 = RUN.f, N = RUND.cfg.nations[f0], wins = runLoad().wins;
-  const ls = LEADERS.filter(l => l.faction === f0 && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord)), cur = ls.find(l => l.id === RUN.lead[f0] && runOwnLeader(l)) || ls[0];
+  if (RUNWIDE.matches) return runNewW();
+  const { f: f0, N, ls, cur, wins } = runPickState(), el = runScr();
   el.innerHTML = `<div class="scn-h">약한 덱으로 시작해 세 나라를 정벌해요</div>
   <div class="rnat">${RUN_NATIONS.map(f => `<div class="fac${f === f0 ? ' on' : ''}" data-f="${f}"><div class="card" style="background-image:url(${IMG[RUNFACE[f]]})"></div><b>${FAC[f]}</b>${wins[f] ? `<small>천하통일 ${wins[f]}회</small>` : ''}</div>`).join('')}</div>
   <div class="rsec"><h4>지도자</h4><div class="rlead">${ls.map(l => { const c = scLeaderCard(l.id), ok = runOwnLeader(l); return `<button class="${l === cur ? 'on' : ''}${ok ? '' : ' lk'}" data-l="${l.id}">${c ? mini(c) : ''}<span><b>${l.name}${ok ? '' : ' 🔒'}</b><small>${l.text}</small></span></button>`; }).join('')}</div></div>
   <div class="rsec"><h4>시작 덱 <small>장수를 모으고 병사를 빼며 키워요</small></h4><div class="rcards">${N.starter.map(n => mini(CARDS.find(c => c.name === n))).join('')}<span class="rsol">+ 병사 ${RUND.cfg.soldiers}장</span></div></div>
   <button class="rgo">정벌 시작</button>`;
   el.querySelectorAll('.rnat .fac').forEach(e => e.onclick = () => { SFX.play('click'); RUN.f = e.dataset.f; runNew(); });
-  el.querySelectorAll('.rlead button').forEach(e => e.onclick = () => { const l = ls.find(x => x.id === e.dataset.l); if (!runOwnLeader(l)) return toast('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[f0] = l.id; runNew(); });
-  el.querySelector('.rgo').onclick = () => { SFX.play('turn'); RUN.db.run = newRun(f0, cur.id, RUND, Date.now() % 1e9); RUN.db.fight = null; runSave(); runHome(); };
+  el.querySelectorAll('.rlead button').forEach(e => e.onclick = () => runPickLeader(e.dataset.l));
+  el.querySelector('.rgo').onclick = () => runStart(cur.id);
 }
 function runFoeCard(x) { // 상대 하나의 미리보기
   const L = LEADERS.find(l => l.id === x.leader), lc = scLeaderCard(x.leader), B = x.boss ? BOSS_RULES[x.boss] : null;
@@ -8501,7 +8591,11 @@ function runFeatBox(R) { // 이번 막의 전공과 보스에게 간 인재
 }
 function runFoeBox(R) { const x = runNext(R); return !x ? '' : x.t === 'choose' ? `<div class="rsec"><h4>다음 상대 <small>둘 중 하나를 고르게 돼요</small></h4>${x.options.map(runFoeCard).join('')}</div>` : `<div class="rsec">${runFoeCard(x)}</div>`; }
 function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small></h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
+/** 고르기 화면 아래에 붙는 정보: 다음 상대·전공·내 덱 (가로 화면은 지휘대 한 줄) */
+const runInfo = (R, foe = true) => RUNWIDE.matches ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runDeckBox(R)}`;
+const runLand = R => R.acts[runRoute(RUND)[runPos(R)].act] || 'lobby'; // 지금 정벌 중인 나라
 function runMap() {
+  if (RUNWIDE.matches) return runMapW();
   const el = runScr(), R = RUN.db.run, pos = runPos(R), route = runRoute(RUND), act = route[pos].act, mid = !!RUN.db.fight;
   el.innerHTML = `<div class="rtop"><span>${FAC[R.f]} · ${LEADERS.find(l => l.id === R.leader).name}</span><span>${pos + 1}/${route.length}</span>${runFood(R.food)}</div>
   <div class="rmap">${RUND.cfg.acts.map((_, i) => `<div class="ract${i === act ? ' cur' : i > act ? ' lock' : ''}"><span>${R.acts[i] ? FAC[R.acts[i]] : '?'}<small>${i < act ? '정벌 완료' : i === act ? '정벌 중' : ''}</small></span>${route.filter(d => d.act === i).map(d => `<div class="rdot${d.boss ? ' boss' : ''}${d.n < pos ? ' done' : d.n === pos ? ' now' : ''}">${d.n < pos ? '✓' : d.boss ? '👑' : d.n + 1}</div>`).join('')}</div>`).join('')}</div>
@@ -8514,23 +8608,23 @@ function runGiveup() {
   $('rgv').onclick = () => { const p = runQuit(R, RUND); runArchive(RUN.db, R, Date.now()); runSave(); runPay(p); runHome(); };
 }
 function runNation() { // 다음에 정벌할 나라 고르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R);
+  const el = runScr('lobby', 'pickn'), R = RUN.db.run, st = runNow(R);
   el.innerHTML = `<div class="rtop"><span>${R.acts.length ? '다음에' : '먼저'} 정벌할 나라를 고르세요</span>${runFood(R.food)}</div>
-  <div class="rnats">${st.options.map(f => { const N = RUND.cfg.nations[f], B = BOSS_RULES[N.boss], L = LEADERS.find(l => l.id === N.lord); return `<button data-f="${f}">${mini(scLeaderCard(N.lord))}<span><b>${FAC[f]}</b><small>보스 ${L.name}</small><em>${B.name}</em><small>${B.text}</small></span></button>`; }).join('')}</div>
-  <div class="meta">나중에 만날수록 적이 강해져요</div>${runDeckBox(R)}`;
+  <div class="rnats">${st.options.map(f => { const N = RUND.cfg.nations[f], B = BOSS_RULES[N.boss], L = LEADERS.find(l => l.id === N.lord); return `<button data-f="${f}">${RUNWIDE.matches ? `<i style="${runBg(f)}"></i>${runBust(N.lord)}` : mini(scLeaderCard(N.lord))}<span><b>${FAC[f]}</b><small>보스 ${L.name}</small><em>${B.name}</em><small>${B.text}</small></span></button>`; }).join('')}</div>
+  <div class="meta">나중에 만날수록 적이 강해져요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rnats button').forEach(b => b.onclick = () => { SFX.play('turn'); runDo(R, { t: 'nation', f: b.dataset.f }, RUND); runSave(); runHome(); });
 }
 function runChoose() { // 일반전과 정예전 중에 고르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R), S1 = x => Math.round((1 - (1 - x) ** RUND.cfg.offers) * 100);
+  const el = runScr(runLand(RUN.db.run), 'duel'), R = RUN.db.run, st = runNow(R), S1 = x => Math.round((1 - (1 - x) ** RUND.cfg.offers) * 100);
   el.innerHTML = `<div class="rtop"><span>상대를 고르세요</span>${runFood(R.food)}</div>
-  <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}"><h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
-  <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}">${RUNWIDE.matches ? `<i style="${runBg(x.elite ? 'boss' : x.f)}"></i>${runBust(x.leader)}` : ''}<h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
+  <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rgo').forEach(b => b.onclick = () => { SFX.play('click'); runDo(R, { t: 'choose', k: +b.dataset.k }, RUND); runSave(); runBattle(); });
 }
 function runPick() { // 3장 중 1장 영입 또는 거르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
+  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
   el.innerHTML = `<div class="rtop"><span>영입할 장수를 고르세요</span>${runFood(R.food)}</div><div class="rw"></div><div class="rwi" id="rwi"></div>
-  <div class="meta">고른 장수가 덱에 더해져요 (지금 ${R.deck.length}장)${st.free ? '' : '. 놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요'}</div><button class="rlink">영입하지 않기${no ? ` (${no} 놓침)` : ''}</button>${runFoeBox(R)}${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="meta">고른 장수가 덱에 더해져요 (지금 ${R.deck.length}장)${st.free ? '' : '. 놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요'}</div><button class="rlink">영입하지 않기${no ? ` (${no} 놓침)` : ''}</button>${runInfo(R)}`;
   const box = el.querySelector('.rw'), done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
   [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
     const foe = c.id === st.foe, m = miss(c.id), w = document.createElement('div'); w.className = 'rwc' + (foe ? ' foe' : ''); const k = cardEl({ card: foe ? { ...c, alien: true } : c, power: c.power }, ''); k.classList.add('rwk');
@@ -8548,10 +8642,10 @@ const RUNSITE = {
   depot: { ic: '🍚', name: '군량고', text: () => `군량 ${RUND.cfg.sites.depot.food}개를 채워요` },
 };
 function runFork() { // 갈림길·정비: 시설 하나를 고르거나 지나감
-  const el = runScr(), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
+  const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
   el.innerHTML = `<div class="rtop"><span>${camp ? '보스전 정비' : '갈림길'}</span>${runFood(R.food)}</div>
-  <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  ${st.two ? '<div class="meta rtwo">전공 달성! 시설을 모두 이용할 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runFoeBox(R)}${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${RUNWIDE.matches ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
+  ${st.two ? '<div class="meta rtwo">전공 달성! 시설을 모두 이용할 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runInfo(R)}`;
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
@@ -8561,7 +8655,7 @@ function runForkDo(x) {
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND); let cur = null;
+  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND); let cur = null;
   el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div><div class="rpick">${RUN_SITES[k].cards(R, RUND).map(id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length; return `<button data-id="${id}">${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${k === 'drill' ? ` → ${c.power + RUND.cfg.sites.drill.power}` : n > 1 ? ` · ${n}장` : ''}</small></button>`; }).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">뒤로</button></div>`;
   const go = el.querySelector('.rgo');
@@ -8587,6 +8681,71 @@ function runEnd(w) {
   endScreen(w, { html: `<div class="rfin">${html}</div>`, bt: `<button class="bp" onclick="runHome()">${R.end ? '새 런' : w === ME ? '다음으로' : '다시 도전'}</button><button onclick="lobby()">로비로</button>`, rw: p });
 }
 function runBadge() { let b = $('stk'); if (!b) { b = document.createElement('div'); b.id = 'stk'; document.body.appendChild(b); } const R = RUN.db.run, B = S.boss ? BOSS_RULES[S.boss.rule] : null; b.className = B ? 'boss' : ''; b.innerHTML = `<b>${runNow(R).n + 1}</b>/${runLen()} <small>${B ? '👑 ' + B.name + ' · ' : runNow(R).elite ? '🔥 정예 · ' : ''}군량 ${R.food} · 전공 ${R.feats.done.length}/${RUND.cfg.feats.n}</small>`; b.onclick = () => { overlay(`${runFeatBox({ ...R, lost: [] })}<div class="sbb"><button onclick="closeOv()">닫기</button></div>`); }; }
+// ── 연승 모드 PC 가로 화면. 규칙·저장은 run.js와 같고 그리는 방법만 다르다. 세로 화면은 run.js의 기존 화면을 그대로 쓴다 ──
+const RUNWIDE = matchMedia('(min-width:821px) and (orientation:landscape)');
+RUNWIDE.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
+const RUNSVG = {
+  food: '<path d="M8 5c1 2 7 2 8 0l1-2H7zM8 6.500C4 10 3 14 3.500 18c.3 2.500 2 3.500 8.500 3.500s8.200-1 8.500-3.500C21 14 20 10 16 6.500c-2 1.200-6 1.200-8 0z"/>',
+  get depot() { return this.food; },
+  gate: '<path d="M2 9l3-1V5l7-3 7 3v3l3 1-1 2h-2v9h-4v-5a3 3 0 0 0-6 0v5H5v-9H3z"/>',
+  flag: '<path d="M5 2h2v20H5zM8 3c4-1.500 6 2 12 0l-3 4 3 4c-6 2-8-1.500-12 0z"/>',
+  sword: '<path d="M3 2l12 11 1.500-1.500 1.500 1.500-2 2 5 5-1.800 1.800-5-5-2 2-1.500-1.500L12 16z"/><path d="M21 2l-7.500 7 1.500 1.500zM9 13l-1.500-1.500L6 13l2 2-5 5 1.800 1.800 5-5 2 2 1.500-1.500z"/>',
+  fire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 2-2 2-5 1-9z"/>',
+  barracks: '<path d="M12 2l1 2 9 16h-6l-4-9-4 9H2l9-16zM12 14l3 6H9z"/>',
+  drill: '<path d="M3 2l12 11 1.500-1.500 1.500 1.500-2 2 5 5-1.800 1.800-5-5-2 2-1.500-1.500L12 16z"/><path d="M21 2l-7.500 7 1.500 1.500zM9 13l-1.500-1.500L6 13l2 2-5 5 1.800 1.800 5-5 2 2 1.500-1.500z"/>',
+  inn: '<path d="M11 1h2v3h3v2H8V4h3zM7 7h10c3 3 3 8 0 11H7c-3-3-3-8 0-11zm2 2c-1.500 2-1.500 5 0 7h1V9zm5 0v7h1c1.500-2 1.500-5 0-7zM8 19h8v2h-3v2h-2v-2H8z"/>',
+  lock: '<path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2 0h6V7a3 3 0 0 0-6 0z"/>',
+};
+const runIc = k => `<svg class="ric" viewBox="0 0 24 24" aria-hidden="true">${RUNSVG[k]}</svg>`;
+const runBg = k => BG[k] ? `background-image:url(${BG[k]})` : '';
+/** 지도자 상반신 그림. 투명 초상화가 없으면 카드 그림으로 대신한다 */
+function runBust(id, cls = '') { const c = scLeaderCard(id), src = c && typeof faceOf === 'function' ? faceOf(c.id) : ''; return src ? `<img class="rbust ${cls}" src="${src}" alt="" draggable="false">` : c ? `<span class="rbust alt card ${cls}" style="background-image:${imgOf(c)}"></span>` : ''; }
+const runSacks = n => `<span class="rsacks" title="군량 ${n}/${RUND.cfg.food}">${Array.from({ length: RUND.cfg.food }, (_, i) => `<i class="${i < n ? '' : 'no'}">${runIc('food')}</i>`).join('')}</span>`;
+const runLeaderOf = id => LEADERS.find(l => l.id === id);
+const runTroops = (cards, n) => `<div class="rtroop">${cards.map(c => `<span class="rt1">${c}</span>`).join('')}${n ? `<span class="rstack"><b>${n}</b>병사</span>` : ''}</div>`;
+
+function runNewW() { // 출정 준비: 깃발로 나라, 초상으로 지도자를 고른다
+  const { f: f0, ls, cur, N, wins } = runPickState(), el = runScr(f0, 'new'), lk = l => !runOwnLeader(l);
+  el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}</button>`).join('')}</div>
+  <div class="rhero">${runBust(cur.id, 'big')}</div>
+  <div class="rplate"><h1>${cur.name}</h1><p>${cur.text}</p></div>
+  <div class="rhud">
+    <div class="rcol"><h4>지도자</h4><div class="rmeds">${ls.map(l => `<button class="${l === cur ? 'on' : ''}${lk(l) ? ' lk' : ''}" data-l="${l.id}" title="${l.text}"><i>${runBust(l.id)}${lk(l) ? runIc('lock') : ''}</i><b>${l.name}</b></button>`).join('')}</div></div>
+    <div class="rcol grow"><h4>첫 부대</h4>${runTroops(N.starter.map(n => mini(CARDS.find(c => c.name === n))), RUND.cfg.soldiers)}</div>
+    <button class="rsail"><b>출정</b></button>
+  </div>`;
+  el.querySelectorAll('.rflag').forEach(e => e.onclick = () => { SFX.play('click'); RUN.f = e.dataset.f; runNew(); });
+  el.querySelectorAll('.rmeds button').forEach(e => e.onclick = () => runPickLeader(e.dataset.l));
+  el.querySelector('.rsail').onclick = () => runStart(cur.id);
+}
+
+function runFoeW(R, x) { // 지휘대 왼쪽: 다음 상대
+  const pick = x.t === 'choose', e = pick ? x.options[0] : x, L = runLeaderOf(e.leader), B = e.boss ? BOSS_RULES[e.boss] : null, foes = runFoeDeck(R, e, RUND).filter(c => !c.soldier).sort((a, b) => b.power - a.power).slice(0, 6);
+  return `<div class="rfoe${B ? ' boss' : e.elite ? ' elite' : ''}">${runBust(e.leader)}<div><h3>${B ? '<em>보스</em>' : e.elite ? '<em>정예</em>' : ''}${L.name}</h3><p>${pick ? '다음은 일반전과 정예전 중 하나예요' : B ? B.text : L.text}</p><div class="rtroop sm">${foes.length ? foes.map(c => c.alien ? runTag(c, '용병') : mini(c)).join('') : '<span class="rstack"><b>병</b>병사만</span>'}</div></div></div>`;
+}
+function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, 놓친 인재
+  const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power), two = R.twice || R.queue.some(q => q.two);
+  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}
+    ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 다음 갈림길에서 시설을 모두 이용해요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${two ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${two ? '시설 모두 이용!' : F.paid ? '보상 받음' : '시설 모두 이용'}</small></span></div>` : ''}</div>`;
+}
+const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };
+
+const RUNPTS = [[5.5, 74], [12, 45], [19.5, 68], [27.5, 40]]; // 한 막 안의 전투 위치(전체 너비·높이 %), 막마다 오른쪽으로 33.3%
+function runMapW() { // 정벌 지도: 세 나라의 땅을 길로 잇는다
+  const R = RUN.db.run, pos = runPos(R), route = runRoute(RUND), act = route[pos].act, x = runNow(R), el = runScr(x.boss ? 'boss' : R.acts[act], 'map');
+  const at = d => { const k = route.filter(r => r.act === d.act).indexOf(d), [a, b] = RUNPTS[k % RUNPTS.length]; return [a + d.act * 33.3, b]; }, P = route.map(at);
+  const road = to => P.slice(0, to + 1).map(([a, b], i) => { if (!i) return `M${a * 10} ${b * 4}`; const [c, d] = P[i - 1], m = (a + c) * 5; return `C${m} ${d * 4} ${m} ${b * 4} ${a * 10} ${b * 4}`; }).join('');
+  el.innerHTML = `<div class="rworld">
+    ${RUND.cfg.acts.map((_, i) => `<div class="rland${i < act ? ' done' : i === act ? ' cur' : ' lock'}" style="left:${i * 33.3 - (i ? 4 : 0)}%;width:${i === 1 ? 41.3 : 37.3}%"><i style="${runBg(R.acts[i] || 'lobby')}"></i></div>`).join('')}
+    <svg class="rroad" viewBox="0 0 1000 400" preserveAspectRatio="none"><path class="b" d="${road(P.length - 1)}"/><path class="g" d="${road(pos)}"/></svg>
+    ${RUND.cfg.acts.map((_, i) => `<div class="rlname${i === act ? ' cur' : ''}" style="left:${i * 33.3 + 16.6}%"><b>${R.acts[i] ? FAC[R.acts[i]] : '미정'}</b>${i < act ? '<em>정벌</em>' : ''}</div>`).join('')}
+    ${route.map((d, i) => { const N = R.acts[d.act] && RUND.cfg.nations[R.acts[d.act]], st = i < pos ? 'done' : i === pos ? 'now' : 'next'; return `<div class="rcamp ${st}${d.boss ? ' boss' : ''}" style="left:${P[i][0]}%;top:${P[i][1]}%">${d.boss && N && st !== 'done' ? `<i class="lord">${runBust(N.lord)}</i>` : `<i>${runIc(st === 'done' ? 'flag' : d.boss ? 'gate' : 'sword')}</i>`}${st === 'now' ? `<span class="rme">${runBust(R.leader)}</span>` : ''}</div>`; }).join('')}
+  </div>
+  <div class="rhud">${runFoeW(R, x)}${runArmyW(R)}
+    <div class="rgoes">${runSacks(R.food)}<button class="rsail"><b>${RUN.db.fight ? '이어하기' : '출전'}</b></button><button class="rlink">런 포기</button></div>
+  </div>`;
+  el.querySelector('.rsail').onclick = runBattle; el.querySelector('.rlink').onclick = runGiveup;
+}
 
 function rewardPick() {
   return new Promise(res => {

@@ -29,7 +29,10 @@ const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title
 const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
 const runOwnLeader = l => l.id === RUND.cfg.nations[l.faction].lord || !!SV.leaders?.[l.id];
-const runScr = () => { const b = scr('연승 모드', [], 0, () => {}); b.innerHTML = '<div class="scm"></div>'; return b.firstChild; };
+function runScr(bg = 'lobby', kind = 'etc') { // bg: 가로 화면에 깔 배경 그림, kind: 가로 화면 배치
+  const b = scr('연승 모드', [], 0, () => {}), sc = b.closest('.sc'); sc.classList.add('rsc', 'r-' + kind); b.innerHTML = '<div class="scm"></div>';
+  if (RUNWIDE.matches) sc.insertAdjacentHTML('afterbegin', `<i class="rbg" style="${runBg(bg)}"></i>`); return b.firstChild;
+}
 
 function runHome() { // 저장 상태에 맞는 화면으로
   if (!svLoad()) return starterPick();
@@ -37,17 +40,23 @@ function runHome() { // 저장 상태에 맞는 화면으로
   if (!R) return runNew();
   RUNVIEW[runNow(R).t]();
 }
+function runPickState() { // 나라·지도자 고르기 화면의 현재 선택
+  const f = RUN.f, N = RUND.cfg.nations[f], ls = LEADERS.filter(l => l.faction === f && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord));
+  return { f, N, ls, cur: ls.find(l => l.id === RUN.lead[f] && runOwnLeader(l)) || ls[0], wins: runLoad().wins };
+}
+function runPickLeader(id) { const l = LEADERS.find(x => x.id === id); if (!runOwnLeader(l)) return toast('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[l.faction] = id; runNew(); }
+function runStart(leader) { SFX.play('turn'); RUN.db.run = newRun(RUN.f, leader, RUND, Date.now() % 1e9); RUN.db.fight = null; runSave(); runHome(); }
 function runNew() {
-  const el = runScr(), f0 = RUN.f, N = RUND.cfg.nations[f0], wins = runLoad().wins;
-  const ls = LEADERS.filter(l => l.faction === f0 && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord)), cur = ls.find(l => l.id === RUN.lead[f0] && runOwnLeader(l)) || ls[0];
+  if (RUNWIDE.matches) return runNewW();
+  const { f: f0, N, ls, cur, wins } = runPickState(), el = runScr();
   el.innerHTML = `<div class="scn-h">약한 덱으로 시작해 세 나라를 정벌해요</div>
   <div class="rnat">${RUN_NATIONS.map(f => `<div class="fac${f === f0 ? ' on' : ''}" data-f="${f}"><div class="card" style="background-image:url(${IMG[RUNFACE[f]]})"></div><b>${FAC[f]}</b>${wins[f] ? `<small>천하통일 ${wins[f]}회</small>` : ''}</div>`).join('')}</div>
   <div class="rsec"><h4>지도자</h4><div class="rlead">${ls.map(l => { const c = scLeaderCard(l.id), ok = runOwnLeader(l); return `<button class="${l === cur ? 'on' : ''}${ok ? '' : ' lk'}" data-l="${l.id}">${c ? mini(c) : ''}<span><b>${l.name}${ok ? '' : ' 🔒'}</b><small>${l.text}</small></span></button>`; }).join('')}</div></div>
   <div class="rsec"><h4>시작 덱 <small>장수를 모으고 병사를 빼며 키워요</small></h4><div class="rcards">${N.starter.map(n => mini(CARDS.find(c => c.name === n))).join('')}<span class="rsol">+ 병사 ${RUND.cfg.soldiers}장</span></div></div>
   <button class="rgo">정벌 시작</button>`;
   el.querySelectorAll('.rnat .fac').forEach(e => e.onclick = () => { SFX.play('click'); RUN.f = e.dataset.f; runNew(); });
-  el.querySelectorAll('.rlead button').forEach(e => e.onclick = () => { const l = ls.find(x => x.id === e.dataset.l); if (!runOwnLeader(l)) return toast('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[f0] = l.id; runNew(); });
-  el.querySelector('.rgo').onclick = () => { SFX.play('turn'); RUN.db.run = newRun(f0, cur.id, RUND, Date.now() % 1e9); RUN.db.fight = null; runSave(); runHome(); };
+  el.querySelectorAll('.rlead button').forEach(e => e.onclick = () => runPickLeader(e.dataset.l));
+  el.querySelector('.rgo').onclick = () => runStart(cur.id);
 }
 function runFoeCard(x) { // 상대 하나의 미리보기
   const L = LEADERS.find(l => l.id === x.leader), lc = scLeaderCard(x.leader), B = x.boss ? BOSS_RULES[x.boss] : null;
@@ -61,7 +70,11 @@ function runFeatBox(R) { // 이번 막의 전공과 보스에게 간 인재
 }
 function runFoeBox(R) { const x = runNext(R); return !x ? '' : x.t === 'choose' ? `<div class="rsec"><h4>다음 상대 <small>둘 중 하나를 고르게 돼요</small></h4>${x.options.map(runFoeCard).join('')}</div>` : `<div class="rsec">${runFoeCard(x)}</div>`; }
 function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small></h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
+/** 고르기 화면 아래에 붙는 정보: 다음 상대·전공·내 덱 (가로 화면은 지휘대 한 줄) */
+const runInfo = (R, foe = true) => RUNWIDE.matches ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runDeckBox(R)}`;
+const runLand = R => R.acts[runRoute(RUND)[runPos(R)].act] || 'lobby'; // 지금 정벌 중인 나라
 function runMap() {
+  if (RUNWIDE.matches) return runMapW();
   const el = runScr(), R = RUN.db.run, pos = runPos(R), route = runRoute(RUND), act = route[pos].act, mid = !!RUN.db.fight;
   el.innerHTML = `<div class="rtop"><span>${FAC[R.f]} · ${LEADERS.find(l => l.id === R.leader).name}</span><span>${pos + 1}/${route.length}</span>${runFood(R.food)}</div>
   <div class="rmap">${RUND.cfg.acts.map((_, i) => `<div class="ract${i === act ? ' cur' : i > act ? ' lock' : ''}"><span>${R.acts[i] ? FAC[R.acts[i]] : '?'}<small>${i < act ? '정벌 완료' : i === act ? '정벌 중' : ''}</small></span>${route.filter(d => d.act === i).map(d => `<div class="rdot${d.boss ? ' boss' : ''}${d.n < pos ? ' done' : d.n === pos ? ' now' : ''}">${d.n < pos ? '✓' : d.boss ? '👑' : d.n + 1}</div>`).join('')}</div>`).join('')}</div>
@@ -74,23 +87,23 @@ function runGiveup() {
   $('rgv').onclick = () => { const p = runQuit(R, RUND); runArchive(RUN.db, R, Date.now()); runSave(); runPay(p); runHome(); };
 }
 function runNation() { // 다음에 정벌할 나라 고르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R);
+  const el = runScr('lobby', 'pickn'), R = RUN.db.run, st = runNow(R);
   el.innerHTML = `<div class="rtop"><span>${R.acts.length ? '다음에' : '먼저'} 정벌할 나라를 고르세요</span>${runFood(R.food)}</div>
-  <div class="rnats">${st.options.map(f => { const N = RUND.cfg.nations[f], B = BOSS_RULES[N.boss], L = LEADERS.find(l => l.id === N.lord); return `<button data-f="${f}">${mini(scLeaderCard(N.lord))}<span><b>${FAC[f]}</b><small>보스 ${L.name}</small><em>${B.name}</em><small>${B.text}</small></span></button>`; }).join('')}</div>
-  <div class="meta">나중에 만날수록 적이 강해져요</div>${runDeckBox(R)}`;
+  <div class="rnats">${st.options.map(f => { const N = RUND.cfg.nations[f], B = BOSS_RULES[N.boss], L = LEADERS.find(l => l.id === N.lord); return `<button data-f="${f}">${RUNWIDE.matches ? `<i style="${runBg(f)}"></i>${runBust(N.lord)}` : mini(scLeaderCard(N.lord))}<span><b>${FAC[f]}</b><small>보스 ${L.name}</small><em>${B.name}</em><small>${B.text}</small></span></button>`; }).join('')}</div>
+  <div class="meta">나중에 만날수록 적이 강해져요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rnats button').forEach(b => b.onclick = () => { SFX.play('turn'); runDo(R, { t: 'nation', f: b.dataset.f }, RUND); runSave(); runHome(); });
 }
 function runChoose() { // 일반전과 정예전 중에 고르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R), S1 = x => Math.round((1 - (1 - x) ** RUND.cfg.offers) * 100);
+  const el = runScr(runLand(RUN.db.run), 'duel'), R = RUN.db.run, st = runNow(R), S1 = x => Math.round((1 - (1 - x) ** RUND.cfg.offers) * 100);
   el.innerHTML = `<div class="rtop"><span>상대를 고르세요</span>${runFood(R.food)}</div>
-  <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}"><h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
-  <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}">${RUNWIDE.matches ? `<i style="${runBg(x.elite ? 'boss' : x.f)}"></i>${runBust(x.leader)}` : ''}<h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
+  <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rgo').forEach(b => b.onclick = () => { SFX.play('click'); runDo(R, { t: 'choose', k: +b.dataset.k }, RUND); runSave(); runBattle(); });
 }
 function runPick() { // 3장 중 1장 영입 또는 거르기
-  const el = runScr(), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
+  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
   el.innerHTML = `<div class="rtop"><span>영입할 장수를 고르세요</span>${runFood(R.food)}</div><div class="rw"></div><div class="rwi" id="rwi"></div>
-  <div class="meta">고른 장수가 덱에 더해져요 (지금 ${R.deck.length}장)${st.free ? '' : '. 놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요'}</div><button class="rlink">영입하지 않기${no ? ` (${no} 놓침)` : ''}</button>${runFoeBox(R)}${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="meta">고른 장수가 덱에 더해져요 (지금 ${R.deck.length}장)${st.free ? '' : '. 놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요'}</div><button class="rlink">영입하지 않기${no ? ` (${no} 놓침)` : ''}</button>${runInfo(R)}`;
   const box = el.querySelector('.rw'), done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
   [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
     const foe = c.id === st.foe, m = miss(c.id), w = document.createElement('div'); w.className = 'rwc' + (foe ? ' foe' : ''); const k = cardEl({ card: foe ? { ...c, alien: true } : c, power: c.power }, ''); k.classList.add('rwk');
@@ -108,10 +121,10 @@ const RUNSITE = {
   depot: { ic: '🍚', name: '군량고', text: () => `군량 ${RUND.cfg.sites.depot.food}개를 채워요` },
 };
 function runFork() { // 갈림길·정비: 시설 하나를 고르거나 지나감
-  const el = runScr(), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
+  const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
   el.innerHTML = `<div class="rtop"><span>${camp ? '보스전 정비' : '갈림길'}</span>${runFood(R.food)}</div>
-  <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  ${st.two ? '<div class="meta rtwo">전공 달성! 시설을 모두 이용할 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runFoeBox(R)}${runFeatBox(R)}${runDeckBox(R)}`;
+  <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${RUNWIDE.matches ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
+  ${st.two ? '<div class="meta rtwo">전공 달성! 시설을 모두 이용할 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runInfo(R)}`;
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
@@ -121,7 +134,7 @@ function runForkDo(x) {
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND); let cur = null;
+  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND); let cur = null;
   el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div><div class="rpick">${RUN_SITES[k].cards(R, RUND).map(id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length; return `<button data-id="${id}">${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${k === 'drill' ? ` → ${c.power + RUND.cfg.sites.drill.power}` : n > 1 ? ` · ${n}장` : ''}</small></button>`; }).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">뒤로</button></div>`;
   const go = el.querySelector('.rgo');
