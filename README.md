@@ -18,4 +18,5 @@
 - Pages 설정(Settings → Pages): Branch `main`, 폴더 `/ (root)` 또는 `/docs` 중 하나.
 
 ## 연승 모드 런(12/22)
+- 빌드 요소(12/23): 놓친 인재(`R.lost`, 영입 때 남긴 가장 강한 1명이 그 막 보스의 용병, `runFoeDeck`) · 적장 투항(정예전 영입의 `foe`, 카드에 `alien:true`라 포로 규칙 적용) · 막별 전공(`RUN_FEATS` 판정, `R.feats`, 2개 달성 시 다음 갈림길 `two`). 수치는 `data/run.json`의 `lostMax`·`feats`
 - `src/run.js` 규칙(할 일 종류 `RUN_STEPS`: 전투·상대 고르기·나라 고르기·영입·갈림길, 시설은 `RUN_SITES`, 새 요소는 여기에 추가) · `data/run.json` 수치·진행 순서·초기 덱·보상 · `ui/run/` 화면(할 일마다 `RUNVIEW` 하나) · 저장 `jjg_run`(보관함 `jjg_save`와 분리, 내 차례마다 전투도 저장, 깨진 저장은 복구) · `tools/run_sim.mjs` 승률 점검 · `test/run.test.mjs`

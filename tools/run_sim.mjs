@@ -4,18 +4,18 @@ import fs from 'fs';
 import { newGame, apply } from '../src/engine.js';
 import { chooseMove, chooseMoveSearch } from '../src/ai.js';
 import { SCN_AI } from '../src/scenario.js';
-import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES } from '../src/run.js';
+import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES, runFeatsOf } from '../src/run.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
 const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), ELITE = process.env.ELITE || 'smart', RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'barracks,drill,inn,depot').split(','), L = runRoute(D).length;
-const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); return c.power + (c.tier === 'S' ? 2 : 0) + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
+const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); if (c.faction !== R.f) return c.power - 1; return c.power + (c.tier === 'S' ? 2 : 0) + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
 for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
-  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; let elite = 0; const picks = {};
+  const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; let elite = 0, defect = 0, paid = 0; const feat = {}; const picks = {};
   for (let i = 0; i < N; i++) {
-    const R = newRun(f, D.cfg.nations[f].lord, D, SB * 100003 + i * 7919); let last = -1;
+    const R = newRun(f, D.cfg.nations[f].lord, D, SB * 100003 + i * 7919); let last = -1, paidAct = -1;
     while (!R.end) {
       const st = runNow(R);
-      if (st.t === 'recruit') { const o = [...st.offers]; if (!RAND) o.sort((a, b) => val(R, b) - val(R, a)); runDo(R, { t: 'recruit', id: o[0] }, D); continue; } // 후보 순서 자체가 무작위
+      if (st.t === 'recruit') { const o = [...st.offers, ...(st.foe ? [st.foe] : [])]; if (!RAND) o.sort((a, b) => val(R, b) - val(R, a)); if (o[0] === st.foe) defect++; runDo(R, { t: 'recruit', id: o[0] }, D); continue; } // 후보 순서 자체가 무작위
       if (st.t === 'nation') { runDo(R, { t: 'nation', f: st.options[(i + R.acts.length) % st.options.length] }, D); continue; }
       if (st.t === 'choose') { const e = ELITE === 'always' || (ELITE === 'smart' && R.food === D.cfg.food); elite += e; runDo(R, { t: 'choose', k: +e }, D); continue; }
       if (st.t === 'fork') { // 군량이 1개면 군량고, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
@@ -26,9 +26,10 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
       const s = newGame(runSetup(R, D, bonds)), [r, top] = SCN_AI[st.ai]; let k = 0;
       while (s.phase === 'play' && k++ < 600) { const p = s.turn; apply(s, p, p === 1 && r ? chooseMoveSearch(s, 1, { rollouts: r, top }) : chooseMove(s, p)); }
       if (st.n !== last) { last = st.n; g[st.n]++; if (s.winner === 0) w[st.n]++; }
-      runDo(R, { t: 'fight', w: s.winner }, D);
+      runDo(R, { t: 'fight', w: s.winner, feats: runFeatsOf(s) }, D);
+      if (R.feats.paid && !R.end && R.feats.act !== paidAct) { paidAct = R.feats.act; paid++; } for (const k of runFeatsOf(s)) feat[k] = (feat[k] || 0) + 1;
     }
     if (R.end === 'clear') clear++; wins += R.wins;
   }
-  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '), JSON.stringify(picks), `정예전 ${elite}`);
+  console.log(f, `완주 ${Math.round(100 * clear / N)}%`, `평균 ${(wins / N).toFixed(1)}승`, '전투별', w.map((x, i) => g[i] ? Math.round(100 * x / g[i]) : '-').join(' '), '도달', g.join(' '), JSON.stringify(picks), `정예전 ${elite} 투항 ${defect} 전공달성 ${paid}`, JSON.stringify(feat));
 }

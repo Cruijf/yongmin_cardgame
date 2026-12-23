@@ -1121,6 +1121,7 @@ function cardEl(u, cls = '', s, p) {
     const kept = s && carry.has(u.uid), mk = marksOf(c); if (kept && !mk.includes('manseong') && !mk.includes('stay')) mk.unshift('stay');
     if (mk.length) { const m = document.createElement('div'); m.className = 'mks' + (kept ? ' kept' : ''); m.innerHTML = mk.slice(0, 3).map(markI).join(''); el.appendChild(m); }
   }
+  if (c.alien && !u.row) el.insertAdjacentHTML('beforeend', '<i class="altag">투항</i>');
   if (s && p != null && u.row && c.type !== 'weather') {
     const v = unitPower(s, p, u);
     const b = document.createElement('div'); b.className = 'pw ' + (v > c.power ? 'up' : v < c.power ? 'dn' : 'eq'); b.textContent = v; el.appendChild(b); // 보드 카드는 현재 전력을 늘 오른쪽 위 배지로
@@ -1404,7 +1405,7 @@ function cellEl(p, r, c, hl, tag) {
     if (skSel?.targets.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
-    if (u.home != null && u.home !== p) { d.classList.add('alien'); d.dataset.al = (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
+    if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
     const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '격파' : ch.k === 'steal' ? '탈취' : (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
   } else if (p === AI && thrM.has(key)) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if (p === ME && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {

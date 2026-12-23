@@ -85,8 +85,9 @@ export function mulligan(s, p, uid) {
 }
 
 const units = P => ROWS.flatMap(r => P.board[r]);
+// card.alien: 연승 모드에서 투항한 적장·보스가 고용한 용병(처음부터 포로 취급)
 // 포로·용병: 원래 주인이 아닌 쪽 필드에 있는 유닛은 시너지(결속·진영·진형·오라)를 주지도 받지도 못함
-const isAlien = (P, x) => x.home != null && P.idx != null && x.home !== P.idx;
+const isAlien = (P, x) => !!x.card.alien || x.home != null && P.idx != null && x.home !== P.idx;
 const mates = P => units(P).filter(x => !isAlien(P, x));
 const draw = (P, n = 1) => { for (let i = 0; i < n && P.deck.length; i++) P.hand.push(P.deck.shift()); };
 const SUN = ['손견', '손책', '손권'];
@@ -351,7 +352,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
     case 'swift': (s.skip ||= [false, false])[1 - p] = true; break;
     case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
-    case 'seal': if (O.leader) O.leader.used = true; break;
+    case 'seal': if (O.leader) O.leader.used = O.leader.sealed = true; break;
     case 'ambush': if (O.board.tactic.length) dmg(O, pick(foes(O, 'tactic'), 'max'), 3); break;
     case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }
   }
@@ -528,7 +529,7 @@ export const HOOK = { end: null };
 function endRound(s) {
   HOOK.end?.(s);
   const a = score(s, 0), b = score(s, 1), w = roundWinner(s);
-  s.history.push({ round: s.round, scores: [a, b], winner: w, lanes: s.lanes ? [0, 1].map(p => laneWins(s, p)) : undefined });
+  s.history.push({ round: s.round, scores: [a, b], winner: w, lanes: s.lanes ? [0, 1].map(p => laneWins(s, p)) : undefined, ...(s.grid ? { bond: s.players.map(P => P.bond?.cells.length || 0), beat: [0, 1].map(p => Object.values(s.players[1 - p].broken || {}).includes('counter')) } : {}) }); // bond: 라운드 끝 결속 칸 수, beat: 상대 결속을 상성으로 깼는지
   if (w !== 0) s.players[0].lives--;
   if (w !== 1) s.players[1].lives--;
   const r = rng(s.seed + s.round * 977);
