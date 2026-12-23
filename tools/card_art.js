@@ -187,6 +187,7 @@ function artLayers(card, F, ax, ay, aw, ah, gx, fy) {
   out.push(lt);
   return out;
 }
+window.CARD_BG = { FAC, PART, px, mix, pattern, scenery }; // 지도자 칸 배경(render_scene.mjs)이 씀
 window.renderCard = function (card, scale = 3) {
   if (!window.__skinHooked) { const orig = window.HSKIN; window.HSKIN = n => skinFor(n) || (orig && orig(n)); window.__skinHooked = 1; }
   const F = FAC[card.faction], T = TIER[card.tier] || TIER.B, PT = window.PORTRAITS && window.PORTRAITS[card.id];

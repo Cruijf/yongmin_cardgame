@@ -5,7 +5,7 @@ const faceOf = id => FACES[id] || '';
 /** 초상화 CSS 클래스: --face 변수를 넣어 줌 */
 const faceCls = id => FACES[id] ? 'pf-' + id : '';
 (() => { const s = document.createElement('style'); s.textContent = Object.entries(FACES).map(([k, v]) => `.pf-${k}{--face:url(${v})}`).join('')
-  + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'bg_pack_m', 'pack_wei', 'pack_shu', 'pack_wu', 'scn_wei', 'scn_shu', 'scn_wu', 'scn_qun'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
+  + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'bg_pack_m', 'pack_wei', 'pack_shu', 'pack_wu', 'scn_wei', 'scn_shu', 'scn_wu', 'scn_qun', 'pnl_wei', 'pnl_shu', 'pnl_wu', 'pnl_qun'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
