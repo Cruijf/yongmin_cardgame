@@ -1,13 +1,13 @@
-// ── PC 가로 스킨: 로비 타이틀 화면, 큰 도트 초상화, 불티. 모양은 ui/skin/pc.css (모두 min-width:821px 안)
+// ── 스킨: 로비 타이틀 화면, 큰 도트 초상화, 불티. 모양은 ui/skin/{common,pc,m}.css
 const PCW = matchMedia('(min-width:821px)'), CALM = matchMedia('(prefers-reduced-motion:reduce)');
 /** 장수 카드 id → 투명 도트 초상화 dataURL (지도자만 있음, 없으면 '') */
 const faceOf = id => FACES[id] || '';
 /** 초상화 CSS 클래스: --face 변수를 넣어 줌 */
 const faceCls = id => FACES[id] ? 'pf-' + id : '';
 (() => { const s = document.createElement('style'); s.textContent = Object.entries(FACES).map(([k, v]) => `.pf-${k}{--face:url(${v})}`).join('')
-  + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'pack_wei', 'pack_shu', 'pack_wu'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
+  + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'bg_pack_m', 'pack_wei', 'pack_shu', 'pack_wu'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
-function pcLobby() { // 세로 화면에서는 숨김
+function pcLobby() {
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
   const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${NAVI[k] ? `<svg viewBox="0 0 24 24">${NAVI[k]}</svg>` : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
   return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${faceCls(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
@@ -17,7 +17,7 @@ function pcLobby() { // 세로 화면에서는 숨김
   <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>
   <div class="pcs">${sm('play', '시나리오')}${sm('deck', '보관함')}${sm('dogam', '도감')}${sm('how', '게임 방법')}</div></div></div>`;
 }
-/** 불티: 캔버스가 화면에 있는 동안만 그림. 세로 화면·동작 줄이기 설정에서는 안 그림 */
+/** 불티: 캔버스가 화면에 있는 동안만 그림. 동작 줄이기 설정에서는 안 그림 */
 function pcEmbers(cv, n = 46) {
   if (!cv) return; const g = cv.getContext('2d'), P = []; let last = 0;
   const born = (p, any) => Object.assign(p, { x: Math.random(), y: any ? Math.random() : 1.03, v: .03 + Math.random() * .07, s: .8 + Math.random() * 2.2, w: Math.random() * 6.3, h: Math.random() });

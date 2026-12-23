@@ -33,8 +33,10 @@ for i in sys.argv[2:]:
   if os.path.exists(f):
     b=io.BytesIO();Image.open(f).convert('RGBA').save(b,'WEBP',lossless=True);o[i]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 print(json.dumps(o))`, path.join(root, 'assets/portraits'), ...lids], { maxBuffer: 1 << 28 }).toString().trim();
-// PC 스킨: ui/skin/pc.css 안의 url(skin:이름) → ui/skin/이름.svg
-const skinCss = () => (R('ui/skin/pc.css') + R('ui/fx/leader.css')).replace(/url\(skin:(\w+)\)/g, (_, n) => `url("data:image/svg+xml,${encodeURIComponent(R(`ui/skin/${n}.svg`))}")`);
+// 스킨: ui/skin/common.css(공용 재질)를 PC 가로(pc.css)와 세로(m.css) 미디어쿼리에 각각 넣음. url(skin:이름) → ui/skin/이름.svg
+const skinCss = () => `${R('ui/skin/base.css')}
+@media(min-width:821px){\n${R('ui/skin/common.css')}\n${R('ui/skin/pc.css')}\n}
+@media(max-width:820px) and (orientation:portrait){\n${R('ui/skin/common.css')}\n${R('ui/skin/m.css')}\n}`.replace(/url\(skin:(\w+)\)/g, (_, n) => `url("data:image/svg+xml,${encodeURIComponent(R(`ui/skin/${n}.svg`))}")`);
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
 const tpl = R('ui/play.src.html').replace('/*PCSKIN_CSS*/', skinCss).replace('/*PCSKIN_JS*/', () => R('ui/skin/pc.js') + R('ui/fx/leader.js')).replace('/*FACES*/{}', () => faces).replace('/*ENGINE*/', () => engine).replace('/*CARDS*/[]', () => J('cards.json')).replace('/*WEATHER*/[]', () => J('weather.json')).replace('/*SOLDIERS*/[]', () => J('soldiers.json')).replace('/*SCENARIOS*/[]', () => J('scenarios.json')).replace('/*RUNUI_JS*/', () => (R('ui/run/run.js') + R('ui/run/wide.js')).replace('/*RUNCFG*/{}', () => J('run.json'))).replace('/*RUNUI_CSS*/', () => R('ui/run/run.css') + R('ui/run/wide.css'))
   .replace('/*LEADERS*/[]', () => J('leaders.json')).replace('/*BONDS*/[]', () => J('bonds.json')).replace('/*IMG*/{}', () => img).replace('/*BG*/{}', () => bgj).replace('/*PORT*/[]', () => port);
@@ -47,11 +49,3 @@ fs.writeFileSync(path.join(root, 'dist/play.html'), html);
 console.log('dist/play.html', (html.length / 1048576).toFixed(1) + 'MB');
 fs.writeFileSync(path.join(root, 'dist/deck_lab.html'), lab);
 console.log('dist/deck_lab.html', (lab.length / 1048576).toFixed(1) + 'MB');
-
-// 세로 스킨 시안: MSKIN=1 node tools/build_play.mjs → dist/play_m.html (게임 본편에는 넣지 않음)
-if (process.env.MSKIN) {
-  const pc = R('ui/skin/pc.css'), com = pc.slice(pc.indexOf('/* ── 공용 변수'), pc.indexOf('/* ── 로비 타이틀'));
-  const m = (com + R('ui/skin/m.css')).replace(/url\(skin:(\w+)\)/g, (_, n) => `url("data:image/svg+xml,${encodeURIComponent(R(`ui/skin/${n}.svg`))}")`);
-  fs.writeFileSync(path.join(root, 'dist/play_m.html'), html.replace('</style></head><body>', () => `@media(max-width:820px) and (orientation:portrait){\n${m}\n}\n</style></head><body>`));
-  console.log('dist/play_m.html');
-}

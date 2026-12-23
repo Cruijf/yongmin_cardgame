@@ -1,0 +1,19 @@
+/* PC 가로와 세로가 함께 쓰는 재질: 변수·버튼·판 */
+/* ── 공용 변수 ── */
+:root{--f-title:'Yeon Sung','Gowun Batang',serif;--f-ui:'Hahmlet','Noto Serif KR','Apple SD Gothic Neo','Malgun Gothic',serif;--ttl:var(--f-title);
+  --c-ink:#14100c;--c-ink2:#241a12;--c-gold:#d9a94e;--c-gold2:#ffe2a0;--c-red:#a8281c;--c-paper:#ead9b0;
+  --sk-frame:url(skin:frame);--sk-btn:url(skin:btn);--sk-gold:url(skin:gold);--sk-red:url(skin:red);--sk-brush:url(skin:brush);--sk-slot:url(skin:slot)}
+.nf-wei{--nf:#1f4a8c;--nfd:#0c1c38;--nart:var(--bg-wei)}.nf-shu{--nf:#1f6b40;--nfd:#0a2616;--nart:var(--bg-shu)}.nf-wu{--nf:#9a2a20;--nfd:#360d0a;--nart:var(--bg-wu)}.nf-qun{--nf:#94691c;--nfd:#35240a;--nart:var(--bg-qun)}
+body,button,.sc,.sc *,#lobby *,#app *,.box *,.box,#scb,#scb *,#bExit,.toast,.vsx *,.endv *,.rpan *,.passfx *,#fmpop *,.dk-sh *,#mull *{font-family:var(--f-ui)!important}
+.sc header h2,#lobby h1,#lobby h1 *,.box h1,.box h2,.et,.et *,#lobby .pct b,.vsv,.vsc .lt b,.scroad .snode .stl b,.toast,.passfx b,.rpb h2,#rcol #bPass,.scn-h,.pkgod,.sbr h2,.dk-sp h3,.dg-r h3{font-family:var(--f-title)!important;font-weight:400!important}
+/* 버튼 */
+.skb,.sbb button,.pkbt button,.dk-b,.pkcta button,.cta,#lobby .pcs button,.ebt button,.box>button,#pvbar button,#mull button,#dksh .none{border:1px solid #0000!important;border-radius:0!important;background:none!important;border-image:var(--sk-btn) 20 24 fill/14px 17px!important;box-shadow:none!important;color:var(--c-gold2)!important;text-shadow:0 1px 0 #000;font-weight:700!important;filter:drop-shadow(0 3px 3px #000a);transition:transform .12s,filter .12s;cursor:pointer}
+.skb.gold,.sbb button.bp,.ebt button.bp,.pkbt button.pri,.dk-b.pri,.pkcta button.pri,.cta,.box>button.cta,.sgo,#pvbar button:first-of-type{border:1px solid #0000!important;border-image:var(--sk-gold) 20 24 fill/14px 17px!important;color:#3a1c04!important;text-shadow:0 1px 0 #fff3c088!important}
+.skb.red{border-image:var(--sk-red) 20 24 fill/14px 17px!important;color:#ffe9c4!important}
+:is(.skb,.sbb button,.ebt button,.pkbt button,.dk-b,.pkcta button,.cta,.sgo,.pct,#pvbar button,#mull button):hover:not(:disabled){filter:brightness(1.18) drop-shadow(0 0 8px #ffb84a66);transform:translateY(-2px)}
+:is(.skb,.sbb button,.ebt button,.pkbt button,.dk-b,.pkcta button,.cta,.sgo,.pct,#pvbar button,#mull button):active:not(:disabled){transform:translateY(2px);filter:brightness(.92)}
+:is(button,[tabindex]):focus-visible{outline:2px solid var(--c-gold2);outline-offset:3px}
+/* 판: 옻칠 + 청동 틀 */
+.box:not(.endv *),.dk-sp,#fmpop,.rpb{background:radial-gradient(ellipse at 50% 0,#3b2a1c,#1a120c 70%)!important;border:1px solid #0000!important;border-radius:3px!important;border-image:var(--sk-frame) 40/30px!important;box-shadow:0 20px 60px #000,inset 0 0 60px #0008!important}
+.box{padding:34px 40px}.box h1,.box h2{color:var(--c-gold2);font-size:40px;text-shadow:0 3px 0 #000,0 0 24px #d9a94e55}
+.ov:not(.endv){background:radial-gradient(ellipse at 50% 50%,#0a0604b0,#050302f2)}
