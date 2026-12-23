@@ -706,6 +706,7 @@ html,body{background:
 .dec.fresh .card{box-shadow:0 0 16px #ffd84acc;outline:3px solid #ffd84a}.dec .spr{left:auto!important;right:3px}
 .dec .hnt{position:absolute;left:2px;right:2px;top:44%;text-align:center;font:800 10px sans-serif;font-style:normal;background:#2a5ab8e8;color:#fff;border-radius:6px;padding:1px 2px;pointer-events:none}
 .dei{line-height:1.5;font-size:13px}.dei .hint{opacity:.6}.dei b.tS{color:#ffd84a}.dei b.tA{color:#d4dcec}.dei b.tB{color:#e0a874}.dei em.on{font-style:normal;background:#2fa84a;color:#fff;border-radius:6px;padding:0 6px;font-size:11px}.dei small{opacity:.8}
+.csort{flex:none;font:700 13px sans-serif;padding:5px 8px;border-radius:8px;border:1.5px solid #a8803e;background:#2a1c10;color:#f4e4c0;cursor:pointer;margin-left:auto}.csh{grid-column:1/-1;margin:8px 0 0;padding-bottom:4px;border-bottom:1px solid #a8803e66;font:800 15px sans-serif;color:#f0dca0;text-align:left}.csh:first-child{margin-top:0}.csh small{opacity:.7;margin-left:4px}
 .flt button.nw{background:#e8a830;color:#3a1800;border-color:#ffd84a}.nd{background:#e03a2a;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:2px}
 .dnote2{font-size:12px;opacity:.9}.dnote2 b{color:var(--gold)}
 .dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ds{background:#0005;border-radius:10px;text-align:center;padding:6px 2px;border-bottom:3px solid #c0844a}.ds.tS{border-color:#ffd84a}.ds.tA{border-color:#d4dcec}.ds.tT{border-color:#7e5c38}.ds b{display:block;font:900 20px sans-serif}.ds b small{font-size:11px;opacity:.6}.ds span{font-size:11px;opacity:.8}
@@ -779,6 +780,7 @@ html,body{background:
 @media(max-width:820px){.dk-cost .bc{flex-wrap:nowrap;overflow:hidden}.dk-cost .bc em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.dk-cost .bc em.on{flex:none}}
 @media(max-width:820px) and (max-height:740px){.dk-top{padding:8px 14px 3px}.dk-cost{padding:6px 12px;gap:4px}.dk-cost>small{display:none}.dk-cost .tx b{font-size:20px}.dk-flt{padding:4px 14px}.dk-bar{padding:4px 14px}.dk-act{padding-bottom:6px}.dk-act .dk-b{min-height:44px;padding:6px}}
 @media(max-width:820px){.dk-c .cap em.nw{font-size:9px;padding:0 4px;min-width:0;flex:none}}
+.dk-flt .csort{margin-left:0}@media(max-width:820px){.dk-flt .csort{position:sticky;right:0;margin-left:auto}.dk-flt button{padding:6px 12px}}
 
 .dg-g{padding-top:16px}
 /* ══ UI v2 (12/21 개선 시안 반영): 먹색 바탕·금색 강조 한 가지, 보드는 판 없이 카드 크기 칸만, 전력은 카드 오른쪽 위 배지 ══ */
@@ -7738,6 +7740,18 @@ function cardEl(u, cls = '', s, p) {
   el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   return el;
 }
+// ── 카드 정렬(보관함·도감·장수 조합 공용). 고른 정렬은 기기에 저장 ──
+const SORTS = { base: '덱 먼저', costD: '코스트 높은순', costU: '코스트 낮은순', troop: '병종별', powD: '전력 높은순', powU: '전력 낮은순' };
+let cdSort = SORTS[localStorage.getItem('jjg_sort')] ? localStorage.getItem('jjg_sort') : 'base';
+const byCost = (a, b) => costOf(b) - costOf(a) || b.power - a.power || a.id.localeCompare(b.id), SORTF = {
+  base: byCost, costD: byCost, costU: (a, b) => costOf(a) - costOf(b) || a.power - b.power || a.id.localeCompare(b.id),
+  troop: (a, b) => a.troop - b.troop || byCost(a, b), powD: (a, b) => b.power - a.power || byCost(a, b), powU: (a, b) => a.power - b.power || byCost(a, b),
+};
+/** 정렬 선택 상자. base(덱 먼저)는 덱이 있는 보관함에서만 보인다 */
+const sortSel = (withBase = false) => { const cur = !withBase && cdSort === 'base' ? 'costD' : cdSort; return `<select class="csort" aria-label="카드 정렬">${Object.entries(SORTS).filter(([k]) => withBase || k !== 'base').map(([k, n]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${n}</option>`).join('')}</select>`; };
+const sortBind = (root, draw) => { root.querySelector('.csort').onchange = e => { cdSort = e.target.value; localStorage.setItem('jjg_sort', cdSort); SFX.play('click'); draw(); }; };
+/** 병종별 정렬일 때 병종이 바뀌는 자리에 넣는 제목 */
+const sortHead = (list, i) => cdSort === 'troop' && (!i || list[i - 1].troop !== list[i].troop) ? `<h4 class="csh">${TN[list[i].troop]} <small>${list.filter(c => c.troop === list[i].troop).length}</small></h4>` : '';
 const TN = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
 let pkT = 0, pinShown = false;
 const pinnedCard = () => (S && sel && sel.uid != null && S.players[ME].hand.find(x => x.uid === sel.uid)?.card) || null; // 선택한 손패 카드: 우측 정보 고정
@@ -8927,11 +8941,11 @@ function dgCards(body) {
   const prog = SV ? `<div class="dgp"><div class="dgp-h"><b>수집 현황</b><span><em>${oa}</em> / ${ta}</span></div>${['wei', 'shu', 'wu', 'qun'].map(f => { const [o, t] = cnt([f]); return `<div class="dgp-r dg-${f}"><span>${FAC[f]}</span><i><u style="width:${o / t * 100}%"></u></i><small>${o}/${t}</small></div>`; }).join('')}</div>` : '';
   body.innerHTML = `<div class="dg-l">${prog}<div class="flt" id="dgf"></div><div class="dg-g" id="dgg"></div></div><div class="dg-r" id="dgr"><div class="emp">카드를 눌러 보세요</div></div>`;
   const draw = () => {
-    $('dgf').innerHTML = [['all', '전체'], ['wei', '위'], ['shu', '촉'], ['wu', '오'], ['qun', '군웅']].map(([k, n]) => `<button class="${dgF === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('') + '<span class="sp"></span>' + [['all', '모든 등급'], ['S', 'S'], ['A', 'A'], ['B', 'B']].map(([k, n]) => `<button class="${dgT === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
+    $('dgf').innerHTML = [['all', '전체'], ['wei', '위'], ['shu', '촉'], ['wu', '오'], ['qun', '군웅']].map(([k, n]) => `<button class="${dgF === k ? 'on' : ''}" data-f="${k}">${n}</button>`).join('') + '<span class="sp"></span>' + [['all', '모든 등급'], ['S', 'S'], ['A', 'A'], ['B', 'B']].map(([k, n]) => `<button class="${dgT === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('') + sortSel(); sortBind($('dgf'), draw);
     $('dgf').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.f) dgF = b.dataset.f; else dgT = b.dataset.t; draw(); });
     const g = $('dgg'); g.innerHTML = '';
-    const list = CARDS.filter(c => (dgF === 'all' || c.faction === dgF) && (dgT === 'all' || c.tier === dgT)).sort((a, b) => 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
-    for (const c of list) { const k = cardEl(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
+    const list = CARDS.filter(c => (dgF === 'all' || c.faction === dgF) && (dgT === 'all' || c.tier === dgT)).sort(SORTF[cdSort]);
+    for (const [i, c] of list.entries()) { g.insertAdjacentHTML('beforeend', sortHead(list, i)); const k = cardEl(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
   };
   draw(); if (dgCur) dgDetail(dgCur);
 }
@@ -9567,12 +9581,13 @@ function deckEdit(f) {
     $('dkcmb').onclick = () => { SFX.play('click'); combineHome(); };
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
-    $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
+    $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>` + sortSel(true); sortBind($('dkf'), draw);
     $('dkf').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
     const pass = c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : deT === 'new' ? fresh.has(c.id) : c.tier === deT);
-    const lst = owned(deF).filter(pass).sort((a, b) => fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) || 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
+    const lst = owned(deF).filter(pass).sort((a, b) => (cdSort === 'base' ? fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) : 0) || SORTF[cdSort](a, b));
     const g = $('dkg'); g.innerHTML = lst.length ? '' : '<p class="dk-mut" style="grid-column:1/-1;text-align:center;margin-top:30px">해당하는 카드가 없어요</p>';
-    for (const c of lst) {
+    for (const [i, c] of lst.entries()) {
+      g.insertAdjacentHTML('beforeend', sortHead(lst, i));
       const isIn = inD.has(c.id), nd = [...ids.map(id => CID[id]), c], blocked = !isIn && (nd.length > DECK_N || checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP).length > 0);
       const w = document.createElement('div'); w.className = 'dk-c' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : '');
       const k = cardEl(c, ''); k.onmouseenter = null; w.append(k); if (isIn) w.insertAdjacentHTML('beforeend', '<i class="ckm">✓</i>');
@@ -9692,13 +9707,14 @@ function combineHome() {
   if (!svLoad()) return starterPick();
   const FL = ['all', 'S', 'A', 'B'];
   const body = scr('장수 조합', ['전체', 'S급', 'A급', 'B급'], FL.indexOf(cmF), i => { cmF = FL[i]; combineHome(); });
-  body.innerHTML = `<div class="dg-l"><div class="flt"><small style="opacity:.8;align-self:center">잔여 카드(2장째부터) ${COMBO_MIN}~${COMBO_MAX}장 · 등급이 높은 재료가 많을수록 좋은 등급이 나와요</small></div><div class="dg-g" id="cmg"></div></div><div class="de-r" id="cmr"></div>`;
-  const spares = ALLC.filter(c => !c.soldier && spare(c.id) > 0 && (cmF === 'all' || c.tier === cmF)).sort((a, b) => 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
+  body.innerHTML = `<div class="dg-l"><div class="flt"><small style="opacity:.8;align-self:center">잔여 카드(2장째부터) ${COMBO_MIN}~${COMBO_MAX}장 · 등급이 높은 재료가 많을수록 좋은 등급이 나와요</small>${sortSel()}</div><div class="dg-g" id="cmg"></div></div><div class="de-r" id="cmr"></div>`;
+  const spares = ALLC.filter(c => !c.soldier && spare(c.id) > 0 && (cmF === 'all' || c.tier === cmF));
   const cnt = id => cmPick.filter(x => x === id).length;
   const draw = () => {
-    const g = $('cmg'); g.innerHTML = '';
+    const g = $('cmg'); g.innerHTML = ''; spares.sort(SORTF[cdSort]);
     if (!spares.length) g.innerHTML = '<div class="emp" style="grid-column:1/-1;text-align:center;opacity:.6;margin-top:50px">잔여 카드가 없어요. 장수팩에서 겹친 카드가 여기 쌓여요.</div>';
-    for (const c of spares) {
+    for (const [i, c] of spares.entries()) {
+      g.insertAdjacentHTML('beforeend', sortHead(spares, i));
       const w = document.createElement('div'); w.className = 'dec' + (cnt(c.id) ? ' in' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
       w.insertAdjacentHTML('beforeend', `<i class="spr">잔여 ${spare(c.id) - cnt(c.id)}</i><i class="cst t${c.tier}">${c.tier}</i>${cnt(c.id) ? `<i class="chk">×${cnt(c.id)}</i>` : ''}`);
       w.onclick = () => { if (cmPick.length >= COMBO_MAX || cnt(c.id) >= spare(c.id)) return toast(cmPick.length >= COMBO_MAX ? '슬롯이 가득 찼어요' : '잔여 카드가 모자라요'); cmPick.push(c.id); SFX.play('place'); draw(); };
@@ -9717,7 +9733,7 @@ function combineHome() {
     $('cmtb').onclick = comboTablePop;
     $('cmgo').onclick = () => ready && comboSpin();
   };
-  draw();
+  sortBind(body, draw); draw();
 }
 function cmBurst(host, tier, n) { // 등급별 파티클
   for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'cmpt t' + tier; const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * (tier === 'S' ? 320 : 180);

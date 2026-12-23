@@ -58,12 +58,13 @@ function deckEdit(f) {
     $('dkcmb').onclick = () => { SFX.play('click'); combineHome(); };
     $('dkci').onclick = deckSheet; $('dkmore').onclick = more;
     $('dkauto').onclick = () => { SV.decks[deF] = autoDeck(owned(deF), SOLDIERS, deF, DECK_CAP).filter(c => !c.soldier).map(c => c.id); svSave(); SFX.play('coin'); draw(); };
-    $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>`;
+    $('dkf').innerHTML = [['all', '전체'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['in', '덱'], ...(fresh.size ? [['new', `새 장수 ${fresh.size}`]] : [])].map(([k, n]) => `<button class="${deT === k ? 'on' : ''}${k === 'new' ? ' nw' : ''}" data-t="${k}">${n}</button>`).join('') + `<small>${owned(deF).length}/${CARDS.filter(c => c.faction === deF).length}</small>` + sortSel(true); sortBind($('dkf'), draw);
     $('dkf').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
     const pass = c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : deT === 'new' ? fresh.has(c.id) : c.tier === deT);
-    const lst = owned(deF).filter(pass).sort((a, b) => fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) || 'SAB'.indexOf(a.tier) - 'SAB'.indexOf(b.tier) || b.power - a.power);
+    const lst = owned(deF).filter(pass).sort((a, b) => (cdSort === 'base' ? fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) : 0) || SORTF[cdSort](a, b));
     const g = $('dkg'); g.innerHTML = lst.length ? '' : '<p class="dk-mut" style="grid-column:1/-1;text-align:center;margin-top:30px">해당하는 카드가 없어요</p>';
-    for (const c of lst) {
+    for (const [i, c] of lst.entries()) {
+      g.insertAdjacentHTML('beforeend', sortHead(lst, i));
       const isIn = inD.has(c.id), nd = [...ids.map(id => CID[id]), c], blocked = !isIn && (nd.length > DECK_N || checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP).length > 0);
       const w = document.createElement('div'); w.className = 'dk-c' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : '');
       const k = cardEl(c, ''); k.onmouseenter = null; w.append(k); if (isIn) w.insertAdjacentHTML('beforeend', '<i class="ckm">✓</i>');
