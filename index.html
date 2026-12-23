@@ -837,8 +837,13 @@ html,body{background:
   #bExit{position:fixed;left:12px;top:10px;z-index:5;font:800 13px sans-serif;padding:6px 14px;border-radius:99px;background:#1a130dcc;border:1.5px solid #E8B95B88;color:var(--gold3)}
   #hand{height:calc(var(--hv) + 14px);min-height:0;padding:14px 8px 0;gap:0;overflow:visible!important;align-items:flex-start;background:linear-gradient(#0000,#0009);border-top:1px solid #E8B95B44;box-shadow:none}#hand::before{display:none}
   #hand .card{width:var(--hw);height:var(--hh);flex:none;transition:transform .15s,margin .15s}#hand .card+.card{margin-left:var(--hs,4px)}
-  #hand .card:hover,#hand .card.sel{transform:translateY(-14px);z-index:4}
-  #hand .card.mul{transform:translateY(-24px);z-index:3}
+  /* 올린 카드는 경계선 앞으로 나온다. 들린 만큼 아래쪽도 마우스를 받아 깜빡이지 않게 한다 */
+  #hand{isolation:isolate}#hand::after{z-index:-1}#hsort{bottom:24px}
+  #hand .card:hover,#hand .card.sel{transform:translateY(-36px);z-index:4}
+  #hand .card.mul{transform:translateY(-28px);z-index:3}#hand .card.mul:hover{transform:translateY(-36px);z-index:4}
+  body.pvon #hand .card.sel{transform:translateY(-14px)}
+  #mull{top:calc(88px + var(--ch) / 2)}/* 교체 창은 위쪽 줄에: 카드 상세 창과 겹치지 않게 */
+  #hand .card:hover:not(.deal)::before{content:'';position:absolute;left:0;right:0;top:100%;height:40px}
   #bbar{margin-top:0}
   #rcol{overflow-y:auto;scrollbar-width:none}
   #side,#rcol{grid-row:1/3}#hand{grid-column:2;grid-row:2;min-width:0}#rcol #bPass{position:sticky;bottom:0;z-index:2}
@@ -7811,10 +7816,10 @@ function hzShow(el, c) {
   const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림
   $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4];
   let z = $('hz'); if (!z) { z = document.createElement('div'); z.id = 'hz'; document.body.appendChild(z); }
-  const W = Math.min(190, innerHeight * .3), r = el.getBoundingClientRect();
+  const W = Math.min(190, innerHeight * .3), r = el.getBoundingClientRect(), up = el.closest('#hand') ? $('hand').getBoundingClientRect().top - 46 : r.top - 10; // 손패는 들린 카드보다 위로 띄움
   z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${c.type === 'weather' ? `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>` : html}</div>`;
   z.style.display = 'flex'; const w = z.offsetWidth, h = z.offsetHeight;
-  z.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; z.style.top = (r.top - h - 10 < 8 ? Math.min(innerHeight - h - 8, r.bottom + 10) : r.top - h - 10) + 'px'; // 위에 자리가 없으면 아래에
+  z.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; z.style.top = (up - h < 8 ? (el.closest('#hand') ? 8 : Math.min(innerHeight - h - 8, r.bottom + 10)) : up - h) + 'px'; // 위에 자리가 없으면 아래에
 }
 function hzHide() { const z = $('hz'); if (z) z.style.display = 'none'; }
 // ── 툴팁(PC: 마우스 올리기 / 모바일: 누르고 있는 동안) ──
