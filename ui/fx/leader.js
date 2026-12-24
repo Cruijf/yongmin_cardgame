@@ -74,30 +74,64 @@ async function sayFx(t, red) {
   box.animate([{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'none' }], 200); await tick(750); box.remove(); $('fx').classList.remove('on'); fxResolve = null;
 }
 const deckEl = p => $('p' + p);
+/** 상대 손패 자리: 가로는 위쪽 뒷면 줄, 세로는 상대 칸의 손패 수 */
+const opHandEl = () => { const o = $('ophand'); return o.offsetWidth ? o : document.querySelector('.gside.ai .ic') || deckEl(AI); };
+/** 라운드 시작: 라운드 알림과 함께 이긴 쪽 1장·진 쪽 2장(+진영 특성)을 나눠 주는 모습. 상대 카드는 뒷면으로 */
+async function roundDealFx(w) {
+  const D = S.dealt, g0 = gen; if (!D || S.phase === 'over') return;
+  const [mine, foe] = [D.got[ME], D.got[AI]], hide = mine.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean); hide.forEach(e => { e.style.visibility = 'hidden'; });
+  const b = document.createElement('div'); b.className = 'rdeal'; b.innerHTML = `<b>${S.round}라운드</b><span>${w === ME ? '이긴 쪽 1장 · 상대 2장' : w === AI ? '진 쪽 2장 · 상대 1장' : '무승부 · 모두 2장'}</span>`; document.body.append(b);
+  const fx = $('fx'); fxSkip = false; fx.classList.add('on'); SFX.play('turn');
+  b.animate([{ opacity: 0, transform: 'translateX(-50%) scale(1.7)', filter: 'blur(5px)' }, { opacity: 1, transform: 'translateX(-50%)', filter: 'none' }], { duration: 260, easing: 'ease-in', fill: 'both' });
+  await tick(700);
+  if (g0 === gen && (D.shuf[ME] || D.shuf[AI])) { await shuffleFx(D.shuf[ME] ? ME : AI); fx.classList.add('on'); }
+  if (g0 === gen) {
+    const op = foeDeal(foe.length);
+    if (mine.length) await drawnFx(new Set(S.players[ME].hand.filter(u => !mine.includes(u.uid)).map(u => u.uid)), `추가 카드 ${mine.length}장`);
+    else await sayFx(S.players[ME].hand.length >= 10 ? '손패가 가득 찼어요' : '받을 카드가 없어요', true);
+    await op;
+  }
+  b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished.then(() => b.remove()); fx.classList.remove('on'); fxResolve = null;
+}
+/** 상대에게 뒷면 카드가 날아감 */
+async function foeDeal(n) {
+  const a = rcOf(deckEl(AI)), t = rcOf(opHandEl()), z = POR.matches ? 34 : 48;
+  await Promise.all(Array.from({ length: n }, (_, i) => {
+    const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; document.body.append(e); const at = (r, dy = 0) => `translate(${r.left + r.width / 2 - z / 2}px,${r.top + r.height / 2 - z * .7 + dy}px)`, m = { left: innerWidth / 2 + (i - (n - 1) / 2) * (z + 8), top: innerHeight * .2, width: 0, height: 0 };
+    return e.animate([{ transform: at(a) + ' scale(.3)', opacity: 0 }, { transform: at(m) + ' rotate(-4deg)', opacity: 1, offset: .35 }, { transform: at(m), opacity: 1, offset: .65 }, { transform: at(t) + ' scale(.5)', opacity: .2 }], { duration: 1150, delay: i * 140, easing: 'ease-out', fill: 'both' }).finished.then(() => e.remove());
+  }));
+  if (n) opHandEl().animate([{ filter: 'none' }, { filter: 'brightness(2)' }, { filter: 'none' }], 350);
+}
+/** 덱이 비어 사용한 더미를 섞는 모습 */
+async function shuffleFx(p) {
+  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb" style="top:62%">${p === ME ? '내' : '상대'} 덱이 비어 사용한 카드를 다시 섞어요</div>`; document.body.append(box); SFX.play('deal');
+  const z = 70; for (let i = 0; i < 8; i++) { const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; box.append(e); const x = innerWidth / 2 - z / 2, y = innerHeight * .44 - z * .7, s = i % 2 ? 1 : -1; e.animate([{ transform: `translate(${x + s * 120}px,${y + i * 2}px) rotate(${s * 14}deg)`, opacity: 0 }, { transform: `translate(${x + s * 74}px,${y - i * 2}px) rotate(${s * 8}deg)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px,${y - i * 2}px)`, opacity: 1 }], { duration: 520, delay: i * 45, easing: 'ease-in-out', fill: 'both' }); }
+  await tick(1050); box.remove();
+}
 let newGot = new Set(); // 방금 얻은 내 카드(uid): 다음 행동까지 손패에서 빛남
 /** 손패에 새로 들어온 내 카드를 보여 줌. had: 행동 전 손패 uid */
-async function drawnFx(had) {
+async function drawnFx(had, label = '새로 얻은 카드') {
   const got = S.players[ME].hand.filter(u => !had.has(u.uid)); if (!got.length) return;
   const el = u => document.querySelector(`#hand .card[data-uid="${u.uid}"]`);
   got.forEach(u => { newGot.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
-  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label: '새로 얻은 카드', land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
+  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
 }
 /** 버릴 카드를 먼저 보여 줌(조조). 적용 전에 호출 */
 async function leaderPre(p, mv) {
   const L = S.players[p].leader; if ((L.as || L.id) !== 'wei_caocao') return;
   const u = S.players[p].hand.find(x => x.uid === mv.arg), e = p === ME && document.querySelector(`#hand .card[data-uid="${mv.arg}"]`); if (!u) return;
-  const w = showCards([p === ME ? u.card : null], { from: e || $('ophand'), label: p === ME ? '버린 카드' : '상대가 1장을 버려요', red: true, face: p === ME }); if (e) e.style.visibility = 'hidden'; await w;
+  const w = showCards([p === ME ? u.card : null], { from: e || opHandEl(), label: p === ME ? '버린 카드' : '상대가 1장을 버려요', red: true, face: p === ME }); if (e) e.style.visibility = 'hidden'; await w;
 }
 /** 능력 결과. b4: 적용 전 필드(snap), had: 적용 전 내 손패 uid */
 async function leaderFx(p, mv, b4, had) {
   const L = S.players[p].leader, id = L.as || L.id, P = S.players[p], O = S.players[1 - p], mine = p === ME;
   if (mine) await drawnFx(had);
-  else if (id === 'wei_caocao' || id === 'wei_guojia') await showCards([null], { from: deckEl(p), to: () => $('ophand'), label: '상대가 1장을 얻어요' });
+  else if (id === 'wei_caocao' || id === 'wei_guojia') await showCards([null], { from: deckEl(p), to: opHandEl, label: '상대가 1장을 얻어요' });
   if (id === 'wei_guojia' && mine && !newGot.size) return sayFx('덱에 남은 카드가 없어요', true);
   if (id === 'wei_simayi') {
     const seen = O.hand.filter(u => P.revealed.includes(u.uid)).slice(0, 3);
     if (!seen.length) return sayFx('공개할 손패가 없어요', true);
-    return showCards(seen.map(u => u.card), { from: $(mine ? 'ophand' : 'hand'), to: () => $(mine ? 'ophand' : 'hand'), label: mine ? '상대 손패 공개' : '내 손패가 공개됐어요' });
+    return showCards(seen.map(u => u.card), { from: (mine ? opHandEl() : $('hand')), to: () => (mine ? opHandEl() : $('hand')), label: mine ? '상대 손패 공개' : '내 손패가 공개됐어요' });
   }
   if (id === 'shu_liubei') {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 B급 장수가 없어요', true);

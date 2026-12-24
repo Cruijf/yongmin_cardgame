@@ -20,6 +20,13 @@ const play = (s, p, name, row) => { const u = s.players[p].hand.find(x => x.card
 const passTurn = (s, p) => { if (s.phase === 'play' && s.turn === p && !s.players[p].passed) apply(s, p, { type: 'pass' }); };
 const finish = s => { let k = 0; while (s.phase === 'play' && s.round === 1 && k++ < 20) apply(s, s.turn, { type: 'pass' }); };
 
+test('라운드 지급: 이긴 쪽 1장·진 쪽 2장, 손패 10장까지, 덱이 비면 사용한 더미를 섞음', () => {
+  const run = f => { const s = newGame({ decks: [deck('wei'), deck('wu')], factions: ['wei', 'wu'], bonds, seed: 1, grid: true }); s.players.forEach(P => P.hand.splice(4)); s.bonus = [50, 0]; f?.(s); const t = s.turn; apply(s, t, { type: 'pass' }); apply(s, 1 - t, { type: 'pass' }); return s; };
+  const a = run(); assert.equal(a.history[0].winner, 0); assert.deepEqual(a.players.map(P => P.hand.length), [5, 6]); assert.deepEqual(a.dealt.got.map(x => x.length), [1, 2]);
+  const b = run(s => { s.players[1].hand.push(...s.players[1].deck.splice(0, 5)); }); assert.equal(b.players[1].hand.length, 10);
+  const c = run(s => { const P = s.players[1]; P.grave.push(...P.deck.splice(0)); P.grave[0].power = 99; }); assert.equal(c.players[1].hand.length, 6); assert.ok(c.dealt.shuf[1]); assert.equal(c.players[1].grave.length, 0);
+  assert.ok([...c.players[1].hand, ...c.players[1].deck].every(u => u.power === u.card.power));
+});
 test('시작: 10장 드로우, 생명 2', () => { const s = mk('shu', 'wei'); assert.equal(s.players[0].hand.length, 10); assert.equal(s.players[1].lives, 2); });
 test('멀리건 2회까지', () => { const s = mk('shu', 'wei'); const h = s.players[0].hand; mulligan(s, 0, h[0].uid); mulligan(s, 0, h[1].uid); assert.throws(() => mulligan(s, 0, h[2].uid)); });
 test('차례 위반은 에러', () => { const s = mk('shu', 'wei', 3); assert.throws(() => apply(s, 1 - s.turn, { type: 'pass' })); });

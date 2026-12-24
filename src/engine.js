@@ -90,6 +90,12 @@ const units = P => ROWS.flatMap(r => P.board[r]);
 const isAlien = (P, x) => !!x.card.alien || x.home != null && P.idx != null && x.home !== P.idx;
 const mates = P => units(P).filter(x => !isAlien(P, x));
 const draw = (P, n = 1) => { for (let i = 0; i < n && P.deck.length; i++) P.hand.push(P.deck.shift()); };
+/** 사용한 더미(원래 내 카드만)를 섞어 덱으로 돌림. 전력은 처음 값으로 */
+function reshuffle(P, i, r) {
+  const back = P.grave.filter(u => u.owner === i); if (!back.length) return false;
+  P.grave = P.grave.filter(u => u.owner !== i); for (const u of back) { u.power = u.card.power; u.row = null; delete u.col; }
+  P.deck.push(...shuffle(back, r)); return true;
+}
 const SUN = ['손견', '손책', '손권'];
 const bondBonus = (s, P, u) => {
   let b = 0;
@@ -560,9 +566,13 @@ function endRound(s) {
   if (s.scn?.hold != null && w === 1 && b - a > s.scn.hold) { s.phase = 'over'; s.winner = 1; s.holdFail = true; return s; } // 방어전: 점수차 한도를 넘기면 즉시 실패
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
+  const had = s.players.map(P => new Set(P.hand.map(u => u.uid))), shuf = [false, false];
   if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= TUNE.shu.deokK) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
-  if (s.lanes || s.grid) s.players.forEach((P, i) => { if (w !== i) draw(P); }); // 만회: 라운드에 진 쪽 1장 추가 드로우
+  if (s.lanes || s.grid) s.players.forEach((P, i) => { // 라운드 지급: 진 쪽이 한 장 더. 덱이 비면 사용한 더미를 섞어 다시 덱으로
+    for (let k = w === i ? TUNE.redraw.win : TUNE.redraw.lose; k > 0 && P.hand.length < TUNE.redraw.max; k--) { if (!P.deck.length) shuf[i] = reshuffle(P, i, r) || shuf[i]; draw(P); }
+  });
+  s.dealt = { got: s.players.map((P, i) => P.hand.filter(u => !had[i].has(u.uid)).map(u => u.uid)), shuf }; // 화면 연출용: 이번 라운드 시작에 받은 카드(특성으로 받은 것 포함)
   s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s); scnRound(s);
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   if (s.reward) makeOffers(s, w);

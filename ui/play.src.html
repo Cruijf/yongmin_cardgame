@@ -1892,7 +1892,7 @@ async function roundEnd() {
   await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
-  render(); await sleep(300); if (g !== gen) return;
+  render(); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
@@ -2103,7 +2103,7 @@ function dgWeather(body) {
 }
 function howto() {
   const body = scr('게임 방법', [], 0, () => { });
-  body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 필드 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 3라운드를 버텨야 하니, 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
+  body.innerHTML = `<div class="pg"><h3>이기는 법</h3><ul><li>3판 2선승! 라운드마다 필드 전력의 합이 더 높은 쪽이 이겨요.</li><li>손패 10장으로 시작하고, 새 라운드마다 이긴 쪽은 1장, 진 쪽은 2장을 더 받아요(손패 최대 10장). 이길 라운드와 아낄 라운드를 잘 정하세요. 패스하면 이번 라운드를 마쳐요.</li></ul>
   <h3>3x3 진형 보드</h3><ul><li>카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요.</li><li>내 차례에는 <b>카드 배치, 장수 발동, 지도자 능력, 패스</b> 중 하나만 해요.</li><li>배치한 장수의 <b>발동</b> 버튼은 다음 내 차례부터, 라운드마다 한 번 쓸 수 있어요.</li><li>병종까지 맞춰 진형을 완성하면 카드들이 <b>결속</b>되어 전력 합에 배율이 붙어요.</li><li>같은 줄에서 앞 장수이 뒤 장수을 지켜 줘요.</li><li>상성 진형을 갖추면 상대의 결속을 깨뜨려요. (도감 → 진형·상성)</li></ul>
   <h3>반전 요소</h3><ul><li><b>성장·눈덩이·대기만성</b> 카드는 시간이 갈수록 강해져요. <b>불사</b> 카드는 쓰러져도 손패로 돌아와요.</li><li><b>정찰·파기·교체</b> 카드는 상대 손패를 보고 버리게 해요.</li><li>라운드가 끝나면 카드 3장 중 1장을 영입해요. 진 쪽은 영웅(S급)이 나올 수도 있어요.</li><li>날씨 카드 한 장이 상대 줄 하나를 무너뜨려요.</li></ul>
   <h3>전력 숫자 색</h3><p><b style="color:#9cf04a">초록</b> 시너지·강화로 오름 · <b style="color:#ff8a68">빨강</b> 약해짐 · <b style="color:#ffb03a">주황</b> 대응: 상대가 한 일에 맞서 오름(창병은 상대 기병, 황충은 상대 S급, 사마의는 상대 패스)</p>

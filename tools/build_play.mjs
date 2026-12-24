@@ -34,7 +34,7 @@ for i in sys.argv[2:]:
     b=io.BytesIO();Image.open(f).convert('RGBA').save(b,'WEBP',lossless=True);o[i]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 print(json.dumps(o))`, path.join(root, 'assets/portraits'), ...lids], { maxBuffer: 1 << 28 }).toString().trim();
 // 스킨: ui/skin/common.css(공용 재질)를 PC 가로(pc.css)와 세로(m.css) 미디어쿼리에 각각 넣음. url(skin:이름) → ui/skin/이름.svg
-const skinCss = () => `${R('ui/skin/base.css')}
+const skinCss = () => `${R('ui/skin/base.css')}\n${R('ui/fx/leader.css')}
 @media(min-width:821px){\n${R('ui/skin/common.css')}\n${R('ui/skin/pc.css')}\n}
 @media(max-width:820px) and (orientation:portrait){\n${R('ui/skin/common.css')}\n${R('ui/skin/m.css')}\n}`.replace(/url\(skin:(\w+)\)/g, (_, n) => `url("data:image/svg+xml,${encodeURIComponent(R(`ui/skin/${n}.svg`))}")`);
 const port = JSON.stringify(fs.readdirSync(path.join(root, 'assets/portraits')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4)));
