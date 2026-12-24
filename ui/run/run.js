@@ -25,7 +25,7 @@ const runAiLv = () => runNow(RUN.db.run)?.ai || 0;
 const runFood = n => `<span class="rfood" title="군량 ${n}/${RUND.cfg.food}">${'🍚'.repeat(n)}<i>${'🍚'.repeat(Math.max(0, RUND.cfg.food - n))}</i></span>`;
 const runLen = () => runRoute(RUND).length;
 function runLobbyTx() { if (!SV) return '덱을 모아 세 나라 정벌'; const d = runLoad(), n = Object.values(d.wins).reduce((a, x) => a + x, 0); return d.run ? `${FAC[d.run.f]} ${d.run.wins}/${runLen()} 진행 중` : n ? `천하통일 ${n}회` : '덱을 모아 세 나라 정벌'; }
-const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name} · 전력 ${c.power}"></span>`;
+const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name} · 전력 ${c.power}">${covHTML(c)}</span>`;
 const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
 const runOwnLeader = l => l.id === RUND.cfg.nations[l.faction].lord || !!SV.leaders?.[l.id];
@@ -138,7 +138,7 @@ function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 �
   el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div><div class="rpick">${RUN_SITES[k].cards(R, RUND).map(id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length; return `<button data-id="${id}">${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${k === 'drill' ? ` → ${c.power + RUND.cfg.sites.drill.power}` : n > 1 ? ` · ${n}장` : ''}</small></button>`; }).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">뒤로</button></div>`;
   const go = el.querySelector('.rgo');
-  el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; go.disabled = false; });
+  el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
   go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = runFork;
 }
 function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새로
