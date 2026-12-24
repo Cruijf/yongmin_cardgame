@@ -1,6 +1,6 @@
-/* 연승 모드 PC 가로 화면 (세로 화면은 run.css 그대로) */
+/* 연승 모드 그림 화면: 재질과 가로 배치. 세로 배치는 tall.css가 덮어씀 */
 .rbg{display:none}
-@media(min-width:821px) and (orientation:landscape){
+@media(min-width:821px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
 .rsc{--rt:var(--f-title,'Gowun Batang',serif);--ru:var(--f-ui,sans-serif);--rg:var(--c-gold,#d9a94e);--rg2:var(--c-gold2,#ffe2a0);--rr:var(--c-red,#a8281c);overflow:hidden}
 .sc.rsc{background:#0d0a07!important}.sc.rsc>header::after{display:none}.sc.rsc>header h2{background:none}
 .rsc .rbg{display:block;position:absolute;inset:-2%;z-index:-1;background-size:cover;background-position:center 60%;animation:rdrift 40s ease-in-out infinite alternate}

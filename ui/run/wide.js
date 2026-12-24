@@ -1,6 +1,7 @@
-// ── 연승 모드 PC 가로 화면. 규칙·저장은 run.js와 같고 그리는 방법만 다르다. 세로 화면은 run.js의 기존 화면을 그대로 쓴다 ──
+// ── 연승 모드 그림 화면(PC 가로·폰 세로). 규칙·저장은 run.js와 같고 그리는 방법만 다르다. 재질은 wide.css, 세로 배치는 tall.css. 가로로 눕힌 폰은 run.js의 간단한 화면 ──
 const RUNWIDE = matchMedia('(min-width:821px) and (orientation:landscape)');
-RUNWIDE.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
+const RUNTALL = matchMedia('(max-width:820px) and (orientation:portrait)'), runArt = () => RUNWIDE.matches || RUNTALL.matches;
+RUNWIDE.onchange = RUNTALL.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
 const RUNSVG = {
   food: '<path d="M8 5c1 2 7 2 8 0l1-2H7zM8 6.500C4 10 3 14 3.500 18c.3 2.500 2 3.500 8.500 3.500s8.200-1 8.500-3.500C21 14 20 10 16 6.500c-2 1.200-6 1.200-8 0z"/>',
   get depot() { return this.food; },
@@ -48,15 +49,17 @@ function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, �
 const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };
 
 const RUNPTS = [[5.5, 74], [12, 45], [19.5, 68], [27.5, 40]]; // 한 막 안의 전투 위치(전체 너비·높이 %), 막마다 오른쪽으로 33.3%
+// 세로: 아래에서 위로 올라가는 세 층. 층마다 방향을 바꿔 길이 꺾인다
+const runPtT = (act, k) => { const x = [13, 38, 62, 85][k], y = [58, 74, 52, 60][k]; return [act % 2 ? 100 - x : x, (2 - act) * 33.33 + y * .3333]; };
 function runMapW() { // 정벌 지도: 세 나라의 땅을 길로 잇는다
   const R = RUN.db.run, pos = runPos(R), route = runRoute(RUND), act = route[pos].act, x = runNow(R), el = runScr(x.boss ? 'boss' : R.acts[act], 'map');
-  const at = d => { const k = route.filter(r => r.act === d.act).indexOf(d), [a, b] = RUNPTS[k % RUNPTS.length]; return [a + d.act * 33.3, b]; }, P = route.map(at);
+  const tall = RUNTALL.matches, at = d => { const k = route.filter(r => r.act === d.act).indexOf(d); if (tall) return runPtT(d.act, k); const [a, b] = RUNPTS[k % RUNPTS.length]; return [a + d.act * 33.3, b]; }, P = route.map(at);
   const road = to => P.slice(0, to + 1).map(([a, b], i) => { if (!i) return `M${a * 10} ${b * 4}`; const [c, d] = P[i - 1], m = (a + c) * 5; return `C${m} ${d * 4} ${m} ${b * 4} ${a * 10} ${b * 4}`; }).join('');
   el.innerHTML = `<div class="rworld">
-    ${RUND.cfg.acts.map((_, i) => `<div class="rland${i < act ? ' done' : i === act ? ' cur' : ' lock'}" style="left:${i * 33.3 - (i ? 4 : 0)}%;width:${i === 1 ? 41.3 : 37.3}%"><i style="${runBg(R.acts[i] || 'lobby')}"></i></div>`).join('')}
+    ${RUND.cfg.acts.map((_, i) => `<div class="rland${i < act ? ' done' : i === act ? ' cur' : ' lock'}" style="${tall ? `top:${(2 - i) * 33.33 - (i < 2 ? 4 : 0)}%;height:${i < 2 ? 41.4 : 37.4}%` : `left:${i * 33.3 - (i ? 4 : 0)}%;width:${i === 1 ? 41.3 : 37.3}%`}"><i style="${runBg(R.acts[i] || 'lobby')}"></i></div>`).join('')}
     <svg class="rroad" viewBox="0 0 1000 400" preserveAspectRatio="none"><path class="b" d="${road(P.length - 1)}"/><path class="g" d="${road(pos)}"/></svg>
-    ${RUND.cfg.acts.map((_, i) => `<div class="rlname${i === act ? ' cur' : ''}" style="left:${i * 33.3 + 16.6}%"><b>${R.acts[i] ? FAC[R.acts[i]] : '미정'}</b>${i < act ? '<em>정벌</em>' : ''}</div>`).join('')}
-    ${route.map((d, i) => { const N = R.acts[d.act] && RUND.cfg.nations[R.acts[d.act]], st = i < pos ? 'done' : i === pos ? 'now' : 'next'; return `<div class="rcamp ${st}${d.boss ? ' boss' : ''}" style="left:${P[i][0]}%;top:${P[i][1]}%">${d.boss && N && st !== 'done' ? `<i class="lord">${runBust(N.lord)}</i>` : `<i>${runIc(st === 'done' ? 'flag' : d.boss ? 'gate' : 'sword')}</i>`}${st === 'now' ? `<span class="rme">${runBust(R.leader)}</span>` : ''}</div>`; }).join('')}
+    ${RUND.cfg.acts.map((_, i) => `<div class="rlname${i === act ? ' cur' : ''}" style="${tall ? `top:${(2 - i) * 33.33}%` : `left:${i * 33.3 + 16.6}%`}"><b>${R.acts[i] ? FAC[R.acts[i]] : '미정'}</b>${i < act ? '<em>정벌</em>' : ''}</div>`).join('')}
+    ${route.map((d, i) => { const N = R.acts[d.act] && RUND.cfg.nations[R.acts[d.act]], st = i < pos ? 'done' : i === pos ? 'now' : 'next'; return `<div class="rcamp ${st}${d.boss ? ' boss' : ''}${tall && P[i][0] < 50 ? ' lf' : ''}" style="left:${P[i][0]}%;top:${P[i][1]}%">${d.boss && N && st !== 'done' ? `<i class="lord">${runBust(N.lord)}</i>` : `<i>${runIc(st === 'done' ? 'flag' : d.boss ? 'gate' : 'sword')}</i>`}${st === 'now' ? `<span class="rme">${runBust(R.leader)}</span>` : ''}</div>`; }).join('')}
   </div>
   <div class="rhud">${runFoeW(R, x)}${runArmyW(R)}
     <div class="rgoes">${runSacks(R.food)}<button class="rsail"><b>${RUN.db.fight ? '이어하기' : '출전'}</b></button><button class="rlink">런 포기</button></div>
