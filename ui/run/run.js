@@ -25,7 +25,7 @@ const runAiLv = () => runNow(RUN.db.run)?.ai || 0;
 const runFood = n => `<span class="rfood" title="군량 ${n}/${RUND.cfg.food}">${'🍚'.repeat(n)}<i>${'🍚'.repeat(Math.max(0, RUND.cfg.food - n))}</i></span>`;
 const runLen = () => runRoute(RUND).length;
 function runLobbyTx() { if (!SV) return '덱을 모아 세 나라 정벌'; const d = runLoad(), n = Object.values(d.wins).reduce((a, x) => a + x, 0); return d.run ? `${FAC[d.run.f]} ${d.run.wins}/${runLen()} 진행 중` : n ? `천하통일 ${n}회` : '덱을 모아 세 나라 정벌'; }
-const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name} · 전력 ${c.power}">${covHTML(c)}</span>`;
+const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name} · 전력 ${c.power}"></span>`;
 const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
 const runOwnLeader = l => l.id === RUND.cfg.nations[l.faction].lord || !!SV.leaders?.[l.id];

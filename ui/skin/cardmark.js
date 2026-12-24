@@ -46,25 +46,35 @@ function cmImg(key, W, H, draw) {
 /** 특성 문양 칸: 카드의 배치 아이콘과 같은 갈색 홈 */
 const cmChip = (r, box, bits, k, x, y, F) => { box(x, y, 14, 14, F[0]); box(x + 1, y + 1, 12, 12, cmDark, 1); r(x + 2, y + 1, 10, 1, F[1]); bits(CMARK[k][0], x + 2, y + 2, CMARK[k][1]); };
 const markTop = (c, v) => 29 + c.row.length * 13 + (v != null && c.immune ? 3 : 0);
-/** 카드 그림에 적힌 전력과 다르면(연승 모드 단련) 지금 기본 전력, 같으면 null */
-const upV = c => { const b = CID[c.id]; return b && c.type !== 'weather' && c.power !== b.power ? c.power : null; };
-/** 단련한 장수의 메달 숫자만 덧그린 그림(HTML). 단련하지 않았으면 빈 문자열 */
-const covHTML = c => c.type !== 'weather' && upV(c) != null ? cardOver(c).outerHTML : '';
 /** 별 메달(면역 장수) */
-function cmStar(r, cx, cy) {
-  const pts = (R, q) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, z = i % 2 ? q : R; return [cx + Math.cos(a) * z, cy + Math.sin(a) * z]; });
+function cmStar(r, cx, cy, R = [17, 11.4, 15.8, 10.6, 13.4, 9.1]) {
+  const pts = (p, q) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, z = i % 2 ? q : p; return [cx + Math.cos(a) * z, cy + Math.sin(a) * z]; });
   const inside = (v, x, y) => { let n = false; for (let i = 0, j = 9; i < 10; j = i++) if ((v[i][1] > y) !== (v[j][1] > y) && x < (v[j][0] - v[i][0]) * (y - v[i][1]) / (v[j][1] - v[i][1]) + v[i][0]) n = !n; return n; };
-  const a = pts(17, 11.4), b = pts(15.8, 10.6), d = pts(13.4, 9.1);
+  const a = pts(R[0], R[1]), b = pts(R[2], R[3]), d = pts(R[4], R[5]);
   for (let y = 0; y < 36; y++) for (let x = 0; x < 34; x++) { const X = x + .5, Y = y + .5; if (inside(a, X, Y)) r(x, y, 1, 1, inside(d, X, Y) ? (y < 14 ? '#e07aff' : y < 22 ? '#a838e0' : '#7a1fb4') : inside(b, X, Y) ? '#fff3b0' : '#3a0a5a'); }
+}
+/** 카드에 새겨진 전력과 지금 기본 전력이 다르면(연승 모드 단련) 원본과 똑같이 그린 메달 그림 주소. 같으면 null.
+ *  imgOf가 카드 그림과 한 장으로 겹쳐 쓴다. 모양·글꼴·색은 tools/card_art.js의 '6) 전력 메달'과 같아야 함 */
+function powerPlate(c) {
+  const b = CID[c.id]; if (!b || c.type === 'weather' || c.power === b.power) return null;
+  return cmImg(['p', c.faction, !!c.immune, c.power].join('|'), 110, 154, r => {
+    const F = CMFAC[c.faction] || CMFAC.wei, disc = (R, y0, col) => { for (let j = 0; j < R * 2; j++) { const h = Math.round(Math.sqrt(1 - ((j - R + .5) / R) ** 2) * R); r(14 - h, y0 + j, h * 2, 1, col(j)); } };
+    if (c.immune) cmStar(r, 15.5, 17.5, [13.6, 8.2, 13.6, 8.2, 11.3, 6.9]);
+    else { disc(10, 6, () => F[0]); disc(9, 7, j => j < 9 ? F[2] : F[1]); }
+    const s = String(c.power), x0 = Math.round((c.immune ? 15 : 14) - (s.length * 8 - 2) / 2), y0 = c.immune ? 12 : 11, cells = [];
+    [...s].forEach((ch, k) => [...CMDIGI[+ch]].forEach((q, i) => q === '1' && cells.push([x0 + k * 8 + (i % 3) * 2, y0 + ((i / 3) | 0) * 2])));
+    for (const [x, y] of cells) r(x - 1, y - 1, 4, 4, c.immune ? '#3a0a5a' : F[0]);
+    for (const [x, y] of cells) r(x, y, 2, 2, '#ffffff');
+  }).src;
 }
 /** 카드 덧그림. v=현재 전력(필드 카드만), marks=특성, rx=대응 {k, n}(주황 숫자와 꼬리표). 그릴 것이 없으면 null */
 function cardOver(c, { v = null, marks = [], rx = null } = {}) {
   const tag = rx ? `${RXN[rx.k]} +${rx.n}` : '';
-  const up = upV(c) != null; v ??= upV(c); marks = marks.filter(k => CMARK[k]); if (v == null && !marks.length && !CMTAG[tag]) return null;
+  marks = marks.filter(k => CMARK[k]); if (v == null && !marks.length && !CMTAG[tag]) return null;
   const st = v == null ? 0 : Math.sign(v - c.power), F = CMFAC[c.faction] || CMFAC.wei;
-  const im = cmImg(['c', c.faction, c.row.length, !!c.immune, v, st, up, marks, tag].join('|'), 110, 154, (r, box, bits) => {
+  const im = cmImg(['c', c.faction, c.row.length, !!c.immune, v, st, marks, tag].join('|'), 110, 154, (r, box, bits) => {
     if (v != null) {
-      const cx = c.immune ? 15.5 : 14, cy = c.immune ? 17 : 15, nc = st > 0 && rx ? ['#ffe9b0', RXCOL] : st > 0 ? ['#efffb8', '#9cf04a'] : st < 0 ? ['#ffe0d0', '#ff8a68'] : up ? ['#fffbd0', '#ffe45a'] : ['#ffffff', '#ffffff'];
+      const cx = c.immune ? 15.5 : 14, cy = c.immune ? 17 : 15, nc = st > 0 && rx ? ['#ffe9b0', RXCOL] : st > 0 ? ['#efffb8', '#9cf04a'] : st < 0 ? ['#ffe0d0', '#ff8a68'] : ['#ffffff', '#ffffff'];
       if (c.immune) cmStar(r, cx, cy);
       else for (const [R, w, col] of [[14, 13, () => F[0]], [13, 12, j => j < 13 ? F[2] : F[1]]]) for (let j = 0; j < R * 2; j++) { const h = Math.round(Math.sqrt(1 - ((j - R + .5) / R) ** 2) * w); r(cx - h, 15 - R + j, h * 2, 1, col(j)); }
       const s = String(v), dw = ch => ch === '-' ? 3 : 4, n = [...s].reduce((a, ch) => a + dw(ch), -1), z = s.length > 2 ? 2 : 3; let x0 = Math.round(cx - n * z / 2); const y0 = Math.round(cy - 2.5 * z), cells = [];
