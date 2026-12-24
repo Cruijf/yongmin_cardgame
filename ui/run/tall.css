@@ -50,4 +50,5 @@
 .rcamp.boss.lf .rme{margin-left:14px}
 .r-pick .rw:has(.foe){gap:8px}.r-pick .rw:has(.foe) .rwc{width:calc(25% - 6px)}.r-pick .rw:has(.foe) .rwp{font-size:13.5px}.r-pick .rmiss{font-size:12px;word-break:keep-all}
 .r-list .scm{gap:12px!important}
+.rt1 .rup i{display:none} /* 좁게 겹치면 +표시가 숫자를 가림. 단련은 금색 숫자로 보임 */
 }

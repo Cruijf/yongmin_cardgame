@@ -68,3 +68,6 @@ body{background:none}#emb0{display:block;position:fixed;inset:0;width:100%;heigh
 @media(max-height:720px){.et{font-size:86px}.ers{gap:6px}.er{padding:5px 10px;font-size:16px}.elc[class*=pf-]{height:27dvh}.endv .ebox{gap:9px;margin-bottom:24dvh}}
 #hsort{border:1px solid #0000;border-radius:0;background:none;border-image:var(--sk-btn) 20 24 fill/10px 12px;color:#dcc79c}
 #pvbar .pt{display:none}#pvbar button{padding:9px 15px;font-size:15px}#pvbar .pc{font-size:12.5px;padding:2px 7px}
+
+/* 위로 들린 카드가 손패 테두리에 잘리지 않게 */
+#hand{isolation:isolate}#hand::after{z-index:-1}
