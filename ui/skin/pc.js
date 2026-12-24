@@ -9,7 +9,7 @@ const faceCls = id => FACES[id] ? 'pf-' + id : '';
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
-  const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${NAVI[k] ? `<svg viewBox="0 0 24 24">${NAVI[k]}</svg>` : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
+  const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${PXI.icons[k] ? pxIcon(k) : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
   return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${faceCls(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
   <div class="pcl-m"><h1><span>짭국지</span><em>카드전</em></h1>
   <button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? faceCls(scLeaderCard(sc.enemy.leader)?.id) : faceCls('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">출전</u></button>

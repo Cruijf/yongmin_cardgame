@@ -116,7 +116,7 @@ function runPick() { // 3장 중 1장 영입 또는 거르기
 }
 const RUNSITE = {
   barracks: { ic: '⛺', name: '병영', text: () => '병사 1장을 덱에서 빼요', ask: '뺄 병사를 고르세요', ok: '빼기' },
-  drill: { ic: '⚔️', name: '연무장', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
+  drill: { ic: '⚔', name: '연무장', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
   inn: { ic: '🏮', name: '객잔', text: () => '장수를 한 번 더 영입해요' },
   depot: { ic: '🍚', name: '군량고', text: () => `군량 ${RUND.cfg.sites.depot.food}개를 채워요` },
 };

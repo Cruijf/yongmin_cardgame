@@ -1,3 +1,9 @@
+/* 도트 글꼴(Galmuri11, OFL)과 도트 아이콘 글자: tools/pixel_font.py */
+@font-face{font-family:PX;font-weight:100 500;src:url(font:px) format('woff2')}@font-face{font-family:PX;font-weight:600 900;src:url(font:px-bold) format('woff2')}@font-face{font-family:PXT;src:url(font:px-bold) format('woff2')}
+:root{--f-title:PXT,PX,sans-serif;--f-ui:PX,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--ttl:var(--f-title)}
+*,::before,::after{font-family:var(--f-ui)!important}
+.btab button:not(.on) .pxi{filter:saturate(.55) brightness(.8)}
+.pxi{display:inline-block;width:1em;height:1em;shape-rendering:crispEdges;stroke:none!important}
 /* 스킨 전용 요소: 어느 쪽 스킨도 없는 화면(가로로 눕힌 폰)에서는 숨김 */
 .pcl,.pface,#emb0,.elc.lo{display:none}
 /* 미리보기·대상 고르기 줄이 떠 있을 때 정렬 버튼이 '취소'를 가리지 않게 */

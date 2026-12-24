@@ -2,19 +2,8 @@
 const RUNWIDE = matchMedia('(min-width:821px) and (orientation:landscape)');
 const RUNTALL = matchMedia('(max-width:820px) and (orientation:portrait)'), runArt = () => RUNWIDE.matches || RUNTALL.matches;
 RUNWIDE.onchange = RUNTALL.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
-const RUNSVG = {
-  food: '<path d="M8 5c1 2 7 2 8 0l1-2H7zM8 6.500C4 10 3 14 3.500 18c.3 2.500 2 3.500 8.500 3.500s8.200-1 8.500-3.500C21 14 20 10 16 6.500c-2 1.200-6 1.200-8 0z"/>',
-  get depot() { return this.food; },
-  gate: '<path d="M2 9l3-1V5l7-3 7 3v3l3 1-1 2h-2v9h-4v-5a3 3 0 0 0-6 0v5H5v-9H3z"/>',
-  flag: '<path d="M5 2h2v20H5zM8 3c4-1.500 6 2 12 0l-3 4 3 4c-6 2-8-1.500-12 0z"/>',
-  sword: '<path d="M3 2l12 11 1.500-1.500 1.500 1.500-2 2 5 5-1.800 1.800-5-5-2 2-1.500-1.500L12 16z"/><path d="M21 2l-7.500 7 1.500 1.500zM9 13l-1.500-1.500L6 13l2 2-5 5 1.800 1.800 5-5 2 2 1.500-1.500z"/>',
-  fire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 2-2 2-5 1-9z"/>',
-  barracks: '<path d="M12 2l1 2 9 16h-6l-4-9-4 9H2l9-16zM12 14l3 6H9z"/>',
-  drill: '<path d="M3 2l12 11 1.500-1.500 1.500 1.500-2 2 5 5-1.800 1.800-5-5-2 2-1.500-1.500L12 16z"/><path d="M21 2l-7.500 7 1.500 1.500zM9 13l-1.500-1.500L6 13l2 2-5 5 1.800 1.800 5-5 2 2 1.500-1.500z"/>',
-  inn: '<path d="M11 1h2v3h3v2H8V4h3zM7 7h10c3 3 3 8 0 11H7c-3-3-3-8 0-11zm2 2c-1.500 2-1.500 5 0 7h1V9zm5 0v7h1c1.500-2 1.500-5 0-7zM8 19h8v2h-3v2h-2v-2H8z"/>',
-  lock: '<path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2 0h6V7a3 3 0 0 0-6 0z"/>',
-};
-const runIc = k => `<svg class="ric" viewBox="0 0 24 24" aria-hidden="true">${RUNSVG[k]}</svg>`;
+const RUNIC = { food: 'sack', depot: 'sack', sword: 'swords', drill: 'swords', barracks: 'tent', inn: 'lantern' };
+const runIc = k => pxIcon(RUNIC[k] || k, 'ric');
 const runBg = k => BG[k] ? `background-image:url(${BG[k]})` : '';
 /** 지도자 상반신 그림. 투명 초상화가 없으면 카드 그림으로 대신한다 */
 function runBust(id, cls = '') { const c = scLeaderCard(id), src = c && typeof faceOf === 'function' ? faceOf(c.id) : ''; return src ? `<img class="rbust ${cls}" src="${src}" alt="" draggable="false">` : c ? `<span class="rbust alt card ${cls}" style="background-image:${imgOf(c)}"></span>` : ''; }

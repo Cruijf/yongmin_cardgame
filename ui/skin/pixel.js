@@ -47,3 +47,7 @@ function leaderPlate(L, ready) {
 
 /** 패스 버튼 안쪽: 점수 인장(둥근 빨강·파랑), 능력 띠(금)와 헷갈리지 않게 상아색 네모 패로 */
 const passPlate = () => { const [w, h] = POR.matches ? [60, 24] : [78, 30]; return `<img src="${pxPlate(w, h, 'ivory', 'skip', '패스')}" alt="패스" draggable="false">`; };
+
+/** 도트 아이콘(ui/skin/icons.json, 원본 tools/px_icons.mjs). 글 속 이모지는 도트 글꼴이 같은 그림으로 바꿔 준다 */
+const PXI = /*PXI*/{};
+const pxIcon = (n, cls = '') => { const I = PXI.icons[n], by = {}; I.rows.forEach((r, y) => { for (let x = 0; x < 12;) { let e = x + 1; while (e < 12 && r[e] === r[x]) e++; if (r[x] !== '.') by[r[x]] = (by[r[x]] || '') + `M${x} ${y}h${e - x}v1h${x - e}z`; x = e; } }); return `<svg class="pxi ${cls}" viewBox="0 0 12 12" aria-hidden="true">${Object.entries(by).map(([c, d]) => `<path fill="${PXI.pal[c] || 'currentColor'}" d="${d}"/>`).join('')}</svg>`; };
