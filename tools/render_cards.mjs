@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { cardLabel } from './card_label.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dfw = path.resolve(process.argv[2] || '../dice-formation-war');
 const out = path.resolve(process.argv[3] || path.join(here, '../assets/cards'));
@@ -11,7 +12,8 @@ let chromium;
 try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')); }
 const cards = JSON.parse(fs.readFileSync(path.join(here, '../data/cards.json'), 'utf8'))
   .concat(JSON.parse(fs.readFileSync(path.join(here, '../data/soldiers.json'), 'utf8')))
-  .filter(c => !process.env.ONLY || process.env.ONLY.split(',').some(k => c.id.includes(k)));
+  .filter(c => !process.env.ONLY || process.env.ONLY.split(',').some(k => c.id.includes(k)))
+  .map(c => ({ ...c, label: cardLabel(c) }));
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--allow-file-access-from-files'] });
 const p = await b.newPage();
@@ -28,10 +30,12 @@ await p.evaluate(async ports => {
 }, ports);
 const imgs = await p.evaluate(({ cards, scale }) => cards.map(c => [c.id, renderCard(c, scale).toDataURL('image/png')]), { cards, scale });
 for (const [id, url] of imgs) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
-// 그림에 새긴 전력 기록: 전력만 바꾸고 그림을 다시 만들지 않으면 테스트가 잡아냄(test/card_art.test.mjs)
-const pf = path.join(out, '_powers.json'), pw = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, 'utf8')) : {};
-for (const c of cards) pw[c.id] = c.power;
-fs.writeFileSync(pf, JSON.stringify(pw, Object.keys(pw).sort(), 0) + '\n');
+// 그림에 새긴 전력·능력 이름 기록: 데이터만 바꾸고 그림을 다시 만들지 않으면 테스트가 잡아냄(test/card_art.test.mjs)
+for (const [file, of] of [['_powers.json', c => c.power], ['_labels.json', c => c.label.text]]) {
+  const f = path.join(out, file), o = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  for (const c of cards) o[c.id] = of(c);
+  fs.writeFileSync(f, JSON.stringify(o, Object.keys(o).sort(), 0) + '\n');
+}
 // 진영·등급 순 한 장짜리 미리보기
 const order = { wei: 0, shu: 1, wu: 2, qun: 3 }, tord = { S: 0, A: 1, B: 2, T: 3 };
 const sorted = [...cards].sort((a, c) => order[a.faction] - order[c.faction] || tord[a.tier] - tord[c.tier] || c.power - a.power);

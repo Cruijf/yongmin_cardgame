@@ -83,7 +83,7 @@ function runMap() {
 }
 function runGiveup() {
   const R = RUN.db.run;
-  overlay(`<h2>런을 포기할까요?</h2><div class="meta">모은 덱이 사라져요. 이긴 전투만큼 공훈 ${R.wins * RUND.cfg.endMerit}을 받아요.</div><div class="sbb"><button class="bp" id="rgv">포기</button><button onclick="closeOv()">계속하기</button></div>`); $('ov').style.zIndex = 40;
+  overlay(`<h2>런을 포기할까요?</h2><div class="meta">모은 덱이 사라져요. 이긴 전투만큼 공훈을 받아요(+${R.wins * RUND.cfg.endMerit}).</div><div class="sbb"><button class="bp" id="rgv">포기</button><button onclick="closeOv()">계속하기</button></div>`); $('ov').style.zIndex = 40;
   $('rgv').onclick = () => { const p = runQuit(R, RUND); runArchive(RUN.db, R, Date.now()); runSave(); runPay(p); runHome(); };
 }
 function runNation() { // 다음에 정벌할 나라 고르기

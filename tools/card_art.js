@@ -49,7 +49,6 @@ function num(r, n, cx, y, z, col, sh) {
     if (b === '1') { const x = x0 + k * 4 * z + (i % 3) * z, yy = y + ((i / 3) | 0) * z; if (pass) { r(x - 1, yy - 1, z + 2, z + 2, c); } else r(x, yy, z, z, c); } }));
 }
 const TROOP_KO = { 1: '기병', 2: '극병', 3: '검병', 4: '연노병', 5: '창병', 6: '궁병' };
-const ABIL_KO = { ironwall: '면역', vanguard: '선제공격', desperate: '역전', morale: '응원', firestrike: '화공', breakthrough: '결정타' };
 
 function px(g) { return (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); }; }
 function icon(r, k, x, y) { const b = ICON[k], c = ICOL[k]; b.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') r(x + i, y + j, 1, 1, c[+ch - 1]); })); }
@@ -221,8 +220,9 @@ window.renderCard = function (card, scale = 3) {
   const sy = by - 16; rbox(rU, 5, sy, W - 10, 16, F.c[0], 1); rbox(rU, 6, sy + 1, W - 12, 14, F.c[1], 1); rU(7, sy + 1, W - 14, 1, F.c[2]);
   rbox(rU, 7, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, 't' + card.troop, 8, sy + 4);
   PIX.drawText(gU, TROOP_KO[card.troop], 19, sy + 4, '#ffffff', F.c[0], 'left', 1, 1);
-  if (card.ability) { rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, card.ability.key, W - 16, sy + 4); }
-  PIX.drawText(gU, card.ability ? ABIL_KO[card.ability.key] : '병사', card.ability ? W - 19 : W - 9, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
+  const lb = card.label; // { text, icon } (tools/card_label.mjs)
+  if (lb.icon) { rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, lb.icon, W - 16, sy + 4); }
+  if (lb.text) PIX.drawText(gU, lb.text, lb.icon ? W - 19 : W - 9, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
   // 6) 좌상단: 전력 메달 + 열·능력 아이콘
   const mc = F.c;
   if (card.immune) { // 영웅: 별 모양 + 진영색과 겹치지 않는 보라 메달
@@ -255,5 +255,4 @@ window.renderCard = function (card, scale = 3) {
   og.drawImage(ui, 0, 0, out.width, out.height);
   return out;
 };
-window.CARD_ABIL_KO = ABIL_KO;
 })();

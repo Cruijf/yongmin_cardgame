@@ -408,20 +408,25 @@ export function skillState(s, p, u) {
   if (u.used) return { parts, state: 'used', targets: null };
   if (u.fresh) return { parts, state: 'wait', targets: null };
   const P = s.players[p], O = s.players[1 - p], orow = u.row === 'tactic' ? 'front' : u.row, ids = a => a.map(x => x.uid), behind = score(s, p) < score(s, 1 - p);
-  const any = foes(O, 'any'), no = why => ({ why }), tg = (a, why = '노릴 수 있는 적이 없어요') => (a.length ? { t: ids(a) } : no(why)), ok = (c, why) => (c ? {} : no(why));
+  const any = foes(O, 'any'), no = why => ({ why }), tg = (a, why) => (a.length ? { t: ids(a) } : no(why)), ok = (c, why) => (c ? {} : no(why));
+  // 그 줄에 고를 적이 없는 이유: 비어 있음 / 모두 영웅(S급은 효과를 받지 않음) / 남은 적은 앞 장수가 지킴
+  const hid = row => {
+    const all = row === 'any' ? units(O) : O.board[row], at = row === 'any' ? '상대 필드' : parts.sk ? `상대 ${{ front: '전열', ranged: '중열', tactic: '후열' }[row]}` : '맞은편 줄';
+    return !all.length ? `${at}에 적이 없어요` : all.every(x => x.card.immune) ? `${at}의 적은 영웅이라 효과를 받지 않아요` : '노릴 수 있는 적은 앞 장수가 지키고 있어요';
+  }, aim = row => tg(foes(O, row), hid(row));
   const main = parts.sk ? ({
-    igan: () => tg(any.filter(x => emptyCols(P, x.row).length), '데려올 적이나 빈칸이 없어요'), duel: () => tg(any), huaxiong: () => tg(foes(O, 'front'), '상대 전열에 노릴 적이 없어요'),
-    arrow: () => tg(any.filter(x => x.power <= 2), '전력 2 이하인 적이 없어요'), ambush: () => tg(foes(O, 'tactic'), '상대 후열에 노릴 적이 없어요'),
-    fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? tg(any) : no('상대 전력 합이 15 이상이어야 해요')),
-    bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => ok(behind && any.length, '점수가 뒤질 때 쓸 수 있어요'), goyuk: () => ok(any.length, '노릴 수 있는 적이 없어요'),
+    igan: () => (any.length ? tg(any.filter(x => emptyCols(P, x.row).length), '적을 데려올 빈칸이 없어요') : aim('any')), duel: () => aim('any'), huaxiong: () => aim('front'),
+    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => aim('tactic'),
+    fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? aim('any') : no('상대 전력 합이 15 이상이어야 해요')),
+    bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => (behind ? ok(any.length, hid('any')) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(any.length, hid('any')),
     first: () => ok(units(P).length === 1, '필드에 혼자 있을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= 1, '상대 중열이 1장 이하일 때 쓸 수 있어요'),
     dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used, '상대 지도자가 이미 능력을 썼어요'),
     roar: () => ok(!O.passed, '상대가 이미 패스했어요'), swift: () => ok(!O.passed, '상대가 이미 패스했어요'),
     recall: () => ok(P.grave.some(x => x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather'), '되살릴 카드가 없어요'),
     inden: () => ok(P.grave.some(x => x.card.tier === 'B' && x.owner === p && allowedRows(x.card).some(r => emptyCols(P, r).length)), '되살릴 B급 장수나 빈칸이 없어요'),
   }[u.card.sk] || (() => ({})))() : parts.ab ? ({
-    vanguard: () => tg(foes(O, orow), '맞은편 줄에 노릴 적이 없어요'), firestrike: () => ok(foes(O, orow).length, '맞은편 줄에 노릴 적이 없어요'),
-    breakthrough: () => (rowScore(s, 1 - p, orow) >= 10 ? tg(foes(O, orow), '맞은편 줄에 노릴 적이 없어요') : no('맞은편 줄 전력이 10 이상이어야 해요')),
+    vanguard: () => aim(orow), firestrike: () => ok(foes(O, orow).length, hid(orow)),
+    breakthrough: () => (rowScore(s, 1 - p, orow) >= 10 ? aim(orow) : no('맞은편 줄 전력이 10 이상이어야 해요')),
     desperate: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'),
   }[u.card.ability.key])() : null;
   const kws = parts.kws.filter(k => (k === 'uihyeongje' ? P.deck.length : O.hand.length)), run = { sk: parts.sk && !main.why, ab: parts.ab && !main.why, kws };

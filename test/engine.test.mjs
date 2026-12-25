@@ -358,6 +358,17 @@ test('발동: 조건이 안 맞으면 이유를 알려주고, 손패가 없어�
   const h = hero('qun', 'bijang'), s = fixG('qun', 'wei', [h], [van('wei', 3, 3), van('wei'), van('wei')]); const u = pg(s, 0, h, 'front', 0); assert.equal(s.players[0].passed, false);
   apply(s, 1, { type: 'play', uid: s.players[1].hand[0].uid, row: 'front', col: 0 }); u.fresh = false; const st = skillState(s, 0, u); assert.equal(st.state, 'cond'); assert.ok(st.why);
 });
+test('발동: 고를 적이 없으면 비었는지·영웅인지·앞 장수가 지키는지 구별해 알려줌', () => {
+  const why = (sk, foes) => {
+    const s = fixG('qun', 'shu', [], []), put = (p, c, row, col) => { const u = { uid: ++s.uid, card: c, power: c.power, row, col, owner: p, home: p }; s.players[p].board[row].push(u); return u; };
+    const u = put(0, hero('qun', sk), 'front', 0); foes.forEach(x => put(1, ...x)); return skillState(s, 0, u).why;
+  };
+  const S = hero('shu', 'yi', { immune: true, power: 9 });
+  assert.match(why('huaxiong', []), /상대 전열에 적이 없어요/); assert.match(why('huaxiong', [[S, 'front', 0]]), /영웅/);
+  assert.match(why('ambush', [[S, 'front', 0], [van('shu'), 'tactic', 0]]), /앞 장수가 지키고/);
+  assert.match(why('duel', [[S, 'front', 0], [van('shu'), 'tactic', 0]]), /앞 장수가 지키고/);
+  assert.match(why('night', [[S, 'front', 0]]), /영웅/);
+});
 test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
   apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');

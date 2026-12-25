@@ -106,7 +106,7 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 #hand{border:0;background:linear-gradient(#0000 6px,#3a2616 6px,#1a100a 60%);box-shadow:none}#hand::after{content:'';position:absolute;left:0;right:0;top:2px;height:6px;background:linear-gradient(#1a0f06 1px,#f0d092 1px 2px,#a87a3c 2px 4px,#4a3014 4px);pointer-events:none}
 #hand .card{box-shadow:0 6px 12px #000c}
 #scb{border-radius:0;border:1px solid #0000;border-image:var(--sk-btn) 6 fill/12px;background:none;box-shadow:none;padding:8px 20px}
-.toast{font-size:58px;font-weight:400;padding:16px 90px;background:var(--sk-brush) center/100% 100% no-repeat;color:#fff0cc}
+.toast{font-size:58px;font-weight:400;padding:16px 90px;background:var(--sk-brush) center/100% 100% no-repeat;color:#fff0cc}.toast.long{font-size:40px}
 /* ── 대결 연출 ── */
 .vsx{gap:0;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;overflow:hidden;background:#0a0604}
 .vsx .vsc{position:absolute;inset:0;width:auto;text-align:left}.vsc.ai{clip-path:polygon(0 0,56% 0,44% 100%,0 100%)}.vsc.me{clip-path:polygon(56.300% 0,100% 0,100% 100%,44.300% 100%)}
