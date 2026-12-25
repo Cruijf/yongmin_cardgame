@@ -1422,7 +1422,9 @@ body{background:none}#emb0{display:block;position:fixed;inset:0;width:100%;heigh
 .vsx .vsc .lt,.vsx .vsc.ai .lt{position:absolute;border:0;border-radius:0;box-shadow:none;margin:0;width:62vw;padding:10px 18px;background:linear-gradient(90deg,#0b0705e8 60%,#0000)}.vsc.ai .lt{left:0;bottom:57%}.vsx .vsc.me .lt{right:0;bottom:5%;text-align:right;background:linear-gradient(270deg,#0b0705e8 60%,#0000)}.vsc .lt b{font-size:50px;line-height:1;color:var(--c-gold2);text-shadow:0 3px 0 #000}
 .vsv{position:absolute;left:50%;top:49%;translate:-50% -50%;font-size:110px;color:#fff0cc;z-index:2}
 .er{border-radius:2px}.et{font-size:min(110px,calc(88vw/var(--n,2)/1.06));-webkit-text-stroke:0}.elc[class*=pf-]{display:block;position:fixed;right:auto;left:50%;margin-left:-37vw;top:auto;bottom:0;width:74vw;height:34dvh;border:0;border-radius:0;box-shadow:none;background:var(--face) 50% 100%/contain no-repeat!important;image-rendering:pixelated;transform:none;filter:drop-shadow(0 0 20px #ffb84a99)}.lose .elc[class*=pf-]{filter:grayscale(.7) brightness(.6)}.endv .elc{z-index:-1}.endv .ebox{justify-content:flex-start;margin-bottom:30dvh;width:100vw;box-sizing:border-box;padding:44px 12px 12px}.erw{flex-wrap:wrap;justify-content:center;text-align:center;word-break:keep-all}.ebt{flex-wrap:wrap;justify-content:center;gap:8px}.ebt button{padding:12px 13px;font-size:17px;white-space:nowrap}
-@media(max-height:720px){.et{font-size:min(86px,calc(88vw/var(--n,2)/1.06))}.ers{gap:6px}.er{padding:5px 10px;font-size:16px}.elc[class*=pf-]{height:27dvh}.endv .ebox{gap:9px;margin-bottom:24dvh}}
+/* 3라운드까지 가면 줄이 많아 결과 줄과 지도자를 조금 줄임. 그래도 넘치면 위가 아니라 아래로 */
+.endv{align-items:safe center}.endv .ebox:has(.er:nth-child(3)){gap:9px;margin-bottom:25dvh}.ebox:has(.er:nth-child(3)) .ers{gap:6px}.ebox:has(.er:nth-child(3)) .er{padding:4px 12px;gap:1px 8px;font-size:17px}.ebox:has(.er:nth-child(3)) .elc[class*=pf-]{height:28dvh}
+@media(max-height:720px){.et{font-size:min(86px,calc(88vw/var(--n,2)/1.06))}.ers{gap:6px}.er{padding:5px 10px;font-size:16px}.elc[class*=pf-]{height:27dvh}.endv .ebox{gap:9px;margin-bottom:24dvh}.ebox:has(.er:nth-child(3)) .elc[class*=pf-]{height:16dvh!important}.endv .ebox:has(.er:nth-child(3)){margin-bottom:15dvh}}
 #hsort{border:1px solid #0000;border-radius:0;background:none;border-image:var(--sk-btn) 6 fill/12px;color:#dcc79c}
 #pvbar .pt{display:none}#pvbar button{padding:9px 15px;font-size:15px}#pvbar .pc{font-size:12.5px;padding:2px 7px}
 
@@ -8269,7 +8271,7 @@ document.addEventListener('mouseout', e => { if (e.target.closest?.('[data-tt]')
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') setTimeout(hideTip, 150); }, true));
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); const ms = Math.max(1400, 500 + t.length * 90); d.className = t.length > 10 ? 'toast long' : 'toast'; d.textContent = t; d.style.animationDuration = ms + 'ms'; document.body.appendChild(d); setTimeout(() => d.remove(), ms + 100); }
-const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card, u && skillState(S, p, u)?.run)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
 let fxResolve = null, fxSkip = false; const SPD = 1.8;
@@ -8278,7 +8280,7 @@ const tick = ms => new Promise(r => { if (fxSkip) return r(); const done = () =>
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
 const lab = t => (t || '').split(':')[0];
 const SKN = k => lab(SKKO[k]), ABN = k => lab(ABKO[k]);
-const skName = c => { const q = skillParts(c); return !q ? '' : q.sk ? SKN(c.sk) : [q.ab ? ABN(c.ability.key) : '', ...q.kws.map(k => lab(KWKO[k]))].filter(Boolean).join('·'); };
+const skName = (c, run) => { const q = skillParts(c); return !q ? '' : run ? [run.sk && SKN(c.sk), run.ab && ABN(c.ability.key), ...run.kws.map(k => lab(KWKO[k]))].filter(Boolean).join('·') : q.sk ? SKN(c.sk) : [q.ab ? ABN(c.ability.key) : '', ...q.kws.map(k => lab(KWKO[k]))].filter(Boolean).join('·'); };
 const DMGSK = new Set(['goyuk', 'pogjeong', 'duel', 'fireriver', 'ambush', 'huaxiong', 'arrow', 'night', 'igan', 'fireloop', 'taiping']);
 const FACPAS = (f, c, r) => f === 'qun' && c.troop === 1 ? '경기병' : f === 'wu' && r === 'tactic' ? '수전' : f === 'shu' && c.troop === 4 ? '제갈연노' : f === 'wei' ? '군단·정병' : '';
 function buffCause(c, isSelf, sameRow, fac, row) {
@@ -8412,22 +8414,23 @@ async function playSeq(before, mv, p) {
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
-  let cs = cast ? ['발동: ' + skName(c)] : c ? [] : [p === AI ? foeView(S.players[p].leader.text) : S.players[p].leader.text];
-  const eff = p === AI && cast && before.run ? foeView(castText(c, before.run)) : ''; // 적의 발동은 효과까지 한 줄로
+  const cn = cast ? skName(c, castRun) : ''; // 이번에 실제로 발동한 능력 이름
+  let cs = cast ? ['발동: ' + cn] : c ? [] : [p === AI ? foeView(S.players[p].leader.text) : S.players[p].leader.text];
+  const eff = p === AI && cast && castRun ? foeView(castText(c, castRun)) : ''; // 적의 발동은 효과까지 한 줄로
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : hits.length || kills.length ? '사건 효과' : '연계 효과'}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>${eff ? `<em class="fxe">${eff}</em>` : ''}`;
   bn.classList.add('on');
   const onlyFm = !cast && !hits.length && !buffs.length && !kills.length, // 결속·대응만 있음(각자 자기 연출을 가짐)
      att = c && !onlyFm && elOf(mv.uid), foes = hits.filter(h => h.o.p !== p);
   if (onlyFm) bn.classList.remove('on');
   else if (att) {
-    spot(att); if (cast) { ring(att, '#ffd36a'); sparks(att, '#ffd36a'); chip(att, skName(c), '#ffd36a', '★'); await tick(eff ? 1500 : 550); }
+    spot(att); if (cast) { ring(att, '#ffd36a'); sparks(att, '#ffd36a'); chip(att, cn, '#ffd36a', '★'); await tick(eff ? 1500 : 550); }
     const tgt = foes.map(h => elOf(h.uid)).filter(Boolean)[0], ranged = c.troop === 4 || c.troop === 6 || c.ability?.key === 'firestrike', dir = p === ME ? -1 : 1;
     await tick(180);
     if (tgt && ranged) shot(att, tgt, c.ability?.key === 'firestrike' ? 'fire' : 'arrow');
     else if (tgt) SFX.play(c.troop === 1 ? 'charge' : c.troop === 5 ? 'spear' : 'slash'), att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 700, easing: 'ease-out' });
     await tick(foes.length ? 300 : 450);
   } else await tick(350);
-  const dmgLab = c ? (cast ? skName(c) : '사건 피해') : cs[0];
+  const dmgLab = c ? (cast ? cn : '사건 피해') : cs[0];
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
@@ -8442,11 +8445,11 @@ async function playSeq(before, mv, p) {
     await tick(1000); t.remove();
   }
   const bt = c && bondTag(p, c.name), fixL = x => x === '인연·진영 효과' ? (bt ? '인연 ' + bt : '진영 효과') : x, icoL = x => /^인연/.test(x) ? '♥' : /^★/.test(x) ? '★' : '▲', colL = (x, d) => /^인연/.test(x) ? '#ff8fb8' : '#8fe08a';
-  const cause = cast ? '★ ' + skName(c) : fixL(buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front'));
+  const cause = cast ? '★ ' + cn : fixL(buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front'));
   for (const h of buffs.filter(x => x.self)) {
     const el = elOf(h.uid); if (!el) continue; SFX.play('buff'); unspot(); spot(el); ring(el, '#8fe08a'); sparks(el, '#8fe08a');
     el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) hue-rotate(60deg)' }, { filter: 'brightness(1)' }], { duration: 900 });
-    const sl = h.o.rx?.n === h.d ? RXN[h.o.rx.k] : cast ? '★ ' + skName(c) : fixL(buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)); floatNum(el, '+' + h.d, colL(sl)); chip(el, `+${h.d} · ${sl}`, colL(sl), icoL(sl)); await tick(1100);
+    const sl = h.o.rx?.n === h.d ? RXN[h.o.rx.k] : cast ? '★ ' + cn : fixL(buffCause(c || { ability: {} }, true, false, S.players[p].faction, h.o.r)); floatNum(el, '+' + h.d, colL(sl)); chip(el, `+${h.d} · ${sl}`, colL(sl), icoL(sl)); await tick(1100);
   }
   const oth = buffs.filter(x => !x.self && elOf(x.uid));
   if (oth.length) { // 같은 시너지를 받는 카드들에 한꺼번에 이펙트
@@ -8730,7 +8733,7 @@ function render() {
   if ($('bPass').dataset.m !== String(POR.matches)) { $('bPass').dataset.m = POR.matches; $('bPass').innerHTML = passPlate(); }
   $('bPass').disabled = !myTurn || mode === 'mull';
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', (!!pvInfo || !!skSel) && mode === 'play' && !busy);
-  if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
+  if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
     pb.innerHTML = `<span class="pt">미리보기</span>` + (i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
@@ -8862,8 +8865,9 @@ function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·�
   SFX.play('place'); const g = gen; setTimeout(() => { if (g !== gen) return; SFX.play('troop' + c.troop); if (c.tier === 'S') SFX.play('heroS'); }, 260);
 }
 // 라운드를 끝내는 수: 정리 전 마지막 필드를 먼저 보여주고(S=마지막 모습), 정리 연출 뒤에 다음 라운드 상태(real)로 바꿔요
-let pend = null;
+let pend = null, castRun = null; // castRun: 방금 발동에서 실제로 쓰인 부분 {sk, ab, kws}(조건이 안 맞은 능력은 빠짐)
 function applyMain(p, mv) {
+  castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null;
   const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
@@ -8916,7 +8920,7 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(); if (mv.type === 'skill') b4.run = skillState(S, AI, units(S.players[AI]).find(u => u.uid === mv.uid))?.run; const wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     if (S.round === r0 && S.phase === 'play') { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
