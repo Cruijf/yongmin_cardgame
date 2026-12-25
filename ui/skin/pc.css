@@ -129,3 +129,6 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 .fmall{padding:7px;border:1px solid #a87a3c88;border-radius:2px;background:#2a1c12;color:var(--c-gold2);font-size:13px;cursor:pointer}.fmall:hover{filter:brightness(1.25)}
 #rcol #fmp .fmr{display:none;position:absolute;right:calc(100% + 16px);top:-10px;width:390px;grid-template-columns:1fr 1fr;gap:5px;padding:10px;background:linear-gradient(#2a1c12,#140d08);border:2px solid #a87a3c;border-radius:2px;box-shadow:0 10px 30px #000c;z-index:30}body.fmopen #rcol #fmp .fmr{display:grid}
 @media (max-height:800px){#rcol .fmnear{gap:4px}#rcol .fmnear .fmc{padding:3px 8px}#rcol #fmp .fmr{top:auto;bottom:-10px}.fmall{padding:5px}}
+/* 낮은 PC 화면: 손패 설명 창 대신 왼쪽 카드 정보에 전부 보여줌 */
+@media (max-height:800px){#side #peek .big[style*="url("]{width:88px!important}#side .pk-list{grid-template-columns:1fr;gap:4px}#side .pk-i{padding:3px 7px;gap:0}#side .pk-i.sk{grid-column:auto}#side .pk-i span{-webkit-line-clamp:unset;overflow:visible;display:block}#side .pk-tags{margin-bottom:5px}#side #peek:has(.pk-i:nth-child(4)) .big{display:none}#side .pk-i.cb,#side .pk-i.bd{display:block}#side .pk-i.cb b,#side .pk-i.bd b,#side .pk-i.cb span,#side .pk-i.bd span{display:inline;white-space:normal}#side .pk-i.cb b,#side .pk-i.bd b{margin-right:6px}}
+button.actb.can{width:80%}

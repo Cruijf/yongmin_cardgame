@@ -31,3 +31,25 @@
 #hsort,.rflag,.rsail,.sgo,.fmb,.fmc,.hzi,.sbn,.tile,.ckm,.cs,.ctag,.fc,.fmn,.pkdots i,.rowp i,.pk-c,.pk-c .ti,.sst,.thn,.cb,.cb i,.rplate p,.csort,.pw2,.rstack,.sy,.bc em,.fn .fb,#synbar,.nd,.ndot,.erw span,.er,.er *,.sbs2,.pc,.mt span,.card>:is(span,i,em,b):not(.im){border-radius:2px!important}
 /* 도트 글꼴은 가로가 넓어 한 줄로 고정 */
 #lobby .pcl h1 span,.pct b{white-space:nowrap}
+
+/* 읽기 쉬운 최소 글자 크기 */
+.scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
+.acti,.rowp i{font-size:12px!important}.ctag{font-size:11px!important;padding:1px 2px!important;letter-spacing:-.04em}.rowp i{width:22px;height:18px;line-height:18px}.pk-i span,.pk-c{font-size:12.5px!important}.pk-c .ti{font-size:11px}#fmp .fn em{font-size:12px!important}
+/* 발동 버튼: 그림은 조금, 누르는 범위는 크게 */
+button.actb.can::after{inset:-18px -14px -8px}
+/* 살 수 없는 버튼 */
+.pkcta button.no{color:#ff9f8a!important;filter:saturate(.35) brightness(.72)!important;cursor:default}.pkcta button.no:hover{transform:none!important}
+/* 카드 교체 안내 */
+#mull>span{white-space:nowrap}#mTxt b{display:block;font-size:16px;color:var(--c-gold2)}#mTxt small{display:block;margin-top:3px;font-size:13px}
+.vsk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;font-size:14px;color:#fff2d8;opacity:.75;text-shadow:0 1px 3px #000}
+/* 게임 방법: 그림 칸 */
+.hwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:12px}.hwg section{background:#0006;border:1px solid #a87a3c66;padding:12px 6px 10px;text-align:center}.pg .hwg h3{margin:0 0 8px;font-size:18px}.pg .hwg p{margin:8px 0 0;font-size:14px;word-break:keep-all}
+.hwb{display:flex;align-items:center;justify-content:center;gap:5px;height:104px}.hwc{position:relative;flex:none;width:50px;height:70px;display:block}.hwc>.card{width:100%!important;height:100%!important;margin:0;display:block;background-size:cover}.hwc.bk{background:var(--cback) center/cover;margin-left:-26px}.hwc.bk:first-child{margin:0}
+.hws{width:66px;height:66px;display:flex;align-items:center;justify-content:center;font-size:27px;color:#fff6e0;background:url(skin:sealred) center/contain no-repeat}.hws.me{background-image:url(skin:sealblue)}.hwo{font-style:normal;font-size:22px;color:var(--c-gold2)}.hwo.dn{color:#ff8a7a}
+.hwl{display:flex;gap:8px;margin-left:8px}.hwl u{width:13px;height:13px;transform:rotate(45deg);background:linear-gradient(135deg,#ff6a4a,#8a1a10);border:2px solid #ffe2a0}
+.hwa{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px}.hwa .hwc{width:50px;height:70px}.hwa em{position:absolute;left:4px;right:4px;bottom:-4px;background:#e2a21c;color:#2a1800;font-size:12px;font-style:normal}.hwi{position:relative!important;inset:auto!important;width:50px!important;height:70px!important;display:flex!important;align-items:center;justify-content:center;font-style:normal;font-size:16px;background-color:#1c1a30;border:1px solid #a87a3c88;box-sizing:border-box;margin:0!important}.hwi.ps{background:#d9c9a0;color:#2a1c10}
+.hwr{display:flex;gap:4px}.hwm{font-size:24px;color:var(--c-gold2);margin-left:4px}.hwm.hp{color:#ff9ac4;font-size:20px}.hwf{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}.hwf .mg{grid-template-columns:repeat(3,20px)}.hwf .mg u{width:20px;height:20px;font-size:12px;line-height:20px}
+.hwc.grd{outline:3px solid #6ab4ff;outline-offset:1px}.hwc.saf{opacity:.75}.hwc.wx{overflow:hidden;font-size:12px}.hwp{display:flex;flex-direction:column;gap:8px;margin-left:12px;font-size:15px;text-align:left}.hwp .up{color:#9cf04a}.hwp .dn{color:#ffb0a0}
+.hwn{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px}.hwn span{display:flex;align-items:center;gap:8px}.hwn b{font-size:24px}
+@media(prefers-reduced-motion:no-preference){.hwc.dr{animation:hwdr 4s ease-out infinite}.hwc.dr.d2{animation-delay:.3s}.hwc.dr.d3{animation-delay:.6s}@keyframes hwdr{0%{transform:translateY(-22px);opacity:0}8%,92%{transform:none;opacity:1}100%{opacity:0}}
+.hwm{animation:hwmp 4s ease-out infinite both}@keyframes hwmp{0%,26%{transform:scale(0)}32%{transform:scale(1.4)}38%,94%{transform:none}100%{transform:scale(0)}}.hwbr{animation:hwbr 3s ease-in-out infinite}@keyframes hwbr{0%,45%{transform:none;opacity:1;filter:none}52%{transform:translateX(5px) rotate(4deg)}60%,90%{transform:none;opacity:.35;filter:grayscale(1)}}.hwr.fog .card{animation:hwfg 3s ease-in-out infinite alternate}@keyframes hwfg{0%,30%{filter:none}70%,100%{filter:grayscale(.9) brightness(.55)}}}

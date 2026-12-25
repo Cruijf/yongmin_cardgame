@@ -73,3 +73,4 @@ body{background:none}#emb0{display:block;position:fixed;inset:0;width:100%;heigh
 
 /* 위로 들린 카드가 손패 테두리에 잘리지 않게 */
 #hand{isolation:isolate}#hand::after{z-index:-1}
+button.actb.can{width:84%}#mull{bottom:auto;transform:translate(-50%,-50%);width:auto;max-width:56vw;box-sizing:border-box;flex-direction:column;gap:8px;padding:10px}#mull #mTxt{white-space:normal;word-break:keep-all}#mull button{padding:9px 13px!important}.hwg{grid-template-columns:1fr;gap:10px}
