@@ -64,7 +64,7 @@ async function showCards(cards, { from, to, label, red, face, land }) {
   const lb = document.createElement('div'); lb.className = 'lb' + (red ? ' red' : ''); lb.textContent = label; lb.style.top = cy + ch / 2 + 16 + 'px'; box.append(lb); lb.animate([{ opacity: 0 }, { opacity: 1 }], 160);
   await tick(red ? 450 : 750); lb.remove();
   if (to) {
-    await Promise.all(es.map((e, i) => e.animate([{ transform: mid(i), opacity: 1 }, { transform: pos(rcOf(to(i))), opacity: 1 }], { duration: 330, delay: i * 80, easing: 'ease-in', fill: 'both' }).finished.then(() => { e.remove(); land?.(i); })));
+    await Promise.all(es.map((e, i) => e.animate([{ transform: mid(i), opacity: 1 }, { transform: pos(rcOf(to(i))), opacity: 1 }], { duration: 330, delay: i * 80, easing: 'ease-in', fill: 'both' }).finished.then(() => { e.remove(); if (land) land(i); else SFX.play('land'); })));
   } else { SFX.play('kill'); await Promise.all(es.map((e, i) => e.animate([{ transform: mid(i), filter: 'none', opacity: 1 }, { transform: mid(i), filter: 'brightness(2.6) sepia(1) saturate(4)', opacity: .9, offset: .4 }, { transform: mid(i) + ' translateY(-40px) scale(.8) rotate(8deg)', filter: 'brightness(.3)', opacity: 0 }], { duration: 520, fill: 'forwards' }).finished)); }
   box.remove(); fx.classList.remove('on'); fxResolve = null;
 }
@@ -97,10 +97,10 @@ async function roundDealFx(w) {
 async function foeDeal(n) {
   const a = rcOf(deckEl(AI)), t = rcOf(opHandEl()), z = POR.matches ? 34 : 48;
   await Promise.all(Array.from({ length: n }, (_, i) => {
-    const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; document.body.append(e); const at = (r, dy = 0) => `translate(${r.left + r.width / 2 - z / 2}px,${r.top + r.height / 2 - z * .7 + dy}px)`, m = { left: innerWidth / 2 + (i - (n - 1) / 2) * (z + 8), top: innerHeight * .2, width: 0, height: 0 };
+    setTimeout(() => SFX.play('land'), 330 + i * 140); const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; document.body.append(e); const at = (r, dy = 0) => `translate(${r.left + r.width / 2 - z / 2}px,${r.top + r.height / 2 - z * .7 + dy}px)`, m = { left: innerWidth / 2 + (i - (n - 1) / 2) * (z + 8), top: innerHeight * .2, width: 0, height: 0 };
     return e.animate([{ transform: at(a) + ' scale(.3)', opacity: 0 }, { transform: at(m) + ' rotate(-4deg)', opacity: 1, offset: .35 }, { transform: at(m), opacity: 1, offset: .65 }, { transform: at(t) + ' scale(.5)', opacity: .2 }], { duration: 1150, delay: i * 140, easing: 'ease-out', fill: 'both' }).finished.then(() => e.remove());
   }));
-  if (n) opHandEl().animate([{ filter: 'none' }, { filter: 'brightness(2)' }, { filter: 'none' }], 350);
+  if (n) SFX.play('land'), opHandEl().animate([{ filter: 'none' }, { filter: 'brightness(2)' }, { filter: 'none' }], 350);
 }
 /** 덱이 비어 사용한 더미를 섞는 모습 */
 async function shuffleFx(p) {
@@ -135,7 +135,7 @@ async function leaderFx(p, mv, b4, had) {
   }
   if (id === 'shu_liubei') {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 B급 장수가 없어요', true);
-    if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
+    if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { SFX.play('revive'); if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
   }
   if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); if (c) SFX.play('wx_' + c.kind); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
   if (id === 'qun_yuanshao') return sayFx(`${mine ? '내' : '상대'} 합계 +5`);

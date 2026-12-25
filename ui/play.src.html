@@ -1337,8 +1337,8 @@ async function playSeq(before, mv, p) {
   for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
   if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
-  if (!cast && !hits.length && !buffs.length && !kills.length && !rxs.length && !bev.length) return;
   if ([...before].some(([uid, o]) => after.get(uid) && after.get(uid).p !== o.p)) SFX.play('steal');
+  if (!cast && !hits.length && !buffs.length && !kills.length && !rxs.length && !bev.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
@@ -1387,7 +1387,7 @@ async function playSeq(before, mv, p) {
   if (rxs.length) { unspot(); await reactFx(rxs, p, c && elOf(mv.uid), before.wx !== after.wx); }
   for (const e of bev) { unspot(); bn.classList.remove('on'); await bondFx(e); }
   unspot(); bn.classList.remove('on'); fx.classList.remove('on'); fxResolve = null; render();
-  for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
+  SFX.play('score'); for (const q of [0, 1]) { const el = $('p' + q); const t = S.players[q]; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 450 }); }
 }
 let thrM = new Map(), bdM = [new Map(), new Map()]; // bdM: 칸 → 결속 테두리 등급(깨진 진형은 crked)
 let skSel = null; // 발동 대상을 고르는 중 {uid, targets}
@@ -1862,7 +1862,7 @@ async function roundEnd() {
   render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
-    const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
+    const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
     if (RUN.on) runEnd(w); else if (SCO) scnEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
   } else { await bossFx(); if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); } }
 }
@@ -1891,12 +1891,13 @@ async function passFx() {
   await sleep(1300); d.classList.add('out'); await sleep(250); d.remove();
 }
 function endScreen(w, st, rw0) {
-  const rw = st?.rw || rw0; closeOv(); BGM.scene(w === ME ? 'win' : 'lose', w === ME ? 2 : 2.4); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
+  const rw = st?.rw || rw0; closeOv(); SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'gong'); BGM.scene(w === ME ? 'win' : 'lose', w === ME ? 2 : 2.4); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
   const wins = [ME, AI].map(q => S.history.filter(h => h.winner === q).length), L = S.players[ME].leader, lc = L && CARDS.find(x => x.id === lcardOf(L));
   const rows = S.history.map((h, i) => { const r = h.winner === ME ? 'w' : h.winner === AI ? 'l' : 'd'; return `<div class="er ${r}" style="--i:${i}"><i>${h.round}R</i><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b><em>${r === 'w' ? '승' : r === 'l' ? '패' : '무'}</em>${S.why?.[i]?.top.length ? `<small>${S.why[i].top.slice(0, 2).map(x => x.n + ' ' + sgn(x.d)).join(' · ')}</small>` : ''}</div>`; }).join('');
   const o = document.createElement('div'); o.className = 'ov endv ' + cls; o.id = 'ov';
   o.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="ebox"><div class="esub">${FAC[S.players[ME].faction]} <small>vs</small> ${FAC[S.players[AI].faction]}</div><h1 class="et">${[...t].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</h1>${st ? st.html : ''}${rw && (rw.merit || rw.tickets) ? `<div class="erw">${rw.merit ? `<span>🎖 공훈 +${rw.merit}</span>` : ''}${rw.tickets ? `<span>🎫 팩권 +${rw.tickets}</span>` : ''}${rw.unlock ? '<b>시나리오 3개 클리어 보너스: 팩권 3장!</b>' : ''}</div>` : ''}<div class="etot"><b class="${wins[0] > wins[1] ? 'hi' : ''}">${wins[0]}</b><u>:</u><b class="${wins[1] > wins[0] ? 'hi' : ''}">${wins[1]}</b></div><div class="ers">${rows}</div>${lc ? `<div class="elc ${faceCls(lc.id)}${w === ME ? '' : ' lo'}" style="background-image:${imgOf(lc)}"></div>` : ''}<div class="ebt">${st ? st.bt : `<button class="bp" onclick="start()">다시 하기</button><button onclick="lobby()">로비로</button>`}</div></div>`;
   if (w === ME) { const cf = document.createElement('div'); cf.className = 'cf'; const cols = ['#ffd24a', '#ff6a5a', '#6ab4ff', '#8fe08a', '#fff2b0', '#c88aff']; for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 6]};--d:${2.4 + Math.random() * 2.6}s;--dl:${Math.random() * 1.8 + .5}s;--r:${(Math.random() * 720 - 360) | 0}deg;--x:${(Math.random() * 120 - 60) | 0}px`; cf.appendChild(c); } o.appendChild(cf); }
+  if (rw && (rw.merit || rw.tickets)) setTimeout(() => { if (o.isConnected) SFX.play('coin'); }, 2700); // 보상
   document.body.appendChild(o);
 }
 /*RUNUI_JS*/
@@ -1954,7 +1955,7 @@ function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove(
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>짭국지 카드전</h1><div>내 덱으로 대전해요. 상대는 내 덱과 비슷한 수준이에요. 이기면 공훈 ${MERIT.quick}</div>
-  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => hasFac(f) ? `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>덱 코스트 ${deckCost(myDeck(f))}/${DECK_CAP}<br>지도자 무작위</small></div>` : `<div class="fac lk" onclick="toast('그 진영 장수팩을 열면 열려요')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]} 🔒</b><small>장수팩을 열면 열려요</small></div>`).join('')}</div>
+  <div class="facs">${['wei', 'shu', 'wu', 'qun'].map(f => hasFac(f) ? `<div class="fac" onclick="start('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>덱 코스트 ${deckCost(myDeck(f))}/${DECK_CAP}<br>지도자 무작위</small></div>` : `<div class="fac lk" onclick="deny('그 진영 장수팩을 열면 열려요')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]} 🔒</b><small>장수팩을 열면 열려요</small></div>`).join('')}</div>
   <div class="meta">3판 2선승. 손패 10장으로 세 라운드를 버텨야 해요. 카드를 누르고 놓을 칸을 누르면 결과를 미리 볼 수 있어요. 진형을 완성하면 시너지!</div><button onclick="lobby()" style="margin-top:8px">← 로비</button> <button onclick="deckEdit()" style="margin-top:8px">덱 편성</button>`);
 }
 

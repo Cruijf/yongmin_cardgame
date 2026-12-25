@@ -48,6 +48,9 @@ const SFX = (() => {
     deal: () => { tone(120 + Math.random() * 30, .13, 'sine', .38, 0, 50); noise(.06, .22, 2600, 0, 'highpass'); },
     thud: () => { tone(95, .18, 'sine', .6, 0, 38); noise(.09, .5, 900, 0, 'lowpass', 300); noise(.05, .3, 2600, .01, 'bandpass', null, 2); },
     place: () => { noise(.07, .3, 1700, .08, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, .08, 70); },
+    land: () => { noise(.05, .16, 2200, 0, 'highpass'); tone(170, .08, 'triangle', .16, 0, 80); },
+    revive: () => { arp([440, 587, 698, 880, 1175], .08, 'sine', .12, .5); noise(.5, .06, 5000, .1, 'highpass', null, .7, .2); },
+    score: () => { tone(988, .06, 'triangle', .07); tone(1319, .1, 'triangle', .06, .05); },
     sweep: () => { noise(.45, .2, 700, 0, 'bandpass', 3200, .9, .12); noise(.3, .12, 2400, .15, 'bandpass', 700, .9, .06); },
     // 병종 등장(1 기병 2 극병 3 검병 4 연노병 5 창병 6 궁병)
     troop1: () => { [0, .09, .2, .34, .43, .54].forEach((t, i) => { tone(rnd(150, 185), .06, 'triangle', .3 - i * .02, t, 80); noise(.04, .22 - i * .015, 1100, t, 'bandpass', null, 2); }); tone(780, .34, 'sawtooth', .035, .1, 520, .06); },
@@ -135,10 +138,12 @@ function roomIR(a, d, k) { const n = Math.round(a.sampleRate * d), b = a.createB
 /** 안 되는 이유를 알릴 때: 알림 + 막힘 소리 */
 const deny = t => { SFX.play('deny'); toast(t); };
 // 자기 소리가 없는 버튼을 누르면 기본 누름 소리(이미 다른 소리가 났으면 조용히)
+// 이벤트를 중간에 멈추는 곳도 있어서 먼저 받아 두고, 처리가 끝난 뒤에 소리가 났는지 확인
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('button,[onclick],.fac,.snode'); if (!b || performance.now() - SFX.last < 80) return;
-  SFX.play(b.matches('.bk,.x') || /^(닫기|취소|나가기|로비로|← 로비|계속하기)$/.test(b.textContent.trim()) ? 'back' : 'tap');
-});
+  const x = e.target, t = performance.now(); if (!x.closest || getComputedStyle(x).cursor !== 'pointer' && !x.closest('button,[onclick]')) return;
+  const b = x.closest('button,[onclick]') || x, back = b.matches('.bk,.x') || /^(닫기|취소|나가기|로비로|← 로비|계속하기)$/.test(b.textContent.trim());
+  setTimeout(() => { if (SFX.last < t - 5) SFX.play(back ? 'back' : 'tap'); }, 0);
+}, true);
 // 오른쪽 위 소리 버튼: 누르면 배경음·효과음 음량과 전체 끄기
 (() => {
   const b = document.createElement('button'), p = document.createElement('div'); b.id = 'mute'; p.id = 'sndp'; p.hidden = true; b.title = '소리 설정'; b.setAttribute('aria-label', '소리 설정'); b.setAttribute('aria-expanded', 'false');
