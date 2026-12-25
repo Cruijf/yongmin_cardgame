@@ -25,3 +25,7 @@
 ## 소리(12/25)
 - 배경음 `assets/bgm/*.mp3`: 악보 `tools/bgm/score.js`, 연주기 `tools/bgm/synth.js`. 고친 뒤 `node tools/bgm/render.mjs [곡,…]`(playwright·ffmpeg 필요)과 `npm run pages`. 재생은 `ui/sound/bgm.js`(`BGM.scene`): 로비·연승·나라별 전투 4곡·보스·승리·패배. 마지막 라운드는 같은 곡을 온음 높고 빠르게
 - 효과음 `ui/sound/sfx.js`: `SFX.play('이름')`, Web Audio 합성. 자기 소리가 없는 버튼은 자동으로 기본 누름 소리. 음량 저장 `jjg_vol`, 전체 끄기 `jjg_mute`
+
+## 손맛(12/26)
+- `ui/fx/feel.js`(FEEL)·`feel.css`: 카드 끌어서 던지기, 내리꽂힘, 진형 점수 쌓기, 점수 굴리기. 움직이는 동안만 WebGL 캔버스(#feel)에 그림. 소리는 `sfx.js`의 smack·point·rise·multi·roll·sum·turnover
+- 세기: 오른쪽 위 환경 설정의 '손맛'(끔·약·중·강, 기본 중), localStorage `jjg_feel`(0~3). 끔이거나 WebGL2가 없으면 예전 연출

@@ -936,8 +936,8 @@ function layoutDesk() {
   const out = e => e.clientY < H.getBoundingClientRect().top - 40;
   let pid = null;
   H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = y0 = e.clientY; hov(pick(e.clientX)); k0 = cur; });
-  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .7, gk = lift ? k0 : moved && out(e) ? cur : null;
-    if (!lift && Math.abs(e.clientX - x0) > (FEEL.on && dy > 5 ? 16 : 8)) moved = true;
+  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .4, gk = lift ? k0 : moved && out(e) ? cur : null;
+    if (!lift && Math.abs(e.clientX - x0) > 8 && !(FEEL.on && dy > Math.abs(e.clientX - x0) * .4)) moved = true; // 비스듬히 올리는 중이면 훑기로 보지 않음
     if (gk && FEEL.on && FEEL.grab(+gk.dataset.uid, e.clientX, e.clientY, e.pointerId, true)) { on = false; skip = true; cur = null; return; } // 손패 위로 끌어 올리면 카드를 집어 듦
     H.classList.toggle('cancel', out(e)); hov(pick(e.clientX)); }, true);
   const up = e => {
