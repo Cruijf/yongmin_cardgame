@@ -889,7 +889,7 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
   <div id="tip"></div><div id="fmbg" onclick="fmClose()"></div><div id="fmpop"></div>
   <div id="peek"><div class="big" id="pkImg"></div><div class="desc" id="pkTxt"></div></div>
   <div id="fx" onclick="if (introOn) fxSkip = true; fxResolve&&fxResolve()"></div><div id="fxb"></div>
-  <div id="mull"><span id="mTxt"></span><span><button id="mDo" onclick="mullDo()"></button> <button onclick="mullFinish()">시작</button></span></div>
+  <div id="mull"><span id="mTxt"></span><span><button id="mDo" onclick="mullDo()"></button> <button onclick="mullGo()">시작</button></span></div>
   <div id="hand"></div>
 </div>
 <script>
@@ -1975,16 +1975,17 @@ $('bLeader').onclick = () => {
   mode = 'leader-row'; sel = { arg: L.arg }; toast(L.arg === 'oprow' ? '상대 열 선택' : '내 열 선택'); render();
 };
 async function mullDo() {
-  if (busy || !mullSel.length) return; busy = true; const ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show'); SFX.play('swap');
+  if (mode !== 'mull' || !mullReady || busy || !mullSel.length) return; busy = true; const g = gen, ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show'); SFX.play('swap');
   for (const el of ids.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean)) el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-150px) rotate(14deg) scale(.7)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
-  await sleep(500);
+  await sleep(500); if (g !== gen) return; // 바꾸는 도중 나가서 새 판을 시작했으면 멈춤
   for (const id of ids) {
     const old = new Set(S.players[ME].hand.map(u => u.uid)), nm = S.players[ME].hand.find(u => u.uid === id)?.card.name;
     mulligan(S, ME, id); log(`교체: ${nm} → 새 카드`);
     S.players[ME].hand.forEach(u => { if (!old.has(u.uid)) dealSet.set(u.uid, 150 + (dealSet.size) * 280); });
   }
-  render(); await sleep(1300 + ids.length * 280); dealSet.clear(); mullFinish();
+  render(); await sleep(1300 + ids.length * 280); if (g !== gen) return; dealSet.clear(); mullFinish();
 }
+function mullGo() { if (mode === 'mull' && mullReady && !busy) mullFinish(); } // '시작' 버튼: 교체 창이 열려 있을 때만
 function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); SFX.play('gong'); render(); bossFx().then(() => after(S.round)); }
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
@@ -2536,7 +2537,7 @@ function scnEnd(w) {
 let myF = null;
 // 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
 async function vsIntro() {
-  const short = introShort(), [w1, w2, w3, du] = short ? [160, 160, 620, 380] : [1500, 1500, 1400, 1100]; introOn = true;
+  const short = introShort(), [w1, w2, w3, du] = short ? [160, 160, 620, 380] : [1500, 1500, 1400, 1100]; introOn = true; $('mull').classList.remove('show'); // 이전 판의 교체 창이 남아 터치를 가로채지 않게
   const mk = (p, cl) => { const L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); return `<div class="vsc ${cl} nf-${S.players[p].faction}"><div class="lc ${faceCls(c?.id)}${c && c.tier === 'S' ? ' tS' : ''}" style="background-image:${c ? imgOf(c) : 'none'}"></div><div class="lt"><i>${p === ME ? '내 지도자' : '적 지도자'} · ${FAC[S.players[p].faction]}</i><b>${L.name}</b><span>${L.text}</span></div></div>`; };
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'vsx'; d.innerHTML = mk(AI, 'ai') + '<div class="vsv">VS</div>' + mk(ME, 'me') + '<span class="vsk">눌러서 넘기기</span>'; document.body.appendChild(d);
