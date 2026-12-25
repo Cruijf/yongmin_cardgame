@@ -134,7 +134,7 @@ export const RUN_STEPS = {
       if (T.cards && !T.cards(R, D).includes(id)) throw new Error('고를 수 없는 카드');
       const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
       const rest = st.options.filter(k => k !== pick && RUN_SITES[k].can(R, D)), { two, ...x } = st;
-      return { done: true, push, next: two && rest.length ? [{ ...x, options: rest }] : [] }; // 전공 보상: 남은 시설도 이용
+      return { done: true, push, next: two && rest.length ? [{ ...x, options: rest, more: true }] : [] }; // 전공 보상: 남은 시설도 이용(more: 두 번째 화면)
     },
     fix(R, D, st) { const options = (st.options || []).filter(k => RUN_SITES[k]?.can(R, D)); return options.length && D.cfg.forks[st.at] ? { ...st, options } : null; },
   },

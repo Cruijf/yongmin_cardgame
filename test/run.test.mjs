@@ -136,7 +136,7 @@ test('막별 전공: 2개를 이루면 다음 갈림길에서 시설 2곳, 막�
   const R = mk('wu', 52), [a, b] = R.feats.ids; assert.equal(new Set(R.feats.ids).size, 3); const w = feats => Q.runDo(R, { t: 'fight', w: 0, feats }, D);
   w([a]); rec(R, null); let f = Q.runNow(R); assert.ok(!f.two); fork(R, null); w([a, b]); assert.deepEqual(R.feats.done, [a, b]); rec(R, null); f = Q.runNow(R); assert.ok(f.two); assert.equal(R.twice, 0);
   f.options = ['inn', 'drill']; const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; assert.deepEqual(x, cp(R));
-  fork(R, 'inn'); assert.equal(Q.runNow(R).t, 'recruit'); rec(R, null); assert.deepEqual(Q.runNow(R).options, ['drill']); fork(R, 'drill', R.deck[0]); assert.equal(Q.runNow(R).t, 'choose');
+  fork(R, 'inn'); assert.equal(Q.runNow(R).t, 'recruit'); rec(R, null); assert.deepEqual(Q.runNow(R).options, ['drill']); assert.ok(Q.runNow(R).more); fork(R, 'drill', R.deck[0]); assert.equal(Q.runNow(R).t, 'choose');
   go1(R); win(R); rec(R, null); pass(R); win(R); rec(R, null); go1(R); assert.equal(R.feats.act, 1); assert.deepEqual(R.feats.done, []);
 });
 test('전공 판정과 이전 저장', () => {

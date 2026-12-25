@@ -124,7 +124,7 @@ function runFork() { // 갈림길·정비: 시설 하나를 고르거나 지나�
   const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
   el.innerHTML = `<div class="rtop"><span>${camp ? '보스전 정비' : '갈림길'}</span>${runFood(R.food)}</div>
   <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  ${st.two ? '<div class="meta rtwo">전공 달성! 시설을 모두 이용할 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runInfo(R)}`;
+  ${st.two ? '<div class="meta rtwo">전공 보상! 이번에는 두 곳 모두 들를 수 있어요</div>' : st.more ? '<div class="meta rtwo">전공 보상으로 한 곳 더 들를 수 있어요</div>' : st.options.length > 1 ? '<div class="meta">한 곳만 고를 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runInfo(R)}`;
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
