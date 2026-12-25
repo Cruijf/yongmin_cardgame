@@ -18,7 +18,9 @@ const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i >
 const inst = (c, uid, owner) => ({ uid, card: c, power: c.power || 0, row: null, owner, home: owner }); // home: 원래 주인(뺏기거나 용병으로 상대 필드에 가면 owner와 달라짐)
 const rollTerrain = (seed, round) => shuffle(TERRAINS, rng((seed * 7 + round * 131 + 5) >>> 0));
 export const QUN_AID = 2; // 군웅 라운드 보너스 기본값(TUNE.qun.aid로 덮어씀)
-const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') s.bonus[i] += TUNE.qun.aid; s.bonus[i] += s.handicap?.[i] || 0; }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
+/** 라운드 합계 보너스. 이유(k)를 bonusWhy에 남겨 화면이 '선공 +3'처럼 보여준다 */
+const addBonus = (s, p, n, k) => { if (!n) return; s.bonus[p] += n; const w = (s.bonusWhy ||= [{}, {}])[p]; w[k] = (w[k] || 0) + n; };
+const qunAid = s => s.players.forEach((P, i) => { if (P.faction === 'qun') addBonus(s, i, TUNE.qun.aid, '지원'); addBonus(s, i, s.handicap?.[i] || 0, '사기'); }); // 핸디캡: 연승 모드에서 AI에게 라운드마다 주는 보너스 // 군웅 지원군: 라운드 시작 합계 +2
 const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
@@ -38,7 +40,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외)
   if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
-  s.tempo = 3; s.bonus[s.first] = s.tempo; qunAid(s); // 선공 보정: 1라운드 합계 +3
+  s.tempo = 3; addBonus(s, s.first, s.tempo, '선공'); qunAid(s); // 선공 보정: 1라운드 합계 +3
   bossRound(s); scnRound(s);
   return s;
 }
@@ -61,7 +63,7 @@ function scnInit(s, r) {
 function scnRound(s) {
   const c = s.scn; if (!c) return;
   if (c.wx) { const row = WEATHER_ROW[c.wx.kind]; s.weather[row] = c.wx.kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[row] = 1 - c.wx.p; }
-  if (c.aidBonus) c.aidBonus.forEach((b, i) => { s.bonus[i] += b || 0; });
+  if (c.aidBonus) c.aidBonus.forEach((b, i) => { addBonus(s, i, b || 0, '지원'); });
 }
 
 // 첫 손패 보정: A급 이상 4장·S급 1장 이상을 보장(덱에 있을 때). 가장 약한 일반 카드를 덱의 강한 카드와 교환
@@ -121,32 +123,36 @@ export function reactOf(s, p, u) {
   if (u.card.sk === 'dingjun' && units(O).some(x => x.card.tier === 'S')) return { k: 'S', n: 4 }; // 황충 노장
   return null;
 }
-export function unitPower(s, p, u) {
+/** 카드의 현재 전력. why를 주면 더해진 이유를 { cheer 응원, rx 대응, trait 병종·진영 특성, sk 능력 }에 누적한다(점수 구성 표시용) */
+export function unitPower(s, p, u, why = null) {
   const P = s.players[p];
   if (isAlien(P, u)) return !u.card.immune && weatherHits(s, P, u) ? 1 : Math.max(1, u.power); // 포로·용병: 기본 전력만
   const row = (P.board[u.row] || []).filter(x => !isAlien(P, x));
   const bond = bondBonus(s, P, u);
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
-  const aura = cUp - cDn + (reactOf(s, p, u)?.n || 0) + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
-    + comboAura(P, u) // 조합(사건 콤보)
+  const rx = reactOf(s, p, u)?.n || 0, combo = comboAura(P, u);
+  const aura = cUp - cDn + rx + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+    + combo // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
     + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
     + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
     + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
     + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
+  if (why) { why.rx += rx; why.sk += aura - rx - combo; }
   if (u.card.immune) return u.power + bond + aura;
   if (weatherHits(s, P, u)) return 1;
   let v = u.power + bond + aura;
-  v += row.filter(x => x !== u && x.card.ability?.key === 'morale').length;
-  if (hasKw(u, 'nundeongi')) v += Math.min(4, Math.max(0, (P.plays || 0))); // 눈덩이: 이번 판에 낸 카드 수 비례
+  const cheer = row.filter(x => x !== u && x.card.ability?.key === 'morale').length, snow = hasKw(u, 'nundeongi') ? Math.min(4, Math.max(0, (P.plays || 0))) : 0; // 눈덩이: 이번 판에 낸 카드 수 비례
+  v += cheer + snow; const v0 = v;
   const O = s.players[1 - p], T = u.card.troop;
   if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
   if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
+  if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; }
   return Math.max(1, v);
 }
 // ── 남만 연합: 맹획·축융·타사대왕·올돌골 중 2명 이상이 내 필드에 모이면 야수(코끼리·호랑이·독사)가 나타남. 일반 칸을 쓰지 않고 합계에만 더해짐.
@@ -194,9 +200,9 @@ export const BOSS_RULES = {
 function bossRound(s) {
   const b = s.boss; if (!b) return; const P = s.players[b.p], O = s.players[1 - b.p]; const log = { round: s.round, rule: b.rule, note: '' };
   if (b.rule === 'liu') draw(P);
-  if (b.rule === 'yuan') s.bonus[b.p] += 3;
-  if (b.rule === 'zhuge') { s.bonus[b.p] += 2; O.hand.filter(u => !P.revealed.includes(u.uid)).slice(0, 2).forEach(u => P.revealed.push(u.uid)); }
-  if (b.rule === 'sima' && s.round >= 2) s.bonus[b.p] += 5;
+  if (b.rule === 'yuan') addBonus(s, b.p, 3, '보스');
+  if (b.rule === 'zhuge') { addBonus(s, b.p, 2, '보스'); O.hand.filter(u => !P.revealed.includes(u.uid)).slice(0, 2).forEach(u => P.revealed.push(u.uid)); }
+  if (b.rule === 'sima' && s.round >= 2) addBonus(s, b.p, 5, '보스');
   if (b.rule === 'cao') { const un = P.hand.filter(u => u.card.type !== 'weather').sort((x, y) => x.power - y.power).slice(0, 2); for (const t of un) { P.hand.splice(P.hand.indexOf(t), 1); P.deck.push(t); } draw(P, un.length); }
   if (b.rule === 'dong') { const t = O.hand.filter(u => u.card.type !== 'weather').sort((x, y) => y.power - x.power)[0]; if (t) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); log.note = t.card.name; } }
   if (b.rule === 'sun') { const kinds = ['fire', 'flood', 'fog'], kind = kinds[Math.floor(rng(s.seed + s.round * 7)() * 3)], r = WEATHER_ROW[kind]; s.weather[r] = kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = b.p; log.note = kind; }
@@ -361,7 +367,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(foes(O, 'any'), 'max'), 4); break;
-    case 'supply': s.bonus[p] += 3; break;
+    case 'supply': addBonus(s, p, 3, '군량'); break;
     case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
     case 'swift': (s.skip ||= [false, false])[1 - p] = true; break;
     case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
@@ -477,7 +483,7 @@ function useLeader(s, p, arg) {
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
     case 'qun_dongzhuo': dmg(O, pickBy(foes(O, 'any'), 'max'), 4); break;
-    case 'qun_yuanshao': s.bonus[p] += 5; break;
+    case 'qun_yuanshao': addBonus(s, p, 5, '지도자'); break;
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
     case 'qun_lubu': { const t = pickBy(foes(O, arg).filter(x => x.power <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
     case 'qun_menghuo': (P.summon ||= []).push({ id: 'beast_elephant', name: '코끼리', power: 5, summon: true }); break; // 남만왕(시나리오 전용)
@@ -567,7 +573,7 @@ function endRound(s) {
     for (const u of [...units(P), ...P.hand, ...P.grave]) { if (u.used) u.used = false; if (u.fresh) u.fresh = false; } // 발동은 라운드마다 한 번
     P.bond = null; P.broken = {}; P.passed = false; P.summon = null;
   });
-  s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.skip = [false, false]; syncBonds(s);
+  s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.bonusWhy = null; s.skip = [false, false]; syncBonds(s);
   if (s.scn?.hold != null && w === 1 && b - a > s.scn.hold) { s.phase = 'over'; s.winner = 1; s.holdFail = true; return s; } // 방어전: 점수차 한도를 넘기면 즉시 실패
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }

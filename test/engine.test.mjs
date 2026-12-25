@@ -373,3 +373,16 @@ test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
   apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
 });
+test('점수 이유: 보너스 이유의 합은 라운드 보너스와 같고, 카드별 이유는 전력을 바꾸지 않음', () => {
+  const D = ['wei', 'shu', 'wu', 'qun'];
+  for (let i = 0; i < 8; i++) {
+    const s = newGame({ decks: [deck(D[i % 4]), deck(D[(i + 1) % 4])], factions: [D[i % 4], D[(i + 1) % 4]], leaders: [null, null], bonds, seed: 40 + i, grid: true, handicap: [0, -2], boss: { p: 1, rule: ['yuan', 'zhuge', 'sima'][i % 3] } });
+    for (let k = 0; k < 60 && s.phase === 'play'; k++) {
+      for (const p of [0, 1]) {
+        assert.equal(Object.values(s.bonusWhy?.[p] || {}).reduce((a, b) => a + b, 0), s.bonus[p]);
+        for (const u of Object.values(s.players[p].board).flat()) { const w = { cheer: 0, rx: 0, trait: 0, sk: 0 }; assert.equal(unitPower(s, p, u, w), unitPower(s, p, u)); assert.ok(Object.values(w).every(Number.isFinite)); }
+      }
+      const m = legalMoves(s, s.turn).filter(x => x.type !== 'pass' || k % 9 === 8); apply(s, s.turn, m[(k * 7) % m.length] || { type: 'pass' });
+    }
+  }
+});
