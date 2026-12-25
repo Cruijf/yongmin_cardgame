@@ -2189,32 +2189,42 @@ function sideValue(s, c, p) {
   return 3 * (b.hand.length - a.hand.length) + 3 * (x.hand.length - y.hand.length) + (x.leader && !x.leader.used && y.leader.used ? 4 : 0)
     + (c.turn === p && !y.passed && !s.players[1 - p].passed ? 1 : 0) + .3 * Math.max(0, known(b) - known(a));
 }
+// 적(1번)이 방어전에서 넘겨야 하는 점수차. 방어전이 아니면 0
+const holdOf = (s, p) => (s.scn?.hold != null && p === 1 ? s.scn.hold : 0);
+// 지면 끝나는 라운드(방어전의 적은 이겨도 끝나는 라운드 포함). 다음 라운드가 없으니 손패를 아낄 이유가 없다
+const isFinal = (s, p) => s.players[p].lives === 1 || (holdOf(s, p) > 0 && s.players[1 - p].lives === 1);
+// 수를 둔 뒤의 점수차. 그 수로 라운드가 끝났으면(마지막 카드 → 자동 패스) 정산된 점수로 잰다
+const leadAfter = (s, c, p) => { const h = c.history[s.history.length]; return h ? h.scores[p] - h.scores[1 - p] : score(c, p) - score(c, 1 - p); };
 function chooseMove(s, p, opt = {}) {
   const me = s.players[p], op = s.players[1 - p], moves = legalMoves(s, p);
   const base = diff(s, p), lead = s.grid ? score(s, p) - score(s, 1 - p) : base, margin = opt.margin ?? 6;
-  const lastLife = me.lives === 1, oppLast = op.lives === 1;
+  const hold = holdOf(s, p), final = isFinal(s, p), oppLast = op.lives === 1;
   const scored = [];
   for (const m of moves) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s);
     try { apply(c, p, m); } catch { continue; }
-    if (c.round !== s.round || c.phase !== 'play') continue; // 라운드가 끝난 수는 제외(자동 패스)
+    const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - (score(s, p) - score(s, 1 - p));
     const u = m.type === 'play' ? me.hand.find(x => x.uid === m.uid) : null;
-    const side = m.type === 'skill' ? sideValue(s, c, p) : 0;
-    scored.push({ m, side, real: score(c, p) - score(c, 1 - p) - (score(s, p) - score(s, 1 - p)), gain: diff(c, p) - base + side, cost: m.type === 'leader' ? 6 : m.type === 'skill' ? 0 : cost(u) });
+    const side = m.type === 'skill' && !ended ? sideValue(s, c, p) : 0;
+    scored.push({ m, side, real, gain: (ended ? real : diff(c, p) - base) + side, cost: m.type === 'leader' ? 6 : m.type === 'skill' ? 0 : cost(u) });
   }
   if (!scored.length) return { type: 'pass' };
   // 패스하기 전에 손해 없는 발동(드로우·손패 견제 등)이 남아 있으면 먼저 쓴다
-  const free = scored.filter(x => x.side >= 1 && (!op.passed || lead + x.real > (s.scn?.hold != null && p === 1 ? s.scn.hold : 0) || lead <= 0)).sort((a, b) => b.gain - a.gain)[0];
+  const free = scored.filter(x => x.side >= 1 && (!op.passed || lead + x.real > hold || lead <= 0)).sort((a, b) => b.gain - a.gain)[0];
   const pass = free ? free.m : { type: 'pass' };
-  const hold = s.scn?.hold != null && p === 1 ? s.scn.hold : 0; // 시나리오 방어전: 적은 점수차 한도를 넘겨야 이김
   const need = op.passed ? -lead + 1 + hold : 0; // 상대가 패스했으면 이길 만큼만
   if (op.passed) {
     if (lead > hold) return pass;
     const ok = scored.filter(x => (s.grid ? x.real : x.gain) >= need).sort((a, b) => a.cost - b.cost)[0];
     if (ok) return ok.m;
     const totalGain = scored.reduce((a, x) => a + Math.max(0, x.gain), 0);
-    return (lastLife || totalGain >= need) ? scored.sort((a, b) => b.gain - a.gain)[0].m : pass; // 이길 수 없으면 카드 아끼기
+    return (final || totalGain >= need) ? scored.sort((a, b) => b.gain - a.gain)[0].m : pass; // 이길 수 없으면 카드 아끼기
+  }
+  if (final) { // 마지막 라운드: 상대가 아직 낼 수 있으면 앞서고 있어도 손해 없는 수를 끝까지 낸다
+    const good = scored.filter(x => x.gain > 0 || x.real >= 0);
+    if (!good.length) return lead > hold ? pass : scored.sort((a, b) => b.gain - a.gain)[0].m;
+    return good.sort((a, b) => (b.gain / (1 + b.cost * .35)) - (a.gain / (1 + a.cost * .35)))[0].m;
   }
   if (lead > margin && me.hand.length <= op.hand.length + 1 && !(me.lives > 1 && op.hand.length > me.hand.length + 3)) return pass;
   if (lead > margin * 2) return pass;
@@ -2222,8 +2232,7 @@ function chooseMove(s, p, opt = {}) {
   if (s.round === 1 && lead < -12 && me.hand.length <= op.hand.length && me.lives === 2 && !oppLast) return pass;
   const useful = scored.filter(x => x.gain > (x.m.type === 'skill' ? .5 : 0));
   if (!useful.length) return pass;
-  const urgent = lead <= 0 || lastLife;
-  if (urgent) return useful.sort((a, b) => (b.gain / (1 + b.cost * .35)) - (a.gain / (1 + a.cost * .35)))[0].m;
+  if (lead <= 0) return useful.sort((a, b) => (b.gain / (1 + b.cost * .35)) - (a.gain / (1 + a.cost * .35)))[0].m;
   return useful.sort((a, b) => a.cost - b.cost || b.gain - a.gain)[0].m; // 여유 있으면 약한 카드부터
 }
 
@@ -2238,25 +2247,28 @@ function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카�
   const plays = mv.filter(m => m.type === 'play');
   const skills = mv.filter(m => m.type === 'skill');
   if (skills.length && Math.random() < (plays.length ? .4 : .8) && !(op.passed && lead > 0)) return skills[Math.floor(Math.random() * skills.length)];
-  if (!plays.length || (op.passed && lead > (c.scn?.hold != null && q === 1 ? c.scn.hold : 0)) || (!op.passed && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
+  if (!plays.length || (op.passed && lead > (c.scn?.hold != null && q === 1 ? c.scn.hold : 0)) || (!op.passed && !isFinal(c, q) && lead > 9 && me.hand.length <= op.hand.length + 1)) return { type: 'pass' };
   if (lead < 0 && Math.random() < .12) { const l = mv.find(m => m.type === 'leader'); if (l) return l; }
   const pw = new Map(); for (const m of plays) { const u = me.hand.find(x => x.uid === m.uid); pw.set(m.uid, u.card.type === 'weather' ? 4 : u.power); }
   const ids = [...pw.keys()].sort((a, b) => lead < 0 ? pw.get(b) - pw.get(a) : pw.get(a) - pw.get(b)), pick = ids[Math.random() < .25 ? Math.min(1, ids.length - 1) : 0];
   const opts = plays.filter(m => m.uid === pick); return opts[Math.floor(Math.random() * opts.length)];
 }
 function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
-  const me = s.players[p], moves = legalMoves(s, p), base = margin(s, p), cand = new Map();
+  const me = s.players[p], moves = legalMoves(s, p), base = margin(s, p), cand = new Map(), op = s.players[1 - p], lead = score(s, p) - score(s, 1 - p), final = isFinal(s, p);
+  if (final && op.passed && lead > holdOf(s, p)) return { type: 'pass' }; // 이미 이긴 마지막 라운드
   for (const m of moves) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s); try { apply(c, p, m); } catch { continue; }
-    if (c.round !== s.round || c.phase !== 'play') continue;
-    const g = margin(c, p) - base + (m.type === 'skill' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
-    if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g });
+    const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - lead;
+    const g = ended ? real : margin(c, p) - base + (m.type === 'skill' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
+    if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g, real });
   }
   const list = [...cand.values()].sort((a, b) => b.g - a.g), pick = list.slice(0, top);
   const low = list.filter(x => x.g > 0 && x.m.type === 'play').sort((a, b) => ((me.hand.find(h => h.uid === a.m.uid)?.power ?? 9) - (me.hand.find(h => h.uid === b.m.uid)?.power ?? 9)))[0];
   if (low && !pick.includes(low)) pick.push(low);
-  const options = [{ m: { type: 'pass' } }, ...pick]; let best = null, bv = -1;
+  // 마지막 라운드에는 손해 없는 수가 있거나 뒤지고 있으면 패스를 후보에서 뺀다(상대가 패스했고 이미 앞선 경우는 위에서 끝남)
+  const noPass = final && pick.length && (lead <= holdOf(s, p) || pick.some(x => x.g > 0 || x.real >= 0));
+  const options = [...(noPass ? [] : [{ m: { type: 'pass' } }]), ...pick]; let best = null, bv = -1;
   for (const o of options) {
     let v = 0;
     for (let i = 0; i < rollouts; i++) { const c = aiDeterminize(s, p); try { apply(c, p, o.m); } catch { continue; } v += aiRollout(c, p, s.round); }
@@ -2269,7 +2281,8 @@ function aiRollout(c, p, r0) {
   const h = c.history[c.history.length - 1]; if (!h || h.round !== r0) return .5;
   let w = h.winner === p ? 1 : h.winner < 0 || h.winner == null ? .5 : 0;
   if (c.scn?.hold != null) w = c.holdFail ? (p === 1 ? 1 : 0) : p === 1 && h.winner === 1 ? .55 : w; // 방어전: 한도를 넘겨야 진짜 승리
-  return w + .03 * (c.players[p].hand.length - c.players[1 - p].hand.length) + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
+  const keep = c.phase === 'over' ? 0 : c.players[p].hand.length - c.players[1 - p].hand.length; // 판이 끝났으면 남긴 손패는 값어치가 없음
+  return w + .03 * keep + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
 }
 
 // 시나리오 모드: 국가별 역사 전투. 그 시대에 활동한 장수만 출전(cards.json의 years), 적은 역사 명단으로 고정.
