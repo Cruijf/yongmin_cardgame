@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import * as Q from '../src/run.js';
-import { newGame, apply, unitPower, matrixOf } from '../src/engine.js';
+import { newGame, apply, unitPower, matrixOf, COMBOS, combosOf } from '../src/engine.js';
 import { chooseMove } from '../src/ai.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
@@ -155,4 +155,21 @@ test('투항한 적장·보스 용병은 시너지를 주지도 받지도 않음
   s.turn = 0; s.round = 2; w.fresh = false; w.used = false; s.players[1].passed = true; apply(s, 0, { type: 'skill', uid: w.uid }); assert.equal(a.power, a.card.power); assert.equal(m.power, m.card.power + 2); // 허저의 호위
   s.weather.tactic = 'fire'; assert.equal(t.power, base); assert.equal(unitPower(s, 0, t), 1); pal.card = { ...pal.card, alien: false }; assert.ok(unitPower(s, 0, t) > 1); pal.card.alien = true; // 용병 제갈량은 날씨를 막아 주지 않음
   P.passed = false; s.turn = 0; const h = s.history.length; apply(s, 0, { type: 'pass' }); assert.equal(s.history.length, h + 1); assert.ok(!P.board.front.includes(a) || a.power === a.card.power); // 라운드가 끝나도 성장하지 않음
+});
+test('영입 화면 인연: 필수 장수가 없으면 완성이 아니고, 이번 런에서 모을 수 없는 인연은 숨김', () => {
+  const id = n => D.cards.find(c => c.name === n).id, card = n => D.cards.find(c => c.name === n);
+  const see = (f, leader, deck, n) => { const R = Q.newRun(f, leader, D, 3); R.deck = deck.map(id); return Object.fromEntries(Q.runBonds(R, D, card(n), bonds, COMBOS).map(z => [z.name, `${z.n}/${z.need}`])); };
+  assert.equal(see('shu', 'shu_liubei', ['위연', '왕평'], '요화')['출사표'], '2/3');
+  assert.equal(see('shu', 'shu_liubei', ['위연', '제갈량'], '요화')['출사표'], '3/3');
+  assert.equal(see('shu', 'shu_zhuge', ['위연', '왕평'], '요화')['출사표'], undefined); // 제갈량이 지도자
+  assert.equal(see('shu', 'shu_liubei', ['장비'], '관우')['도원결의'], undefined); // 유비가 지도자
+  assert.equal(see('shu', 'shu_zhuge', ['장비'], '관우')['도원결의'], '2/3');
+  assert.equal(see('qun', 'qun_dongzhuo', [], '마등')['서량의 마씨'], undefined); // 촉 장수가 필요
+  assert.equal(see('shu', 'shu_liubei', ['마초'], '마대')['서량의 마씨'], '2/2');
+  // 완성으로 보이는 조합은 엔진에서도 모두 발동해야 함
+  for (const f of F) for (const l of D.leaders.filter(l => l.faction === f && !l.scenarioOnly)) for (const c of D.cards.filter(c => c.faction === f && c.name !== l.name)) {
+    const R = Q.newRun(f, l.id, D, 5); R.deck = D.cards.filter((x, i) => x.faction === f && x.name !== l.name && x !== c && i % 2).map(x => x.id);
+    const P = { idx: 0, board: { front: [...Q.runDeck(R, D), c].map((card, i) => ({ uid: i, card, owner: 0, home: 0 })), ranged: [], tactic: [] } }, on = new Set(combosOf(P).filter(x => x.on).map(x => x.c.name));
+    for (const z of Q.runBonds(R, D, c, bonds, COMBOS)) { assert.ok(!z.who.filter(n => z.has.includes(n)).includes(l.name)); if (COMBOS.some(k => k.name === z.name)) assert.equal(z.n >= z.need, on.has(z.name), `${c.name} ${z.name}`); }
+  }
 });
