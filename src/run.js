@@ -205,6 +205,16 @@ export function runFix(R, D) {
     runFill(R, D); return R.end ? null : R;
   } catch { return null; }
 }
+/** 장수 c를 영입하면 인연이 몇 명까지 모이는지, 가까운 순. n === need일 때만 완성.
+ *  투항한 적장은 인연에서 빠지고, 꼭 필요한 장수(req)가 없으면 완성으로 치지 않음. 이번 런에서 모을 수 없는 인연(내 지도자·다른 나라 장수가 필요)은 뺌 */
+export function runBonds(R, D, c, bonds, combos) {
+  const own = new Set(runDeck(R, D).filter(x => !x.alien).map(x => x.name)).add(c.name), ln = runLeader(D, R.leader).name;
+  const can = n => own.has(n) || (n !== ln && D.cards.some(x => x.name === n && x.faction === R.f));
+  return [...bonds.filter(z => (c.bond || []).includes(z.name)).map(z => ({ name: z.name, who: z.who, need: z.k })), ...combos.filter(z => z.who.includes(c.name)).map(z => ({ name: z.name, who: z.who, need: z.need, req: z.req }))]
+    .filter(z => z.who.filter(can).length >= z.need && (!z.req || can(z.req)))
+    .map(z => { const has = z.who.filter(n => own.has(n)); return { ...z, has, n: Math.min(has.length, !z.req || own.has(z.req) ? z.need : z.need - 1) }; })
+    .sort((a, b) => b.n / b.need - a.n / a.need || a.need - b.need);
+}
 /** 저장 글자 → { store, lost }. lost = 진행 중이던 런을 살리지 못함 */
 export function runParse(text, D) {
   let o; try { o = JSON.parse(text); } catch { return { store: runBlank(), lost: true }; }
