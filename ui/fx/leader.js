@@ -23,7 +23,7 @@ const LFXDRAW = {
 async function leaderReveal(p) {
   const g0 = gen, L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); if (!L || !c) return;
   const [kind, col] = lfxOf(L), face = faceCls(c.id), side = p === ME ? 1 : -1;
-  SFX.play('leader'); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
+  SFX.play('leader'); SFX.play('l_' + kind); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lcut ' + (p === ME ? 'me' : 'ai'); d.style.setProperty('--lc', col);
   d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
@@ -70,7 +70,7 @@ async function showCards(cards, { from, to, label, red, face, land }) {
 }
 /** 가운데 큰 알림 한 줄 */
 async function sayFx(t, red) {
-  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb${red ? ' red' : ''}" style="top:44%"></div>`; box.firstChild.textContent = t; document.body.append(box); $('fx').classList.add('on');
+  if (red) SFX.play('deny'); const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb${red ? ' red' : ''}" style="top:44%"></div>`; box.firstChild.textContent = t; document.body.append(box); $('fx').classList.add('on');
   box.animate([{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'none' }], 200); await tick(750); box.remove(); $('fx').classList.remove('on'); fxResolve = null;
 }
 const deckEl = p => $('p' + p);
@@ -81,7 +81,7 @@ async function roundDealFx(w) {
   const D = S.dealt, g0 = gen; if (!D || S.phase === 'over') return;
   const [mine, foe] = [D.got[ME], D.got[AI]], hide = mine.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean); hide.forEach(e => { e.style.visibility = 'hidden'; });
   const b = document.createElement('div'); b.className = 'rdeal'; b.innerHTML = `<b>${S.round}라운드</b><span>${w === ME ? '이긴 쪽 1장 · 상대 2장' : w === AI ? '진 쪽 2장 · 상대 1장' : '무승부 · 모두 2장'}</span>`; document.body.append(b);
-  const fx = $('fx'); fxSkip = false; fx.classList.add('on'); SFX.play('turn');
+  const fx = $('fx'); fxSkip = false; fx.classList.add('on'); SFX.play('gong');
   b.animate([{ opacity: 0, transform: 'translateX(-50%) scale(1.7)', filter: 'blur(5px)' }, { opacity: 1, transform: 'translateX(-50%)', filter: 'none' }], { duration: 260, easing: 'ease-in', fill: 'both' });
   await tick(700);
   if (g0 === gen && (D.shuf[ME] || D.shuf[AI])) { await shuffleFx(D.shuf[ME] ? ME : AI); fx.classList.add('on'); }
@@ -104,7 +104,7 @@ async function foeDeal(n) {
 }
 /** 덱이 비어 사용한 더미를 섞는 모습 */
 async function shuffleFx(p) {
-  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb" style="top:62%">${p === ME ? '내' : '상대'} 덱이 비어 사용한 카드를 다시 섞어요</div>`; document.body.append(box); SFX.play('deal');
+  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb" style="top:62%">${p === ME ? '내' : '상대'} 덱이 비어 사용한 카드를 다시 섞어요</div>`; document.body.append(box); SFX.play('swap');
   const z = 70; for (let i = 0; i < 8; i++) { const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; box.append(e); const x = innerWidth / 2 - z / 2, y = innerHeight * .44 - z * .7, s = i % 2 ? 1 : -1; e.animate([{ transform: `translate(${x + s * 120}px,${y + i * 2}px) rotate(${s * 14}deg)`, opacity: 0 }, { transform: `translate(${x + s * 74}px,${y - i * 2}px) rotate(${s * 8}deg)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px,${y - i * 2}px)`, opacity: 1 }], { duration: 520, delay: i * 45, easing: 'ease-in-out', fill: 'both' }); }
   await tick(1050); box.remove();
 }
@@ -137,7 +137,7 @@ async function leaderFx(p, mv, b4, had) {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 B급 장수가 없어요', true);
     if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
   }
-  if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
+  if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); if (c) SFX.play('wx_' + c.kind); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
   if (id === 'qun_yuanshao') return sayFx(`${mine ? '내' : '상대'} 합계 +5`);
   if (id === 'wu_sunquan') return sayFx('매 라운드 시작마다 +1장');
   if (id === 'qun_menghuo') return sayFx('코끼리 소환 +5');

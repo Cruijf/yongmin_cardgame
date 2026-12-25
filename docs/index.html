@@ -662,6 +662,9 @@ html,body{background:
 .vsv{font:900 clamp(40px,8vw,84px)/1 sans-serif;color:#fff;text-shadow:0 0 18px #ffd36a,0 0 40px #ff8a3a,0 4px 0 #000;letter-spacing:2px}
 .vsx.clash::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#fff;animation:vsflash .6s ease-out .35s both}@keyframes vsflash{0%{transform:scale(0);opacity:1}100%{transform:scale(60);opacity:0}}
 #mute{position:fixed;right:8px;top:8px;z-index:200;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px;line-height:1;background:#1a130dcc;border:2px solid #a8803e;box-shadow:0 2px 0 #000a;cursor:pointer;opacity:.8}#mute:hover{opacity:1}
+#sndp{position:fixed;right:8px;top:50px;z-index:200;width:236px;padding:14px;background:#1a130d;border:2px solid #a8803e;color:#f3e6c8;font-size:14px;box-shadow:0 6px 0 #000a}#sndp[hidden]{display:none}
+#sndp label{display:flex;align-items:center;gap:10px;min-height:40px}#sndp label span{flex:none;width:48px}#sndp input{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--gold);cursor:pointer}#sndp input.off{opacity:.45}
+#sndp button{width:100%;min-height:40px;margin-top:6px;background:#4a3318;border:2px solid #a8803e;color:#fff2c8;font-size:14px;cursor:pointer}
 /* 카드 정보 간결 표시 */
 @media(min-width:821px){#peek{overflow:hidden;padding:10px 12px}#peek .big{width:min(100%,calc((100vh - 410px) * .714),210px);height:auto;aspect-ratio:330/462;flex:none}
 .pk-h{margin-bottom:5px;padding-bottom:5px}.pk-tags{margin-bottom:6px}
@@ -7826,49 +7829,185 @@ function showZoom(el) {
   z.style.cssText = `display:block;left:${x}px;top:${y}px;width:${W}px;height:${H}px`;
 }
 function hideZoom() { hzHide(); const z = $('zoom'); if (z) z.style.display = 'none'; }
-// ── 효과음: 외부 파일 없이 Web Audio로 합성 ──
+// ── 소리 공용 출력과 효과음 ── 외부 파일 없이 Web Audio로 합성. 배경음은 ui/sound/bgm.js
+// 부르는 법: SFX.play('이름'). 새 소리는 아래 S에 한 줄 추가. 음량은 localStorage jjg_vol {b: 배경음, s: 효과음}(0~1), 전체 끄기는 jjg_mute
 const SFX = (() => {
-  let A = null, M = null, NB = null; const unlock = () => { // iOS 사파리: 터치 끝(touchend·click)에서만 소리가 풀리고, 무음 스위치를 따르지 않게 playback으로
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; const a = ctx(); if (!a) return; const b = a.createBufferSource(); b.buffer = a.createBuffer(1, 1, 22050); b.connect(a.destination); b.start(0); if (a.state === 'running') ['touchend', 'click', 'keydown'].forEach(t => removeEventListener(t, unlock, true)); } catch (e) {} };
+  let A = null, M = null, B = null, D = null, NB = null; // M=효과음, B=배경음, D=배경음 잠깐 낮추기
+  const LV = { b: .38, s: 1 }, st = { muted: localStorage.getItem('jjg_mute') === '1', b: 1, s: 1, last: 0 }, at = {}, ready = [];
+  try { const v = JSON.parse(localStorage.getItem('jjg_vol')); for (const k of ['b', 's']) if (v?.[k] >= 0 && v[k] <= 1) st[k] = v[k]; } catch (e) { }
+  const unlock = () => { // iOS 사파리: 터치 끝(touchend·click)에서만 소리가 풀리고, 무음 스위치를 따르지 않게 playback으로
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; const a = ctx(); if (!a) return; const b = a.createBufferSource(); b.buffer = a.createBuffer(1, 1, 22050); b.connect(a.destination); b.start(0); if (a.state === 'running') { ['touchend', 'click', 'keydown'].forEach(t => removeEventListener(t, unlock, true)); run(); } } catch (e) { } };
   ['touchend', 'click', 'keydown'].forEach(t => addEventListener(t, unlock, true));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && A && A.state !== 'running') A.resume().catch(() => {}); });
-  const st = { muted: localStorage.getItem('jjg_mute') === '1' };
-  const ctx = () => { if (!A) { try { A = new (window.AudioContext || window.webkitAudioContext)(); M = A.createGain(); M.gain.value = st.muted ? 0 : .55; M.connect(A.destination); const n = A.sampleRate; NB = A.createBuffer(1, n, n); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { return null; } } if (A.state !== 'running') A.resume().catch(() => {}); return A; };
-  const tone = (f, d, type = 'sine', g = .2, t0 = 0, f2 = null) => { const a = ctx(); if (!a || st.muted) return; const t = a.currentTime + t0, o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + .008); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(M); o.start(t); o.stop(t + d + .02); };
-  const noise = (d, g = .2, f = 1500, t0 = 0, type = 'bandpass', f2 = null, q = 1) => { const a = ctx(); if (!a || st.muted) return; const t = a.currentTime + t0, s = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain(); s.buffer = NB; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(v); v.connect(M); s.start(t, Math.random() * .5); s.stop(t + d + .02); };
-  const arp = (fs, step = .07, type = 'triangle', g = .16, d = .22) => fs.forEach((f, i) => tone(f, d, type, g, i * step));
+  document.addEventListener('visibilitychange', () => { if (!A) return; if (document.hidden) A.suspend().catch(() => { }); else A.resume().catch(() => { }); }); // 다른 앱·탭으로 가면 음악도 멈춤
+  const run = () => { if (A?.state === 'running') ready.splice(0).forEach(f => f()); };
+  const vol = () => { if (!A) return; const t = A.currentTime; M.gain.setTargetAtTime(st.muted ? 0 : LV.s * st.s, t, .02); B.gain.setTargetAtTime(st.muted ? 0 : LV.b * st.b, t, .05); };
+  const ctx = () => {
+    if (!A) {
+      try {
+        A = new (window.AudioContext || window.webkitAudioContext)(); const n = A.sampleRate, out = A.createDynamicsCompressor(); // 소리가 겹쳐도 찢어지지 않게 마지막에 눌러 줌
+        out.threshold.value = -10; out.knee.value = 8; out.ratio.value = 8; out.attack.value = .003; out.release.value = .18; out.connect(A.destination);
+        M = A.createGain(); B = A.createGain(); D = A.createGain(); M.gain.value = B.gain.value = 0; M.connect(out); D.connect(B); B.connect(out);
+        NB = A.createBuffer(1, n, n); const d = NB.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const cv = A.createConvolver(), wet = A.createGain(); cv.buffer = roomIR(A, .9, 3.2); wet.gain.value = .16; M.connect(cv); cv.connect(wet); wet.connect(out); // 짧은 울림
+        A.onstatechange = run; M.gain.value = st.muted ? 0 : LV.s * st.s; B.gain.value = st.muted ? 0 : LV.b * st.b;
+      } catch (e) { A = null; return null; }
+    }
+    if (A.state !== 'running' && !document.hidden) A.resume().catch(() => { }); return A;
+  };
+  const on = () => (st.muted || !st.s ? null : ctx());
+  const tone = (f, d, type = 'sine', g = .2, t0 = 0, f2 = null, at = .008) => { const a = on(); if (!a) return; const t = a.currentTime + t0, o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + at); v.gain.exponentialRampToValueAtTime(.0001, t + Math.max(d, at + .01)); o.connect(v); v.connect(M); o.start(t); o.stop(t + d + .03); };
+  const noise = (d, g = .2, f = 1500, t0 = 0, type = 'bandpass', f2 = null, q = 1, at = 0) => { const a = on(); if (!a) return; const t = a.currentTime + t0, s = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain(); s.buffer = NB; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d); if (at) { v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + at); } else v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(v); v.connect(M); s.start(t, Math.random() * .5); s.stop(t + d + .03); };
+  const arp = (fs, step = .07, type = 'triangle', g = .16, d = .22, t0 = 0) => fs.forEach((f, i) => tone(f, d, type, g, t0 + i * step));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // 자주 쓰는 재료: 북, 쇠붙이, 징, 나팔
+  const drum = (t0 = 0, g = .5, f = 105) => { tone(f, .32, 'sine', g, t0, f * .42); noise(.07, g * .5, 900, t0, 'lowpass', 260); };
+  const metal = (t0 = 0, g = .1, f = 2100, d = .3) => [1, 1.47, 2.09, 2.56].forEach((k, i) => tone(f * k, d / (1 + i * .4), i ? 'sine' : 'triangle', g / (1 + i * .5), t0));
+  const gong = (t0 = 0, g = .2, f = 98, d = 2.2) => { [1, 1.48, 2.02, 2.74, 3.6].forEach((k, i) => tone(f * k * (1 + i * .003), d / (1 + i * .35), 'sine', g / (1 + i * .55), t0, f * k * .985, .015)); noise(.5, g * .35, 1400, t0, 'bandpass', 500, .7); };
+  const horn = (f, d, g = .1, t0 = 0) => { tone(f, d, 'sawtooth', g, t0, null, .05); tone(f * 1.004, d, 'triangle', g * 1.4, t0, null, .05); };
   const S = {
+    // 조작
+    tap: () => { tone(740, .045, 'triangle', .13); noise(.02, .06, 3200, 0, 'bandpass', null, 2); },
+    back: () => { tone(560, .05, 'triangle', .12); tone(420, .07, 'triangle', .11, .045); },
+    click: () => { tone(620, .05, 'square', .05); tone(930, .05, 'triangle', .08, .02); },
+    deny: () => { tone(196, .09, 'square', .07); tone(165, .14, 'square', .07, .09); },
+    pick: () => { noise(.05, .16, 3000, 0, 'highpass'); tone(587, .07, 'triangle', .13, .01, 740); },
+    unpick: () => { noise(.05, .12, 2200, 0, 'highpass'); tone(587, .08, 'triangle', .1, .01, 440); },
+    aim: () => { tone(880, .06, 'sine', .11); tone(1175, .09, 'sine', .1, .055); },
+    swap: () => { for (let i = 0; i < 3; i++) noise(.09, .2, 1800 + i * 500, i * .07, 'bandpass', 3600, 1.2); },
+    coin: () => { tone(1319, .09, 'square', .07); tone(1760, .22, 'square', .07, .07); metal(.07, .04, 2600, .25); },
+    // 카드
     deal: () => { tone(120 + Math.random() * 30, .13, 'sine', .38, 0, 50); noise(.06, .22, 2600, 0, 'highpass'); },
     thud: () => { tone(95, .18, 'sine', .6, 0, 38); noise(.09, .5, 900, 0, 'lowpass', 300); noise(.05, .3, 2600, .01, 'bandpass', null, 2); },
     place: () => { noise(.07, .3, 1700, .08, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, .08, 70); },
-    hit: () => { noise(.16, .4, 1200, 0, 'lowpass', 300); tone(240, .16, 'sawtooth', .22, 0, 70); },
-    kill: () => { S.hit(); tone(95, .45, 'sawtooth', .26, .05, 35); noise(.35, .32, 500, .05, 'lowpass', 120); },
+    sweep: () => { noise(.45, .2, 700, 0, 'bandpass', 3200, .9, .12); noise(.3, .12, 2400, .15, 'bandpass', 700, .9, .06); },
+    // 병종 등장(1 기병 2 극병 3 검병 4 연노병 5 창병 6 궁병)
+    troop1: () => { [0, .09, .2, .34, .43, .54].forEach((t, i) => { tone(rnd(150, 185), .06, 'triangle', .3 - i * .02, t, 80); noise(.04, .22 - i * .015, 1100, t, 'bandpass', null, 2); }); tone(780, .34, 'sawtooth', .035, .1, 520, .06); },
+    troop2: () => { noise(.2, .22, 500, 0, 'bandpass', 2000, 1.2, .08); metal(.17, .08, 1250, .32); },
+    troop3: () => { noise(.18, .16, 3200, 0, 'bandpass', 7000, 3, .05); metal(.1, .075, 2350, .42); },
+    troop4: () => { for (let i = 0; i < 3; i++) { noise(.03, .28, 2400, i * .085, 'bandpass', null, 3); tone(330, .06, 'triangle', .16, i * .085, 160); } },
+    troop5: () => { noise(.15, .26, 900, 0, 'bandpass', 3800, 1.6, .04); tone(210, .12, 'triangle', .26, .13, 90); metal(.13, .04, 1750, .2); },
+    troop6: () => { tone(150, .16, 'triangle', .14, 0, 260, .1); S.bow(.17); },
+    heroS: () => { gong(0, .17, 110, 1.8); arp([587, 784, 880, 1175], .06, 'triangle', .1, .4, .08); },
+    // 공격·피해
+    bow: (t = 0) => { t = t || 0; tone(420, .1, 'sawtooth', .1, t, 140); noise(.3, .2, 4200, t + .02, 'bandpass', 1500, 2.5); },
+    fireball: () => { noise(.55, .32, 380, 0, 'bandpass', 1500, .8, .08); noise(.3, .12, 3000, .1, 'highpass'); },
+    charge: () => { [0, .07, .15, .22, .3, .37].forEach((t, i) => { tone(170, .05, 'triangle', .16 + i * .035, t, 85); noise(.035, .12 + i * .02, 1100, t, 'bandpass', null, 2); }); },
+    slash: () => { noise(.2, .3, 1500, 0, 'bandpass', 6500, 2, .03); metal(.13, .06, 2600, .25); },
+    spear: () => { noise(.16, .3, 1000, 0, 'bandpass', 4200, 1.8, .03); tone(260, .1, 'triangle', .2, .12, 100); },
+    hit: () => { const k = rnd(.9, 1.12); noise(.16, .4, 1200 * k, 0, 'lowpass', 300); tone(240 * k, .16, 'sawtooth', .2, 0, 70); tone(80, .16, 'sine', .4, 0, 42); },
+    kill: () => { S.hit(); tone(95, .45, 'sawtooth', .22, .05, 35); noise(.35, .32, 500, .05, 'lowpass', 120); metal(.12, .05, 1500, .5); drum(.24, .3, 80); },
+    steal: () => { noise(.35, .2, 2600, 0, 'bandpass', 500, 1.4, .1); arp([659, 587, 440, 494], .08, 'triangle', .14, .22, .08); },
+    guard: () => { metal(0, .09, 980, .4); tone(147, .2, 'triangle', .32, 0, 98); arp([440, 587], .09, 'triangle', .13, .2, .08); },
     buff: () => arp([523, 659, 784], .07, 'sine', .15, .22),
+    cast: () => { noise(.3, .1, 900, 0, 'bandpass', 5000, 1.5, .12); arp([440, 587, 880], .07, 'triangle', .14, .34, .05); metal(.24, .05, 2350, .5); },
+    // 날씨(사건) 카드
+    weather: () => { noise(.9, .3, 250, 0, 'bandpass', 1800, .8); tone(70, .8, 'sine', .2, 0, 45); },
+    wx_fire: () => { noise(1.3, .34, 300, 0, 'bandpass', 1300, .7, .2); tone(62, 1, 'sine', .3, 0, 40, .1); for (let i = 0; i < 12; i++) noise(.02, rnd(.1, .26), rnd(2500, 6000), .15 + Math.random() * 1.05, 'bandpass', null, 3); },
+    wx_flood: () => { noise(1.5, .36, 260, 0, 'lowpass', 1500, .7, .45); noise(1, .14, 2400, .4, 'bandpass', 900, .8, .2); tone(55, 1.2, 'sine', .3, .1, 38, .2); },
+    wx_fog: () => { noise(1.6, .15, 600, 0, 'bandpass', 420, 3, .5); [220, 233, 330].forEach((f, i) => tone(f, 1.5, 'sine', .07, i * .12, f * .97, .4)); },
+    wx_rain: () => { noise(1.5, .13, 5200, 0, 'highpass', null, .7, .25); for (let i = 0; i < 14; i++) tone(rnd(1400, 2900), .03, 'sine', .05, Math.random() * 1.2, 900); S.thunder(.35); },
+    wx_clear: () => { noise(1.1, .22, 400, 0, 'bandpass', 2600, 1.2, .35); arp([587, 698, 880, 1175], .09, 'sine', .11, .5, .35); },
+    thunder: (t = 0) => { t = t || 0; noise(.09, .4, 3500, t, 'highpass'); noise(1.1, .42, 420, t + .03, 'lowpass', 70); tone(58, .9, 'sine', .32, t + .03, 32); },
+    // 진형
     formation: () => { arp([523, 659, 784, 1047, 1319], .075, 'triangle', .17, .3); noise(.5, .08, 6000, .05, 'highpass'); },
     harden: () => { arp([1568, 2093, 2637, 3136], .05, 'sine', .14, .5); tone(196, .5, 'triangle', .3, .16, 98); noise(.25, .12, 7000, .1, 'highpass'); },
+    bond2: () => { S.harden(); drum(.16, .4); drum(.32, .5); },
+    bond3: () => { S.harden(); drum(.1, .4); drum(.22, .45); drum(.36, .55); gong(.36, .22, 98, 2); horn(294, .7, .07, .36); horn(440, .7, .06, .36); },
     crack: () => { for (let i = 0; i < 6; i++) noise(.03, .3, 5000 + i * 500, i * .045, 'highpass'); },
     shatter: () => { noise(.5, .4, 4200, 0, 'highpass'); [3520, 4186, 2794, 4699, 3136, 5274].forEach((f, i) => tone(f, .28, 'sine', .09, .03 + i * .05)); tone(90, .3, 'sine', .4, 0, 40); },
     brk: () => arp([392, 330, 262, 196], .09, 'sawtooth', .1, .25),
-    leader: () => { tone(130, .8, 'sawtooth', .17, 0, 160); tone(196, .8, 'sawtooth', .13, 0, 240); tone(262, .7, 'square', .06, .1, 300); noise(.7, .15, 300, 0, 'bandpass', 2200, 2); },
+    combo: () => { arp([392, 523, 659, 784, 1047], .06, 'sawtooth', .08, .25); noise(.3, .12, 4000, .15, 'highpass'); tone(98, .5, 'sine', .3, 0, 60); },
+    // 지도자: 공통 나팔 + 효과 종류별(ui/fx/leader.js의 LFX)
+    leader: () => { horn(147, .8, .11); horn(220, .8, .08, .02); drum(0, .5, 90); drum(.24, .55, 90); noise(.7, .12, 300, 0, 'bandpass', 2200, 2); },
+    l_fire: () => { S.wx_fire(); },
+    l_petal: () => arp([587, 698, 880, 1175, 1397, 1760], .09, 'sine', .11, .6),
+    l_snow: () => { arp([2349, 1760, 2093, 1397, 1760], .12, 'sine', .07, .7); noise(1, .07, 6000, 0, 'highpass', null, .7, .3); },
+    l_wind: () => { noise(1.2, .32, 350, 0, 'bandpass', 2400, 2.2, .4); noise(.8, .16, 2000, .35, 'bandpass', 600, 2, .2); },
+    l_wave: () => S.wx_flood(),
+    l_bolt: () => { S.thunder(.05); S.thunder(.5); },
+    l_slash: () => { [.2, .42, .64].forEach((t, i) => { noise(.2, .32, 1500, t, 'bandpass', 6500, 2, .03); metal(t + .07, .07, 2100 + i * 300, .4); }); },
+    l_rays: () => { arp([523, 659, 784, 1047], .1, 'triangle', .12, .7, .1); gong(.1, .12, 131, 1.5); },
+    l_cards: () => { for (let i = 0; i < 9; i++) noise(.05, .16, 1800 + i * 260, .1 + i * .065, 'bandpass', null, 1.5); },
+    boss: () => { gong(0, .3, 65, 2.6); horn(110, 1.1, .12, .1); horn(117, 1.1, .1, .1); drum(.1, .5, 80); drum(.55, .55, 80); },
+    roar: () => { tone(120, .8, 'sawtooth', .2, 0, 62, .1); tone(127, .8, 'square', .07, 0, 60, .1); noise(.8, .34, 700, 0, 'bandpass', 260, 1.2, .1); },
+    // 흐름
+    gong: () => { gong(0, .28, 98, 2.4); drum(0, .4); },
+    myturn: () => { tone(784, .1, 'sine', .08); tone(1047, .16, 'sine', .08, .08); },
+    turn: () => { tone(880, .12, 'sine', .13); tone(1175, .16, 'sine', .13, .1); },
+    tally: n => { for (let i = 0; i < (n || 1); i++) { tone(660 + i * 110, .07, 'triangle', .12, .25 + i * .12); noise(.03, .1, 2500, .25 + i * .12, 'bandpass', null, 2); } },
+    pass: () => { tone(330, .14, 'triangle', .22, 0, 220); tone(220, .25, 'triangle', .2, .12, 150); noise(.18, .12, 900, 0, 'lowpass', 300); },
     whoosh: () => noise(.55, .28, 300, 0, 'bandpass', 2600, 1.2),
     boom: () => { tone(80, .7, 'sine', .55, 0, 28); noise(.45, .35, 400, 0, 'lowpass', 90); },
-    vs: () => { S.boom(); tone(523, .5, 'sawtooth', .1, .05); tone(784, .5, 'sawtooth', .08, .05); },
-    win: () => arp([523, 659, 784, 1047], .11, 'triangle', .19, .4),
-    lose: () => arp([392, 349, 294, 262], .17, 'triangle', .15, .4),
-    victory: () => { arp([523, 523, 523, 659, 784, 1047], .14, 'square', .1, .35); arp([262, 330, 392, 523], .3, 'triangle', .14, .9); noise(1, .1, 5000, .8, 'highpass'); },
-    defeat: () => arp([262, 247, 220, 196, 147], .3, 'sawtooth', .09, .8),
-    coin: () => { tone(1319, .09, 'square', .09); tone(1760, .22, 'square', .09, .07); },
-    turn: () => { tone(880, .12, 'sine', .13); tone(1175, .16, 'sine', .13, .1); },
-    weather: () => { noise(.9, .3, 250, 0, 'bandpass', 1800, .8); tone(70, .8, 'sine', .2, 0, 45); },
-    combo: () => { arp([392, 523, 659, 784, 1047], .06, 'sawtooth', .1, .25); noise(.3, .12, 4000, .15, 'highpass'); tone(98, .5, 'sine', .3, 0, 60); },
-    pass: () => { tone(330, .14, 'triangle', .22, 0, 220); tone(220, .25, 'triangle', .2, .12, 150); noise(.18, .12, 900, 0, 'lowpass', 300); },
-    click: () => tone(620, .05, 'square', .06),
+    vs: () => { S.boom(); metal(.02, .1, 1900, .7); horn(294, .6, .07, .05); horn(440, .6, .06, .05); },
+    win: () => { drum(0, .35); arp([523, 659, 784, 1047], .11, 'triangle', .18, .4); },
+    lose: () => { drum(0, .3, 80); arp([392, 349, 294, 262], .17, 'triangle', .14, .4); },
+    victory: () => { [[392, 0, .14], [392, .15, .14], [392, .3, .14], [523, .45, .4], [466, .86, .2], [523, 1.08, .9]].forEach(([f, t, d]) => { horn(f, d, .075, t); horn(f * 1.5, d, .05, t); }); [0, .15, .3, .45, .86, 1.08].forEach(t => drum(t, .34)); gong(1.08, .2, 131, 2); noise(1, .08, 5000, 1.08, 'highpass'); },
+    defeat: () => { [294, 262, 220, 196].forEach((f, i) => horn(f, .55, .065, i * .38)); horn(147, 1.4, .08, 1.52); drum(0, .4, 75); drum(.76, .4, 75); gong(1.52, .2, 73, 2.4); },
     beat: () => { tone(62, .14, 'sine', .55, 0, 38); tone(58, .12, 'sine', .42, .15, 36); },
     riser: d => { noise(d, .22, 260, 0, 'bandpass', 3800, 1.6); tone(90, d, 'sawtooth', .07, 0, 360); },
+    // 야영지
+    anvil: () => [0, .28, .56].forEach((t, i) => { metal(t, .09 + i * .02, 1650, .5); noise(.03, .25, 3000, t, 'highpass'); tone(180, .08, 'triangle', .2, t, 90); })
   };
-  return { play: (n, a) => { try { S[n]?.(a); } catch (e) { console.warn('sfx', n, e.message); } }, get muted() { return st.muted; }, toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); if (M) M.gain.value = st.muted ? 0 : .55; if (!st.muted) S.click(); return st.muted; }, init: ctx };
+  const LOUD = { victory: 2.6, defeat: 2.8, leader: 1.3, vs: 1, boss: 1.8, bond3: 1.4, heroS: .8, boom: .8 }; // 큰 연출 동안 배경음을 잠깐 낮춤(초)
+  const duck = (s, to = .35) => { if (!A) return; const t = A.currentTime, g = D.gain; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .06); g.setTargetAtTime(1, t + s, .5); };
+  return {
+    play(n, a) {
+      const t = performance.now(); st.last = t; if (t - (at[n] || -99) < 30) return; at[n] = t; // 같은 소리가 한순간에 겹치면 한 번만
+      try { S[n]?.(a); if (LOUD[n]) duck(LOUD[n]); } catch (e) { console.warn('sfx', n, e.message); }
+    },
+    get muted() { return st.muted; }, get last() { return st.last; }, vol: k => st[k], names: Object.keys(S),
+    setVol(k, v) { st[k] = v; if (v && st.muted) { st.muted = false; localStorage.setItem('jjg_mute', '0'); } localStorage.setItem('jjg_vol', JSON.stringify({ b: st.b, s: st.s })); ctx(); vol(); BGM.wake(); },
+    toggle() { st.muted = !st.muted; localStorage.setItem('jjg_mute', st.muted ? '1' : '0'); ctx(); vol(); if (!st.muted) { S.click(); BGM.wake(); } return st.muted; },
+    init: ctx, out: () => ctx() && D, onReady(f) { ready.push(f); run(); }
+  };
 })();
-(() => { const b = document.createElement('button'); b.id = 'mute'; const up = () => { b.textContent = SFX.muted ? '🔇' : '🔊'; b.title = SFX.muted ? '소리 켜기' : '소리 끄기'; }; up(); b.onclick = () => { SFX.toggle(); up(); }; document.body.appendChild(b); document.addEventListener('pointerdown', () => SFX.init(), { once: true }); })();
+/** 잔향용 임펄스: d초, k가 클수록 빨리 사라짐 */
+function roomIR(a, d, k) { const n = Math.round(a.sampleRate * d), b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += (Math.random() * 2 - 1 - lp) * .45; x[i] = lp * Math.pow(1 - i / n, k); } } return b; }
+/** 안 되는 이유를 알릴 때: 알림 + 막힘 소리 */
+const deny = t => { SFX.play('deny'); toast(t); };
+// 자기 소리가 없는 버튼을 누르면 기본 누름 소리(이미 다른 소리가 났으면 조용히)
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('button,[onclick],.fac,.snode'); if (!b || performance.now() - SFX.last < 80) return;
+  SFX.play(b.matches('.bk,.x') || /^(닫기|취소|나가기|로비로|← 로비|계속하기)$/.test(b.textContent.trim()) ? 'back' : 'tap');
+});
+// 오른쪽 위 소리 버튼: 누르면 배경음·효과음 음량과 전체 끄기
+(() => {
+  const b = document.createElement('button'), p = document.createElement('div'); b.id = 'mute'; p.id = 'sndp'; p.hidden = true; b.title = '소리 설정'; b.setAttribute('aria-label', '소리 설정'); b.setAttribute('aria-expanded', 'false');
+  const row = (k, t) => `<label><span>${t}</span><input type="range" min="0" max="10" step="1" data-k="${k}"></label>`;
+  p.innerHTML = `${row('b', '배경음')}${row('s', '효과음')}<button></button>`;
+  const up = () => { b.textContent = SFX.muted ? '🔇' : '🔊'; p.querySelector('button').textContent = SFX.muted ? '소리 켜기' : '모두 끄기'; p.querySelectorAll('input').forEach(i => { i.value = Math.round(SFX.vol(i.dataset.k) * 10); i.classList.toggle('off', SFX.muted); }); }; up();
+  const show = v => { p.hidden = !v; b.setAttribute('aria-expanded', v); };
+  b.onclick = () => { show(p.hidden); SFX.play(p.hidden ? 'back' : 'tap'); };
+  p.querySelectorAll('input').forEach(i => { i.oninput = () => { SFX.setVol(i.dataset.k, i.value / 10); up(); if (i.dataset.k === 's') SFX.play('pick'); }; });
+  p.querySelector('button').onclick = () => { SFX.toggle(); up(); };
+  document.addEventListener('pointerdown', e => { if (!p.hidden && !p.contains(e.target) && e.target !== b) show(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { show(false); b.focus(); } });
+  document.body.append(b, p); document.addEventListener('pointerdown', () => SFX.init(), { once: true });
+})();
+// ── 배경음 ── 곡 파일은 assets/bgm/*.mp3(악보와 만드는 법은 tools/bgm). 필요할 때만 받아서 반복 재생
+// 장면 바꾸기: BGM.scene('menu'|'run'|'battle'|'win'|'lose', 늦출 초). battle은 보스전·내 나라·마지막 라운드에 따라 곡을 고름
+const BGM = (() => {
+  const LEN = {"menu":53.33333,"run":38.4,"wei":49.65517,"shu":48.81356,"wu":48.97959,"qun":43.63637,"boss":39.45206,"win":18.46154,"lose":30}, PAD = .25, HOT = 2 ** (2 / 12); // LEN: 곡 길이(초), HOT: 마지막 라운드에는 온음 높고 그만큼 빠르게
+  const BASE = ['assets/bgm/', 'https://cruijf.github.io/yongmin_cardgame/assets/bgm/']; // 단일 HTML만 따로 열었을 때는 웹에서 받음
+  const cache = new Map(); let want = null, cur = null, tm = 0;
+  async function load(id) { for (const b of BASE) try { const r = await fetch(b + id + '.mp3'); if (r.ok) { const d = await r.arrayBuffer(); return await new Promise((y, n) => SFX.init().decodeAudioData(d, y, n)); } } catch (e) { } return null; }
+  const get = id => { let p = cache.get(id); if (p) cache.delete(id); else p = load(id).then(b => { if (!b) { cache.delete(id); console.warn('bgm', id); } return b; }); cache.set(id, p); while (cache.size > 3) cache.delete(cache.keys().next().value); return p; }; // 최근 3곡만 보관
+  async function sync(delay) {
+    const key = want, [id, hot] = (key || '').split('/'); if (!key || cur?.key === key || !SFX.vol('b') || SFX.muted) return; // 꺼 두었으면 받지도 않음
+    const buf = await get(id); if (!buf || want !== key || cur?.key === key) return;
+    const out = SFX.out(), a = out.context, t = a.currentTime, s = a.createBufferSource(), v = a.createGain();
+    if (cur) { cur.v.gain.cancelScheduledValues(t); cur.v.gain.setTargetAtTime(0, t, .3); cur.s.stop(t + 2); }
+    s.buffer = buf; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LEN[id]; if (hot) s.playbackRate.value = HOT;
+    v.gain.setValueAtTime(0, t); v.gain.setTargetAtTime(1, t + delay, .35); s.connect(v); v.connect(out); s.start(t + delay, PAD); cur = { key, s, v };
+  }
+  const battle = () => (S.boss ? 'boss' : S.players[ME].faction + (S.players.every(P => P.lives <= 1) ? '/hot' : '')); // 양쪽 모두 한 번 더 지면 끝나는 라운드는 hot
+  const go = (delay = 0) => SFX.onReady(() => sync(delay));
+  return {
+    scene(id, delay) { const key = id === 'battle' ? battle() : id; if (key === want) return; want = key; clearTimeout(tm); tm = setTimeout(go, 0, delay); }, // 한순간에 여러 번 바뀌면 마지막 장면만
+    wake: () => go(), get now() { return cur?.key; }
+  };
+})();
+
 const busyDeal = () => mode === 'mull';
 function slamImpact(k) { // 화투패 내려치듯 '퉁': 충격 링·먼지·판 흔들림·묵직한 소리 (아군·적군 공통)
   if (!k.isConnected) return; const r = k.getBoundingClientRect(); if (!r.width) return;
@@ -7942,7 +8081,7 @@ function sCut(card) {
 }
 function aName(k, c) { const r = k.getBoundingClientRect(), e = document.createElement('div'); e.className = 'snm a'; e.style.cssText = `left:${r.left + r.width / 2}px;top:${Math.max(70, r.top - 30)}px`; e.textContent = `☆ ${c.name} ☆`; document.body.appendChild(e); setTimeout(() => e.remove(), 1800); }
 function sLand(k, c) { // S급 장수가 놓일 때의 화려한 연출 (금빛, 금색 이름)
-  landFx(k); SFX.play('boom'); SFX.play(c.tier === 'S' ? 'victory' : 'formation');
+  landFx(k); SFX.play('boom'); SFX.play(c.tier === 'S' ? 'heroS' : 'formation');
   const gs = c.tier === 'S' ? ' gs' : '', r = k.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, add = (tag, cl, st, ms) => { const e = document.createElement(tag); e.className = cl; e.style.cssText = st; document.body.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
   add('div', 'sfl' + gs, '', 900); add('div', 'srays' + gs, `left:${cx}px;top:${cy}px`, 1600);
   [4, 7].forEach((sc, i) => setTimeout(() => add('i', 'srg' + gs, `left:${cx}px;top:${cy}px;--s:${sc * 14}`, 900), i * 140));
@@ -8172,7 +8311,7 @@ function shot(a, b, kind) { // 원거리 투사체
   const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), d = document.createElement('div');
   const x0 = A.left + A.width / 2, y0 = A.top + A.height / 2, x1 = B.left + B.width / 2, y1 = B.top + B.height / 2, ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   d.style.cssText = `position:fixed;left:0;top:0;width:${kind === 'fire' ? 18 : 26}px;height:${kind === 'fire' ? 18 : 3}px;border-radius:${kind === 'fire' ? '50%' : '2px'};background:${kind === 'fire' ? 'radial-gradient(#fff,#ff9a2a,#c02a0a)' : '#f3e6c8'};box-shadow:0 0 8px ${kind === 'fire' ? '#f80' : '#fff'};z-index:9;pointer-events:none`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); SFX.play(kind === 'fire' ? 'fireball' : 'bow');
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
 const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= z.k)?.name; };
@@ -8214,7 +8353,7 @@ async function bondFx(e) { // e = bondEvents의 항목
   if (e.t === 'form') {
     SFX.play('whoosh'); say(`${f.name}`, `${who} 진형 완성`); go(false, 460); await wait(560);
     if (e.sc) { num.innerHTML = `<span>${e.sc.sum}</span><em>×${e.sc.mult}</em>`; g.appendChild(num); SFX.play('coin'); await wait(480); num.innerHTML = `<span class="up">${e.sc.total}</span><em>+${e.sc.gain}</em>`; await wait(300); }
-    SFX.play('harden'); g.classList.add('hard'); say(`${f.name} 결속!`, `${who} 진형 카드 합계 ×${bondMult(n) / 10}`, 'on'); await wait(1050);
+    SFX.play(n >= 8 ? 'bond3' : n >= 4 ? 'bond2' : 'harden'); g.classList.add('hard'); say(`${f.name} 결속!`, `${who} 진형 카드 합계 ×${bondMult(n) / 10}`, 'on'); await wait(1050);
     num.remove(); go(true, 300); cap.classList.add('out'); await wait(320);
   } else if (e.t === 'break') {
     g.classList.add('hard', 'still'); say(`${f.name} 결속`, `×${bondMult(n) / 10}`); num.innerHTML = `<em>×${bondMult(n) / 10}</em>`; g.appendChild(num); go(false, 300); await wait(420);
@@ -8234,7 +8373,7 @@ async function reactFx(list, p, src, wx) {
   const why = k === 'cav' ? `${mine} 기병에 맞서 강해졌어요` : k === 'S' ? `${mine} S급 장수에 맞서 강해졌어요` : k === 'pass' ? `${mine} 패스를 보고 강해졌어요` : wx ? '날씨가 바뀌어 힘을 되찾았어요' : '강해졌어요', nm0 = k ? RXN[k] : wx ? '날씨 변화' : '강화';
   bn.innerHTML = `<b style="color:${C}">${foe} ${h0.o.c.name}${list.length > 1 ? ` 외 ${list.length - 1}장` : ''}</b> <span>${why}</span>`; bn.classList.add('on');
   if (src && k) { src.classList.add('spot'); ring(src, C); src.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260, iterations: 2 }); await tick(420); }
-  SFX.play('thud');
+  SFX.play('guard');
   list.forEach((h, i) => { const el = elOf(h.uid); if (!el) return; el.classList.add('spot'); ring(el, C); if (src && k) beam(el, src, C); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 520 }); floatNum(el, '+' + h.d, C); if (i === 0) chip(el, `${nm0} +${h.d}`, C, '!'); });
   await tick(1900); document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam').forEach(e => e.remove());
 }
@@ -8246,6 +8385,7 @@ async function playSeq(before, mv, p) {
   if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
   if (!cast && !hits.length && !buffs.length && !kills.length && !rxs.length && !bev.length) return;
+  if ([...before].some(([uid, o]) => after.get(uid) && after.get(uid).p !== o.p)) SFX.play('steal');
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.beam,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
   const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
@@ -8260,7 +8400,7 @@ async function playSeq(before, mv, p) {
     const tgt = foes.map(h => elOf(h.uid)).filter(Boolean)[0], ranged = c.troop === 4 || c.troop === 6 || c.ability?.key === 'firestrike', dir = p === ME ? -1 : 1;
     await tick(180);
     if (tgt && ranged) shot(att, tgt, c.ability?.key === 'firestrike' ? 'fire' : 'arrow');
-    else if (tgt) att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 700, easing: 'ease-out' });
+    else if (tgt) SFX.play(c.troop === 1 ? 'charge' : c.troop === 5 ? 'spear' : 'slash'), att.animate([{ transform: 'scale(1.25)' }, { transform: `translateX(${dir * 52}px) scale(1.3)` }, { transform: 'scale(1.25)' }], { duration: 700, easing: 'ease-out' });
     await tick(foes.length ? 300 : 450);
   } else await tick(350);
   const dmgLab = c ? (cast ? skName(c) : '사건 피해') : cs[0];
@@ -8333,7 +8473,7 @@ function skillBtn(p, u) {
 function clickSkill(u, st) {
   if (skSel?.uid === u.uid || pv?.type === 'skill' && pv.uid === u.uid) { skSel = null; return setPv(null); }
   pv = null; pvInfo = null; sel = null; skSel = null; peek(u.card);
-  if (st.state !== 'ready') { render(); return toast(st.state === 'cond' ? st.why : st.state === 'wait' ? '배치한 다음 차례부터 쓸 수 있어요' : '이번 라운드에 이미 썼어요'); }
+  if (st.state !== 'ready') { render(); return deny(st.state === 'cond' ? st.why : st.state === 'wait' ? '배치한 다음 차례부터 쓸 수 있어요' : '이번 라운드에 이미 썼어요'); }
   if (st.targets) { skSel = { uid: u.uid, targets: st.targets }; return render(); }
   setPv({ type: 'skill', uid: u.uid });
 }
@@ -8381,7 +8521,7 @@ async function roundPanel(h, w, sub) { // 라운드 결과판: 점수와 이유.
   const li = (n, v, i) => `<li style="--i:${i}"><span>${n}</span><b class="${v > 0 ? 'up' : 'dn'}">${sgn(v)}</b></li>`;
   d.innerHTML = `<div class="rpb"><h2>${h.round}라운드 ${win ? '승리' : lose ? '패배' : '무승부'}</h2><div class="rps"><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b></div>${sub ? `<p>${sub}</p>` : ''}${tie && h.winner >= 0 ? '<p>동점이면 위나라가 이겨요 (진영 특성)</p>' : ''}
     ${w.top.length ? `<small>점수 차이를 만든 이유 (나 기준)</small><ul>${w.top.map((x, i) => li(x.n, x.d, i)).join('')}${w.rest ? li('그 외', w.rest, 3) : ''}</ul>` : ''}<i>눌러서 계속</i></div>`;
-  document.body.appendChild(d); await new Promise(r => { const t = setTimeout(r, 4500); d.onclick = () => { clearTimeout(t); r(); }; }); d.remove();
+  document.body.appendChild(d); SFX.play('tally', w.top.length + (w.rest ? 1 : 0)); await new Promise(r => { const t = setTimeout(r, 4500); d.onclick = () => { clearTimeout(t); r(); }; }); d.remove();
 }
 function scoreBk() {
   const a = bkOf(ME), b = bkOf(AI), L = BKL;
@@ -8580,7 +8720,7 @@ function render() {
 let beastSeen = [0, 0];
 function beastCheck() {
   const n = [0, 1].map(p => beastsOf(S.players[p]).length);
-  for (const p of [0, 1]) if (n[p] > beastSeen[p]) { log(`${p === ME ? '내' : '상대'} 남만 연합: 야수 ${n[p]}마리`); toast(`${p === ME ? '내' : '상대'} 야수 출현!`); }
+  for (const p of [0, 1]) if (n[p] > beastSeen[p]) { log(`${p === ME ? '내' : '상대'} 남만 연합: 야수 ${n[p]}마리`); toast(`${p === ME ? '내' : '상대'} 야수 출현!`); SFX.play('roar'); }
   beastSeen = n;
 }
 let hoverU = null;
@@ -8653,7 +8793,7 @@ function applyHints() {
 function setPv(mv) {
   if (!mv) { pv = null; pvInfo = null; return render(); }
   const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
-  if (!ok) { pv = null; pvInfo = null; return render(); }
+  if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
   for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
   const ended = C.round !== S.round || C.phase !== 'play', info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
@@ -8674,17 +8814,22 @@ function clickHand(u) {
   if (mode === 'mull') {
     if (!mullReady || busy) return; peek(u.card);
     const i = mullSel.indexOf(u.uid);
-    if (i >= 0) mullSel.splice(i, 1); else if (mullSel.length < S.players[ME].mulligans) mullSel.push(u.uid);
+    if (i >= 0) mullSel.splice(i, 1); else if (mullSel.length < S.players[ME].mulligans) mullSel.push(u.uid); SFX.play(i >= 0 ? 'unpick' : 'pick');
     return render();
   }
   if (mode === 'leader-hand') return doMove({ type: 'leader', arg: u.uid });
   if (busy || S.turn !== ME || S.phase !== 'play') return;
-  if (sel && sel.uid === u.uid) { sel = null; return render(); }
+  if (sel && sel.uid === u.uid) { sel = null; SFX.play('unpick'); return render(); } SFX.play('pick');
   sel = { uid: u.uid, rows: u.card.type === 'weather' ? u.card.row : allowedRows(u.card) }; peek(u.card);
   if (u.card.row.length === 1 && u.card.type === 'weather') return setPv({ type: 'play', uid: u.uid, row: u.card.row[0] });
   render();
 }
-function sfxMove(mv, p) { if (mv.type === 'skill') return SFX.play('leader'); if (mv.type !== 'play') return; const u = S.players[p].board.front.concat(S.players[p].board.ranged, S.players[p].board.tactic).find(x => x.uid === mv.uid); const c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card; SFX.play(c?.type === 'weather' || mv.row && !u ? 'weather' : 'place'); }
+function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·사건 카드 종류·병종
+  if (mv.type === 'pass') return p === ME && SFX.play('pass'); if (mv.type === 'skill') return SFX.play('cast'); if (mv.type !== 'play') return;
+  const u = S.players.flatMap(P => units(P)).find(x => x.uid === mv.uid), c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card;
+  if (c?.type === 'weather' || mv.row && !c) return SFX.play(c ? 'wx_' + c.kind : 'weather');
+  SFX.play('place'); const g = gen; setTimeout(() => { if (g !== gen) return; SFX.play('troop' + c.troop); if (c.tier === 'S') SFX.play('heroS'); }, 260);
+}
 // 라운드를 끝내는 수: 정리 전 마지막 필드를 먼저 보여주고(S=마지막 모습), 정리 연출 뒤에 다음 라운드 상태(real)로 바꿔요
 let pend = null;
 function applyMain(p, mv) {
@@ -8711,7 +8856,7 @@ async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, �
     } else el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate${POR.matches ? 'Y' : 'X'}(${p === ME ? 40 : -40}px) scale(.86)`, opacity: 0 }], o);
   }
   for (const [el, why, k] of keep) tagOn(el, why, k);
-  if (chips.length) SFX.play('combo');
+  SFX.play('sweep'); if (chips.length) SFX.play('combo');
   await sleep(chips.length ? 1700 : 480);
 }
 async function doMove(mv) {
@@ -8731,11 +8876,11 @@ async function after(before) {
   if (g === gen && RUN.on) runSaveFight(); // 내 차례가 올 때마다 전투를 저장
 }
 async function after0(before) {
-  const g0 = gen;
+  const g0 = gen; let foe = false;
   if (pend) await roundEnd();
   if (g0 !== gen || S.phase === 'over') return;
   while (S.turn === AI && S.phase === 'play') {
-    busy = true; // AI 차례가 도는 동안 내 입력을 막음(겹쳐 진행되어 멈추던 문제)
+    busy = foe = true; // AI 차례가 도는 동안 내 입력을 막음(겹쳐 진행되어 멈추던 문제)
     render(); await sleep(1200); if (g0 !== gen) return;
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
@@ -8746,9 +8891,9 @@ async function after0(before) {
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);
     if (g0 !== gen) return;
-    if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; }
+    if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
-  render();
+  render(); if (foe && S.turn === ME) SFX.play('myturn');
 }
 async function roundEnd() {
   const g = gen, fin = pend, real = fin.real; pend = null;
@@ -8761,7 +8906,7 @@ async function roundEnd() {
   await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
-  render(); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
+  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부'; SFX.play(w === ME ? 'victory' : w === AI ? 'defeat' : 'click');
@@ -8785,7 +8930,7 @@ let bossShown = 0;
 async function bossFx() { // 보스 규칙이 이번 라운드에 발동했음을 알림
   const b = S.boss, l = b && (S.bossLog || []).find(x => x.round === S.round); if (!b || !l || bossShown >= S.round) return; bossShown = S.round; busy = true;
   const R = BOSS_RULES[b.rule], note = b.rule === 'dong' && l.note ? `${l.note} 카드가 버려졌어요` : b.rule === 'sun' ? `${{ fire: '화공: 후열', flood: '수공: 전열', fog: '안개: 중열' }[l.note] || ''} 전력이 1이 돼요` : R.text;
-  SFX.play('combo'); const d = document.createElement('div'); d.className = 'passfx cbfx bossfx'; d.innerHTML = `<span>👑</span><b>${R.name}</b><i>보스 효과 · ${S.round}라운드</i><small>${note}</small>`; document.body.appendChild(d); render();
+  SFX.play('boss'); const d = document.createElement('div'); d.className = 'passfx cbfx bossfx'; d.innerHTML = `<span>👑</span><b>${R.name}</b><i>보스 효과 · ${S.round}라운드</i><small>${note}</small>`; document.body.appendChild(d); render();
   await sleep(2200); d.classList.add('out'); await sleep(250); d.remove(); busy = false; render();
 }
 async function passFx() {
@@ -8793,7 +8938,7 @@ async function passFx() {
   await sleep(1300); d.classList.add('out'); await sleep(250); d.remove();
 }
 function endScreen(w, st, rw0) {
-  const rw = st?.rw || rw0; closeOv(); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
+  const rw = st?.rw || rw0; closeOv(); BGM.scene(w === ME ? 'win' : 'lose', w === ME ? 2 : 2.4); const cls = w === ME ? 'win' : w === AI ? 'lose' : 'draw', t = w === ME ? '승리' : w === AI ? '패배' : '무승부';
   const wins = [ME, AI].map(q => S.history.filter(h => h.winner === q).length), L = S.players[ME].leader, lc = L && CARDS.find(x => x.id === lcardOf(L));
   const rows = S.history.map((h, i) => { const r = h.winner === ME ? 'w' : h.winner === AI ? 'l' : 'd'; return `<div class="er ${r}" style="--i:${i}"><i>${h.round}R</i><b>${h.scores[ME]}</b><u>:</u><b>${h.scores[AI]}</b><em>${r === 'w' ? '승' : r === 'l' ? '패' : '무'}</em>${S.why?.[i]?.top.length ? `<small>${S.why[i].top.slice(0, 2).map(x => x.n + ' ' + sgn(x.d)).join(' · ')}</small>` : ''}</div>`; }).join('');
   const o = document.createElement('div'); o.className = 'ov endv ' + cls; o.id = 'ov';
@@ -8869,7 +9014,7 @@ const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
 const runOwnLeader = l => l.id === RUND.cfg.nations[l.faction].lord || !!SV.leaders?.[l.id];
 function runScr(bg = 'lobby', kind = 'etc') { // bg: 가로 화면에 깔 배경 그림, kind: 가로 화면 배치
-  const b = scr('연승 모드', [], 0, () => {}), sc = b.closest('.sc'); sc.classList.add('rsc', 'r-' + kind); b.innerHTML = '<div class="scm"></div>';
+  const b = scr('연승 모드', [], 0, () => {}), sc = b.closest('.sc'); BGM.scene('run'); sc.classList.add('rsc', 'r-' + kind); b.innerHTML = '<div class="scm"></div>';
   if (runArt()) sc.insertAdjacentHTML('afterbegin', `<i class="rbg" style="${runBg(bg)}"></i>`); return b.firstChild;
 }
 
@@ -8883,7 +9028,7 @@ function runPickState() { // 나라·지도자 고르기 화면의 현재 선택
   const f = RUN.f, N = RUND.cfg.nations[f], ls = LEADERS.filter(l => l.faction === f && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord));
   return { f, N, ls, cur: ls.find(l => l.id === RUN.lead[f] && runOwnLeader(l)) || ls[0], wins: runLoad().wins };
 }
-function runPickLeader(id) { const l = LEADERS.find(x => x.id === id); if (!runOwnLeader(l)) return toast('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[l.faction] = id; runNew(); }
+function runPickLeader(id) { const l = LEADERS.find(x => x.id === id); if (!runOwnLeader(l)) return deny('보관함에서 공훈으로 열 수 있어요'); SFX.play('click'); RUN.lead[l.faction] = id; runNew(); }
 function runStart(leader) { SFX.play('turn'); RUN.db.run = newRun(RUN.f, leader, RUND, Date.now() % 1e9); RUN.db.fight = null; runSave(); runHome(); }
 function runNew() {
   if (runArt()) return runNewW();
@@ -8980,7 +9125,7 @@ function runFork() { // 야영지: 한 곳만 고르거나 지나감
 }
 function runForkDo(x) {
   const R = RUN.db.run, c = x.id && CID[x.id]; runDo(R, { t: 'fork', ...x }, RUND); runSave();
-  if (x.pick) { SFX.play('coin'); if (x.pick !== 'inn') toast(x.pick === 'barracks' ? `${c.name} 1장이 덱에서 빠졌어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
+  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff' }[x.pick] || 'coin'); if (x.pick !== 'inn') toast(x.pick === 'barracks' ? `${c.name} 1장이 덱에서 빠졌어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
@@ -9129,7 +9274,7 @@ $('bLeader').onclick = () => {
   mode = 'leader-row'; sel = { arg: L.arg }; toast(L.arg === 'oprow' ? '상대 열 선택' : '내 열 선택'); render();
 };
 async function mullDo() {
-  if (busy || !mullSel.length) return; busy = true; const ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show');
+  if (busy || !mullSel.length) return; busy = true; const ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show'); SFX.play('swap');
   for (const el of ids.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean)) el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-150px) rotate(14deg) scale(.7)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
   await sleep(500);
   for (const id of ids) {
@@ -9139,7 +9284,7 @@ async function mullDo() {
   }
   render(); await sleep(1300 + ids.length * 280); dealSet.clear(); mullFinish();
 }
-function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); render(); bossFx().then(() => after(S.round)); }
+function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); SFX.play('gong'); render(); bossFx().then(() => after(S.round)); }
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>짭국지 카드전</h1><div>내 덱으로 대전해요. 상대는 내 덱과 비슷한 수준이에요. 이기면 공훈 ${MERIT.quick}</div>
@@ -9370,7 +9515,7 @@ const LFXDRAW = {
 async function leaderReveal(p) {
   const g0 = gen, L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); if (!L || !c) return;
   const [kind, col] = lfxOf(L), face = faceCls(c.id), side = p === ME ? 1 : -1;
-  SFX.play('leader'); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
+  SFX.play('leader'); SFX.play('l_' + kind); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lcut ' + (p === ME ? 'me' : 'ai'); d.style.setProperty('--lc', col);
   d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
@@ -9417,7 +9562,7 @@ async function showCards(cards, { from, to, label, red, face, land }) {
 }
 /** 가운데 큰 알림 한 줄 */
 async function sayFx(t, red) {
-  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb${red ? ' red' : ''}" style="top:44%"></div>`; box.firstChild.textContent = t; document.body.append(box); $('fx').classList.add('on');
+  if (red) SFX.play('deny'); const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb${red ? ' red' : ''}" style="top:44%"></div>`; box.firstChild.textContent = t; document.body.append(box); $('fx').classList.add('on');
   box.animate([{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'none' }], 200); await tick(750); box.remove(); $('fx').classList.remove('on'); fxResolve = null;
 }
 const deckEl = p => $('p' + p);
@@ -9428,7 +9573,7 @@ async function roundDealFx(w) {
   const D = S.dealt, g0 = gen; if (!D || S.phase === 'over') return;
   const [mine, foe] = [D.got[ME], D.got[AI]], hide = mine.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean); hide.forEach(e => { e.style.visibility = 'hidden'; });
   const b = document.createElement('div'); b.className = 'rdeal'; b.innerHTML = `<b>${S.round}라운드</b><span>${w === ME ? '이긴 쪽 1장 · 상대 2장' : w === AI ? '진 쪽 2장 · 상대 1장' : '무승부 · 모두 2장'}</span>`; document.body.append(b);
-  const fx = $('fx'); fxSkip = false; fx.classList.add('on'); SFX.play('turn');
+  const fx = $('fx'); fxSkip = false; fx.classList.add('on'); SFX.play('gong');
   b.animate([{ opacity: 0, transform: 'translateX(-50%) scale(1.7)', filter: 'blur(5px)' }, { opacity: 1, transform: 'translateX(-50%)', filter: 'none' }], { duration: 260, easing: 'ease-in', fill: 'both' });
   await tick(700);
   if (g0 === gen && (D.shuf[ME] || D.shuf[AI])) { await shuffleFx(D.shuf[ME] ? ME : AI); fx.classList.add('on'); }
@@ -9451,7 +9596,7 @@ async function foeDeal(n) {
 }
 /** 덱이 비어 사용한 더미를 섞는 모습 */
 async function shuffleFx(p) {
-  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb" style="top:62%">${p === ME ? '내' : '상대'} 덱이 비어 사용한 카드를 다시 섞어요</div>`; document.body.append(box); SFX.play('deal');
+  const box = document.createElement('div'); box.className = 'lfx'; box.innerHTML = `<div class="lb" style="top:62%">${p === ME ? '내' : '상대'} 덱이 비어 사용한 카드를 다시 섞어요</div>`; document.body.append(box); SFX.play('swap');
   const z = 70; for (let i = 0; i < 8; i++) { const e = document.createElement('div'); e.className = 'fdeal'; e.style.width = z + 'px'; box.append(e); const x = innerWidth / 2 - z / 2, y = innerHeight * .44 - z * .7, s = i % 2 ? 1 : -1; e.animate([{ transform: `translate(${x + s * 120}px,${y + i * 2}px) rotate(${s * 14}deg)`, opacity: 0 }, { transform: `translate(${x + s * 74}px,${y - i * 2}px) rotate(${s * 8}deg)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px,${y - i * 2}px)`, opacity: 1 }], { duration: 520, delay: i * 45, easing: 'ease-in-out', fill: 'both' }); }
   await tick(1050); box.remove();
 }
@@ -9484,7 +9629,7 @@ async function leaderFx(p, mv, b4, had) {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 B급 장수가 없어요', true);
     if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
   }
-  if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
+  if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); if (c) SFX.play('wx_' + c.kind); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
   if (id === 'qun_yuanshao') return sayFx(`${mine ? '내' : '상대'} 합계 +5`);
   if (id === 'wu_sunquan') return sayFx('매 라운드 시작마다 +1장');
   if (id === 'qun_menghuo') return sayFx('코끼리 소환 +5');
@@ -9494,7 +9639,7 @@ async function leaderFx(p, mv, b4, had) {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; runLeave(); SCO = null; setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
@@ -9542,6 +9687,7 @@ function navBar(cur) {
   return `<nav class="btab">${[['home', '로비'], ['play', '시나리오'], ['deck', '보관함'], ['pack', '장수팩'], ['dogam', '도감']].map(([k, t]) => `<button class="${k === cur ? 'on' : ''}" onclick="${k === 'home' ? 'lobby()' : `lobbyGo('${k}')`}">${pxIcon(k)}<span>${t}</span>${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`).join('')}</nav>`;
 }
 function scr(title, tabs, cur, onTab) {
+  BGM.scene('menu');
   document.querySelectorAll('.sc').forEach(e => e.remove());
   const d = document.createElement('div'); d.className = 'sc';
   const nv = NAVT[title];
@@ -10154,7 +10300,7 @@ function deckEdit(f) {
   if (!svLoad()) return starterPick();
   deF = f || (hasFac(deF) ? deF : SV.fav);
   const facs = ['wei', 'shu', 'wu', 'qun'], nNew = x => Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === x).length;
-  const body = scr('보관함', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); deckEdit(facs[i]); });
+  const body = scr('보관함', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return deny('장수팩을 열면 열려요'); deckEdit(facs[i]); });
   const fresh = new Set(Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === deF)); // 이번에 처음 보는 새 장수: 맨 앞에 표시
   if (fresh.size) { fresh.forEach(id => delete SV.fresh[id]); svSave(); }
   if (deT === 'new' && !fresh.size) deT = 'all';
@@ -10171,8 +10317,8 @@ function deckEdit(f) {
     const a = get(), isIn = a.includes(c.id); info = c.id;
     if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
     else {
-      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return toast('덱이 가득 찼어요'); }
-      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return toast(er[0]); }
+      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return deny('덱이 가득 찼어요'); }
+      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return deny(er[0]); }
       a.push(c.id); SFX.play('place');
     }
     svSave(); draw();
@@ -10232,14 +10378,14 @@ function deckEdit(f) {
 function leaderShop(f) {
   if (!svLoad()) return starterPick();
   const facs = ['wei', 'shu', 'wu', 'qun']; f = f && hasFac(f) ? f : SV.fav;
-  const body = scr('지도자', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒')), facs.indexOf(f), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); leaderShop(facs[i]); });
+  const body = scr('지도자', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒')), facs.indexOf(f), i => { if (!hasFac(facs[i])) return deny('장수팩을 열면 열려요'); leaderShop(facs[i]); });
   const list = LEADERS.filter(l => l.faction === f && !l.scenarioOnly), n = list.filter(ownLeader).length;
   body.innerHTML = `<div class="ldshop"><div class="mhud2"></div><div class="ldn">${FAC[f]} 지도자 ${n}/${list.length} · 게임에서는 보유한 지도자 중 무작위로 나와요</div><div class="ldg">${list.map(l => {
     const own = ownLeader(l); return `<div class="ldi${own ? ' own' : ''}" data-id="${l.id}"><div class="ldc"></div><b>${l.name}</b><small>${l.text}</small>${own ? '<em>보유</em>' : `<button class="pri">🎖 ${LEADER_PRICE} 구매</button>`}</div>`; }).join('')}</div></div>`;
   body.querySelectorAll('.ldi').forEach(e => {
     const l = LEADERS.find(x => x.id === e.dataset.id), c = CARDS.find(x => x.id === lcardOf(l)); const k = cardEl(c, ''); k.onmouseenter = null; e.querySelector('.ldc').append(k);
     const b = e.querySelector('button'); if (b) b.onclick = () => {
-      if (SV.merit < LEADER_PRICE) return toast(`공훈이 ${LEADER_PRICE - SV.merit} 부족해요`);
+      if (SV.merit < LEADER_PRICE) return deny(`공훈이 ${LEADER_PRICE - SV.merit} 부족해요`);
       SV.merit -= LEADER_PRICE; SV.leaders[l.id] = 1; svSave(); SFX.play('coin'); toast(`${l.name} 지도자 해금!`); leaderShop(f);
     };
   }); hudMerit();
@@ -10301,13 +10447,13 @@ function rollSpecial(f, mode) { // A급 선택팩: A급(칸마다 5%는 S급) 3�
   return { god: false, mode, cards, res: cards.map(c => !SV.own[c.id]) };
 }
 function buySpecial(f, mode) {
-  const price = mode === 'prem' ? PREM_PRICE : PICK_PRICE; if (SV.merit < price) return toast(`공훈이 ${price - SV.merit} 부족해요`);
+  const price = mode === 'prem' ? PREM_PRICE : PICK_PRICE; if (SV.merit < price) return deny(`공훈이 ${price - SV.merit} 부족해요`);
   SV.merit -= price; SFX.play('click'); const R = rollSpecial(f, mode), kit = hasFac(f) ? null : grantStarter(f);
   if (mode === 'prem') R.cards.forEach(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; });
   R.kit = kit; svSave(); packOpen(f, R);
 }
 function buyPack(f, pay) { // pay: 'merit'면 팩권이 있어도 공훈으로, 없으면 팩권 먼저
-  if (pay !== 'merit' && SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return toast(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
+  if (pay !== 'merit' && SV.tickets > 0) SV.tickets--; else if (SV.merit >= PACK_PRICE) SV.merit -= PACK_PRICE; else return deny(`공훈이 ${PACK_PRICE - SV.merit} 부족해요`);
   SFX.play('click'); const R = rollPack(f), kit = hasFac(f) ? null : grantStarter(f);
   R.res = R.cards.map(c => { const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; return nw; });
   R.kit = kit; svSave(); packOpen(f, R);
@@ -10338,7 +10484,7 @@ function combineHome() {
       g.insertAdjacentHTML('beforeend', sortHead(spares, i));
       const w = document.createElement('div'); w.className = 'dec' + (cnt(c.id) ? ' in' : ''); const k = cardEl(c, ''); k.onmouseenter = null; w.append(k);
       w.insertAdjacentHTML('beforeend', `<i class="spr">잔여 ${spare(c.id) - cnt(c.id)}</i><i class="cst t${c.tier}">${c.tier}</i>${cnt(c.id) ? `<i class="chk">×${cnt(c.id)}</i>` : ''}`);
-      w.onclick = () => { if (cmPick.length >= COMBO_MAX || cnt(c.id) >= spare(c.id)) return toast(cmPick.length >= COMBO_MAX ? '슬롯이 가득 찼어요' : '잔여 카드가 모자라요'); cmPick.push(c.id); SFX.play('place'); draw(); };
+      w.onclick = () => { if (cmPick.length >= COMBO_MAX || cnt(c.id) >= spare(c.id)) return deny(cmPick.length >= COMBO_MAX ? '슬롯이 가득 찼어요' : '잔여 카드가 모자라요'); cmPick.push(c.id); SFX.play('place'); draw(); };
       w.oncontextmenu = e => { e.preventDefault(); const i = cmPick.lastIndexOf(c.id); if (i >= 0) { cmPick.splice(i, 1); draw(); } };
       g.append(w);
     }
@@ -10362,7 +10508,7 @@ function cmBurst(host, tier, n) { // 등급별 파티클
 }
 async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier, mode, cut} (저장 안 함)
   const ids = cmPick.slice(), mats = ids.map(id => CID[id]), boosted = cmBoost;
-  if (boosted) { if (SV.merit < COMBO_BOOST.cost) return toast('공훈이 모자라요'); SV.merit -= COMBO_BOOST.cost; }
+  if (boosted) { if (SV.merit < COMBO_BOOST.cost) return deny('공훈이 모자라요'); SV.merit -= COMBO_BOOST.cost; }
   const odds = comboOdds(mats.map(c => c.tier), boosted), tier = lab?.tier || rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
   ids.forEach(id => { SV.own[id]--; });
   const nw = !SV.own[prize.id]; SV.own[prize.id] = (SV.own[prize.id] || 0) + 1; if (nw) (SV.fresh ||= {})[prize.id] = 1;
@@ -10444,7 +10590,7 @@ function scnHome(f) {
   const facs = SCN_NATIONS, open = x => scnUnlocked(SCN, SV.scn, x);
   scF = f && open(f) ? f : scF && open(scF) ? scF : (facs.filter(open).find(x => scProg(x).cleared < SCN.filter(s => s.nation === x).length) || 'wei'); // 처음 들어오면 지금 도전할 국가로
   if (!hasFac(scF)) { grantStarter(scF); svSave(); toast(`${FAC[scF]} 기본 장수들이 보관함에 들어왔어요`); }
-  const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return toast(`${FAC[facs[i - 1]]} 시나리오를 모두 깨면 열려요`); scnHome(facs[i]); });
+  const body = scr('시나리오', facs.map(x => FAC[x] + (open(x) ? '' : ' 🔒')), facs.indexOf(scF), i => { if (!open(facs[i])) return deny(`${FAC[facs[i - 1]]} 시나리오를 모두 깨면 열려요`); scnHome(facs[i]); });
   const list = SCN.filter(s => s.nation === scF), pg = scProg(scF);
   body.closest('.sc').classList.add('nf-' + scF); // PC 배경: 그 나라 전장
   body.innerHTML = `<div class="scm"><div class="mhud2"></div><div class="scn-h">${FAC[scF]} 시나리오 <b>${Math.min(pg.cleared, list.length)}/${list.length}</b>${pg.cleared >= list.length ? ' · 완주!' : ''}<i class="scbar"><u style="width:${Math.min(pg.cleared, list.length) / list.length * 100}%"></u></i></div><div class="scroad">${list.map(sc => {
@@ -10455,7 +10601,7 @@ function scnHome(f) {
       <div class="sbody"><div class="stl"><i class="sst">${sc.step}</i><b>${sc.title}</b>${sc.kind === 'normal' ? '' : `<i class="sbs2">${sc.kind === 'final' ? '최종 보스' : '보스'}</i>`}${sc.rules.win === 'hold' ? '<i class="sbs2 hd">방어전</i>' : ''}<em>${lock ? '🔒' : done ? (rev ? '<span title="역사 뒤집기">★</span>' : '✓') : ''}</em></div>
       <div class="sfoes">${foes.slice(0, mx).map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}${foes.length > mx ? `<u>+${foes.length - mx}</u>` : ''}</div>
       <div class="sft"><small>${yrs(sc)}</small><span class="sgift">${gift}</span></div>${cur ? '<button class="sgo">출전</button>' : ''}</div></div>`; }).join('<u class="slink"></u>')}</div></div>`;
-  body.querySelectorAll('.snode').forEach(n => n.onclick = () => { if (n.classList.contains('lock')) return toast('앞 전투를 먼저 깨야 해요'); SFX.play('click'); scnBrief(n.dataset.id); });
+  body.querySelectorAll('.snode').forEach(n => n.onclick = () => { if (n.classList.contains('lock')) return deny('앞 전투를 먼저 깨야 해요'); SFX.play('click'); scnBrief(n.dataset.id); });
   hudMerit(); body.querySelector('.snode.cur')?.scrollIntoView({ block: 'center' });
 }
 function scnBrief(id) {
@@ -10481,7 +10627,7 @@ function scnBadge() {
 async function scnStart(id) {
   const sc = SCN.find(s => s.id === id); gen++; runLeave(); SCO = { sc }; myF = sc.nation; closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   S = newGame(scnSetup(sc, scData(), Date.now() % 1e9)); S.auto = [false, true]; bossShown = 0;
-  setBg(S.boss ? 'boss' : myF);
+  setBg(S.boss ? 'boss' : myF); BGM.scene('battle');
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
@@ -10537,7 +10683,7 @@ async function start(f) {
   await openBattle(newGame({ decks: [fullDeck(myF, myDeck(myF, leads[0].name)), fullDeck(opF, oppDeck(opF, leads[1].name, Math.max(40, deckCost(myDeck(myF)))))], factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true], firstEdge: 0.4 }), `${FAC[myF]} vs ${FAC[opF]}`);
 }
 function battleReset(state) { // 새 전투 화면 준비(이전 전투의 임시 상태를 모두 비움)
-  S = state; myF = S.players[ME].faction; bossShown = 0; setBg(S.boss ? 'boss' : myF);
+  S = state; myF = S.players[ME].faction; bossShown = 0; setBg(S.boss ? 'boss' : myF); BGM.scene('battle');
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
 }

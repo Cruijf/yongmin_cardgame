@@ -21,3 +21,7 @@
 - PC 가로 화면(12/23): `ui/run/wide.js`·`wide.css`(출정 `runNewW`, 정벌 지도 `runMapW`, 아래 지휘대 `runHudW`). 폭 821px 이상 가로에서만 쓰고 세로 화면은 `run.js` 그대로. 투항한 적장·보스 용병(`isAlien`)은 어떤 시너지도 주고받지 않음, 창병의 기병 대응 보너스는 카드에 '기병 상대 +N'으로 표시
 - 빌드 요소(12/23): 놓친 인재(`R.lost`, 영입 때 남긴 가장 강한 1명이 그 막 보스의 용병, `runFoeDeck`) · 적장 투항(정예전 영입의 `foe`, 카드에 `alien:true`라 포로 규칙 적용) · 막별 전공(`RUN_FEATS` 판정, `R.feats`, 2개 달성 시 다음 갈림길 `two`). 수치는 `data/run.json`의 `lostMax`·`feats`
 - `src/run.js` 규칙(할 일 종류 `RUN_STEPS`: 전투·상대 고르기·나라 고르기·영입·갈림길, 시설은 `RUN_SITES`, 새 요소는 여기에 추가) · `data/run.json` 수치·진행 순서·초기 덱·보상 · `ui/run/` 화면(할 일마다 `RUNVIEW` 하나) · 저장 `jjg_run`(보관함 `jjg_save`와 분리, 내 차례마다 전투도 저장, 깨진 저장은 복구) · `tools/run_sim.mjs` 승률 점검 · `test/run.test.mjs`
+
+## 소리(12/25)
+- 배경음 `assets/bgm/*.mp3`: 악보 `tools/bgm/score.js`, 연주기 `tools/bgm/synth.js`. 고친 뒤 `node tools/bgm/render.mjs [곡,…]`(playwright·ffmpeg 필요)과 `npm run pages`. 재생은 `ui/sound/bgm.js`(`BGM.scene`): 로비·연승·나라별 전투 4곡·보스·승리·패배. 마지막 라운드는 같은 곡을 온음 높고 빠르게
+- 효과음 `ui/sound/sfx.js`: `SFX.play('이름')`, Web Audio 합성. 자기 소리가 없는 버튼은 자동으로 기본 누름 소리. 음량 저장 `jjg_vol`, 전체 끄기 `jjg_mute`

@@ -10,7 +10,7 @@ function deckEdit(f) {
   if (!svLoad()) return starterPick();
   deF = f || (hasFac(deF) ? deF : SV.fav);
   const facs = ['wei', 'shu', 'wu', 'qun'], nNew = x => Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === x).length;
-  const body = scr('보관함', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return toast('장수팩을 열면 열려요'); deckEdit(facs[i]); });
+  const body = scr('보관함', facs.map(x => FAC[x] + (hasFac(x) ? '' : ' 🔒') + (nNew(x) ? ` <b class="nd">${nNew(x)}</b>` : '')), facs.indexOf(deF), i => { if (!hasFac(facs[i])) return deny('장수팩을 열면 열려요'); deckEdit(facs[i]); });
   const fresh = new Set(Object.keys(SV.fresh || {}).filter(id => CID[id]?.faction === deF)); // 이번에 처음 보는 새 장수: 맨 앞에 표시
   if (fresh.size) { fresh.forEach(id => delete SV.fresh[id]); svSave(); }
   if (deT === 'new' && !fresh.size) deT = 'all';
@@ -27,8 +27,8 @@ function deckEdit(f) {
     const a = get(), isIn = a.includes(c.id); info = c.id;
     if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
     else {
-      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return toast('덱이 가득 찼어요'); }
-      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return toast(er[0]); }
+      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return deny('덱이 가득 찼어요'); }
+      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return deny(er[0]); }
       a.push(c.id); SFX.play('place');
     }
     svSave(); draw();
