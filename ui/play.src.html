@@ -930,13 +930,16 @@ function layoutDesk() {
 }
 // 세로 손패 훑기: 누른 채 좌우로 움직이면 손가락 아래 카드가 크게 올라오고, 떼면 선택. 손패 위로 끌어 올려서 떼면 취소
 (() => {
-  const H = $('hand'); let on = false, cur = null, x0 = 0, ly = 0, moved = false, skip = false;
+  const H = $('hand'); let on = false, cur = null, k0 = null, x0 = 0, y0 = 0, ly = 0, moved = false, skip = false;
   const pick = x => { let k = null; for (const c of H.querySelectorAll('.card')) if (c.getBoundingClientRect().left <= x) k = c; return k || H.querySelector('.card'); };
   const hov = k => { if (cur === k) return; cur?.classList.remove('hov'); cur = k; if (k) { const r = k.getBoundingClientRect(), cx = r.left + r.width / 2, hw = r.width * 2.15 / 2 + 6; k.style.setProperty('--dx', Math.max(hw - cx, Math.min(innerWidth - hw - cx, 0)) + 'px'); k.classList.add('hov'); if (moved) navigator.vibrate?.(5); } };
   const out = e => e.clientY < H.getBoundingClientRect().top - 40;
   let pid = null;
-  H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = e.clientY; hov(pick(e.clientX)); });
-  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; if (Math.abs(e.clientX - x0) > 8) moved = true; H.classList.toggle('cancel', out(e)); hov(pick(e.clientX)); }, true);
+  H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = y0 = e.clientY; hov(pick(e.clientX)); k0 = cur; });
+  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .7, gk = lift ? k0 : moved && out(e) ? cur : null;
+    if (!lift && Math.abs(e.clientX - x0) > (FEEL.on && dy > 5 ? 16 : 8)) moved = true;
+    if (gk && FEEL.on && FEEL.grab(+gk.dataset.uid, e.clientX, e.clientY, e.pointerId, true)) { on = false; skip = true; cur = null; return; } // 손패 위로 끌어 올리면 카드를 집어 듦
+    H.classList.toggle('cancel', out(e)); hov(pick(e.clientX)); }, true);
   const up = e => {
     if (!on || e.pointerId !== pid) return; on = false; const k = cur && cur.isConnected ? cur : pick(e.clientX), cancel = e.type === 'pointercancel' || out({ clientY: ly }); hov(null); H.classList.remove('cancel');
     if (!moved) return; skip = true; // 탭은 원래 클릭으로 처리
@@ -1289,6 +1292,7 @@ function shatter(el, n, dir) { // el을 유리 조각으로 부숴 흩날림
 }
 const CRACK = `<svg class="crk" viewBox="0 0 100 140" preserveAspectRatio="none">${['M46 62L20 30L0 22', 'M46 62L58 24L52 0', 'M46 62L84 44L100 20', 'M46 62L78 84L100 92', 'M46 62L56 104L48 140', 'M46 62L18 88L0 118', 'M20 30L58 24L84 44L78 84L56 104L18 88Z'].map(d => `<path d="${d}" pathLength="1"/>`).join('')}</svg>`;
 async function bondFx(e) { // e = bondEvents의 항목
+  if (e.t === 'form' && await FEEL.bond(e)) return;
   const f = F_OF(e.id), P = S.players[e.q], mine = e.q === ME, who = mine ? '내' : '상대', wait = ms => tick(ms / SPD), n = f.need;
   const ls = e.cells.map(([r, c]) => { const u = P.board[ROWS[r]].find(x => x.col === c); return { r, c, el: u && elOf(u.uid) }; }).filter(x => x.el);
   const g = document.createElement('div'); g.className = `bstage ${bondTier(n)}${e.t === 'form' ? '' : ' br'}`; document.body.appendChild(g); $('fx').classList.add('on', 'dim');
@@ -1314,7 +1318,7 @@ async function bondFx(e) { // e = bondEvents의 항목
     g.classList.add('hard', 'still'); say(`${f.name} 결속`, `×${bondMult(n) / 10}`); num.innerHTML = `<em>×${bondMult(n) / 10}</em>`; g.appendChild(num); go(false, 300); await wait(420);
     const dir = POR.matches ? [0, mine ? 1 : -1] : [mine ? 1 : -1, 0], wv = document.createElement('div'); wv.className = 'bwave'; wv.style.cssText = `left:${cx - dir[0] * innerWidth * .3}px;top:${cy - dir[1] * innerHeight * .3}px`; g.appendChild(wv);
     SFX.play('hit'); await wait(200); cl.forEach(({ d }) => d.insertAdjacentHTML('beforeend', CRACK)); SFX.play('crack'); g.animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(6px,-3px)' }, { transform: 'none' }], { duration: 160, iterations: 2 }); await wait(430);
-    SFX.play('shatter'); g.classList.remove('hard', 'still'); cl.forEach(({ d }) => { d.querySelector('.crk')?.remove(); shatter(d, innerWidth < 821 ? 6 : 10, dir); }); num.classList.add('gone');
+    SFX.play('shatter'); FEEL.crash(cx, cy); g.classList.remove('hard', 'still'); cl.forEach(({ d }) => { d.querySelector('.crk')?.remove(); shatter(d, innerWidth < 821 ? 6 : 10, dir); }); num.classList.add('gone');
     say('결속 파괴!', e.why === 'counter' ? `${mine ? '상대' : '내'} ${FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(FTYPE[e.id]))]}형 진형이 ${f.name} 진형을 깼어요` : `${f.name} 카드가 쓰러졌어요`, 'bad'); await wait(1150);
     go(true, 260); cap.classList.add('out'); await wait(280);
   } else {
@@ -1337,6 +1341,7 @@ async function playSeq(before, mv, p) {
   const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' ? before.get(mv.uid) : null, c = (played || cast)?.c;
   const hits = [], buffs = [], kills = [], rxs = [], bev = bondEvents(before.bd, after.bd, p);
   for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
+  bev.forEach(FEEL.expect);
   if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
   if ([...before].some(([uid, o]) => after.get(uid) && after.get(uid).p !== o.p)) SFX.play('steal');
@@ -1400,7 +1405,7 @@ function cellEl(p, r, c, hl, tag) {
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv'); if (pvInfo?.brkCells?.[p]?.has(key)) { d.classList.add('brkpv'); d.insertAdjacentHTML('beforeend', CRACK); }
   if (u) {
     const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
-    if (isNew && !busyDeal()) setTimeout(() => slamImpact(k), 230);
+    if (isNew && !busyDeal()) { if (FEEL.on) FEEL.land(u.uid, p); else setTimeout(() => slamImpact(k), 230); }
     if (skSel?.targets.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
@@ -1669,6 +1674,7 @@ function render() {
   $('mTxt').textContent = `교체 ${mullSel.length}/${mp}`;
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
   beastCheck(); applyHints();
+  FEEL.sync();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
@@ -1819,7 +1825,7 @@ async function doMove(mv) {
   const before = S.round; sel = null; skSel = null; mode = 'play'; busy = true;
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
-  log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
   if (mv.type === 'leader') await leaderFx(ME, mv, b4, had); else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before && S.phase === 'play') await comboFxUI(cb4, ME);

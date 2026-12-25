@@ -50,6 +50,14 @@ const SFX = (() => {
     place: () => { noise(.07, .3, 1700, .08, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, .08, 70); },
     land: () => { noise(.05, .16, 2200, 0, 'highpass'); tone(170, .08, 'triangle', .16, 0, 80); },
     revive: () => { arp([440, 587, 698, 880, 1175], .08, 'sine', .12, .5); noise(.5, .06, 5000, .1, 'highpass', null, .7, .2); },
+    // 손맛(ui/fx/feel.js): 내리꽂힘, 한 음씩 오르는 점수, 배율, 역전
+    smack: () => { tone(115, .26, 'sine', .75, 0, 36); noise(.1, .55, 1000, 0, 'lowpass', 260); noise(.045, .35, 2600, .004, 'bandpass', null, 2); metal(.01, .04, 1500, .25); },
+    point: i => { const f = 392 * 2 ** ([0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24][Math.min(i || 0, 10)] / 12); tone(f, .34, 'triangle', .24); tone(f * 2, .2, 'sine', .11); tone(f * 3.01, .09, 'sine', .05); noise(.025, .2, 2200, 0, 'bandpass', null, 3); },
+    rise: d => { noise(d, .22, 400, 0, 'bandpass', 5200, 1.4, d * .85); tone(150, d, 'sawtooth', .045, 0, 600, d * .85); },
+    multi: n => { drum(0, .85, 95); drum(.085, .5, 125); metal(0, .13, 1180, .6); noise(.3, .4, 3200, 0, 'bandpass', 500, .8); if (n) { gong(0, .26, 98, 2.2); horn(294, .7, .07, .05); horn(440, .7, .06, .05); } if (n > 1) { drum(.2, .7, 85); horn(587, .9, .06, .2); } },
+    roll: k => tone(520 * 2 ** ((k || 0) * 1.2), .05, 'square', .035),
+    sum: () => { tone(784, .3, 'triangle', .16); tone(1176, .4, 'triangle', .13, .06); metal(.02, .05, 2600, .35); },
+    turnover: () => { drum(0, .7, 90); drum(.14, .7, 90); drum(.28, .9, 80); [294, 440, 587].forEach((f, i) => horn(f, .5, .06, i * .14)); [587, 740, 880].forEach(f => horn(f, .9, .045, .42)); },
     score: () => { tone(988, .06, 'triangle', .07); tone(1319, .1, 'triangle', .06, .05); },
     sweep: () => { noise(.45, .2, 700, 0, 'bandpass', 3200, .9, .12); noise(.3, .12, 2400, .15, 'bandpass', 700, .9, .06); },
     // 병종 등장(1 기병 2 극병 3 검병 4 연노병 5 창병 6 궁병)
@@ -120,7 +128,7 @@ const SFX = (() => {
     // 야영지
     anvil: () => [0, .28, .56].forEach((t, i) => { metal(t, .09 + i * .02, 1650, .5); noise(.03, .25, 3000, t, 'highpass'); tone(180, .08, 'triangle', .2, t, 90); })
   };
-  const LOUD = { victory: 2.6, defeat: 2.8, leader: 1.3, vs: 1, boss: 1.8, bond3: 1.4, heroS: .8, boom: .8 }; // 큰 연출 동안 배경음을 잠깐 낮춤(초)
+  const LOUD = { turnover: 1.4, multi: .8, victory: 2.6, defeat: 2.8, leader: 1.3, vs: 1, boss: 1.8, bond3: 1.4, heroS: .8, boom: .8 }; // 큰 연출 동안 배경음을 잠깐 낮춤(초)
   const duck = (s, to = .35) => { if (!A) return; const t = A.currentTime, g = D.gain; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, .06); g.setTargetAtTime(1, t + s, .5); };
   return {
     play(n, a) {
@@ -144,12 +152,12 @@ document.addEventListener('click', e => {
   const b = x.closest('button,[onclick]') || x, back = b.matches('.bk,.x') || /^(닫기|취소|나가기|로비로|← 로비|계속하기)$/.test(b.textContent.trim());
   setTimeout(() => { if (SFX.last < t - 5) SFX.play(back ? 'back' : 'tap'); }, 0);
 }, true);
-// 오른쪽 위 소리 버튼: 누르면 배경음·효과음 음량과 전체 끄기
+// 오른쪽 위 환경 설정 버튼: 배경음·효과음 음량과 전체 끄기. '손맛' 줄은 ui/fx/feel.js가 붙임
 (() => {
-  const b = document.createElement('button'), p = document.createElement('div'); b.id = 'mute'; p.id = 'sndp'; p.hidden = true; b.title = '소리 설정'; b.setAttribute('aria-label', '소리 설정'); b.setAttribute('aria-expanded', 'false');
+  const b = document.createElement('button'), p = document.createElement('div'); b.id = 'mute'; p.id = 'sndp'; p.hidden = true; b.title = '환경 설정'; b.setAttribute('aria-label', '환경 설정'); b.innerHTML = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="#ffe2a0"><path d="M5 0h2v2h-2zM5 10h2v2h-2zM0 5h2v2h-2zM10 5h2v2h-2zM1 2h1v-1h1v1h1v1h-1v1h-1v-1h-1zM8 2h1v-1h1v1h1v1h-1v1h-1v-1h-1zM1 9h1v-1h1v1h1v1h-1v1h-1v-1h-1zM8 9h1v-1h1v1h1v1h-1v1h-1v-1h-1z"/><path fill-rule="evenodd" d="M4 2h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1zM5 5v2h2v-2z"/></svg>'; b.setAttribute('aria-expanded', 'false');
   const row = (k, t) => `<label><span>${t}</span><input type="range" min="0" max="10" step="1" data-k="${k}"></label>`;
-  p.innerHTML = `${row('b', '배경음')}${row('s', '효과음')}<button></button>`;
-  const up = () => { b.textContent = SFX.muted ? '🔇' : '🔊'; p.querySelector('button').textContent = SFX.muted ? '소리 켜기' : '모두 끄기'; p.querySelectorAll('input').forEach(i => { i.value = Math.round(SFX.vol(i.dataset.k) * 10); i.classList.toggle('off', SFX.muted); }); }; up();
+  p.innerHTML = `<h3>환경 설정</h3>${row('b', '배경음')}${row('s', '효과음')}<button></button>`;
+  const up = () => { p.querySelector('button').textContent = SFX.muted ? '소리 켜기' : '소리 모두 끄기'; p.querySelectorAll('input').forEach(i => { i.value = Math.round(SFX.vol(i.dataset.k) * 10); i.classList.toggle('off', SFX.muted); }); }; up();
   const show = v => { p.hidden = !v; b.setAttribute('aria-expanded', v); };
   b.onclick = () => { show(p.hidden); SFX.play(p.hidden ? 'back' : 'tap'); };
   p.querySelectorAll('input').forEach(i => { i.oninput = () => { SFX.setVol(i.dataset.k, i.value / 10); up(); if (i.dataset.k === 's') SFX.play('pick'); }; });
