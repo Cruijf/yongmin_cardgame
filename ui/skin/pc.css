@@ -121,3 +121,11 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 @media (max-height:800px){.scroad .snode.cur .stl b{font-size:30px}.scroad .snode.cur .sfoes .card{width:34px;height:48px}.slead{bottom:44%}.sbody{gap:5px}.sgo{min-height:46px}.sc header{min-height:58px;padding-top:6px;padding-bottom:10px}.scn-h{padding-top:4px}#rcol #bPass{width:150px}.pl{--ldh:76px}.pl .tot{width:62px;height:62px;font-size:25px!important}.pl .pm{margin-top:-24px}.pl .pm h3{margin-top:24px;font-size:14px}.pl .ldd,.pl .scf{font-size:11px}.pl .ldd{margin-top:0}.pl{padding-bottom:6px!important}#rcol{gap:6px}#bLeader .ldpl{width:158px}#rcol .fmr{gap:3px}#rcol .fmc{padding:1px 4px;min-height:0}#rcol #fmp{padding:11px 6px 4px}#rcol .fn b,#rcol .fn small{line-height:1.15}#peek .big{width:122px!important}.btab button{min-height:50px}}
 
 #rcol .fn b{font-size:12px!important;white-space:nowrap;letter-spacing:-.09em}
+/* 진형 목록: 가까운 3개만 크게(.fmnear), 전체(.fmr)는 왼쪽으로 펼쳐지는 판 */
+#rcol #fmp{position:relative;overflow:visible}body.fmopen #rcol{overflow:visible;z-index:6}#rcol #fmp::before{content:"가까운 진형"}
+.fmnear{display:flex;flex-direction:column;gap:5px;padding-top:3px}#rcol .fmnear .fmc,#rcol #fmp .fmr .fmc{padding:5px 9px;gap:11px;min-width:0}
+#rcol #fmp .mg{grid-template-columns:repeat(3,13px)}#rcol #fmp .mg u{width:13px;height:13px;font-size:9px;line-height:13px}
+#rcol #fmp .fn b{font-size:15px!important;letter-spacing:0;line-height:1.2}#rcol #fmp .fn small{font-size:13px;line-height:1.25;white-space:nowrap}
+.fmall{padding:7px;border:1px solid #a87a3c88;border-radius:2px;background:#2a1c12;color:var(--c-gold2);font-size:13px;cursor:pointer}.fmall:hover{filter:brightness(1.25)}
+#rcol #fmp .fmr{display:none;position:absolute;right:calc(100% + 16px);top:-10px;width:390px;grid-template-columns:1fr 1fr;gap:5px;padding:10px;background:linear-gradient(#2a1c12,#140d08);border:2px solid #a87a3c;border-radius:2px;box-shadow:0 10px 30px #000c;z-index:30}body.fmopen #rcol #fmp .fmr{display:grid}
+@media (max-height:800px){#rcol .fmnear{gap:4px}#rcol .fmnear .fmc{padding:3px 8px}#rcol #fmp .fmr{top:auto;bottom:-10px}.fmall{padding:5px}}

@@ -34,3 +34,7 @@
 .rvt{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:58px;opacity:0;transition:opacity .3s .25s}.rvis.open .rvt{opacity:1}.rvt b{font:700 25px/1 var(--f-title,serif);color:#fff1cf}.rvt span{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .rvb{display:flex;align-items:center;gap:22px}
 @media(prefers-reduced-motion:reduce){.rvis *{animation:none!important}}
+/* 영입: 고른 장수 강조, 효과·인연 설명 줄, 확정 버튼 */
+.rwc.on .rwk{outline:3px solid var(--gold);outline-offset:3px}.rwn{font:700 13px sans-serif;color:#ffc2cc;text-align:center;margin-top:4px;white-space:nowrap}.rwn b{color:#fff}.rwn.full,.rwn.full b{color:var(--gold)}
+.rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
+.rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}

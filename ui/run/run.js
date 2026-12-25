@@ -110,19 +110,34 @@ function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집
   const done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); if (id) toast(`${c.name} 합류`); runHome(); };
   el.querySelector('.rgo').onclick = () => done(c.id); el.querySelector('.rvb .rlink').onclick = () => done(null);
 }
-function runPick() { // 3장 중 1장 영입 또는 거르기
-  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
-  el.innerHTML = `<div class="rtop"><span>영입할 장수를 고르세요</span>${runFood(R.food)}</div><div class="rw"></div><div class="rwi" id="rwi"></div>
-  <div class="meta">고른 장수가 덱에 더해져요 (지금 ${R.deck.length}장)${st.free ? '' : '. 놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요'}</div><button class="rlink">영입하지 않기${no ? ` (${no} 놓침)` : ''}</button>${runInfo(R)}`;
-  const box = el.querySelector('.rw'), done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
+// 영입 후보의 효과 설명: 고유 스킬 → 능력 순, 없으면 병종 설명
+const runSkills = c => { const sk = c.sk ? [[SKN(c.sk), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()]] : [], ch = chipsOf(c), ab = ch.filter(x => x.sec === '능력').map(x => [x.tt, x.ds]); return sk.length + ab.length ? [...sk, ...ab] : ch.filter(x => x.sec === '병종').slice(0, 1).map(x => [x.tt, x.ds]); };
+// 영입하면 인연이 몇 명까지 모이는지: 투항한 적장은 인연에서 빠지므로 세지 않음. 가까운 순
+function runBonds(c, deck) {
+  const own = new Set(deck.filter(x => !x.alien).map(x => x.name)); own.add(c.name);
+  return [...BONDS.filter(z => (c.bond || []).includes(z.name)).map(z => ({ name: z.name, who: z.who, need: z.k })), ...COMBOS.filter(z => z.who.includes(c.name)).map(z => ({ name: z.name, who: z.who, need: z.need }))]
+    .map(z => ({ ...z, has: z.who.filter(n => own.has(n)) })).map(z => ({ ...z, n: Math.min(z.has.length, z.need) })).sort((a, b) => b.n / b.need - a.n / a.need || a.need - b.need);
+}
+function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택, 버튼으로 확정
+  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), deck = runDeck(R, RUND), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
+  el.innerHTML = `<div class="rtop"><span>영입할 장수를 고르세요</span>${runFood(R.food)}</div><div class="rw"></div>
+  <div class="rpk"><div class="rwi" id="rwi"></div><div class="rbt"><button class="rgo" disabled>영입하기</button><button class="rlink">영입하지 않기${no ? `<small>${no} 놓침</small>` : ''}</button></div></div>${runInfo(R)}`;
+  const box = el.querySelector('.rw'), info = el.querySelector('.rwi'), go = el.querySelector('.rpk .rgo'); let cur = null;
+  const done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
+  const show = c => { // 고른(또는 마우스를 올린) 장수의 효과와 인연. 없으면 안내
+    if (!c) { info.innerHTML = `<p>장수를 누르면 효과를 볼 수 있어요 (지금 덱 ${R.deck.length}장)</p>${st.free ? '' : '<p>놓친 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요</p>'}`; return; }
+    if (c.id === st.foe) { info.innerHTML = `<p><b>${c.name}</b>투항한 적장이라 기본 전력으로만 싸워요. 결속·인연에는 들지 않아요</p>`; return; }
+    info.innerHTML = runSkills(c).map(([n, d]) => `<p><b>${n}</b>${d}</p>`).join('') + runBonds(c, deck).slice(0, 2).map(z => `<p class="rwb"><b>♥ ${z.name}</b>${z.who.map(n => `<i class="${z.has.includes(n) ? 'on' : ''}">${n}</i>`).join('')}</p>`).join('');
+  };
   [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
     const foe = c.id === st.foe, m = miss(c.id), w = document.createElement('div'); w.className = 'rwc' + (foe ? ' foe' : ''); const k = cardEl({ card: foe ? { ...c, alien: true } : c, power: c.power }, ''); k.classList.add('rwk');
     const cs = foe ? '<i class="k">기본 전력만</i><i class="k">결속·인연 제외</i>' : chipsOf(c).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('');
-    w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwp">전력 ${c.power} <small>${c.tier}급</small></div><div class="rwk2">${cs}</div>${m ? `<div class="rmiss">대신 ${m} 놓침</div>` : ''}`);
-    w.onmouseenter = () => { $('rwi').textContent = `${c.name}${(c.kw || []).map(x => KWKO[x]).filter(Boolean).length ? ' — ' + c.kw.map(x => KWKO[x]).filter(Boolean).join(' / ') : ''}`; };
-    w.onclick = () => done(c.id); box.append(w);
+    const bd = foe ? '' : runBonds(c, deck).slice(0, 2).map(z => `<div class="rwn${z.n >= z.need ? ' full' : ''}">♥ ${z.name} <b>${z.n}/${z.need}</b></div>`).join('');
+    w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwx"><div class="rwp">전력 ${c.power} <small>${c.tier}급</small></div><div class="rwk2">${cs}</div>${bd}${m ? `<div class="rmiss">대신 ${m} 놓침</div>` : ''}</div>`);
+    w.onpointerenter = e => { if (e.pointerType === 'mouse') show(c); }; w.onpointerleave = e => { if (e.pointerType === 'mouse') show(cur); };
+    w.onclick = () => { SFX.play('click'); box.querySelector('.on')?.classList.remove('on'); w.classList.add('on'); cur = c; go.disabled = false; show(c); }; box.append(w);
   });
-  el.querySelector('.rlink').onclick = () => done(null);
+  show(null); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rlink').onclick = () => done(null);
 }
 const RUNSITE = {
   barracks: { ic: '⛺', name: '병영', text: () => '병사 1장을 덱에서 빼요', ask: '뺄 병사를 고르세요', ok: '빼기' },
@@ -145,8 +160,10 @@ function runForkDo(x) {
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND); let cur = null;
-  el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div><div class="rpick">${RUN_SITES[k].cards(R, RUND).map(id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length; return `<button data-id="${id}">${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${k === 'drill' ? ` → ${c.power + RUND.cfg.sites.drill.power}` : n > 1 ? ` · ${n}장` : ''}</small></button>`; }).join('')}</div>
+  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND), D = RUND.cfg.sites.drill, dr = k === 'drill'; let cur = null;
+  const ids = RUN_SITES[k].cards(R, RUND), full = dr ? [...new Set(deck.filter(c => !c.soldier && !ids.includes(c.id)).map(c => c.id))] : []; // full: 단련 한도에 닿은 장수(고를 수 없음)
+  const cell = id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length, u = runUp(R, id), mx = full.includes(id); return `<button data-id="${id}"${mx ? ' disabled' : ''}>${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${dr ? mx ? '' : ` → ${c.power + D.power}` : n > 1 ? ` · ${n}장` : ''}</small>${dr ? `<small class="rlim">${mx ? `한도 +${D.max}` : `단련 +${u}/${D.max}`}</small>` : ''}</button>`; };
+  el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div>${dr ? `<div class="meta">장수마다 전력을 +${D.max}까지 올릴 수 있어요</div>` : ''}<div class="rpick">${[...ids, ...full].map(cell).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">뒤로</button></div>`;
   const go = el.querySelector('.rgo');
   el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });

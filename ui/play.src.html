@@ -1577,14 +1577,21 @@ function renderFmp() {
   }
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
-  for (const x of L) {
+  const chip = x => {
     const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
     const g = [0, 1, 2].map(a => [0, 1, 2].map(b => (POR.matches ? slotU(x.f, a, b) : slotU(x.f, b, a))).join('')).join(''), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
     if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
     else if (!x.inst.length && !x.sub && !x.broken && !x.blocked) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상대 결속을 깨요' : '상대 진형의 상성에 막혀요'; } }
     d.onclick = e => { e.stopPropagation(); fmPop(x); };
-    row.appendChild(d);
+    return d;
+  };
+  row.append(...L.map(chip));
+  if (!POR.matches && L.length) { // 가로 화면: 결속 중인 진형과 완성에 가까운 진형 3개만 크게, 전체 목록은 버튼으로 펼침
+    const n = document.createElement('div'), all = document.createElement('button'), rank = x => (x.bonded ? 2 : x.have / x.need); n.className = 'fmnear';
+    n.append(...L.filter(x => x.bonded || !(x.broken || x.sub || x.blocked)).sort((a, b) => rank(b) - rank(a) || a.need - b.need).slice(0, 3).map(chip));
+    all.className = 'fmall'; all.setAttribute('aria-expanded', document.body.classList.contains('fmopen')); all.textContent = `전체 진형 ${L.length}개`; all.onclick = e => { e.stopPropagation(); fmSheet(); all.setAttribute('aria-expanded', document.body.classList.contains('fmopen')); };
+    n.append(all); el.prepend(n);
   }
   renderFmd();
 }
