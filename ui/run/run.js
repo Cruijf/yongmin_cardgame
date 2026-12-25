@@ -5,7 +5,7 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
 const RUNKEY = 'jjg_run', RUNFACE = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
 const RUN = { on: false, db: null, f: 'wei', lead: {} }; // on = 지금 전투가 연승 모드 전투
 // 화면 종류: 할 일(step) 종류마다 하나. 새 할 일을 추가하면 여기에 화면을 붙인다
-const RUNVIEW = { fight: () => runMap(), recruit: () => runPick(), fork: () => runFork(), nation: () => runNation(), choose: () => runChoose() };
+const RUNVIEW = { fight: () => runMap(), recruit: () => runNow(RUN.db.run).visit ? runVisit() : runPick(), fork: () => runFork(), nation: () => runNation(), choose: () => runChoose() };
 
 function runLoad() {
   if (RUN.db) return RUN.db;
@@ -65,7 +65,7 @@ function runFoeCard(x) { // 상대 하나의 미리보기
 }
 function runFeatBox(R) { // 이번 막의 전공과 보스에게 간 인재
   const F = R.feats; if (!F) return ''; const boss = runNext(R)?.boss;
-  return `<div class="rsec"><h4>이번 막 전공 <small>${R.twice || (runNow(R).t !== 'fork' && R.queue.some(q => q.two)) ? '달성! 다음 갈림길에서 시설을 모두 이용해요' : F.paid ? '보상을 받았어요' : `${RUND.cfg.feats.need}개를 이루면 다음 갈림길에서 시설을 모두 이용해요`}</small></h4><div class="rfeat">${F.ids.map(k => { const on = F.done.includes(k); return `<span class="${on ? 'on' : ''}"><b>${on ? '✓ ' : ''}${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`; }).join('')}</div></div>
+  return `<div class="rsec"><h4>이번 막 전공 <small>${F.paid ? '달성!' : `${RUND.cfg.feats.need}개를 이루면 A급 이상 장수가 찾아와요`}</small></h4><div class="rfeat">${F.ids.map(k => { const on = F.done.includes(k); return `<span class="${on ? 'on' : ''}"><b>${on ? '✓ ' : ''}${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`; }).join('')}</div></div>
   ${R.lost.length && !boss ? `<div class="rsec"><h4>놓친 인재 <small>이번 막 보스의 용병으로 나와요</small></h4><div class="rcards">${R.lost.map(id => runTag(CID[id], '용병')).join('')}</div></div>` : ''}`;
 }
 function runFoeBox(R) { const x = runNext(R); return !x ? '' : x.t === 'choose' ? `<div class="rsec"><h4>다음 상대 <small>둘 중 하나를 고르게 돼요</small></h4>${x.options.map(runFoeCard).join('')}</div>` : `<div class="rsec">${runFoeCard(x)}</div>`; }
@@ -100,6 +100,16 @@ function runChoose() { // 일반전과 정예전 중에 고르기
   <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rgo').forEach(b => b.onclick = () => { SFX.play('click'); runDo(R, { t: 'choose', k: +b.dataset.k }, RUND); runSave(); runBattle(); });
 }
+function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집힌 카드가 드러나고, 맞이하거나 돌려보냄
+  const el = runScr(runLand(RUN.db.run), 'visit'), R = RUN.db.run, st = runNow(R), c = CID[st.offers[0]], fame = st.visit === 'fame';
+  el.innerHTML = `<div class="rtop"><span>${fame ? '명성을 듣고 찾아왔어요' : '객잔에서 만난 장수'}</span>${runFood(R.food)}</div>${runCamp(R)}
+  <div class="rvis t${c.tier}"><div class="rvc"><i class="bk"></i></div><div class="rvt"><b>${c.name}</b><span>${chipsOf(c).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('')}</span></div></div>
+  <div class="rvb"><button class="rgo">맞이하기</button><button class="rlink">돌려보내기</button></div>${runInfo(R)}`;
+  runFire(el); const k = cardEl({ card: c, power: c.power }, ''), v = el.querySelector('.rvis'); k.classList.add('rwk'); el.querySelector('.rvc').append(k);
+  setTimeout(() => { if (!v.isConnected) return; v.classList.add('open'); SFX.play(c.tier === 'B' ? 'place' : 'combo'); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 750);
+  const done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); if (id) toast(`${c.name} 합류`); runHome(); };
+  el.querySelector('.rgo').onclick = () => done(c.id); el.querySelector('.rvb .rlink').onclick = () => done(null);
+}
 function runPick() { // 3장 중 1장 영입 또는 거르기
   const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), miss = id => { const m = runMissed(R, RUND, st, id); return m ? CID[m].name : ''; }, no = miss(null);
   el.innerHTML = `<div class="rtop"><span>영입할 장수를 고르세요</span>${runFood(R.food)}</div><div class="rw"></div><div class="rwi" id="rwi"></div>
@@ -117,14 +127,15 @@ function runPick() { // 3장 중 1장 영입 또는 거르기
 const RUNSITE = {
   barracks: { ic: '⛺', name: '병영', text: () => '병사 1장을 덱에서 빼요', ask: '뺄 병사를 고르세요', ok: '빼기' },
   drill: { ic: '⚔', name: '연무장', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
-  inn: { ic: '🏮', name: '객잔', text: () => '장수를 한 번 더 영입해요' },
+  inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
   depot: { ic: '🍚', name: '군량고', text: () => `군량 ${RUND.cfg.sites.depot.food}개를 채워요` },
 };
-function runFork() { // 갈림길·정비: 시설 하나를 고르거나 지나감
-  const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R), camp = st.at === 'camp';
-  el.innerHTML = `<div class="rtop"><span>${camp ? '보스전 정비' : '갈림길'}</span>${runFood(R.food)}</div>
+function runFork() { // 야영지: 한 곳만 고르거나 지나감
+  const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R);
+  el.innerHTML = `<div class="rtop"><span>야영지</span>${runFood(R.food)}</div>${runCamp(R)}
   <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  ${st.two ? '<div class="meta rtwo">전공 보상! 이번에는 두 곳 모두 들를 수 있어요</div>' : st.more ? '<div class="meta rtwo">전공 보상으로 한 곳 더 들를 수 있어요</div>' : st.options.length > 1 ? '<div class="meta">한 곳만 고를 수 있어요</div>' : ''}<button class="rlink">그냥 지나가기</button>${runInfo(R)}`;
+  <div class="meta">${st.at === 'camp' ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '한 곳만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
+  runFire(el);
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
@@ -153,7 +164,7 @@ function runSaveFight() { // 내 차례가 온 시점의 전투를 저장
 }
 function runEnd(w) {
   const db = RUN.db, R = db.run, st = runNow(R), F = R.feats, was = [...F.done], paid = F.paid, p = runDo(R, { t: 'fight', w: w === ME ? 0 : w === AI ? 1 : -1, feats: runFeatsOf(S) }, RUND);
-  const got = F.done.filter(k => !was.includes(k)).map(k => RUN_FEATS[k].name), ft = got.length ? `<br><small>전공 달성: ${got.join(', ')}${F.paid && !paid && !R.end ? '<br>다음 갈림길에서 시설을 모두 이용해요' : ''}</small>` : ''; runLeave(); db.fight = null;
+  const got = F.done.filter(k => !was.includes(k)).map(k => RUN_FEATS[k].name), ft = got.length ? `<br><small>전공 달성: ${got.join(', ')}${F.paid && !paid && !R.end ? '<br>명성을 들은 장수가 찾아와요' : ''}</small>` : ''; runLeave(); db.fight = null;
   if (R.end) runArchive(db, R, Date.now()); runSave(); runPay(p);
   const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
     : w === ME ? `${st.boss ? `${FAC[st.f]} 정벌 완료!<br>` : ''}${R.wins}/${runLen()} ${food}${ft}` : `${food}<br><small>${w === AI ? '군량 1개를 잃었어요.' : '군량은 그대로예요.'} 같은 상대와 다시 싸워요</small>`;

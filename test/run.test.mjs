@@ -48,27 +48,27 @@ test('영입은 덱에 더해지고, 거르면 그대로, 잘못된 입력은 �
   take(R); assert.equal(R.deck.length, 17); assert.ok(R.deck.includes(id)); win(R); const d = [...R.deck]; take(R, null); assert.deepEqual(R.deck, d);
 });
 const atFork = (options, set = () => {}) => { const R = mk('wei', 31); set(R); R.queue.unshift({ t: 'fork', at: 'road', options }); return R; }, fork = (R, pick, id) => Q.runDo(R, { t: 'fork', pick, id }, D);
-test('갈림길: 일반전 뒤에는 시설 2곳, 보스 앞에는 정비, 보스 뒤에는 없음', () => {
+test('야영지: 일반전 뒤에는 시설 2곳, 보스 앞에는 정비, 보스 뒤에는 없음', () => {
   const R = mk('wu', 13);
   for (let i = 0; i < 11; i++) { win(R); Q.runDo(R, { t: 'recruit', id: Q.runNow(R).offers[0] }, D); const s = Q.runNow(R);
     if (i % 4 === 3) { assert.equal(s.t, i === 3 ? 'nation' : 'fight'); go1(R); continue; }
     assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 === 2 ? 'camp' : 'road'); assert.equal(new Set(s.options).size, 2); assert.ok(!s.options.includes('depot')); assert.equal(Q.runPos(R), i + 1); // 군량이 가득이면 군량고 없음
     if (s.at === 'camp') assert.deepEqual([...s.options].sort(), ['barracks', 'drill']); fork(R, null); go1(R); }
 });
-test('시설 효과: 병영은 병사 1장, 연무장은 +1(최대 2), 객잔은 영입, 군량고는 군량', () => {
+test('시설 효과: 병영은 병사 1장, 연무장은 +2(최대 4), 객잔은 영입, 군량고는 군량', () => {
   let R = atFork(['barracks', 'drill']); const sol = Q.RUN_SITES.barracks.cards(R, D)[0], hero = R.deck[0], n = R.deck.filter(x => x === sol).length;
   const z = cp(R); for (const bad of [['barracks', hero], ['barracks'], ['drill', sol], ['inn'], ['없음'], [undefined]]) assert.throws(() => fork(R, ...bad)); assert.deepEqual(R, z);
   fork(R, 'barracks', sol); assert.equal(R.deck.length, 15); assert.equal(R.deck.filter(x => x === sol).length, n - 1);
   R = atFork(['drill']); const base = D.cards.find(c => c.id === hero).power; fork(R, 'drill', hero); R.queue.unshift({ t: 'fork', at: 'road', options: ['drill'] }); fork(R, 'drill', hero);
-  assert.equal(Q.runDeck(R, D).find(c => c.id === hero).power, base + 2); assert.equal(D.cards.find(c => c.id === hero).power, base); assert.ok(!Q.RUN_SITES.drill.cards(R, D).includes(hero));
-  assert.equal(Q.runSetup(R, D, bonds).decks[0].find(c => c.id === hero).power, base + 2);
-  R = atFork(['inn']); fork(R, 'inn'); assert.equal(Q.runNow(R).t, 'recruit'); take(R); assert.equal(R.deck.length, 17); assert.equal(Q.runNow(R).t, 'fight');
+  assert.equal(Q.runDeck(R, D).find(c => c.id === hero).power, base + D.cfg.sites.drill.max); assert.equal(D.cards.find(c => c.id === hero).power, base); assert.ok(!Q.RUN_SITES.drill.cards(R, D).includes(hero));
+  assert.equal(Q.runSetup(R, D, bonds).decks[0].find(c => c.id === hero).power, base + D.cfg.sites.drill.max);
+  R = atFork(['inn']); fork(R, 'inn'); assert.equal(Q.runNow(R).visit, 'inn'); assert.equal(Q.runNow(R).offers.length, 1); const lost = [...R.lost]; assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); take(R); assert.equal(R.deck.length, 17); assert.deepEqual(R.lost, lost); assert.equal(Q.runNow(R).t, 'fight');
   R = atFork(['depot'], R => { R.food = 1; }); fork(R, 'depot'); assert.equal(R.food, 2); assert.throws(() => fork(atFork(['depot']), 'depot'));
 });
 test('덱은 최소 장수 아래로 줄지 않고, 단련 기록도 저장·복구됨', () => {
   const R = atFork(['barracks'], R => { R.deck = R.deck.slice(0, D.cfg.minDeck); }); assert.throws(() => fork(R, 'barracks', Q.RUN_SITES.barracks.cards(R, D)[0]));
-  const A = mk('wei', 2); A.up = { [A.deck[0]]: 9, 없는카드: 1 }; const x = Q.runParse(JSON.stringify({ v: 2, run: A }), D).store.run; assert.deepEqual(x.up, { [A.deck[0]]: 2 });
-  const B = mk('wei', 2); delete B.up; assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: B }), D).store.run.up, {}); // 갈림길 전 저장
+  const A = mk('wei', 2); A.up = { [A.deck[0]]: 9, 없는카드: 1 }; const x = Q.runParse(JSON.stringify({ v: 2, run: A }), D).store.run; assert.deepEqual(x.up, { [A.deck[0]]: D.cfg.sites.drill.max });
+  const B = mk('wei', 2); delete B.up; assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: B }), D).store.run.up, {}); // 야영지 전 저장
 });
 test('같은 씨앗은 같은 런, 저장했다 불러와도 이어지는 결과가 같음', () => {
   const go = save => { let R = mk('wu', 99); for (let i = 0; i < 6; i++) { win(R); if (save) R = Q.runParse(JSON.stringify({ ...Q.runBlank(), run: R }), D).store.run; take(R, i % 3); if (save) R = cp(R); } return R; };
@@ -132,12 +132,16 @@ test('적장 투항: 정예전에서만 후보로 나오고, 덱에서는 기본
   const s = newGame(Q.runSetup(R, D, bonds)), P = s.players[0], u = { uid: 'x', card: c, power: c.power, row: 'front', col: 1, owner: 0, home: 0 }; P.board.front.push(u); assert.equal(unitPower(s, 0, u), c.power); assert.equal(matrixOf(P)[0][1], null);
   const N = toElite(mk('shu', 51), 0); win(N); assert.equal(Q.runNow(N).foe, undefined);
 });
-test('막별 전공: 2개를 이루면 다음 갈림길에서 시설 2곳, 막이 바뀌면 새 목표', () => {
+test('막별 전공: 2개를 이루면 A급 이상 장수가 찾아오고, 야영지는 언제나 한 곳만, 막이 바뀌면 새 목표', () => {
   const R = mk('wu', 52), [a, b] = R.feats.ids; assert.equal(new Set(R.feats.ids).size, 3); const w = feats => Q.runDo(R, { t: 'fight', w: 0, feats }, D);
-  w([a]); rec(R, null); let f = Q.runNow(R); assert.ok(!f.two); fork(R, null); w([a, b]); assert.deepEqual(R.feats.done, [a, b]); rec(R, null); f = Q.runNow(R); assert.ok(f.two); assert.equal(R.twice, 0);
-  f.options = ['inn', 'drill']; const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; assert.deepEqual(x, cp(R));
-  fork(R, 'inn'); assert.equal(Q.runNow(R).t, 'recruit'); rec(R, null); assert.deepEqual(Q.runNow(R).options, ['drill']); assert.ok(Q.runNow(R).more); fork(R, 'drill', R.deck[0]); assert.equal(Q.runNow(R).t, 'choose');
+  w([a]); assert.deepEqual(R.queue.map(s => s.t).slice(0, 2), ['recruit', 'fork']); rec(R, null); fork(R, null);
+  w([a, b]); assert.deepEqual(R.feats.done, [a, b]); assert.equal(R.twice, 0); rec(R, null); const v = Q.runNow(R); assert.equal(v.visit, 'fame'); assert.notEqual(tier(v.offers[0]), 'B'); rec(R, v.offers[0]); assert.ok(R.deck.includes(v.offers[0]));
+  Q.runNow(R).options = ['inn', 'drill']; fork(R, 'inn'); assert.equal(Q.runNow(R).visit, 'inn'); rec(R, null); assert.equal(Q.runNow(R).t, 'choose'); // 하나 고르면 끝
   go1(R); win(R); rec(R, null); pass(R); win(R); rec(R, null); go1(R); assert.equal(R.feats.act, 1); assert.deepEqual(R.feats.done, []);
+});
+test('예전 저장: 시설 2곳 기회는 다음 승리 때 장수 방문으로 바뀜', () => {
+  const R = mk('shu', 54); R.twice = 1; const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; win(x); rec(x, null); assert.equal(Q.runNow(x).visit, 'fame'); assert.equal(x.twice, 0);
+  const y = atFork(['inn', 'drill']); y.queue[0].two = true; const z = Q.runParse(JSON.stringify({ v: 2, run: y }), D).store.run; assert.ok(!z.queue[0].two); fork(z, 'drill', z.deck[0]); assert.equal(Q.runNow(z).t, 'fight');
 });
 test('전공 판정과 이전 저장', () => {
   const s = (o = {}) => ({ winner: 0, history: [{ winner: 1, scores: [3, 9], bond: [0, 0], beat: [false, false] }, { winner: 0, scores: [30, 10], bond: [4, 0], beat: [true, false] }, { winner: 0, scores: [9, 8] }], players: [{ hand: [1, 2, 3], leader: { used: true } }], ...o });

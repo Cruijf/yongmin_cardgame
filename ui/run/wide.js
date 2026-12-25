@@ -31,9 +31,9 @@ function runFoeW(R, x) { // 지휘대 왼쪽: 다음 상대
   return `<div class="rfoe${B ? ' boss' : e.elite ? ' elite' : ''}">${runBust(e.leader)}<div><h3>${B ? '<em>보스</em>' : e.elite ? '<em>정예</em>' : ''}${L.name}</h3><p>${pick ? '다음은 일반전과 정예전 중 하나예요' : B ? B.text : L.text}</p><div class="rtroop sm">${foes.length ? foes.map(c => c.alien ? runTag(c, '용병') : mini(c)).join('') : '<span class="rstack"><b>병</b>병사만</span>'}</div></div></div>`;
 }
 function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, 놓친 인재
-  const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power), two = R.twice || R.queue.some(q => q.two);
+  const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power);
   return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}
-    ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 다음 갈림길에서 시설을 모두 이용해요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${two ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${two ? '시설 모두 이용!' : F.paid ? '보상 받음' : '시설 모두 이용'}</small></span></div>` : ''}</div>`;
+    ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 A급 이상 장수가 찾아와요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${F.paid ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${F.paid ? '달성!' : '장수 방문'}</small></span></div>` : ''}</div>`;
 }
 const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };
 
@@ -54,4 +54,25 @@ function runMapW() { // 정벌 지도: 세 나라의 땅을 길로 잇는다
     <div class="rgoes">${runSacks(R.food)}<button class="rsail"><b>${RUN.db.fight ? '이어하기' : '출전'}</b></button><button class="rlink">런 포기</button></div>
   </div>`;
   el.querySelector('.rsail').onclick = runBattle; el.querySelector('.rlink').onclick = runGiveup;
+}
+
+// 야영지: 밤, 천막 둘, 모닥불, 내 지도자. 불은 작은 도트 캔버스로 흔들린다
+const runCamp = R => runArt() ? `<div class="rcampf"><canvas class="rtent" width="150" height="52"></canvas><canvas class="rfire" width="30" height="34"></canvas>${runBust(R.leader, 'rcme')}</div>` : '';
+function runFire(el) {
+  const t = el.querySelector('.rtent'), c = el.querySelector('.rfire'); if (!c) return;
+  { const g = t.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+    const tent = (cx, by, h, d) => { // d: 불빛이 닿는 쪽(1 오른쪽, -1 왼쪽)
+      for (let j = 0; j < h; j++) { const w = Math.round(3 + j * .82), y = by - h + j; r(cx - w - 1, y, w * 2 + 2, 1, '#140c08'); r(cx - w, y, w, 1, d < 0 ? (j % 7 ? '#a8713c' : '#8a5628') : '#4a3324'); r(cx, y, w, 1, d > 0 ? (j % 7 ? '#a8713c' : '#8a5628') : '#4a3324'); if (j > h * .4) { const o = Math.round((j - h * .4) * .45); r(cx - o, y, o * 2, 1, '#1c110b'); } }
+      r(cx - 1, by - h - 5, 2, 6, '#140c08'); r(cx + 1, by - h - 5, 7, 4, '#b83a26'); r(cx + 1, by - h - 5, 7, 1, '#e8704a'); };
+    r(0, 50, 150, 2, '#0a070580'); tent(26, 50, 34, 1); tent(124, 50, 34, -1);
+    r(60, 48, 30, 3, '#140c08'); r(61, 47, 28, 3, '#5a3418'); r(61, 47, 28, 1, '#a86a30'); r(65, 44, 20, 3, '#472812'); r(65, 44, 20, 1, '#8a5628'); }
+  const W = 30, H = 34, g = c.getContext('2d'), im = g.createImageData(W, H), f = new Uint8Array(W * H), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pal = [null, [120, 24, 12], [190, 48, 16], [232, 92, 24], [250, 146, 40], [255, 200, 84], [255, 240, 176]];
+  const step = () => {
+    for (let x = 0; x < W; x++) { const d = Math.abs(x - 14.5); f[(H - 1) * W + x] = d < 10 ? 37 - d * 1.1 - Math.random() * 5 : 0; }
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W; x++) { const q = Math.random() * 3 | 0, s = f[(y + 1) * W + Math.max(0, Math.min(W - 1, x + q - 1))], d = Math.abs(x - 14.5); f[y * W + x] = Math.max(0, s - (Math.random() * 2.7 | 0) - (d > 1 + y * .27 ? 3 : 0)); }
+  };
+  const draw = () => { for (let i = 0; i < f.length; i++) { const p = pal[Math.min(6, Math.ceil(f[i] / 6))]; im.data[i * 4 + 3] = p && f[i] > 3 ? 255 : 0; if (p) im.data.set(p, i * 4); } g.putImageData(im, 0, 0); };
+  for (let i = 0; i < 50; i++) step(); draw(); if (still) return;
+  const id = setInterval(() => { if (!c.isConnected) return clearInterval(id); step(); draw(); }, 90);
 }
