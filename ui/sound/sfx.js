@@ -45,6 +45,8 @@ const SFX = (() => {
     swap: () => { for (let i = 0; i < 3; i++) noise(.09, .2, 1800 + i * 500, i * .07, 'bandpass', 3600, 1.2); },
     coin: () => { tone(1319, .09, 'square', .07); tone(1760, .22, 'square', .07, .07); metal(.07, .04, 2600, .25); },
     // 카드
+    riffle: i => { noise(.028, .2 + (i || 0) * .008, 2300 + (i || 0) * 130, 0, 'bandpass', null, 2.4); }, // 섞을 때 카드가 맞물리는 소리
+    flick: () => { noise(.07, .2, 2600, 0, 'bandpass', 5200, 1.6, .012); }, // 카드를 튕겨 보내는 소리
     deal: () => { tone(120 + Math.random() * 30, .13, 'sine', .38, 0, 50); noise(.06, .22, 2600, 0, 'highpass'); },
     thud: () => { tone(95, .18, 'sine', .6, 0, 38); noise(.09, .5, 900, 0, 'lowpass', 300); noise(.05, .3, 2600, .01, 'bandpass', null, 2); },
     place: () => { noise(.07, .3, 1700, .08, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, .08, 70); },

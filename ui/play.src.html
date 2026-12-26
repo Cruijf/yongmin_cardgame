@@ -1679,8 +1679,8 @@ function render() {
   $('hsort').querySelector('b').textContent = HSORTS[hdSort];
   for (const u of handList()) {
     const dl = dealSet.get(u.uid);
-    const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
-    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
+    const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl >= 0 ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
+    k.dataset.uid = u.uid; if (dl < 0) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { hzShow(k, u.card); }); k.addEventListener('mouseleave', hzHide); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
@@ -2524,7 +2524,7 @@ async function scnStart(id) {
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
-  dealHand(gen, 6000, () => { toast(`${yrs(sc)} ${sc.title}`); scnBadge(); }); // 시작 버튼이 너무 늦게 뜨지 않게 상한
+  dealHand(gen, () => { toast(`${yrs(sc)} ${sc.title}`); scnBadge(); });
 }
 function scnEnd(w) {
   const sc = SCO.sc, pg = scProg(sc.nation), res = scnResult(sc, S), rw = scnReward(sc, res, pg); $('scb')?.remove();
@@ -2570,13 +2570,9 @@ async function vsIntro() {
   d.classList.add('clash'); await tick(w3);
   d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: short ? 230 : 400, fill: 'forwards' }); await sleep(short ? 220 : 380); d.remove(); fx.classList.remove('on'); fxResolve = null; introOn = false;
 }
-function dealHand(g, cap, ready) { // 손패를 한 장씩 나눠 주고 교체 창을 엶. 나누는 동안 화면을 누르면 바로 끝남
-  const [first, step, sStep, tail] = introShort() ? [200, 110, 420, 700] : [500, 340, 1100, 1000]; let dt = first, t = null, done = false;
-  const end = () => { if (done) return; done = true; clearTimeout(t); removeEventListener('click', tap, true); if (g !== gen) return; dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); };
-  const tap = e => { if (g === gen && e.target.closest('button')) return; if (g === gen) { e.stopPropagation(); e.preventDefault(); } end(); };
-  const skip = fxSkip; fxSkip = false; if (!skip) handList().forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? sStep : step; });
-  ready(); render(); if (skip) return end();
-  t = setTimeout(end, Math.min(dt + tail, cap)); addEventListener('click', tap, true);
+async function dealHand(g, ready) { // 카드를 모아 섞고 나눠 준 뒤(ui/fx/deal.js) 교체 창을 엶. 지도자 장면을 넘겼어도 지급은 그대로 보여 줌
+  fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return;
+  dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); ready();
 }
 async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
@@ -2591,7 +2587,7 @@ function battleReset(state) { // 새 전투 화면 준비(이전 전투의 임�
 async function openBattle(state, title, badge) { // 지도자 연출 → 카드 배분 → 교체
   const g = ++gen; battleReset(state); mode = 'mull';
   await vsIntro(); if (g !== gen) return; busy = false;
-  dealHand(g, Infinity, () => { toast(title); badge?.(); });
+  dealHand(g, () => { toast(title); badge?.(); });
 }
 // ── 연출 확인 페이지: 조합 룰렛 연출을 등급·멈칫·재료를 골라 바로 재생(저장 데이터는 건드리지 않음) ──
 const FXL = { tier: 'S', mode: 'auto', mats: 'SBB', cut: true };

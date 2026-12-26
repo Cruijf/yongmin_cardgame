@@ -253,12 +253,14 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     SFX.play('turnover'); shake += 12 * K(); burst(t.x, t.y, 40, 480, 160); const d = document.createElement('div'); d.className = 'flturn'; d.textContent = '역전!'; document.body.appendChild(d);
     d.animate([{ transform: 'translate(-50%,-50%) scale(4) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-4deg)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) rotate(-4deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) scale(1.2) rotate(-4deg)', opacity: 0 }], { duration: 1150 }).onfinish = () => d.remove();
   }
+  /** 카드 뭉치를 바닥에 탁 내려놓음 */
+  const tap = (x, y, p) => { if (!act() || !boot()) return; shake += 7 * p * K(); burst(x, y + 30, 16 * p, 330, 40, 24, [[.75, .66, .5], [1, .9, .7]]); };
   const crash = (x, y) => { if (!act() || !boot()) return; shake += 16 * K(); burst(x, y, 60, 640, 80, 30, [[.85, .95, 1], [.6, .75, .9], [1, .6, .5]]); ring(x, y, innerHeight * .5, [1, .6, .5], .4); };
 
   // ── 환경 설정: 소리 창에 '손맛' 줄 ──
   { const p = $('sndp'), r = document.createElement('div'); r.className = 'fset'; r.innerHTML = `<span id="fsetl">손맛</span><div role="group" aria-labelledby="fsetl">${NM.map((t, i) => `<button data-f="${i}">${t}</button>`).join('')}</div><small>카드를 내고 진형을 완성할 때의 흔들림과 효과 세기</small>`; p.appendChild(r);
     const up = () => { r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === lv)); document.body.classList.toggle('feel', act()); };
     r.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (drag) end(false); lv = +b.dataset.f; try { localStorage.setItem(KEY, lv); } catch (_) { } if (!lv) { reset(); if (S && $('p0 .tot')) render(); } up(); if (lv && boot()) { const c = mid(b.getBoundingClientRect()); SFX.play('smack'); shake += 9 * K(); burst(c.x, c.y, 22, 380, 90); } else if (lv) toast('이 기기에서는 손맛 연출을 쓸 수 없어요'); up(); }; up(); }
-  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, expect, clash, rally, wave,
+  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, tap, expect, clash, rally, wave,
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
 })();
