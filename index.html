@@ -10084,7 +10084,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
       stop = (first ? .1 : .06) * k; shake += 15 * k * pw; SFX.play('smack'); SFX.play(t ? 'hit' : 'boom'); buzz(first ? 28 : 16); m.fl = .7;
       ring(px, py, x.h * 2.1, cs[0], .34); glow(px, py, x.h * 2.4, cs[0].map(v => v * .8), .22, .55); shards(px, py, t ? a : -1.57, 26 * pw, 760, cs); jolt(px, py, 13 * k, x.h * 2, null);
       if (t) { slash(px, py, a + 1.05, x.h * 2.3, cs[1]); slash(px, py, a - 1.05, x.h * 2.3, cs[1]); const n = t.m; n.fl = .9; n.vx += ux * 900 * k; n.vy += uy * 900 * k; n.vr += rnd(-1, 1) * 9 * k; n.vtx += -uy * 9 * k; n.vty += ux * 9 * k; s.home(t, 260, 15); }
-      s.home(x, 230, 17); m.vs += 3 * k; s.num(x, hs[i].d, cl); if (first) { const v = t && Math.abs(uy) > .6; s.tag(x.home.x, x.home.y + (v ? -Math.sign(uy) * x.h * .5 : x.h * .42), label, cl); } await sleep(first ? 260 : 130); if (!s.ok()) return s.end(), true;
+      s.home(x, 230, 17); m.vs += 3 * k; s.num(x, hs[i].d, cl); if (first) { const v = t && Math.abs(uy) > .6; s.tag(x.home.x, x.home.y + (v ? -Math.sign(uy) * x.h * .76 : x.h * .42), label, cl); } await sleep(first ? 260 : 130); if (!s.ok()) return s.end(), true;
     }
     await tick(720); s.end(); return true;
   }
