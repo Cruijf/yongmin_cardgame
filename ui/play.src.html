@@ -399,15 +399,8 @@ html,body{background:
 .lose .etot b.hi{color:#ff7a6a;text-shadow:0 0 14px #c22}
 .draw .rays{opacity:.4;filter:grayscale(1)}.draw .et{color:#cfd8e8;text-shadow:0 5px 0 #334,0 0 24px #6a8ac8}
 
-/* 야수 칩(진영 띠 안) */
 .sd{position:relative}
-.bchs{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:flex;gap:3px}
-.bch{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 4px 0 2px;border-radius:10px;background:#1c3a1ccc;border:1px solid #7ac07a;font:800 10px sans-serif;letter-spacing:0;color:#e8ffe0;animation:bpop .5s cubic-bezier(.2,.9,.3,1.4);white-space:nowrap}
-.bch.em{opacity:.7;border-style:dotted;padding:0 6px}
-.bch svg,.bch .bi{width:20px;height:18px;background:center/contain no-repeat;image-rendering:pixelated;border-radius:4px;flex:none}.beast.big{width:72px;height:64px;background:center/contain no-repeat;image-rendering:pixelated;margin:0 auto}
-.bch em{font-style:normal;background:#8fe08a;color:#0a2a10;border-radius:8px;padding:0 4px;font-weight:900}
-@keyframes bpop{from{transform:scale(.3);opacity:0}}
-@media(max-width:820px){.bch b{display:none}}
+.beast.big{width:72px;height:64px;background:center/contain no-repeat;image-rendering:pixelated;margin:0 auto}
 
 @media(min-width:821px){#synbar{flex-wrap:nowrap;overflow:hidden;height:36px;justify-content:safe center}#synbar .sy,#synbar .sh0{white-space:nowrap;flex:none}}
 @media(min-width:821px){
@@ -547,7 +540,7 @@ html,body{background:
   .gside .pl h3{flex-direction:column;align-items:center;font-size:11px;gap:1px}.gside .pl h3>span:first-child{white-space:nowrap}
   .gside .tot{font-size:clamp(24px,7vw,32px);line-height:1}.gside .lives span{width:10px;height:10px;margin:0 1px}
   .gside .ics{flex-direction:column;gap:0;margin:0}.gside .ic{font-size:11px}.gside .ic i{transform:scale(.85)}
-  .gside .sd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;background:none!important}.gside .sd .psb{display:none}.gside .bchs{position:static;transform:none;flex-direction:column}
+  .gside .sd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;background:none!important}.gside .sd .psb{display:none}
   .gside.me #ctl{display:flex;flex-direction:column;gap:5px;margin:0}
   .gside.me #ctl button{padding:7px 2px;font:900 14px sans-serif;border-radius:10px;flex:none}.gside.me #bLeader{height:clamp(48px,calc(var(--ch) * .7),78px);background:linear-gradient(#0000 45%,#000c),var(--lbg) center 18%/cover,#3e2a14;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3px;font-size:12px;text-shadow:0 1px 2px #000}.gside.me #bLeader:disabled{filter:grayscale(.8);opacity:.6}
   #bPass:not(:disabled){background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#fff2b0}
@@ -1505,7 +1498,7 @@ function renderGrid() {
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
   const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
   const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
-  const lbB = (sd, t, p) => { const d = lb(sd, t); if (S.players[p].passed) { const x = document.createElement('span'); x.className = 'psb'; x.textContent = '✋ 패스'; d.appendChild(x); } const n = namanN(S.players[p]); if (n > 0) { const bs = beastsOf(S.players[p]); const w = document.createElement('span'); w.className = 'bchs'; if (bs.length) bs.forEach((b, i) => w.appendChild(beastChip(b, p, i, n))); else w.appendChild(beastChip(null, p, 0, n)); d.appendChild(w); } return d; };
+  const lbB = (sd, t, p) => { const d = lb(sd, t); if (S.players[p].passed) { const x = document.createElement('span'); x.className = 'psb'; x.textContent = '✋ 패스'; d.appendChild(x); } return d; };
   if (POR.matches) { // 세로: 왼쪽 정보 패널 + 3x3 (상대는 후열이 맨 위, 나는 전열이 맨 위)
     const side = (p, pl, sd) => { const d = document.createElement('div'); d.className = 'gside ' + sd; d.appendChild(pl); const b = lbB(sd, '', p); if (b.childNodes.length) d.appendChild(b); return d; };
     const rowOf = (p, sd, rs) => rs.forEach(r => { for (let c = 0; c < 3; c++) el.appendChild(cellEl(p, r, c, hl, tag)); el.appendChild(head(r, sd)); });
@@ -1523,14 +1516,6 @@ const BART = {
   beast_tiger: '<ellipse cx="50" cy="54" rx="32" ry="18" fill="#e8923a"/><circle cx="26" cy="42" r="14" fill="#f0a24a"/><path d="M20 30l4 8M30 28l-2 9M44 40l2 12M56 38l2 14M68 42l1 12" stroke="#2a1a0a" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="40" r="2.5" fill="#222"/><path d="M80 50q14-8 12 8" stroke="#e8923a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="36" y="64" width="7" height="14" rx="3" fill="#d8822a"/><rect x="64" y="64" width="7" height="14" rx="3" fill="#d8822a"/>',
   beast_snake: '<path d="M18 74q18 6 28-8t24-4q14 2 10-16q-4-12-16-8" stroke="#4aa85a" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M18 74q18 6 28-8t24-4q14 2 10-16q-4-12-16-8" stroke="#2a6a36" stroke-width="3" stroke-dasharray="2 9" fill="none" stroke-linecap="round"/><circle cx="62" cy="38" r="8" fill="#5ac06a"/><circle cx="60" cy="36" r="2" fill="#111"/><path d="M68 40l8 3M68 40l7 6" stroke="#e8443a" stroke-width="2"/>'
 };
-function beastChip(b, p, i, n) {
-  const d = document.createElement('span'); d.className = 'bch';
-  if (!b) { d.classList.add('em'); d.textContent = `야수 ${n}/2`; d.dataset.tt = '야수'; d.dataset.ds = `남만 연합(맹획·축융·타사대왕·올돌골) 중 ${n}/2명. 2명이 모이면 야수가 나타나요.`; return d; }
-  const img = IMG[b.id];
-  d.dataset.tt = `${b.name} · 전력 ${b.power}`; d.dataset.ds = '남만 연합이 부른 야수예요. 진형 칸을 쓰지 않고 합계에 더해지며, 남만 장수가 쓰러지면 함께 사라져요.';
-  d.innerHTML = `${img ? `<i class="bi" style="background-image:url(${img})"></i>` : `<svg viewBox="0 0 100 90">${BART[b.id] || ''}</svg>`}<b>${b.name}</b><em>${b.power}</em>`;
-  return d;
-}
 function setBg(k) { document.documentElement.style.setProperty('--bgimg', BG[k] ? `url(${BG[k]})` : 'none'); }
 (() => { const r = document.documentElement.style; if (BG.card_back) r.setProperty('--cback', `url(${BG.card_back})`); for (const [k, v] of [['lobbyimg', 'lobby'], ['winimg', 'win'], ['loseimg', 'lose'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
 let fmSel = null;
@@ -1665,15 +1650,15 @@ function render() {
   $('mTxt').innerHTML = `<b>바꿀 카드를 고르세요</b><small>덱의 다른 카드로 바꿔요 · ${mullSel.length}/${mp}</small>`;
   if (mode === 'mull' && mullReady) { const c = document.querySelectorAll('#grid .cell.me'), m = $('mull').style; if (POR.matches && c.length) { const a = c[0].getBoundingClientRect(), b = c[c.length - 1].getBoundingClientRect(); m.left = (a.left + b.right) / 2 + 'px'; m.top = (a.top + b.bottom) / 2 + 'px'; } else m.left = m.top = ''; } // 세로: 내 점수·능력 버튼을 가리지 않게 내 칸 위에
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
-  beastCheck(); applyHints();
+  beastCheck(); BST.sync(); applyHints();
   FEEL.sync(); TUT.sync();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
 let beastSeen = [0, 0];
 function beastCheck() {
-  const n = [0, 1].map(p => beastsOf(S.players[p]).filter(b => !b.summon).length); // 맹획 지도자가 부른 야수(summon)는 지도자 연출이 따로 알려 줌
-  for (const p of [0, 1]) if (n[p] > beastSeen[p]) { log(`${p === ME ? '내' : '상대'} 남만 연합: 야수 ${n[p]}마리`); toast(`${p === ME ? '내' : '상대'} 야수 출현!`); SFX.play('roar'); }
+  const n = [0, 1].map(p => beastsOf(S.players[p]).filter(b => !b.summon).length); // 등장 연출과 소리는 BST(ui/fx/beast.js)
+  for (const p of [0, 1]) if (n[p] > beastSeen[p]) { log(`${p === ME ? '내' : '상대'} 남만 연합: 야수 ${n[p]}마리`); }
   beastSeen = n;
 }
 let hoverU = null;
@@ -1782,7 +1767,7 @@ function setPv(mv) {
   const ended = C.round !== S.round || C.phase !== 'play', info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
   if (!ended) { const was = new Map(units(S.players[AI]).map(u => [u.uid, u.power])), low = units(C.players[AI]).map(u => [u, u.power - (was.get(u.uid) ?? u.power)]).filter(([u, d]) => d < 0 && !chg.has(u.uid)); if (low.length) info.late = [low[0][0].card.name + (low.length > 1 ? ` 외 ${low.length - 1}명` : ''), Math.min(...low.map(x => x[1]))]; } // 날씨로 이미 1이라 보이는 전력은 그대로인 피해
   if (!ended) {
-    info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
+    info.beast = [0, 1].map(q => beastsOf(C.players[q])); info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
     for (const e of info.bev) for (const [r, c] of e.cells) (e.t === 'form' ? (e.q === ME ? info.fmCells : new Set()) : info.brkCells[e.q]).add(r * 3 + c);
     info.tot = [score(S, ME), score(C, ME), score(S, AI), score(C, AI)];
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
@@ -1853,12 +1838,12 @@ async function doMove(mv) {
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); BST.hold(); applyMain(ME, mv); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
-  if (S.round === before) { await playSeq(b4, mv, ME); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (S.round === before) { await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -1876,12 +1861,12 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); BST.hold(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
-    if (S.round === r0) await playSeq(b4, mv, AI);
+    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 === gen) await BST.free(); }
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
@@ -1899,7 +1884,7 @@ async function roundEnd() {
   await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
-  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
+  render(); BST.free(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
