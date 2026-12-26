@@ -1241,7 +1241,7 @@ function bondEvents(a, b, first = 0) {
   }
   return [...o.brk[first], ...o.form[first], ...o.brk[1 - first], ...o.form[1 - first]];
 }
-function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, rx: reactOf(st, p, u) }); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
+function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, col: u.col, rx: reactOf(st, p, u) }); m.wc = new Map(st.players.flatMap(P => P.hand).filter(u => u.card.type === 'weather').map(u => [u.uid, u.card])); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -1350,9 +1350,9 @@ const descOf = t => sp(t)[1].split(' — ')[0];
 const castText = (c, run) => [run.sk && SKKO[c.sk], run.ab && ABKO[c.ability.key], ...(run.kws || []).map(k => KWKO[k])].filter(Boolean).map(descOf).join(' · ');
 async function playSeq(before, mv, p) {
   if (!before || !['play', 'leader', 'skill', 'pass'].includes(mv.type)) return;
-  const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' ? before.get(mv.uid) : null, c = (played || cast)?.c;
+  const done = castDone; castDone = null; const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' && !done ? before.get(mv.uid) : null, wc = before.wc?.get(mv.uid), c = (played || cast)?.c;
   const hits = [], buffs = [], kills = [], rxs = [], bev = bondEvents(before.bd, after.bd, p);
-  for (const [uid, o] of before) { const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
+  for (const [uid, o] of before) { if (done?.has(uid)) continue; const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
   bev.forEach(FEEL.expect);
   if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
@@ -1360,9 +1360,9 @@ async function playSeq(before, mv, p) {
   if (!cast && !hits.length && !buffs.length && !kills.length && !rxs.length && !bev.length) return;
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const spots = [], spot = el => { if (el) { el.classList.add('spot'); spots.push(el); } return el; }, unspot = () => { spots.splice(0).forEach(e => e.classList.remove('spot', 'synring')); document.querySelectorAll('.fxchip,.fxnum,.spk,.mxl,.fxbig').forEach(e => e.remove()); };
-  const who = p === ME ? '나' : 'AI', title = c ? `${who} · ${c.name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
+  const who = p === ME ? '나' : 'AI', title = c || wc ? `${who} · ${(c || wc).name}` : `${who} · 지도자 ${S.players[p].leader.name}`;
   const cn = cast ? skName(c, castRun) : ''; // 이번에 실제로 발동한 능력 이름
-  let cs = cast ? ['발동: ' + cn] : c ? [] : [p === AI ? foeView(S.players[p].leader.text) : S.players[p].leader.text];
+  let cs = cast ? ['발동: ' + cn] : c || done ? [] : [p === AI ? foeView(S.players[p].leader.text) : S.players[p].leader.text];
   const eff = p === AI && cast && castRun ? foeView(castText(c, castRun)) : ''; // 적의 발동은 효과까지 한 줄로
   const bn = $('fxb'); bn.innerHTML = `<b>${title}</b> <span>${cs.length ? cs.join(' · ') : hits.length || kills.length ? '사건 효과' : '연계 효과'}</span> <small>▸ <u onclick="fxSkip=true;fxResolve&&fxResolve();event.stopPropagation()">▸▸</u></small>${eff ? `<em class="fxe">${eff}</em>` : ''}`;
   bn.classList.add('on');
@@ -1830,6 +1830,7 @@ function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·�
   SFX.play('place'); const g = gen; setTimeout(() => { if (g !== gen) return; SFX.play('troop' + c.troop); if (c.tier === 'S') SFX.play('heroS'); }, 260);
 }
 // 라운드를 끝내는 수: 정리 전 마지막 필드를 먼저 보여주고(S=마지막 모습), 정리 연출 뒤에 다음 라운드 상태(real)로 바꿔요
+let castDone = null; // 방금 스킬·날씨 연출(CASTFX)로 이미 보여 준 카드 uid 모음. 이어지는 playSeq는 이것을 빼고 보여 줌
 let pend = null, castRun = null; // castRun: 방금 발동에서 실제로 쓰인 부분 {sk, ab, kws}(조건이 안 맞은 능력은 빠짐)
 function applyMain(p, mv) {
   castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null;
@@ -1865,7 +1866,8 @@ async function doMove(mv) {
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
-  if (mv.type === 'leader') await leaderFx(ME, mv, b4, had); else await drawnFx(had);
+  castDone = null; if (mv.type !== 'leader' && S.round === before && S.phase === 'play') { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
+  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before && S.phase === 'play') castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before && S.phase === 'play') await comboFxUI(cb4, ME);
   if (S.round === before && S.phase === 'play') await playSeq(b4, mv, ME);
@@ -1887,6 +1889,7 @@ async function after0(before) {
     if (g0 !== gen) return;
     log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
+    castDone = null; if (S.round === r0 && S.phase === 'play') { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0 && S.phase === 'play') { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);

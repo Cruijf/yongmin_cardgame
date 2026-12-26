@@ -21,3 +21,8 @@ body.fldrag,body.fldrag *{cursor:grabbing!important}
 .cln{--o:#0b2a5a;font-size:36px;font-weight:900;color:#fff;transform:translate(-50%,-50%) rotate(-4deg)!important;text-shadow:0 3px 0 var(--o),3px 0 0 var(--o),-3px 0 0 var(--o),0 -3px 0 var(--o),0 7px 0 #0008}.cln.foe{--o:#8a1a10}.cln.love{--o:#a02a5a}.cln.cheer{--o:#1d5a24}
 .clt{--b:#2563b8;--l:#9ed0ff;font-size:17px;font-weight:700;color:#fff;padding:6px 10px 7px;background:var(--b);box-shadow:0 0 0 2px #0d0805,0 0 0 4px var(--l),0 6px 0 4px #0008}.clt.foe{--b:#b3301f;--l:#ffb08a}.clt.love{--b:#b8386e;--l:#ffc0d8}.clt.cheer{--b:#2c7a34;--l:#b6f0a0}
 @media(max-width:820px){.cln{font-size:31px}.clt{font-size:15px}}
+/* 스킬·날씨 연출(ui/fx/skills.js) */
+.cln.dmg{--o:#8a1a10;color:#ffe3d8}.skt{z-index:1;font-family:var(--f-title)!important;font-size:clamp(30px,8vw,46px);font-weight:400;color:#fff;text-shadow:0 3px 0 var(--o),3px 0 0 var(--o),-3px 0 0 var(--o),0 -3px 0 var(--o),0 0 22px var(--c),0 8px 0 #0008;transform:translate(-50%,-50%) rotate(-3deg)!important}
+.skfl,.skdk{position:absolute;inset:0}.skdk{background:#04020ccc;z-index:-1;animation:skdk .3s ease-out}@keyframes skdk{from{opacity:0}}
+.sks{display:grid;place-items:center;width:74px;height:74px;background:#b32a1c;border:4px double #ffd9b0;outline:3px solid #7a150c;color:#ffeed4;font-size:24px;line-height:1.05!important}
+.skwx{position:absolute!important;left:50%;width:132px!important;height:185px!important;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 3px #ffd36a,0 14px 30px #000!important}
