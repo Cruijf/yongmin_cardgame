@@ -26,8 +26,8 @@
 }
 
 /* 라운드 시작 지급 */
-.rdeal{position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:10;pointer-events:none;text-align:center;color:#fff0c8;text-shadow:0 3px 0 #000,0 0 18px #000}
-.rdeal b{display:block;font:400 clamp(44px,9vh,84px)/1.05 var(--f-title,'Yeon Sung'),serif!important}
+.rdeal{width:max-content;position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:10;pointer-events:none;text-align:center;color:#fff0c8;text-shadow:0 3px 0 #000,0 0 18px #000}
+.rdeal b{display:block;white-space:nowrap;font:400 clamp(44px,9vh,84px)/1.05 var(--f-title,'Yeon Sung'),serif!important}
 .rdeal span{display:inline-block;margin-top:6px;padding:4px 16px;background:#140c06e6;border:1px solid #a87a3c;font-size:clamp(13px,2vh,18px);font-weight:700;white-space:nowrap}
 .fdeal{position:fixed;left:0;top:0;z-index:9;aspect-ratio:5/7;border-radius:5px;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 6px 14px #000;pointer-events:none}
 /* 카드 지급(ui/fx/deal.js) */
