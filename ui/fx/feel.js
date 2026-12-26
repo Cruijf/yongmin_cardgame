@@ -9,7 +9,7 @@ const FEEL = (() => {
   const handEl = uid => document.querySelector(`#hand .card[data-uid="${uid}"]`);
 
   // 효과 조각 8x8 도트 그림: 이름 → 줄마다 #이 점
-  const GLY = [['heart', '.##..##./########/########/########/.######./..####../...##...'], ['up', '...##.../..####../.######./########/..####../..####../..####..'], ['flame', '...#..../...##.../.#.###../.######./###.####/##...###/##...##./.#####..'],
+  const GLY = [['heart', '.##..##./########/########/########/.######./..####../...##...'], ['up', '...##.../..####../.######./########/..####../..####../..####..'], ['flame', '....#.../...##.../..###.#./.####.##/.#######/##.####./##..###./.#####..'],
     ['drop', '...#..../...##.../..####../.######./########/###.####/.######./..####..'], ['petal', '..##..../.####.../######../#######./.#######/..######/...####./....##..'], ['rock', '..####../.######./##.#####/########/#####.##/########/.######.'],
     ['star', '...#..../...#..../..###.../#######./..###.../...#..../...#....'], ['leaf', '......##/...####./..#####./.######./.#####../.####.../##....../#.......'], ['skull', '..####../.######./##.##.##/##.##.##/.######./..####../..#..#..'],
     ['card', '.######./.#....#./.#.##.#./.#.##.#./.#.##.#./.#....#./.######.'], ['grain', '...#..../..###.../.#.#.#../..###.../.#.#.#../..###.../...#..../...#....'], ['snake', '.####.../##..##../##......./.####.../....##../#...##../.####...'],
@@ -31,10 +31,10 @@ void main(){v=(a-.5)*1.06+.5;vec2 c=v-.5,q=c*S;float u=dot(c,normalize(B+vec2(1e
 void main(){vec2 d=abs(v-.5)-.5,w=fwidth(v);float a=clamp(.5-d.x/w.x,0.,1.)*clamp(.5-d.y/w.y,0.,1.);vec4 c=texture(t,clamp(v,0.,1.));
  c.rgb*=1.+(tilt.x*(v.y-.5)-tilt.y*(v.x-.5))*1.6;float g=v.x+v.y*.55-.75+(tilt.y-tilt.x)*2.4,s=exp(-g*g*26.)*(.05+min(.4,length(tilt)*.9))*(1.+foil);c.rgb+=s*c.a*mix(vec3(1),.6+.4*cos(6.28*(g+vec3(0,.33,.67))),foil);
  c.rgb+=gd.rgb*gd.a*c.a*.45;c.rgb=mix(c.rgb,vec3(1.,.93,.72)*c.a,fl);o=c*a*al;}`, 'R C S tilt B r t fl foil al gd');
-      // 조각: 0 네모 도트, 1 빛, 2 그림자, 3 고리, 4부터는 8x8 도트 그림(GLY 순서)
-      const gb = GLY.flatMap(g => g[1].split('/').map(r => parseInt([...r.padEnd(8, '.')].map(c => c === '#' ? 1 : 0).reverse().join(''), 2))), spr = prog('in vec4 a;in vec4 b;in vec2 d;out vec2 v;out vec4 k;flat out int m;uniform vec2 R;void main(){v=a.zw*2.-1.;k=b;m=int(d.x+.5);gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1);}',
+      // 조각: 0 네모 도트, 1 빛, 2 그림자, 3 고리, 4부터는 8x8 도트 그림(GLY 순서), 40 안개(가리는 뭉치)
+      const gb = GLY.flatMap(g => [...g[1].split('/'), ''].slice(0, 8).map(r => parseInt([...r.padEnd(8, '.')].map(c => c === '#' ? 1 : 0).reverse().join(''), 2))), spr = prog('in vec4 a;in vec4 b;in vec2 d;out vec2 v;out vec4 k;flat out int m;uniform vec2 R;void main(){v=a.zw*2.-1.;k=b;m=int(d.x+.5);gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1);}',
 `in vec2 v;in vec4 k;flat in int m;out vec4 o;
-void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));a*=a;}else if(m==2){vec2 q=abs(v)-.72;a=1.-smoothstep(-.05,.3,length(max(q,0.))+min(max(q.x,q.y),0.));ad=0.;}else if(m>3){int t[${gb.length}]=int[${gb.length}](${gb});ivec2 g=ivec2(clamp((v*.5+.5)*8.,vec2(0),vec2(7.9)));a=float((t[(m-4)*8+g.y]>>g.x)&1);ad=.2;}else{float l=length(v);a=smoothstep(.72,.9,l)*(1.-smoothstep(.93,1.,l));}
+void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));a*=a;}else if(m==2){vec2 q=abs(v)-.72;a=1.-smoothstep(-.05,.3,length(max(q,0.))+min(max(q.x,q.y),0.));ad=0.;}else if(m==40){a=smoothstep(0.,.8,1.-length(v));ad=.1;}else if(m>3){int t[${gb.length}]=int[${gb.length}](${gb});ivec2 g=ivec2(clamp((v*.5+.5)*8.,vec2(0),vec2(7.9)));a=float((t[(m-4)*8+g.y]>>g.x)&1);ad=.2;}else{float l=length(v);a=smoothstep(.72,.9,l)*(1.-smoothstep(.93,1.,l));}
  a*=k.a;o=vec4(k.rgb*a,a*(1.-ad));}`, 'R');
       const GX = 10, GY = 12, gv = [], ge = []; for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) gv.push(x / GX, y / GY); for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { const i = y * (GX + 1) + x; ge.push(i, i + 1, i + GX + 1, i + 1, i + GX + 2, i + GX + 1); }
       const vc = gl.createVertexArray(); gl.bindVertexArray(vc); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gv), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ge), gl.STATIC_DRAW);
