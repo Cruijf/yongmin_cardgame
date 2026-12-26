@@ -2,9 +2,9 @@
 const PCW = matchMedia('(min-width:821px)'), CALM = matchMedia('(prefers-reduced-motion:reduce)');
 /** 장수 카드 id → 투명 도트 초상화 dataURL (지도자만 있음, 없으면 '') */
 const faceOf = id => FACES[id] || '';
-/** 초상화 CSS 클래스: --face 변수를 넣어 줌 */
+/** 초상화 CSS 클래스: --face(오른쪽을 봄)와 --facel(반전, 왼쪽을 봄) 변수를 넣어 줌. 반전 그림을 쓸 곳은 fcl(항상)·fclw(가로 화면만)·fclm(세로 화면만) 클래스를 함께 붙임 */
 const faceCls = id => FACES[id] ? 'pf-' + id : '';
-(() => { const s = document.createElement('style'); s.textContent = Object.entries(FACES).map(([k, v]) => `.pf-${k}{--face:url(${v})}`).join('')
+(() => { const s = document.createElement('style'); s.textContent = Object.keys(FACES).filter(k => !k.endsWith('_l')).map(k => `.pf-${k}{--face:url(${FACES[k]});--facel:url(${FACES[k + '_l']})}`).join('')
   + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'bg_pack_m', 'pack_wei', 'pack_shu', 'pack_wu', 'pnl_wei', 'pnl_shu', 'pnl_wu', 'pnl_qun', 'pnw_wei', 'pnw_shu', 'pnw_wu', 'pnw_qun'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
