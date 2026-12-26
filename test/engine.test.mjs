@@ -135,7 +135,7 @@ test('영웅: 공격 피해와 날씨 피해는 받지만 파괴·탈취되지 �
 test('파괴로 진형의 장수가 쓰러지면 결속이 깨지고 그 라운드에는 다시 결속되지 않음', () => {
   const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'shu')], factions: ['qun', 'shu'], bonds: [], seed: 5, grid: true }); let n = 900;
   const b = cards.find(c => c.tier === 'B'), put = (p, row, col, power, o = {}) => { const u = { uid: n++, card: { ...b, name: 'T' + n, faction: 'x', troop: 2, kw: [], bond: [], ability: null, immune: false, power, ...o }, power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; };
-  const a = put(0, 'front', 0, 5, { tier: 'A', ability: { key: 'vanguard', val: 3 } }), t = [2, 5, 5].map((v, i) => put(1, 'front', i, v)); s.turn = 1; put(1, 'ranged', 0, 1);
+  const a = put(0, 'front', 0, 5, { tier: 'A', ability: { key: 'vanguard', val: 3 } }), t = [1, 5, 5].map((v, i) => put(1, 'front', i, v)); s.turn = 1; put(1, 'ranged', 0, 1);
   s.players[1].hand.length && apply(s, 1, legalMoves(s, 1).find(m => m.type === 'play' && s.players[1].hand.find(u => u.uid === m.uid).card.type !== 'weather' && m.row !== 'front')); assert.equal(s.players[1].bond?.id, 'bangjin');
   apply(s, 0, { type: 'skill', uid: a.uid, target: t[0].uid }); assert.equal(s.players[1].bond, null); assert.equal(s.players[1].broken.bangjin, 'lost');
   put(1, 'front', 0, 5); apply(s, 1, legalMoves(s, 1).find(m => m.type === 'play')); assert.equal(s.players[1].bond, null);
@@ -448,4 +448,14 @@ test('점수 이유: 보너스 이유의 합은 라운드 보너스와 같고, �
       const m = legalMoves(s, s.turn).filter(x => x.type !== 'pass' || k % 9 === 8); apply(s, s.turn, m[(k * 7) % m.length] || { type: 'pass' });
     }
   }
+});
+test('병종 역할: 극병은 전열, 궁병은 아군 뒤, 연노병은 연노병끼리 있을 때 오르고 영웅·날씨는 제외', () => {
+  const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'wei')], factions: ['qun', 'wei'], bonds: [], seed: 5, grid: true }), b = cards.find(c => c.tier === 'B'); let n = 900;
+  const put = (troop, row, col, o = {}) => { const u = { uid: n++, card: { ...b, name: 'T' + n, faction: 'x', troop, kw: [], bond: [], ability: null, immune: false, power: 5, ...o }, power: 5, row, col, owner: 0, home: 0 }; s.players[0].board[row].push(u); return u; }, v = u => unitPower(s, 0, u);
+  const h = put(2, 'front', 0), h2 = put(2, 'ranged', 2), a = put(6, 'ranged', 0), a2 = put(6, 'ranged', 1);
+  assert.deepEqual([h, h2, a, a2].map(v), [6, 5, 6, 5]);
+  const c = [0, 1, 2].map(i => put(4, 'tactic', i)); assert.deepEqual(c.map(v), [7, 7, 7]);
+  s.players[0].board.tactic.pop(); assert.deepEqual([v(c[0]), v(c[1])], [6, 6]);
+  assert.equal(v(put(2, 'front', 1, { immune: true, tier: 'S' })), 5); assert.equal(v(a2), 6); // 영웅은 받지 않지만 뒤 궁병은 지켜 줌
+  s.weather.front = 'flood'; assert.equal(v(h), 1); assert.equal(v(a), 6);
 });

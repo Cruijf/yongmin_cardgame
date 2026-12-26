@@ -4,6 +4,9 @@ export const TUNE = {
   sword: { per: 1, max: 2 },            // 검병 방어: 같은 줄 아군 보병 1명당 +per (최대 max)
   smash: { on: true, wx: 5, per: 1 },   // 파괴: 공격 수치가 보이는 전력보다 크면 파괴. wx 줄 날씨의 공격력, per 한 번의 행동으로 파괴하는 최대 수
   hero: { atk: true, wx: 5 },           // 영웅(S급, 진형 모드): atk 공격 피해를 받음, wx 줄 날씨가 내리는 동안 전력 -wx (0이면 영향 없음). 파괴·탈취는 되지 않음
+  halberd: { front: 1 },                // 극병 선봉: 전열에 서면 +front (진형 모드)
+  bow: { cover: 1 },                    // 궁병 엄호: 바로 앞칸에 아군이 있으면 +cover (진형 모드)
+  repeater: { per: 1, max: 2 },         // 연노병 연발: 같은 줄의 다른 연노병 1명당 +per (최대 max, 진형 모드)
   spear: { perCav: 2, max: 4, hit: 2 }, // 창병 카운터: 상대 기병 1기당 +perCav (최대 max), 낼 때 상대 기병 1기 -hit
   redraw: { win: 1, lose: 2, max: 10 }, // 라운드 시작 지급: 이긴 쪽 win장, 진 쪽(무승부는 둘 다) lose장. 손패가 max장이면 더 받지 않음
   crossbow: { dmg: 3 },                 // 연노병 저격: 상대 최강 1기 -dmg

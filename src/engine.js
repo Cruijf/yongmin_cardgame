@@ -124,6 +124,17 @@ export function reactOf(s, p, u) {
   if (u.card.sk === 'dingjun' && units(O).some(x => x.card.tier === 'S')) return { k: 'S', n: 4 }; // 황충 노장
   return null;
 }
+/** 병종 효과: 내 필드에서 선 자리만 보고 오르는 전력. 영웅·포로·날씨 맞은 장수는 받지 않는다(창병의 기병 대응은 spearGain) */
+export function troopGain(s, p, u) {
+  const P = s.players[p]; if (u.card.immune || isAlien(P, u) || weatherHits(s, P, u)) return 0;
+  const row = P.board[u.row].filter(x => x !== u && !isAlien(P, x)), T = u.card.troop;
+  if (T === 3) return Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(isInf).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
+  if (!s.grid) return 0;
+  if (T === 2) return u.row === 'front' ? TUNE.halberd.front : 0;
+  if (T === 4) return Math.min(TUNE.repeater.max, TUNE.repeater.per * row.filter(x => x.card.troop === 4).length);
+  if (T === 6) { const k = ROWS.indexOf(u.row); return k > 0 && P.board[ROWS[k - 1]].some(x => x.col === u.col && !isAlien(P, x)) ? TUNE.bow.cover : 0; }
+  return 0;
+}
 /** 카드의 현재 전력. why를 주면 더해진 이유를 { cheer 응원, rx 대응, trait 병종·진영 특성, sk 능력 }에 누적한다(점수 구성 표시용) */
 export function unitPower(s, p, u, why = null) {
   const P = s.players[p];
@@ -148,7 +159,7 @@ export function unitPower(s, p, u, why = null) {
   const cheer = row.filter(x => x !== u && x.card.ability?.key === 'morale').length, snow = hasKw(u, 'nundeongi') ? Math.min(4, Math.max(0, (P.plays || 0))) : 0; // 눈덩이: 이번 판에 낸 카드 수 비례
   v += cheer + snow; const v0 = v;
   const O = s.players[1 - p], T = u.card.troop;
-  if (T === 3) v += Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(x => x !== u && [2, 3, 5].includes(x.card.troop)).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
+  v += troopGain(s, p, u);
   if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
