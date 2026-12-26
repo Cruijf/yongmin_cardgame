@@ -52,7 +52,7 @@ button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cu
 #peek{padding:12px;display:flex;flex-direction:column;gap:8px}
 #peek .big{width:216px;height:302px;border-radius:10px;background-size:cover;box-shadow:0 6px 20px #000;align-self:center}
 #peek .desc{font-size:13px;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:80px}
-.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}.ovx{z-index:55} /* 나가기 창은 전투 연출보다 앞 */
 .box{background:linear-gradient(#3a2a18,#22180e);border:3px solid #a8803e;border-radius:12px;padding:24px 28px;text-align:center;max-width:760px}
 .box h1{margin:0 0 6px;color:var(--gold);font-size:30px;letter-spacing:2px}.box h2{margin:4px 0 12px;color:var(--gold)}
 .facs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
@@ -8952,7 +8952,7 @@ function render() {
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
 let beastSeen = [0, 0];
 function beastCheck() {
-  const n = [0, 1].map(p => beastsOf(S.players[p]).length);
+  const n = [0, 1].map(p => beastsOf(S.players[p]).filter(b => !b.summon).length); // 맹획 지도자가 부른 야수(summon)는 지도자 연출이 따로 알려 줌
   for (const p of [0, 1]) if (n[p] > beastSeen[p]) { log(`${p === ME ? '내' : '상대'} 남만 연합: 야수 ${n[p]}마리`); toast(`${p === ME ? '내' : '상대'} 야수 출현!`); SFX.play('roar'); }
   beastSeen = n;
 }
@@ -9505,7 +9505,7 @@ function rewardPick() {
 function overlay(html) { closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(o); }
 function closeOv() { $('ov')?.remove(); }
 $('bPass').onclick = () => doMove({ type: 'pass' });
-$('bExit').onclick = () => overlay(`<h2>로비로 나갈까요?</h2><div class="meta">진행 중인 판은 사라져요.</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`);
+$('bExit').onclick = () => { overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
 let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 손을 떼면 닫음. 길게 누른 뒤의 탭은 무시
 function lpLeader(el, p) {
