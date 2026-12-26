@@ -16,7 +16,7 @@ function deckEdit(f) {
   if (deT === 'new' && !fresh.size) deT = 'all';
   body.innerHTML = `<div class="dk"><div class="dk-top" id="dkt"></div><div class="dk-flt" id="dkf"></div><div class="dk-grid" id="dkg"></div><div class="dk-bar" id="dkb"></div><div class="dk-act" id="dkact"></div></div>`;
   const get = () => SV.decks[deF] || (SV.decks[deF] = []);
-  let info = null;
+  let info = null, order = null, cost0 = null, costT; // order: 보던 카드 순서. 넣고 빼도 자리를 지키고, 정렬·필터를 바꾸거나 다시 들어오면 새로 정함
   const detail = c => {
     const ch = chipsOf(c), isIn = get().includes(c.id);
     const o = dkSheet(`<div class="dk-dt"><div class="dk-big" id="dkbig"></div><div class="dk-dtx"><h3>${c.name}</h3><div class="dk-tags"><i class="t${c.tier}">${c.tier}급</i><i>전력 ${c.power}</i><i>코스트 ${costOf(c)}</i>${spare(c.id) ? `<i>잔여 ${spare(c.id)}</i>` : ''}</div>${ch.map(x => `<div class="it"><b class="k ${x.cls}">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('')}${c.bond.length ? `<div class="it"><b class="k">연계</b>${c.bond.join(' · ')}</div>` : ''}</div></div><button class="dk-b pri dk-w" id="dkdt">${isIn ? '덱에서 빼기' : '덱에 넣기'}</button>`);
@@ -25,14 +25,36 @@ function deckEdit(f) {
   };
   const toggle = c => {
     const a = get(), isIn = a.includes(c.id); info = c.id;
-    if (isIn) { a.splice(a.indexOf(c.id), 1); SFX.play('click'); }
+    const old = cellOf(c.id)?.querySelector('.stp')?.getBoundingClientRect();
+    if (isIn) a.splice(a.indexOf(c.id), 1);
     else {
-      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(); return deny('덱이 가득 찼어요'); }
-      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(); return deny(er[0]); }
-      a.push(c.id); SFX.play('place');
+      const nd = [...a.map(id => CID[id]), c]; if (nd.length > DECK_N) { draw(true); return deny('덱이 가득 찼어요'); }
+      const er = checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP); if (er.length) { draw(true); return deny(er[0]); }
+      a.push(c.id);
     }
-    svSave(); draw();
+    svSave(); draw(true); stampFx(c, !isIn, old);
   };
+  const cellOf = id => $('dkg').querySelector(`.dk-c[data-id="${id}"]`), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const bits = (x, y, n, cs, v) => { for (let i = 0; i < n; i++) { const d = document.createElement('i'), a = Math.random() * 6.28, q = v * (.35 + Math.random() * .65); d.className = 'dk-bit'; d.style.cssText = `left:${x}px;top:${y}px;background:${cs[i % cs.length]}`; document.body.append(d); d.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * q}px,${Math.sin(a) * q + 16}px) scale(.4)`, opacity: 0 }], { duration: 380 + Math.random() * 220, easing: 'ease-out' }).onfinish = () => d.remove(); } };
+  const mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  function motes(from, to) { const [x, y] = mid(from), [X, Y] = mid(to); for (let i = 0; i < 7; i++) { const d = document.createElement('i'); d.className = 'dk-bit'; d.style.cssText = `left:${x}px;top:${y}px;background:#ffd36a`; document.body.append(d); d.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(X - x) / 2 + Math.random() * 80 - 40}px,${(Y - y) / 2}px)`, opacity: 1, offset: .5 }, { transform: `translate(${X - x}px,${Y - y}px)`, opacity: .2 }], { duration: 420, delay: i * 25, easing: 'ease-in', fill: 'both' }).onfinish = () => d.remove(); } }
+  function rollCost(to) { // 코스트 숫자가 하나씩 바뀜
+    const e = () => $('dkci')?.querySelector('.c b'), from = cost0; clearInterval(costT); if (from == null || from === to || calm.matches) { cost0 = to; return; }
+    let v = from; if (e()) e().textContent = v; cost0 = to; costT = setInterval(() => { const b = e(); if (!b) return clearInterval(costT); v += Math.sign(to - v); b.textContent = v; b.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 160 }); if (v === to) clearInterval(costT); }, 70);
+  }
+  function stampFx(c, add, old) { // 넣기: 카드가 들렸다가 도장이 쾅 / 빼기: 도장이 떨어지고 카드가 가라앉음
+    const w = cellOf(c.id), k = w?.querySelector('.card'), to = deckCost(myDeck(deF)); if (!w || calm.matches) { SFX.play(add ? 'smack' : 'unpick'); return rollCost(to); }
+    if (add) {
+      const st = w.querySelector('.stp'); SFX.play('pick'); k.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.08) rotate(-2deg)', offset: .5, easing: 'ease-in' }, { transform: 'scale(.95)', offset: .8 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+      st.animate([{ transform: 'rotate(-26deg) scale(2.6)', opacity: 0 }, { transform: 'rotate(-7deg) scale(.86)', opacity: 1, offset: .6 }, { transform: 'rotate(-9deg)', opacity: 1 }], { duration: 240, delay: 210, easing: 'ease-in', fill: 'backwards' });
+      setTimeout(() => { if (!st.isConnected) return; SFX.play('smack'); try { navigator.vibrate?.(14); } catch (e) { } bits(...mid(st), 16, ['#d8412d', '#ffb48a', '#7a150c'], 64); w.animate([{ transform: 'none' }, { transform: 'translate(2px,4px)' }, { transform: 'translate(-1px,-1px)' }, { transform: 'none' }], { duration: 160 }); motes(k, $('dkci').querySelector('.c b')); }, 355);
+      const e = $('dkci').querySelector('.c b'), was = cost0; if (was != null) e.textContent = was; clearTimeout(rollT); rollT = setTimeout(() => rollCost(deckCost(myDeck(deF))), 640);
+    } else {
+      SFX.play('unpick'); if (old?.width) { const g = document.createElement('i'); g.className = 'stp fall'; g.innerHTML = '출<br>전'; const z = k.offsetWidth * .42; g.style.cssText = `left:${old.left + (old.width - z) / 2}px;top:${old.top + (old.height - z) / 2}px;width:${z}px;height:${z}px`; document.body.append(g); g.animate([{ transform: 'rotate(-9deg)' }, { transform: 'translateY(-16px) rotate(4deg) scale(1.15)', offset: .3 }, { transform: 'translate(18px,70px) rotate(50deg) scale(.7)', opacity: 0 }], { duration: 480, easing: 'ease-in' }).onfinish = () => g.remove(); }
+      k.animate([{ transform: 'translateY(-8px)', filter: 'none' }, { transform: 'translateY(3px) scale(.97)', offset: .6 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }); clearTimeout(rollT); rollCost(to);
+    }
+  }
+  let rollT;
   const bonds = () => { const d = myDeck(deF), have = new Set(owned().map(c => c.name)), inN = new Set(d.map(c => c.name));
     return { inN, have, list: BONDS.map(b => ({ b, n: b.who.filter(n => inN.has(n)).length })).filter(x => x.n >= 1 && x.b.who.filter(n => have.has(n)).length >= 2).sort((x, y) => (y.n >= y.b.k) - (x.n >= x.b.k) || y.n / y.b.k - x.n / x.b.k) }; };
   const deckSheet = () => {
@@ -44,9 +66,9 @@ function deckEdit(f) {
   };
   const more = () => {
     const o = dkSheet(`<h3>보관함 메뉴</h3><button class="dk-b dk-w" data-k="clear">덱 모두 비우기</button><button class="dk-b dk-w" data-k="leader">지도자 구매</button><button class="dk-b dk-w" data-k="help">표시 설명</button>`);
-    o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">✓</i> 체크와 금색 테두리 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">A</i> 등급. 덱 코스트는 S 5 · A 3 · B 2 (합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>어두운 카드는 코스트가 모자라 넣을 수 없어요.</p></div>`); });
+    o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; o.remove(); if (k === 'clear') { SV.decks[deF] = []; svSave(); draw(); } else if (k === 'leader') leaderShop(deF); else if (k === 'combo') combineHome(); else dkSheet(`<h3>표시 설명</h3><div class="dk-help"><p><i class="dk-in">출전</i> 붉은 도장 = 지금 덱에 들어 있어요</p><p><i class="dk-new">NEW</i> 새로 얻은 장수예요</p><p><i class="dk-lk">🔗</i> 넣으면 연계가 진행돼요</p><p><i class="dk-cs">A</i> 등급. 덱 코스트는 S 5 · A 3 · B 2 (합계 ${DECK_CAP} 이하)</p><p><i class="dk-sp2">+1</i> 잔여 카드 수(조합용)</p><p>도장이 없는 어두운 카드는 덱 밖이에요. 색까지 빠진 카드는 지금 넣을 수 없어요.</p></div>`); });
   };
-  const draw = () => {
+  const draw = keep => {
     const ids = get(), d = myDeck(deF), cost = deckCost(d), inD = new Set(ids), nS = ids.filter(id => CID[id]?.tier === 'S').length, { inN, list } = bonds();
     const hint = new Map(); for (const { b, n } of list) if (n < b.k) b.who.forEach(nm => { if (!inN.has(nm)) hint.set(nm, `${b.name} ${n + 1}/${b.k}`); });
     const pct = Math.min(100, cost / DECK_CAP * 100);
@@ -62,12 +84,13 @@ function deckEdit(f) {
     $('dkf').querySelectorAll('button').forEach(b => b.onclick = () => { deT = b.dataset.t; draw(); });
     const pass = c => deT === 'all' || (deT === 'in' ? inD.has(c.id) : deT === 'new' ? fresh.has(c.id) : c.tier === deT);
     const lst = owned(deF).filter(pass).sort((a, b) => (cdSort === 'base' ? fresh.has(b.id) - fresh.has(a.id) || inD.has(b.id) - inD.has(a.id) : 0) || SORTF[cdSort](a, b));
-    const g = $('dkg'); g.innerHTML = lst.length ? '' : '<p class="dk-mut" style="grid-column:1/-1;text-align:center;margin-top:30px">해당하는 카드가 없어요</p>';
+    if (keep === true && order) { const o = new Map(order.map((id, i) => [id, i])); lst.splice(0, lst.length, ...owned(deF).filter(c => o.has(c.id)).sort((a, b) => o.get(a.id) - o.get(b.id))); } else { order = lst.map(c => c.id); cost0 = cost; }
+    const g = $('dkg'), top = keep === true ? g.scrollTop : 0; g.innerHTML = lst.length ? '' : '<p class="dk-mut" style="grid-column:1/-1;text-align:center;margin-top:30px">해당하는 카드가 없어요</p>';
     for (const [i, c] of lst.entries()) {
       g.insertAdjacentHTML('beforeend', sortHead(lst, i));
       const isIn = inD.has(c.id), nd = [...ids.map(id => CID[id]), c], blocked = !isIn && (nd.length > DECK_N || checkDeck([...nd, ...soldierFill(SOLDIERS, deF, DECK_N - nd.length)], DECK_CAP).length > 0);
       const w = document.createElement('div'); w.className = 'dk-c' + (isIn ? ' in' : '') + (blocked ? ' blk' : '') + (fresh.has(c.id) ? ' fresh' : '') + (info === c.id ? ' cur' : '');
-      const k = cardEl(c, ''); k.onmouseenter = null; w.append(k); if (isIn) w.insertAdjacentHTML('beforeend', '<i class="ckm">✓</i>');
+      w.dataset.id = c.id; const k = cardEl(c, ''); k.onmouseenter = null; w.append(k); if (isIn) k.insertAdjacentHTML('beforeend', '<i class="stp">출<br>전</i>');
       w.insertAdjacentHTML('beforeend', `<div class="cap"><i class="cs t${c.tier}">${c.tier}</i>${!isIn && hint.has(c.name) ? '<i class="lk">🔗</i>' : ''}${spare(c.id) ? `<i class="sp">+${spare(c.id)}</i>` : ''}${fresh.has(c.id) ? '<em class="nw">NEW</em>' : ''}</div>`);
       w.onclick = () => toggle(c); w.oncontextmenu = e => { e.preventDefault(); detail(c); };
       let lp; w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') lp = setTimeout(() => { lp = 0; detail(c); w.dataset.lp = 1; }, 450); }); // 길게 누르면 상세
@@ -75,7 +98,7 @@ function deckEdit(f) {
       w.addEventListener('click', e => { if (w.dataset.lp) { delete w.dataset.lp; e.stopImmediatePropagation(); } }, true);
       g.append(w);
     }
-    const c = info && CID[info];
+    g.scrollTop = top; const c = info && CID[info];
     $('dkb').innerHTML = c ? `<b class="t${c.tier}">${c.name}</b><span>${c.tier}급 · 전력 <b>${c.power}</b> · 코스트 <b>${costOf(c)}</b></span><button class="dk-b" id="dkd">상세</button>` : '<span class="dk-mut">카드를 누르면 덱에 넣고 빼요 · 길게 누르면 상세</span>';
     if (c) $('dkd').onclick = () => detail(c);
   };
