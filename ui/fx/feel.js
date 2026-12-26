@@ -24,10 +24,10 @@ void main(){v=(a-.5)*1.06+.5;vec2 c=v-.5,q=c*S;float u=dot(c,normalize(B+vec2(1e
 void main(){vec2 d=abs(v-.5)-.5,w=fwidth(v);float a=clamp(.5-d.x/w.x,0.,1.)*clamp(.5-d.y/w.y,0.,1.);vec4 c=texture(t,clamp(v,0.,1.));
  c.rgb*=1.+(tilt.x*(v.y-.5)-tilt.y*(v.x-.5))*1.6;float g=v.x+v.y*.55-.75+(tilt.y-tilt.x)*2.4,s=exp(-g*g*26.)*(.05+min(.4,length(tilt)*.9))*(1.+foil);c.rgb+=s*c.a*mix(vec3(1),.6+.4*cos(6.28*(g+vec3(0,.33,.67))),foil);
  c.rgb+=gd.rgb*gd.a*c.a*.45;c.rgb=mix(c.rgb,vec3(1.,.93,.72)*c.a,fl);o=c*a*al;}`, 'R C S tilt B r t fl foil al gd');
-      // 조각: 0 네모 도트, 1 빛, 2 그림자, 3 고리
+      // 조각: 0 네모 도트, 1 빛, 2 그림자, 3 고리, 4 하트, 5 위 화살표(4·5는 7x6 도트 그림)
       const spr = prog('in vec4 a;in vec4 b;in vec2 d;out vec2 v;out vec4 k;flat out int m;uniform vec2 R;void main(){v=a.zw*2.-1.;k=b;m=int(d.x+.5);gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1);}',
 `in vec2 v;in vec4 k;flat in int m;out vec4 o;
-void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));a*=a;}else if(m==2){vec2 q=abs(v)-.72;a=1.-smoothstep(-.05,.3,length(max(q,0.))+min(max(q.x,q.y),0.));ad=0.;}else{float l=length(v);a=smoothstep(.72,.9,l)*(1.-smoothstep(.93,1.,l));}
+void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));a*=a;}else if(m==2){vec2 q=abs(v)-.72;a=1.-smoothstep(-.05,.3,length(max(q,0.))+min(max(q.x,q.y),0.));ad=0.;}else if(m>3){int t[12]=int[12](54,127,127,62,28,8,8,28,62,127,28,28);ivec2 g=ivec2(clamp((v*.5+.5)*vec2(7.,6.),vec2(0),vec2(6.9,5.9)));a=float((t[(m-4)*6+g.y]>>g.x)&1);ad=.2;}else{float l=length(v);a=smoothstep(.72,.9,l)*(1.-smoothstep(.93,1.,l));}
  a*=k.a;o=vec4(k.rgb*a,a*(1.-ad));}`, 'R');
       const GX = 10, GY = 12, gv = [], ge = []; for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) gv.push(x / GX, y / GY); for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { const i = y * (GX + 1) + x; ge.push(i, i + 1, i + GX + 1, i + 1, i + GX + 2, i + GX + 1); }
       const vc = gl.createVertexArray(); gl.bindVertexArray(vc); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gv), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ge), gl.STATIC_DRAW);
@@ -61,7 +61,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
       if (!m.t.tex) continue; const w = m.w * m.s, h = w * 1.4, l = m.lift; sp(m.x + sx + 4 + l * 14, m.y + sy + 6 + l * 34, w * 1.42, h * 1.42, m.r, [0, 0, 0], .6 - l * .16, 2); if (m.gold > .05) sp(m.x + sx, m.y + sy, w * 2, h * 1.8, 0, m.gc.map(v => v * .7), m.gold * .7, 1); flush();
       gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, m.t.tex); gl.uniform2f(u.R, W, H); gl.uniform2f(u.C, m.x + sx, m.y + sy); gl.uniform2f(u.S, w, h); gl.uniform2f(u.tilt, m.tx, m.ty); gl.uniform2f(u.B, m.bx, m.by); gl.uniform1f(u.r, m.r); gl.uniform1f(u.fl, Math.min(.72, m.fl)); gl.uniform1f(u.foil, m.S ? 1 : 0); gl.uniform1f(u.al, 1); gl.uniform4f(u.gd, ...m.gc, m.gold); gl.bindVertexArray(G.vc); gl.drawElements(gl.TRIANGLES, G.ne, gl.UNSIGNED_SHORT, 0);
     }
-    for (const q of parts) sp(q.x + sx, q.y + sy, q.z, q.z, 0, q.c, q.a * Math.min(1, q.l * 4), q.k); flush();
+    for (const q of parts) sp(q.x + sx, q.y + sy, q.z * (q.len || 1), q.z, q.r || 0, q.c, q.a * Math.min(1, q.l * 4), q.k); flush();
   }
 
   // ── 움직임: 용수철 ──
@@ -189,6 +189,66 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     cs.forEach(x => { x.m.st = 420; x.m.da = 34; x.m.to = { x: x.home.x, y: x.home.y, w: x.home.w, gold: .2 }; }); await wait(300); const skip = fxSkip; fin(); if (!okay()) return true;
     if (turn) turnover(t); else if (!skip) await wait(60); return true;
   }
+  // ── 카드끼리의 효과 ── 대응: 맞서는 카드가 달려들어 들이받음 / 인연: 함께하는 카드가 모여 맞부딪침 / 응원·발동: 충격파가 번지며 차례로 튀어오름
+  const ME_C = [[.55, .82, 1], [.85, .95, 1], [.25, .5, 1]], FOE_C = [[1, .42, .26], [1, .78, .4], [.85, .16, .1]], LOVE = [[1, .5, .7], [1, .78, .86], [1, .85, .5]], CHEER = [[.55, .95, .5], [.85, 1, .7], [.3, .75, .35]];
+  const shards = (x, y, a, n, v, cs) => { for (let i = 0; i < n * K(); i++) { const q = a + rnd(-1.1, 1.1) * (i % 4 ? 1 : 2.6), s = rnd(.35, 1) * v; parts.push({ x, y, vx: Math.cos(q) * s, vy: Math.sin(q) * s, g: 0, d: 4.5, l: rnd(.25, .6), a: 1, z: Math.round(rnd(1, 2.4)) * 3, len: rnd(2, 5), r: q, c: cs[i % cs.length], k: 0 }); } wake(); };
+  const slash = (x, y, r, z, c) => parts.push({ x, y, vx: 0, vy: 0, g: 0, d: 0, l: .24, a: 1, z: 26, len: z / 26, r, c, k: 1 });
+  const icons = (x, y, n, v, k, cs) => { for (let i = 0; i < n * K(); i++) { const a = rnd(-2.9, -.25), s = rnd(.4, 1) * v; parts.push({ x: x + rnd(-14, 14), y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 420, d: 1.8, l: rnd(.6, 1.1), a: 1, z: Math.round(rnd(2, 4)) * 7, c: cs[i % cs.length], k }); } wake(); };
+  /** 카드들을 화면 위 판으로 띄우고 정리까지 맡음. 못 띄우면 null */
+  async function stage(uids) {
+    if (!act() || !boot()) return null; const g = gen; await settled(); if (g !== gen) return null;
+    const o = new Map(), box = document.createElement('div'); box.className = 'clst';
+    for (const uid of new Set(uids)) { const el = elOf(uid); if (!el) continue; const b = mid(el.getBoundingClientRect()); if (!b.w) continue; b.w = el.offsetWidth || b.w; o.set(uid, { uid, home: b, h: b.w * 1.4, m: mk(uid, el, b, { to: { x: b.x, y: b.y, w: b.w } }) }); }
+    for (let i = 0; i < 10 && [...o.values()].some(x => !x.m.t.tex); i++) await sleep(25);
+    if (g !== gen || !o.size) { for (const x of o.values()) drop(x.m); return null; } o.forEach(x => hide(x.uid, 'b')); document.body.appendChild(box);
+    return { get: u => o.get(u), all: [...o.values()], ok: () => g === gen, end() { box.remove(); if (g === gen) for (const x of o.values()) { drop(x.m); show(x.uid); } wake(); },
+      home(x, st = 300, da = 19) { x.m.st = st; x.m.da = da; x.m.to = { x: x.home.x, y: x.home.y, w: x.home.w }; },
+      num(x, d, cl) { const e = document.createElement('b'); e.className = 'cln ' + cl; e.textContent = (d > 0 ? '+' : '') + d; e.style.cssText = `left:${x.home.x}px;top:${x.home.y - x.h * .12}px`; box.appendChild(e); e.animate([{ transform: 'translate(-50%,-50%) scale(3) rotate(-12deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.85) rotate(-4deg)', opacity: 1, offset: .55 }, { transform: 'translate(-50%,-50%) rotate(-4deg)', opacity: 1 }], { duration: 230, easing: 'ease-in' }); },
+      tag(x, y, t, cl) { const e = document.createElement('b'); e.className = 'clt ' + cl; e.textContent = t; box.appendChild(e); const w = e.offsetWidth / 2 + 6; e.style.left = clamp(x, w, innerWidth - w) + 'px'; e.style.top = clamp(y, POR.matches ? 40 : 96, innerHeight - 40) + 'px'; e.animate([{ transform: 'translate(-50%,-50%) scaleX(0)' }, { transform: 'translate(-50%,-50%) scaleX(1.12)', offset: .6 }, { transform: 'translate(-50%,-50%)' }], { duration: 200, easing: 'ease-out' }); } };
+  }
+  const buzz = v => { try { navigator.vibrate?.(v); } catch (_) { } };
+  /** 대응: list의 카드가 원인 카드(src)를 차례로 들이받음. src가 없으면 제자리에서 땅을 내리찍음. mine: 맞서는 쪽이 나 */
+  async function clash(list, src, { mine, label }) {
+    const s = await stage([...list.map(h => h.uid), src]); if (!s) return false; const k = K(), cs = mine ? ME_C : FOE_C, cl = mine ? 'me' : 'foe', t = src != null && s.get(src), hs = list.filter(h => s.get(h.uid)); if (!hs.length) { s.end(); return false; }
+    for (let i = 0; i < hs.length; i++) {
+      const x = s.get(hs[i].uid), m = x.m, dx = t ? t.home.x - x.home.x : 0, dy = t ? t.home.y - x.home.y : 1, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, a = Math.atan2(uy, ux), first = !i;
+      mesh = [...mesh.filter(z => z !== m), m]; m.gc = cs[0]; // 맨 위로
+      m.st = 240; m.da = 20; m.to = t ? { x: x.home.x - ux * 30, y: x.home.y - uy * 30, w: x.home.w, s: 1.22, lift: 1, gold: .7 } : { x: x.home.x, y: x.home.y - x.h * .32, w: x.home.w, s: 1.3, lift: 1.3, gold: .7 }; m.tr = t ? clamp(-ux * .22, -.22, .22) : 0; SFX.play('pick'); if (t && first) { t.m.vr += 3 * k; } // 뒤로 물러나 힘을 모음
+      await sleep(first ? 380 : 170); if (!s.ok()) return s.end(), true;
+      const reach = t ? Math.min(x.home.w / Math.max(.01, Math.abs(ux)), x.h / Math.max(.01, Math.abs(uy))) * .78 : 0, hx = t ? t.home.x - ux * reach : x.home.x, hy = t ? t.home.y - uy * reach : x.home.y;
+      SFX.play(t ? 'slash' : 'whoosh'); m.tr = 0; m.st = 2600; m.da = 70; m.to = { x: hx, y: hy, w: x.home.w, s: 1.12, lift: .3, gold: .9 }; await sleep(t ? 105 : 90); if (!s.ok()) return s.end(), true;
+      m.x = hx; m.y = hy; m.vx = m.vy = 0; const px = t ? hx + ux * reach / 2 : hx, py = t ? hy + uy * reach / 2 : hy + x.h * .4, pw = Math.min(1.5, .85 + hs[i].d * .08); // 들이받는 순간
+      stop = (first ? .1 : .06) * k; shake += 15 * k * pw; SFX.play('smack'); SFX.play(t ? 'hit' : 'boom'); buzz(first ? 28 : 16); m.fl = .7;
+      ring(px, py, x.h * 2.1, cs[0], .34); glow(px, py, x.h * 2.4, cs[0].map(v => v * .8), .22, .55); shards(px, py, t ? a : -1.57, 26 * pw, 760, cs); jolt(px, py, 13 * k, x.h * 2, null);
+      if (t) { slash(px, py, a + 1.05, x.h * 2.3, cs[1]); slash(px, py, a - 1.05, x.h * 2.3, cs[1]); const n = t.m; n.fl = .9; n.vx += ux * 900 * k; n.vy += uy * 900 * k; n.vr += rnd(-1, 1) * 9 * k; n.vtx += -uy * 9 * k; n.vty += ux * 9 * k; s.home(t, 260, 15); }
+      s.home(x, 230, 17); m.vs += 3 * k; s.num(x, hs[i].d, cl); if (first) { const v = t && Math.abs(uy) > .6; s.tag(x.home.x, x.home.y + (v ? -Math.sign(uy) * x.h * .5 : x.h * .42), label, cl); } await sleep(first ? 260 : 130); if (!s.ok()) return s.end(), true;
+    }
+    await tick(720); s.end(); return true;
+  }
+  /** 인연: 함께하는 카드(who)가 가운데로 모여 맞부딪치고 하트가 터진 뒤, 강해진 카드(list)에 차례로 숫자가 찍힘 */
+  async function rally(who, list, label) {
+    const s = await stage(who); if (!s) return false; if (s.all.length < 2) { s.end(); return false; } const k = K(), A = s.all, n = A.length, w = Math.max(...A.map(x => x.home.w)), h = w * 1.4;
+    const ax = A.reduce((t, x) => t + x.home.x, 0) / n, ay = A.reduce((t, x) => t + x.home.y, 0) / n, R = n === 2 ? w * .46 : w * .8, cx = clamp(ax, R + w * .8, innerWidth - R - w * .8), cy = clamp(ay, h * 1.3, innerHeight - h * 1.4);
+    const o = [...A].sort((a, b) => n === 2 ? a.home.x - b.home.x : Math.atan2(a.home.y - ay, a.home.x - ax) - Math.atan2(b.home.y - ay, b.home.x - ax)); o.forEach((x, i) => { const a = n === 2 ? (i ? 0 : Math.PI) : Math.atan2(o[0].home.y - ay, o[0].home.x - ax) + i / n * 6.283; x.ux = Math.cos(a); x.uy = Math.sin(a); });
+    SFX.play('pick'); o.forEach((x, i) => { x.m.gc = LOVE[0]; x.m.st = 190; x.m.da = 19; x.m.tr = x.ux * .16; x.m.to = { x: cx + x.ux * R * 2, y: cy + x.uy * R * 2, w: x.home.w, s: 1.25, lift: 1, gold: .6 }; }); // 둘러서서
+    await sleep(430); if (!s.ok()) return s.end(), true; SFX.play('whoosh'); o.forEach(x => { x.m.st = 1900; x.m.da = 60; x.m.tr = -x.ux * .1; x.m.to = { ...x.m.to, x: cx + x.ux * R * 1.12, y: cy + x.uy * R * 1.12 }; }); await sleep(120); if (!s.ok()) return s.end(), true; // 한가운데서 짠
+    stop = .1 * k; shake += 13 * k; SFX.play('smack'); SFX.play('combo'); buzz([20, 30, 30]); ring(cx, cy, h * 2.6, LOVE[0], .42); glow(cx, cy, h * 3, [.9, .5, .55], .3, .55); icons(cx, cy, 16 + n * 3, 520, 4, LOVE); burst(cx, cy, 26, 520, 60, 0, LOVE); jolt(cx, cy, 11 * k, h * 2.4, null);
+    o.forEach(x => { x.m.fl = .6; x.m.vs += 5 * k; x.m.vx += x.ux * 700 * k; x.m.vy += x.uy * 700 * k; x.m.vr += rnd(-5, 5) * k; }); s.tag(cx, Math.min(cy - h * (n === 2 ? .85 : 1.3), ...A.map(x => x.home.y - h * .72)), '♥ ' + label, 'love'); await sleep(420); if (!s.ok()) return s.end(), true;
+    o.forEach(x => s.home(x, 260, 21)); await sleep(230); if (!s.ok()) return s.end(), true;
+    await pops(s, list, 'love', 4, LOVE); if (s.ok()) await tick(620); s.end(); return true;
+  }
+  async function pops(s, list, cl, ic, cs) { for (let i = 0; i < list.length; i++) { const x = s.get(list[i].uid); if (!x) continue; const k = K(); x.m.vy -= 420 * k; x.m.vs += 5 * k; x.m.vtx += 5 * k; x.m.fl = .5; shake += 3 * k; SFX.play('point', i + 2); icons(x.home.x, x.home.y - x.h * .2, 4, 260, ic, cs); s.num(x, list[i].d, cl); await sleep(Math.max(90, 190 - i * 20)); if (!s.ok()) return; } }
+  /** 응원·발동: src가 뛰어올라 땅을 구르면 고리가 번지고, 닿는 순서대로 list의 카드가 튀어오름 */
+  async function wave(src, list, label) {
+    const s = await stage([src, ...list.map(h => h.uid)]); if (!s) return false; const k = K(), x = src != null && s.get(src), hs = list.filter(h => s.get(h.uid)); if (!hs.length) { s.end(); return false; }
+    const c = x || s.get(hs[0].uid), D0 = h => Math.hypot(s.get(h.uid).home.x - c.home.x, s.get(h.uid).home.y - c.home.y); hs.sort((a, b) => D0(a) - D0(b));
+    if (x) {
+      const m = x.m; mesh = [...mesh.filter(z => z !== m), m]; m.gc = CHEER[0]; m.st = 260; m.da = 20; m.to = { x: x.home.x, y: x.home.y - x.h * .3, w: x.home.w, s: 1.28, lift: 1.2, gold: .6 }; SFX.play('pick'); await sleep(300); if (!s.ok()) return s.end(), true;
+      m.st = 2600; m.da = 70; m.to = { x: x.home.x, y: x.home.y, w: x.home.w }; await sleep(95); if (!s.ok()) return s.end(), true; m.fl = .5; m.vs -= 3 * k; stop = .06 * k; shake += 10 * k; buzz(18); SFX.play('smack'); s.home(x);
+      const far = Math.max(x.h * 1.6, D0(hs[hs.length - 1]) + x.h); ring(x.home.x, x.home.y, far * 2, CHEER[0], .5); ring(x.home.x, x.home.y, far * 1.3, CHEER[1], .4); shards(x.home.x, x.home.y + x.h * .4, -1.57, 14, 420, CHEER); await sleep(130); if (!s.ok()) return s.end(), true;
+    }
+    s.tag(c.home.x, c.home.y + c.h * .42, label, 'cheer'); await pops(s, hs, 'cheer', 5, CHEER); if (s.ok()) await tick(hs.length === 1 && hs[0].uid === src ? 360 : 620); s.end(); return true;
+  }
   function turnover(t) { // 내 진형으로 앞서게 된 순간(기다리게 하지 않음)
     SFX.play('turnover'); shake += 12 * K(); burst(t.x, t.y, 40, 480, 160); const d = document.createElement('div'); d.className = 'flturn'; d.textContent = '역전!'; document.body.appendChild(d);
     d.animate([{ transform: 'translate(-50%,-50%) scale(4) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-4deg)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) rotate(-4deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) scale(1.2) rotate(-4deg)', opacity: 0 }], { duration: 1150 }).onfinish = () => d.remove();
@@ -199,6 +259,6 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   { const p = $('sndp'), r = document.createElement('div'); r.className = 'fset'; r.innerHTML = `<span id="fsetl">손맛</span><div role="group" aria-labelledby="fsetl">${NM.map((t, i) => `<button data-f="${i}">${t}</button>`).join('')}</div><small>카드를 내고 진형을 완성할 때의 흔들림과 효과 세기</small>`; p.appendChild(r);
     const up = () => { r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === lv)); document.body.classList.toggle('feel', act()); };
     r.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (drag) end(false); lv = +b.dataset.f; try { localStorage.setItem(KEY, lv); } catch (_) { } if (!lv) { reset(); if (S && $('p0 .tot')) render(); } up(); if (lv && boot()) { const c = mid(b.getBoundingClientRect()); SFX.play('smack'); shake += 9 * K(); burst(c.x, c.y, 22, 380, 90); } else if (lv) toast('이 기기에서는 손맛 연출을 쓸 수 없어요'); up(); }; up(); }
-  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, expect,
+  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, expect, clash, rally, wave,
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
 })();
