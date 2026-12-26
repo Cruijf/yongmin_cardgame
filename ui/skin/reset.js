@@ -2,9 +2,14 @@
 // 진행 기록(jjg_*)을 모두 지우고 처음 켠 상태로 다시 시작함. 소리·손맛·정렬처럼 기기에 맞춘 설정만 남김.
 // 새 기록을 추가해도 jjg_로 시작하면 함께 지워짐. 남겨야 하는 설정이면 KEEPKEY에 넣을 것
 const KEEPKEY = ['jjg_mute', 'jjg_vol', 'jjg_feel', 'jjg_sort', 'jjg_hsort'];
+/** 기록을 통째로 바꾼 뒤 새로고침. 새 화면이 뜰 때까지 몇 초 걸릴 수 있어서, 그동안 돌던 전투가 옛 기록을 다시 저장하지 못하게 막음 */
+function reloadClean() {
+  gen++; Storage.prototype.setItem = () => { }; $('offd')?.remove();
+  const d = document.createElement('div'); d.id = 'offd'; d.innerHTML = '<div role="status">다시 시작하고 있어요</div>'; document.body.appendChild(d); location.reload();
+}
 function resetGame() {
   try { Object.keys(localStorage).filter(k => k.startsWith('jjg_') && !KEEPKEY.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { }
-  location.reload();
+  reloadClean();
 }
 {
   const p = $('sndp'), r = document.createElement('div'); r.className = 'grst'; p.appendChild(r);

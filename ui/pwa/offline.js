@@ -40,7 +40,7 @@ const OFF = (() => {
     q('[data-p]').onclick = async () => { try { t.value = await navigator.clipboard.readText(); q('.oe').textContent = ''; } catch (e) { t.focus(); q('.oe').textContent = '입력 칸을 길게 눌러 붙여 넣어 주세요'; } };
     q('[data-g]').onclick = async () => {
       let o; try { o = await decode(t.value); } catch (e) { q('.oe').textContent = t.value.trim() ? '코드가 올바르지 않아요. 처음부터 끝까지 복사했는지 확인해 주세요' : '기록 코드를 먼저 붙여 넣어 주세요'; return; }
-      const go = () => { try { apply(o); } catch (e) { return toast('저장 공간이 부족해서 가져오지 못했어요'); } location.reload(); };
+      const go = () => { try { apply(o); } catch (e) { return toast('저장 공간이 부족해서 가져오지 못했어요'); } reloadClean(); };
       if (!localStorage.getItem('jjg_save') && !localStorage.getItem('jjg_run')) return go();
       const c = box(`<h3>지금 기록을 바꿀까요?</h3><p>이 기기의 기록은 사라지고 되돌릴 수 없어요.</p><dl><dt>지금 기록</dt><dd></dd><dt>가져올 기록</dt><dd></dd></dl><div class="ob"><button data-x>취소</button><button class="dg" data-k>바꾸기</button></div>`);
       const d = el.querySelectorAll('dd'); d[0].textContent = about(localStorage.getItem('jjg_save')); d[1].textContent = about(o.jjg_save); c('[data-k]').onclick = go;
