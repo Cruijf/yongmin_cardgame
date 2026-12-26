@@ -1,5 +1,5 @@
 // ── 장수팩 오픈 ── 팩 윗단을 옆으로 밀어 뜯음 → 카드 묶음이 솟아오름 → 크게 한 장씩 뒤집어 내리꽂고 아래 칸으로 보냄
-// 마지막(금빛) 카드는 화면이 어두워지고 심장 소리 뒤에 열림. 등급은 뒤집기 전에 드러나지 않음. S급은 번개 컷신(sCut)
+// 마지막(금빛) 카드는 화면이 어두워지고 심장 소리 뒤에 열림. 등급은 뒤집기 전에 드러나지 않음. S급은 등장 연출(hero.js)
 // 선택팩(mode 'pick')은 금빛 카드 없이 3장을 모두 본 뒤 1장을 고르고, 프리미엄('prem')은 금빛 카드 1장뿐
 /** f: 진영, R: {god, mode, cards, res(새 장수인지), kit}, onPick(i): 선택팩에서 고른 카드. 모두 열면 화면 요소를 돌려줌(도중에 나가면 undefined) */
 async function packShow(f, R, onPick) {
@@ -52,14 +52,15 @@ async function packShow(f, R, onPick) {
   const hid = cards[SN], halo = hid?.el.querySelector('.halo'), ray = hid?.el.querySelector('.ray'), z = (o, v) => { o.el.style.zIndex = v; }; let nth = 0;
   const label = (o, below = true) => { o.nm?.remove(); if (!R.res[o.i]) return; const e = mk('nm'); e.textContent = '새 장수!'; e.style.zIndex = 30; e.style.fontSize = (o.w * o.s < 100 ? 14 : 18) + 'px'; o.nm = e; const y = o.y + ch * o.s / 2 + 6; e.style.transform = `translate(${o.x}px,${y}px) translate(-50%,0)`; e.animate([{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: 160, easing: 'ease-in' }); };
   const jolt = (o, n) => cards.forEach(q => { if (q === o || !q.home) return; const dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy) || 1, a = n * K() * Math.min(1.4, 180 / l); q.el.animate([{ translate: '0 0' }, { translate: `${dx / l * a}px ${dy / l * a}px`, offset: .2 }, { translate: `${-dx / l * a * .3}px ${-dy / l * a * .3}px`, offset: .55 }, { translate: '0 0' }], { duration: 340, easing: 'ease-out' }); });
-  const cut = o => { setTimeout(() => o.el.classList.add('up'), 500); return sCut(o.c); }; // 번개 컷신이 화면을 덮은 동안 앞면으로 바꿔 둠
+  // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 이미 있는 장수·모두 열기·갓팩의 두 번째 S급은 짧은 판
+  let heroes = 0; const cut = o => heroShow(o.c, { short: !R.res[o.i] || auto || heroes++ > 0, tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
   /** 뒤집어 내리꽂기. s0: 제자리 크기 */
   const flip = async (o, s0, heavy = 1) => {
-    const t = o.c.tier, cs = TC[t], w = base * s0, k = nth++, y0 = o.y, r0 = o.r, gold = t === 'S'; o.up = true; z(o, 20);
-    if (gold) { o.el.classList.add('up'); o.set({ y: y0 - 30, s: s0 * 2.1, r: r0 + 6 }); SFX.play('whoosh'); } // S급은 컷신에서 이미 얼굴을 봤으니 바로 내리꽂음
+    const t = o.c.tier, cs = TC[t], w = base * s0, k = nth++, gold = t === 'S', { x: x0, y: y0, r: r0 } = o.from || o; o.up = true; z(o, 20);
+    if (gold) { o.el.classList.add('up'); SFX.play('whoosh'); await o.go({ s: Math.max(o.s, s0) * 1.12, r: 5 }, 110); } // S급은 등장 연출에서 이미 얼굴을 봤으니 그 자리에서 한 번 치켜들었다가 내리꽂음
     else { SFX.play('pick'); await o.go({ y: y0 - ch * s0 * .2, s: s0 * 1.24, r: r0 + rnd(-7, 7) }, 130); if (!live()) return; SFX.play('flick');
     await o.in.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 95, easing: 'ease-in' }).finished; o.el.classList.add('up'); o.in.animate([{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 95, easing: 'ease-out' }); await nap(85); } if (!live()) return;
-    await o.go({ y: y0, s: s0 * .92, r: r0 }, gold ? 150 : 75, IN); if (!live()) return;
+    await o.go({ x: x0, y: y0, s: s0 * .92, r: r0 }, gold ? 150 : 75, IN); if (!live()) return;
     // 꽂히는 순간
     SFX.play('smack'); SFX.play('point', Math.min(10, k * 2)); if (t !== 'B') SFX.play('slash'); if (gold) { SFX.play('boom'); SFX.play('heroS'); } T.buzz(gold ? [40, 30, 60] : t === 'A' ? 28 : 16);
     shake((gold ? 26 : t === 'A' ? 14 : 8) * heavy); jolt(o, gold ? 26 : t === 'A' ? 16 : 10); if (t !== 'B' || heavy > 1) flash(gold ? .8 : .3 * heavy); o.wh.animate([{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0 }], 330);
@@ -72,7 +73,7 @@ async function packShow(f, R, onPick) {
     for (const [i, g] of [430, 340, 240, 170].entries()) { SFX.play('beat'); T.buzz(12); o.el.animate([{ scale: 1 }, { scale: 1.05 + i * .025 }, { scale: 1 }], 200); o.in.animate([{ transform: `translate(${-2 - i * 1.6}px,1px) rotate(${-.7 - i * .5}deg)` }, { transform: `translate(${2 + i * 1.6}px,-1px) rotate(${.7 + i * .5}deg)` }], { duration: 60, iterations: Math.ceil(g / 60), direction: 'alternate' });
       for (let j = 0; j < 14 * K(); j++) { const a = rnd(0, 6.28), d = rnd(1.1, 1.9) * base, l = .42; T.add({ x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d, vx: -Math.cos(a) * d / l * .8, vy: -Math.sin(a) * d / l * .8, l, z: 6 + 3 * (j % 2), c: TC.S[j % 3] }); } await nap(g); if (!live()) return; }
     halo.classList.remove('on'); halo.style.opacity = .25; await nap(380); if (!live()) return; // 숨을 멈춤
-    if (o.c.tier === 'S') { await cut(o); if (!live()) return; } halo.style.opacity = 1; o.y = H * FY; await flip(o, 1, 1.5); if (!live()) return;
+    if (o.c.tier === 'S') { await cut(o); if (!live()) return; } halo.style.opacity = 1; await flip(o, 1, 1.5); if (!live()) return;
     ray.animate([{ opacity: 0, transform: 'rotate(0) scale(.4)' }, { opacity: 1, transform: 'rotate(14deg) scale(1)', offset: .15 }, { opacity: .9, transform: 'rotate(50deg)', offset: .8 }, { opacity: 0, transform: 'rotate(64deg)' }], { duration: 2200, easing: 'linear' }); if (o.c.tier === 'S') { for (let i = 0; i < 3; i++) setTimeout(() => live() && T.burst(rnd(.2, .8) * W, rnd(.2, .5) * H, 34, 560, 120, 10, TC.S), 260 + i * 240); }
     await nap(1500); if (!live()) return; dim(.35); halo.style.opacity = .45; cards.forEach(q => { q.el.style.opacity = 1; if (q.nm) q.nm.style.opacity = 1; });
   };
@@ -95,4 +96,4 @@ async function packShow(f, R, onPick) {
   SFX.play('rise', .6); dim(.6); halo.classList.add('on'); hid.el.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], 500); tip.textContent = N > 1 ? '마지막 한 장' : '눌러서 열기'; tip.style.opacity = 1; await wait(); if (!live()) return; tip.remove(); await finale(hid); if (!live()) return;
   await nap(400); box.onpointerdown = null; return box;
 }
-const packClose = () => { document.querySelectorAll('.pko').forEach(e => e.remove()); document.body.classList.remove('pkon'); };
+const packClose = () => { document.querySelectorAll('.pko,.hro').forEach(e => e.remove()); document.body.classList.remove('pkon', 'hron'); };
