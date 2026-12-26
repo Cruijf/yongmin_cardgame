@@ -80,7 +80,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     if (p >= 1) { m.fly = null; m.x = t.x; m.y = t.y; m.w = t.w; m.r = m.vx = m.vy = m.vw = 0; impact(m); }
   }
   function impact(m) {
-    const k = K(), hv = .7 + (m.pow || 5) / 14, h = m.w * 1.4; m.fl = 1; m.vs = -3 * k; m.vtx = rnd(-3, 3) * k; m.vty = rnd(-3, 3) * k; m.end = .24; stop = .04 * k; shake += 8 * k * hv; SFX.play('smack'); try { navigator.vibrate?.(14); } catch (e) { }
+    const k = K(), hv = .7 + (m.pow || 5) / 14, h = m.w * 1.4; m.fl = 1; m.vs = -3 * k; m.vtx = rnd(-3, 3) * k; m.vty = rnd(-3, 3) * k; m.end = .3; stop = .07 * k; shake += 8 * k * hv; SFX.play('smack'); try { navigator.vibrate?.(14); } catch (e) { }
     jolt(m.x, m.y, 11 * hv * k, h * 1.7, m.uid); ring(m.x, m.y, h * 1.9, [1, .85, .5], .36); glow(m.x, m.y, h * 2, [.8, .6, .35], .28);
     for (let i = 0; i < 24 * k; i++) { const s = Math.random() < .5 ? -1 : 1, e = Math.random() < .6, v = rnd(110, 420); parts.push({ x: m.x + (e ? s * m.w / 2 : rnd(-.5, .5) * m.w), y: m.y + (e ? rnd(-.5, .5) * h : s * h / 2), vx: e ? s * v : rnd(-90, 90), vy: (e ? rnd(-90, 90) : s * v) - 60, g: 260, d: 5, l: rnd(.22, .55), a: .8, z: Math.round(rnd(1, 3.4)) * 2, c: [.75, .66, .5], k: 0 }); }
   }
@@ -109,7 +109,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   const real = [0, 0], disp = [null, null], hold = [null, null], totEl = p => document.querySelector(`#p${p} .tot`), flying = () => mesh.some(m => m.fly), aim = p => hold[p] ?? (flying() ? disp[p] : real[p]);
   const rolling = () => [0, 1].some(p => disp[p] != null && disp[p] !== real[p]);
   function paint(p, bump) { const e = totEl(p); if (!e || disp[p] == null) return; const t = String(Math.round(disp[p])); if (e.textContent !== t) { e.textContent = t; if (bump) e.animate([{ scale: 1.28 }, { scale: 1 }], { duration: 160 }); } }
-  function roll(dt) { for (const p of [0, 1]) { const to = aim(p); if (disp[p] == null || disp[p] === to) continue; const a = Math.max(24, Math.abs(to - disp[p]) * 9) * dt; disp[p] = Math.abs(to - disp[p]) <= a ? to : disp[p] + Math.sign(to - disp[p]) * a; paint(p, true); } }
+  function roll(dt) { for (const p of [0, 1]) { const to = aim(p); if (disp[p] == null || disp[p] === to) continue; const a = Math.max(14, Math.abs(to - disp[p]) * 4.5) * dt; disp[p] = Math.abs(to - disp[p]) <= a ? to : disp[p] + Math.sign(to - disp[p]) * a; paint(p, true); } }
 
   function sync() { // render()가 끝날 때마다: 새 카드 던지기, 감춘 카드 유지, 점수
     if (g0 !== gen) { g0 = gen; reset(); disp[0] = disp[1] = null; }
@@ -118,7 +118,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     if (queue.length && boot()) queue.forEach(({ uid, p }, i) => {
       const el = elOf(uid); if (!el) return; const b = mid(el.getBoundingClientRect()); if (!b.w) return; const u = units(S.players[p]).find(x => x.uid === uid); let o = from.get(uid);
       if (!o) { const e = p === AI ? (POR.matches ? $('p' + AI) : $('ophand').lastElementChild || $('ophand')) : $('hand'), q = mid(e.getBoundingClientRect()); o = { x: q.x, y: q.y, w: b.w * .6, s: 1, r: rnd(-.4, .4), ty: 0 }; }
-      hide(uid, 'b'); mk(uid, el, o, { pow: u?.card.power, to: { x: b.x, y: b.y, w: b.w }, fly: { t: 0, d: p === ME ? .26 : .32, wait: i * .07, ...o } }); SFX.play('whoosh'); setTimeout(() => { const m = mesh.find(x => x.uid === uid && x.end !== undefined || x.uid === uid && x.fly); if (m) { drop(m); show(uid); wake(); } }, 1300 + i * 70); // 탭을 가려 그림이 멈췄을 때도 카드는 남게
+      hide(uid, 'b'); mk(uid, el, o, { pow: u?.card.power, to: { x: b.x, y: b.y, w: b.w }, fly: { t: 0, d: p === ME ? .34 : .38, wait: i * .07, ...o } }); SFX.play('whoosh'); setTimeout(() => { const m = mesh.find(x => x.uid === uid && x.end !== undefined || x.uid === uid && x.fly); if (m) { drop(m); show(uid); wake(); } }, 1300 + i * 70); // 탭을 가려 그림이 멈췄을 때도 카드는 남게
     }); else if (queue.length) queue.forEach(({ uid }) => { const e = elOf(uid); if (e) slamImpact(e); });
     queue = []; from.clear(); veil(); paint(0); paint(1); if (rolling()) wake();
   }
@@ -163,26 +163,28 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     const foe = S.fin ? 0 : score(S, 1 - e.q), all = S.fin ? 0 : score(S, e.q), turn = mine && all - sc.gain <= foe && all > foe; expect(e);
     await settled(); if (g !== gen) return true;
     const ls = e.cells.map(([r, c]) => { const u = P.board[ROWS[r]].find(x => x.col === c), el = u && elOf(u.uid); return { r, c, u, el, v: u && !isAlien(P, u) ? unitPower(S, e.q, u) : 0 }; }).filter(x => x.el); if (!ls.length) { hold[e.q] = null; return true; }
-    const quick = () => { fxSkip = true; fxResolve?.(); }; fx.addEventListener('click', quick, { once: true }); fx.classList.add('on', 'dim');
-    const wait = ms => tick(ms / SPD), okay = () => g === gen, k = K(), gc = GC[bondTier(n)];
+    let open = false, go = null; const quick = () => { if (open) { fxSkip = true; go?.(); } }; fx.addEventListener('click', quick); // 합계가 나올 때까지는 눌러도 넘어가지 않음(실수로 건너뛰지 않게)
+     fx.classList.add('on', 'dim');
+    const pace = mine ? 1 : .75, wait = ms => fxSkip ? Promise.resolve() : sleep(ms * pace), okay = () => g === gen, k = K(), gc = GC[bondTier(n)];
     const line = x => POR.matches ? (mine ? x.r : 2 - x.r) : mine ? x.c : x.c, pos = x => POR.matches ? x.c : mine ? x.r : 2 - x.r, rows = [0, 1, 2].map(i => ls.filter(x => line(x) === i).sort((a, b) => pos(a) - pos(b))).filter(a => a.length);
     const w0 = ls[0].el.offsetWidth || 80, mx = Math.max(...rows.map(a => a.length)), z = Math.min(1.75, innerWidth * .8 / (mx * w0), innerHeight * .5 / (rows.length * w0 * 1.4)), CW = w0 * z, CH = CW * 1.4, cx = innerWidth / 2, cy = innerHeight * .42;
     rows.forEach((a, i) => a.forEach((x, j) => { const b = mid(x.el.getBoundingClientRect()); x.home = b; x.m = mk(x.u.uid, x.el, b, { gc, to: { x: cx + (j - (a.length - 1) / 2) * CW, y: cy + (i - (rows.length - 1) / 2) * CH, w: CW, lift: .5, gold: .25 } }); hide(x.u.uid, 'b'); }));
     const st = document.createElement('div'); st.className = `bstage flb ${bondTier(n)}`; st.innerHTML = `<div class="flc" style="top:${Math.min(innerHeight - 130, cy + rows.length * CH / 2 + 12)}px"><b>${mine ? '' : '상대 '}${f.name} 완성</b><p><i class="flh">0</i><u>×</u><i class="flm">1</i></p></div>`; document.body.appendChild(st);
     const C = st.firstChild, ch = st.querySelector('.flh'), mu = st.querySelector('.flm'), bump = (el, s = 1.3) => el.animate([{ transform: `scale(${s}) rotate(${rnd(-5, 5)}deg)` }, { transform: 'scale(.94)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }), fin = () => { fx.removeEventListener('click', quick); st.remove(); ls.forEach(x => { drop(x.m); show(x.u.uid); }); fx.classList.remove('dim'); hold[e.q] = null; fxSkip = false; wake(); };
-    SFX.play('whoosh'); await wait(340); if (!okay()) return fin(), true;
+    SFX.play('whoosh'); await wait(460); if (!okay()) return fin(), true;
     const cs = rows.flat(); let sum = 0;
     for (let i = 0; i < cs.length; i++) {
       const x = cs[i], m = x.m; sum += x.v; ch.textContent = sum; bump(ch, 1.22 + i * .05); m.vs += 5 * k; m.vy -= 300 * k; m.vr += rnd(-4, 4) * k; m.vtx += 5 * k; m.fl = .5; shake += (1.5 + i) * k; glow(m.x, m.y, CH * 1.6, gc.map(v => v * .6), .26); burst(m.x, m.y - CH * .3, 7 + i * 2, 280, 150); SFX.play('point', i + (big ? 2 : 0));
-      if (!fxSkip) { const d = document.createElement('div'); d.className = 'flpop'; d.textContent = '+' + x.v; d.style.cssText = `left:${m.to.x}px;top:${m.to.y - CH * .3}px`; st.appendChild(d); d.animate([{ transform: 'translate(-50%,0) scale(.2)' }, { transform: 'translate(-50%,-60%) scale(1.5)', offset: .16 }, { transform: 'translate(-50%,-70%) scale(1)', offset: .32 }, { transform: 'translate(-50%,-90%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-130%) scale(.7)', opacity: 0 }], { duration: 700, fill: 'forwards', easing: 'ease-out' }); }
-      await wait(Math.max(95, 210 - i * 28)); if (!okay()) return fin(), true;
+      if (!fxSkip) { const d = document.createElement('div'); d.className = 'flpop'; d.textContent = '+' + x.v; d.style.cssText = `left:${m.to.x}px;top:${m.to.y - CH * .3}px`; st.appendChild(d); d.animate([{ transform: 'translate(-50%,0) scale(.2)' }, { transform: 'translate(-50%,-60%) scale(1.5)', offset: .16 }, { transform: 'translate(-50%,-70%) scale(1)', offset: .32 }, { transform: 'translate(-50%,-90%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-130%) scale(.7)', opacity: 0 }], { duration: 950, fill: 'forwards', easing: 'ease-out' }); }
+      await wait(Math.max(210, 430 - i * 45)); if (!okay()) return fin(), true;
     }
     if (sum !== sc.sum) ch.textContent = sum = sc.sum;
-    const an = big ? .34 : .22; if (!fxSkip) SFX.play('rise', an); cs.forEach(x => { x.m.to.s = 1.04; }); await wait(an * 1000); if (!okay()) return fin(), true;
-    mu.textContent = sc.mult; mu.animate([{ transform: 'scale(4.5) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.86) rotate(3deg)', opacity: 1, offset: .5 }, { transform: 'none' }], { duration: 260, easing: 'ease-in' }); await wait(125); if (!okay()) return fin(), true;
-    stop = (big ? .1 : .05) * k; shake += (big ? 22 : 12) * k; SFX.play('multi', n >= 8 ? 2 : big ? 1 : 0); try { navigator.vibrate?.(big ? [30, 30, 50] : 25); } catch (_) { } ring(cx, cy, CH * (big ? 5.5 : 3.6), gc, .5); glow(cx, cy, CH * 4.5, gc.map(v => v * .8), .4, .35); burst(cx, cy, n >= 8 ? 170 : big ? 110 : 50, big ? 820 : 580, 120, CW * .5); cs.forEach(x => { x.m.fl = .4; x.m.vs += 4 * k; x.m.to.s = 1; x.m.to.gold = .8; });
-    await wait(330); if (!okay()) return fin(), true; C.className = 'flc sum'; const N = big ? 9 : 6; for (let i = 1; i <= N && !fxSkip; i++) { ch.textContent = Math.round(sum + sc.gain * (1 - (1 - i / N) ** 2)); SFX.play('roll', i / N); await wait(36); if (!okay()) return fin(), true; }
-    ch.textContent = sc.total; bump(ch, 1.6); SFX.play('sum'); await wait(400); if (!okay()) return fin(), true;
+    await wait(180); if (!okay()) return fin(), true;
+    const an = big ? .7 : .5; if (!fxSkip) SFX.play('rise', an * pace); cs.forEach(x => { x.m.to.s = 1.04; }); await wait(an * 1000); if (!okay()) return fin(), true;
+    mu.textContent = sc.mult; mu.animate([{ transform: 'scale(4.5) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.86) rotate(3deg)', opacity: 1, offset: .5 }, { transform: 'none' }], { duration: 320 * pace, easing: 'ease-in' }); await wait(160); if (!okay()) return fin(), true;
+    stop = (big ? .16 : .09) * k; shake += (big ? 22 : 12) * k; SFX.play('multi', n >= 8 ? 2 : big ? 1 : 0); try { navigator.vibrate?.(big ? [30, 30, 50] : 25); } catch (_) { } ring(cx, cy, CH * (big ? 5.5 : 3.6), gc, .5); glow(cx, cy, CH * 4.5, gc.map(v => v * .8), .4, .35); burst(cx, cy, n >= 8 ? 170 : big ? 110 : 50, big ? 820 : 580, 120, CW * .5); cs.forEach(x => { x.m.fl = .4; x.m.vs += 4 * k; x.m.to.s = 1; x.m.to.gold = .8; });
+    await wait(big ? 900 : 700); if (!okay()) return fin(), true; C.className = 'flc sum'; const N = big ? 14 : 10; for (let i = 1; i <= N && !fxSkip; i++) { ch.textContent = Math.round(sum + sc.gain * (1 - (1 - i / N) ** 2)); SFX.play('roll', i / N); await wait(62); if (!okay()) return fin(), true; }
+    ch.textContent = sc.total; bump(ch, 1.6); SFX.play('sum'); open = true; await Promise.race([wait(1000), new Promise(r => { go = r; })]); if (!okay()) return fin(), true;
     const te = totEl(e.q), t = te ? mid(te.getBoundingClientRect()) : { x: cx, y: 0 }, c0 = mid(C.getBoundingClientRect()); motes(c0.x, c0.y, 14, e.q); C.animate([{ opacity: 1, transform: 'translate(-50%,0)' }, { opacity: 0, transform: `translate(calc(-50% + ${t.x - c0.x}px),${t.y - c0.y}px) scale(.3)` }], { duration: 300, easing: 'cubic-bezier(.6,-.3,.8,.6)', fill: 'forwards' });
     cs.forEach(x => { x.m.st = 420; x.m.da = 34; x.m.to = { x: x.home.x, y: x.home.y, w: x.home.w, gold: .2 }; }); await wait(300); const skip = fxSkip; fin(); if (!okay()) return true;
     if (turn) turnover(t); else if (!skip) await wait(60); return true;
