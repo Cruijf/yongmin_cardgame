@@ -1,9 +1,9 @@
 // ── 병종별 공격 ── 장수가 선봉·돌파·화공으로 때릴 때 병종마다 다른 무기와 움직임. S급 고유 스킬은 skills.js가 그대로 맡음
-// 창병: 먼 데서 길게 찌르기 / 검병: 뛰어들어 두 번 베기 / 극병: 크게 휩쓸기 / 궁병: 높이 쏘아 꽂기 / 연노병: 곧게 연달아 쏘기 / 기병: 말을 달려 들이받기
+// 창병: 창을 당겼다가 몸을 실어 찌르기 / 검병: 뛰어들어 두 번 베기 / 극병: 크게 휩쓸기 / 궁병: 높이 쏘아 꽂기 / 연노병: 곧게 연달아 쏘기 / 기병: 말을 달려 들이받기
 const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many }) => {
   const C = { s: [.8, .86, .94], l: [1, 1, 1], d: [.45, .52, .64], w: [.58, .36, .18], W: [.4, .23, .1], r: [.9, .18, .14], g: [1, .8, .3], f: [.95, .92, .85], b: [.5, .28, .12], t: [.95, .9, .75], m: [.36, .22, .12] };
   const ART = {
-    spear: ['rr...ss......', 'rrr.slls.....', 'wwrrsllllss..', 'wwrrlllllllll', 'wwrrsddddss..', 'rrr.sdds.....', 'rr...ss......'],
+    spear: ['...........................rr...ss......', '...........................rrr.slls.....', '...........................rrrrsllllss..', 'sswwwwwwwwwwwwwwwwwwwwwwwwwwwrrlllllllll', 'ddWWWWWWWWWWWWWWWWWWWWWWWWWWWrrsddddss..', '...........................rrr.sdds.....', '...........................rr...ss......'],
     sword: ['....gg...................', '....gsllllllllllllllls...', 'mmmmgllllllllllllllllllls', 'mmmmgssssssssssssssssss..', '....gsdddddddddddddds....', '....gg...................'],
     halberd: ['', '', '', '', '..............gg..gg', 'wwwwwwwwwwwwwwggrrggsslllll', 'WWWWWWWWWWWWWWggrrggssslllll', '..............gg..gg', '...........lss.gggg.ssl', '............llsssssslll', '..............llllllll', '................llll'],
     arrow: ['ff............s...', '.fff..........sss.', 'wwwwwwwwwwwwwwllllll', '.fff..........sds.', 'ff............s...'],
@@ -31,7 +31,7 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
     if (troop === 2) { S1('a_swing'); prop('halberd', 2, .4, (o, t) => { o.fy = d; o.s = s * .8; o.x = x; o.y = y; o.r = a + (-1.6 + 2.9 * ease(t, .04, .28)) * d; fade(o, t, .4); add({ x: x + Math.cos(o.r) * 21 * s, y: y + Math.sin(o.r) * 21 * s, z: 9, c: [1, .85, .5], a: .6, l: .14, k: 1 }); }); }
     if (troop === 3) { S1('a_cut'); prop('sword', 1, .32, (o, t) => { o.s = s; o.x = x + ux * h * .1; o.y = y + uy * h * .1; o.r = a + (-1.3 + 2.6 * ease(t, .03, .17)) * d; fade(o, t, .32); }); bar(x + ux * h * .62, y + uy * h * .62, a + 1.57, h * 1.5, 8, [1, 1, 1], .2, .1); }
     if (troop === 4) for (let i = 0; i < 3; i++) setTimeout(() => S1('a_bolt', i), i * 70), prop('bolt', 0, .24 + i * .07, (o, t) => { const u = (t - i * .07) / .22; o.a = u < 0 ? 0 : clamp(1.6 - u * 1.4, 0, 1); o.s = s; o.r = a; const e = (i - 1) * h * .13; o.x = x + ux * h * (.3 + u * 1.1) - uy * e; o.y = y + uy * h * (.3 + u * 1.1) + ux * e; });
-    if (troop === 5) { S1('a_stab'); prop('spear', 13, .36, (o, t) => { const e = h * (.42 + .62 * ease(t, .06, .13) * (1 - ease(t, .2, .34))); o.s = s; o.r = a; o.x = x + ux * e; o.y = y + uy * e; fade(o, t, .36); }); bar(x + ux * h, y + uy * h, a, h * 1.4, 7, [1, 1, .9], .14, .09); }
+    if (troop === 5) { S1('a_stab'); prop('spear', 40, .42, (o, t) => { const e = 40 * s * (.55 - .25 * ease(t, 0, .11) + .55 * ease(t, .11, .17) - .35 * ease(t, .25, .4)); o.s = s; o.r = a; o.x = x + ux * e; o.y = y + uy * e; fade(o, t, .42); }); bar(x + ux * h * 1.2, y + uy * h * 1.2, a, h, 6, [1, 1, .9], .12, .14); }
     if (troop === 6) { S1('a_loose'); const r = POR.matches ? a : a + .7 * d; prop('arrow', 8, .42, (o, t) => { const u = t / .42; o.s = s * (1 + u * .3); o.r = r; o.x = x + Math.cos(r) * h * (.2 + u * 1.9); o.y = y + Math.sin(r) * h * (.2 + u * 1.9); o.a = clamp(1.8 - u * 1.8, 0, 1); }); }
   };
 
@@ -81,15 +81,16 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
         if (!await wait(X, F * 1000 - 20)) return false; T.quake(8, .04); T.buzz(16); ring(x.home.x, x.home.y, x.h * 1.7, [1, .9, .6], .28); land(X, x, a); if (!await wait(X, 130)) return false; }
       X.s.home(X.src); return wait(X, 90);
     },
-    /** 창병: 제자리에서 긴 창을 뻗어 꿰뚫음 */
+    /** 창병: 창 길이는 그대로. 창을 뒤로 당기며 다가가, 몸을 실어 창째로 찌르고 바로 거둠 */
     async 5(X) {
       for (const x of aims(X)) {
-        const h = X.src.home, m = X.src.m, a = ang(h, x.home), ux = Math.cos(a), uy = Math.sin(a), D = Math.hypot(x.home.x - h.x, x.home.y - h.y), s = dot(X), far = D + x.home.w * .42, P = .24, G = .055, H = .13, len = t => { const back = X.h * .85; return t < P ? back - ease(t, 0, P) * X.h * .3 : t < P + G + H ? back - X.h * .3 + (far - back + X.h * .3) * clamp((t - P) / G, 0, 1) : far - (far - back) * ease(t, P + G + H, P + G + H + .16); };
-        T.top(m); m.st = 320; m.da = 24; m.to = { x: h.x - ux * 20, y: h.y - uy * 20, w: h.w, s: 1.14, lift: .8, gold: .4 }; const life = P + G + H + .24; let t0 = 0;
-        for (const [w, c, off] of [[2, C.w, .5], [1, C.W, -1]]) add({ x: -999, y: -999, k: GL.dot, c, z: w * s, l: life, r: a, f(q, dt) { if (off > 0) t0 += dt; const e = len(t0) - 11 * s, b = -X.h * .42, n = Math.max(1, e - b), y = -off * s * (ux < 0 ? -1 : 1); q.x = m.x + ux * (b + n / 2) - uy * y; q.y = m.y + uy * (b + n / 2) + ux * y; q.len = n / q.z; } });
-        prop('spear', 13, life, (o, t) => { o.s = s; o.r = a; const e = len(t); o.x = m.x + ux * e; o.y = m.y + uy * e; }); if (!await wait(X, P * 1000 - 10)) return false;
-        S1('a_stab'); m.st = 2200; m.da = 74; m.to = { x: h.x + ux * X.h * .2, y: h.y + uy * X.h * .2, w: h.w, s: 1.12, gold: .6 }; if (!await wait(X, G * 1000)) return false;
-        const { x: tx, y: ty } = x.home; T.quake(14, .08); T.buzz(20); S1('hit'); bar(tx, ty, a, x.h * 4.2, 16, [1, .95, .75], .2); bar(tx + ux * x.h * .8, ty + uy * x.h * .8, a, x.h * 2, 5, [1, 1, 1], .26); ring(tx + ux * x.home.w * .4, ty + uy * x.home.w * .4, x.h * 1.3, [1, 1, .9], .24); spark(tx, ty, a, 20, STEEL, 860); land(X, x, a); if (!await wait(X, 190)) return false; X.s.home(X.src, 240, 20); if (!await wait(X, 150)) return false;
+        const h = X.src.home, m = X.src.m, a = ang(h, x.home), ux = Math.cos(a), uy = Math.sin(a), D = Math.hypot(x.home.x - h.x, x.home.y - h.y), s = dot(X), L = 40 * s, deep = x.home.w * .16, R = Math.max(0, D + deep - L * .98), e2 = Math.min(L * .98, D + deep), P = .27, G = .07, H = .13, d = ux < -.3 ? -1 : 1;
+        const tip = t => t < P ? L * (.62 - .34 * ease(t, .04, P - .03)) : t < P + G + H ? L * .28 + (e2 - L * .28) * clamp((t - P) / G, 0, 1) : e2 - (e2 - L * .45) * ease(t, P + G + H, P + G + H + .13), life = P + G + H + .24;
+        T.top(m); m.st = 300; m.da = 25; m.tr = -.1 * d; m.to = { x: h.x + ux * (R - X.h * .32), y: h.y + uy * (R - X.h * .32), w: h.w, s: 1.14, lift: .8, gold: .4 }; if (R > X.h * .4) S1('whoosh');
+        prop('spear', 40, life, (o, t) => { const e = tip(t); o.s = s; o.r = a; o.x = m.x + ux * e; o.y = m.y + uy * e; o.a = Math.min(1, t * 12, (life - t) * 12); if (t > P && t < P + G + .02) for (const q of [-1, 1]) add({ x: o.x - ux * L * .35 - uy * q * 6 * s, y: o.y - uy * L * .35 + ux * q * 6 * s, r: a, z: s, len: 16, c: [.85, .93, 1], a: .6, l: .13, k: GL.dot }); });
+        if (!await wait(X, P * 1000 - 10)) return false; m.tr = .05 * d; S1('a_stab'); m.st = 2600; m.da = 80; m.to = { x: h.x + ux * R, y: h.y + uy * R, w: h.w, s: 1.12, gold: .6 }; dust(h.x + ux * (R - X.h * .3), h.y + uy * (R - X.h * .3) + X.h * .4, 7, a + Math.PI); if (!await wait(X, G * 1000)) return false;
+        const { x: tx, y: ty } = x.home; T.quake(14, .08); T.buzz(20); S1('hit'); bar(tx + ux * x.h * .7, ty + uy * x.h * .7, a, x.h * 2.2, 12, [1, .95, .75], .18); ring(tx + ux * deep, ty + uy * deep, x.h * 1.3, [1, 1, .9], .24); spark(tx, ty, a, 20, STEEL, 860); land(X, x, a); if (x.m) { x.m.vx += ux * 320 * T.K(); x.m.vy += uy * 320 * T.K(); }
+        if (!await wait(X, 190)) return false; m.tr = 0; X.s.home(X.src, 230, 20); if (!await wait(X, 160)) return false;
       } return true;
     },
     /** 궁병: 시위를 당겨 하늘 높이 쏘고, 화살이 떨어져 박힘. 화공이면 불화살을 모든 대상에게 */
