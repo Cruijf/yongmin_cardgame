@@ -42,7 +42,8 @@ function pxPlate(W, H, metal, icon, text) {
 /** 지도자 능력 버튼 안쪽. 금=지금 사용 가능, 청동=내 차례 대기, 쇠=사용함 */
 function leaderPlate(L, ready) {
   const st = L.used ? 'iron' : ready ? 'gold' : 'bronze', t = L.used ? '사용함' : POR.matches ? '능력' : '능력 발동', [w, h] = POR.matches ? [62, 20] : [95, 24];
-  return `<img class="ldpl" src="${pxPlate(w, h, st, LDICON[L.as || L.id] || LDICON[L.id] || 'up', t)}" alt="${L.name} ${t}" draggable="false">`;
+  const src = pxPlate(w, h, st, LDICON[L.as || L.id] || LDICON[L.id] || 'up', t);
+  return `<span class="ldw"><img class="ldpl" src="${src}" alt="${L.name} ${t}" draggable="false"><img class="ldpl gl" src="${src}" alt="" draggable="false"></span>`;
 }
 
 /** 패스 버튼 안쪽: 점수 인장(둥근 빨강·파랑), 능력 띠(금)와 헷갈리지 않게 상아색 네모 패로 */
