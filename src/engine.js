@@ -485,7 +485,7 @@ function leaderHits(s, p, row) {
     default: return [];
   }
 }
-const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
+export const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
 /** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만)} */
 export function leaderState(s, p) {
   const P = s.players[p], L = P.leader; if (!L || L.used) return { why: '이미 능력을 썼어요', hits: null };

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="e4dc674c01">
+<meta name="jjg-ver" content="b0acfc612d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -171,7 +171,7 @@ body:has(#fx.on) #board{isolation:auto}.spot{position:relative;z-index:7;box-sha
 #peek .desc{min-height:0}
 
 #pvbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#1a130d;border-top:2px solid #6a9ad4;padding:6px 10px;min-height:54px}
-#pvbar.show{display:flex}.pt{font-weight:800;color:#6a9ad4}.pc{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px;background:#0006;border:1px solid #ffffff30}.pc.up{color:#8fe08a;border-color:#8fe08a66}.pc.dn{color:#ff8a7a;border-color:#ff8a7a66}.pc.ld2{font-weight:900;border-width:2px}.pvb{display:flex;gap:8px}.fxe{display:block;font-style:normal;margin-top:3px;font-size:.86em;color:#ffe9b8;word-break:keep-all}
+#pvbar.show{display:flex}.pvwx{display:inline-flex;gap:6px}#pvbar .wxb{padding:6px 10px;min-width:0;opacity:.75}#pvbar .wxb small{margin-left:4px;font-size:.75em;opacity:.8}#pvbar .wxb.on{opacity:1;outline:2px solid #ffd76a;outline-offset:1px}#pvbar .wxb:first-of-type:not(.on){border-image:var(--sk-btn) 6 fill/12px!important;color:var(--c-gold2)!important;text-shadow:0 1px 0 #000!important}.pt{font-weight:800;color:#6a9ad4}.pc{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px;background:#0006;border:1px solid #ffffff30}.pc.up{color:#8fe08a;border-color:#8fe08a66}.pc.dn{color:#ff8a7a;border-color:#ff8a7a66}.pc.ld2{font-weight:900;border-width:2px}.pvb{display:flex;gap:8px}.fxe{display:block;font-style:normal;margin-top:3px;font-size:.86em;color:#ffe9b8;word-break:keep-all}
 .tile.pvt{position:relative;border-style:solid;animation:none;background:none;padding:0}.pvghost{opacity:.72;outline:2px dashed #6a9ad4}
 .card .pvchip{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:900 18px sans-serif;border-radius:10px;padding:0 7px;background:#000d;border:2px solid;z-index:5;pointer-events:none}.pvchip.up{color:#8fe08a}.pvchip.dn,.pvchip.kill{color:#ff6a5a}.pvchip.steal{color:#ffd36a}.card .pvchip.react{color:#ffb03a;font-size:clamp(11px,calc(var(--cw) * .15),17px);padding:1px 5px}.card.pv-react{box-shadow:0 0 0 2px #ffb03a,0 0 14px 4px #ff8a1a}
 .card.pv-kill{filter:grayscale(.7) brightness(.6)}.card.pv-up{box-shadow:0 0 12px 3px #8fe08a}.card.pv-dn{box-shadow:0 0 12px 3px #ff6a5a}
@@ -8521,7 +8521,7 @@ function peekLeader(p, full) {
   if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
-  const ARG = { hand: '손패 1장을 골라서 써요', none: '누르면 바로 발동해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
+  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
     <div class="pk-row"><em class="pk-lab">방법</em><div class="pk-chs"><i class="pk-c k-row">${ARG[L.arg] || ''}</i></div></div></div>
@@ -9033,16 +9033,17 @@ function render() {
   if ($('bPass').dataset.m !== String(POR.matches)) { $('bPass').dataset.m = POR.matches; $('bPass').innerHTML = passPlate(); }
   $('bPass').disabled = !myTurn || mode === 'mull';
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
-  if (mode === 'leader-hand') pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
-  if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.side === ME ? '내' : '상대'} 줄을 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  if (mode === 'leader-hand' && !pvInfo) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  if (!pvInfo && skSel?.wx) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">날씨를 고르세요</span>${wxPick()}<span class="pvb"><button onclick="pvCancel()">취소</button></span>`;
+  else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.side === ME ? '내' : '상대'} 줄을 고르세요</span><button onclick="pvCancel()">취소</button>`;
   else if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
-    pb.innerHTML = `<span class="pt">미리보기</span>` + (i.rand ? `<span class="pc up">${i.rand}</span>` : i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
-      ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
+    pb.innerHTML = `<span class="pt">${i.lead ? S.players[ME].leader.name : '미리보기'}</span>` + (i.lead ? (skSel?.wx ? wxPick(i.mv.arg) : '') + `<span class="pc ldn${i.lead.bad ? ' dn' : ''}">${i.lead.t}</span>` : '') + (i.ended ? `<span class="pc">${i.lead ? '이 능력으로' : '이 카드로'} 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
+      i.rand ? '' : ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
-      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
-      i.wx.map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
+      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
+      (i.lead ? [] : i.wx).map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
       `<span class="pvb"><button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button></span>`;
   }
   const mp = S.players[ME].mulligans;
@@ -9129,10 +9130,33 @@ function applyHints() {
   for (const [k, v] of R.cells) { const el = $('grid').querySelector(`.cell.me[data-k="${k}"]`); if (!el) continue; el.classList.add('hintc', v.done.length ? 'done' : 'adv'); const t = document.createElement('i'); t.className = 'ctag' + (v.done.length ? ' done' : ''); t.textContent = v.done.length ? '★ ' + v.done.join('·') : `${v.adv[0]} ${v.adv[1]}/${v.adv[2]}`; el.appendChild(t); }
 }
 // 줄을 고르는 지도자(제갈량·주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
-function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); if (pv?.arg === r) return pvConfirm(); setPv({ type: 'leader', arg: r }); }
+function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (skSel.wx) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); setPv({ type: 'leader', arg: r }); } // 확정은 확정 버튼으로만
+const wxPick = on => `<span class="pvwx">${['fire', 'flood', 'fog'].map(k => `<button class="wxb${k === on ? ' on' : ''}" onclick="setPv({ type: 'leader', arg: '${k}' })">${WXKO[k]}<small>${WXRNG[k]}</small></button>`).join('')}</span>`;
+/** 지도자 능력을 쓰면 무슨 일이 생기는지 한 줄 설명. b=지금, a=써 본 결과. 덱 순서나 무작위 결과처럼 플레이어가 모르는 것은 범위로만 알려 준다 */
+function leadNote(b, a, mv) {
+  const P = b.players[ME], O = b.players[AI], id = P.leader.as || P.leader.id;
+  switch (id) {
+    case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 덱에서 1장을 뽑아요 (덱 ${P.deck.length}장)` } : { t: `덱이 비어서 ${josa(u.card.name, '을', '를')} 버리기만 해요`, bad: true }; }
+    case 'wei_simayi': { const n = O.hand.slice(0, 3).filter(u => !P.revealed.includes(u.uid)).length; return n ? { t: `상대 손패 ${O.hand.length}장 중 ${n}장이 새로 보여요` } : { t: '새로 보이는 상대 손패가 없어요', bad: true }; }
+    case 'wei_guojia': return { t: `덱에서 1장이 손패로 와요 (덱 ${P.deck.length}장)` };
+    case 'wu_sunquan': return P.lives <= 1 && O.lives <= 1 ? { t: '마지막 라운드라서 더 뽑을 기회가 없어요', bad: true } : { t: '다음 라운드부터 시작할 때마다 1장을 더 뽑아요' };
+    case 'qun_yuanshao': return { t: '이번 라운드 동안 내 합계가 5 늘어요' };
+    case 'qun_menghuo': return { t: '이번 라운드 동안 코끼리(5)가 함께 싸워요' };
+  }
+  if (id === 'qun_zhangjiao' && b.weather[WEATHER_ROW[mv.arg]] === mv.arg && b.wsrc?.[WEATHER_ROW[mv.arg]] === ME) return { t: '이미 같은 날씨가 걸려 있어요', bad: true };
+  const now = new Map(a.players.flatMap(units).map(u => [u.uid, u])), hit = (id === 'shu_guanyu' ? units(P) : units(O)).filter(u => { const n = now.get(u.uid); return !n || n.power !== u.power || id === 'qun_zhangjiao' && unitPower(a, AI, n) < unitPower(b, AI, u); }).map(u => u.card.name);
+  if (!hit.length) return { t: '지금 쓰면 전력이 바뀌는 장수가 없어요', bad: true };
+  return { t: `대상 ${hit.slice(0, 2).join('·')}${hit.length > 2 ? ` 외 ${hit.length - 2}명` : ''}` };
+}
+/** 유비: 부활할 수 있는 장수마다 써 보고 내 합계가 얼마나 느는지 범위로 알려 준다(누가 나올지는 알려 주지 않음) */
+function riseNote() {
+  const all = canRise(S, ME), was = score(S, ME), up = all.map(u => { const C = structuredClone(S), Q = C.players[ME]; Q.grave = Q.grave.filter(x => x.uid === u.uid); apply(C, ME, { type: 'leader', arg: null }); return score(C, ME) - was; });
+  const lo = Math.min(...up), hi = Math.max(...up), sg = n => (n >= 0 ? '+' : '') + n;
+  return { t: all.length === 1 ? `${josa(all[0].card.name, '이', '가')} 부활해요 (내 합 ${sg(lo)})` : `버린 장수 ${all.length}명 중 1명이 무작위로 부활해요 (내 합 ${lo === hi ? sg(lo) : `${sg(lo)}~${sg(hi)}`})` };
+}
 function setPv(mv) {
   if (!mv || TUT.on && !TUT.ok(mv, document.body.classList.contains('fldrag'))) { pv = null; pvInfo = null; return render(); }
-  if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, rand: '버린 더미의 장수 1장이 무작위로 부활해요' }; SFX.play('aim'); return render(); } // 결과는 미리 알려 주지 않음
+  if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, lead: riseNote(), rand: true }; SFX.play('aim'); return render(); }
   const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
   if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
@@ -9147,6 +9171,7 @@ function setPv(mv) {
     info.ohand = C.players[AI].hand.length - S.players[AI].hand.length;
     info.wx = ['front', 'ranged', 'tactic'].filter(r => C.weather[r] !== S.weather[r]).map(r => [r, C.weather[r]]);
   } else { const h = C.history[C.history.length - 1]; info.winner = h?.winner; info.scores = h?.scores; }
+  if (mv.type === 'leader') info.lead = leadNote(S, C, mv);
   pv = mv; pvInfo = info; render();
 }
 const pvCancel = () => { pv = null; pvInfo = null; skSel = null; if (mode === 'leader-hand') { mode = 'play'; sel = null; } render(); };
@@ -9159,7 +9184,7 @@ function clickHand(u) {
     if (i >= 0) mullSel.splice(i, 1); else if (mullSel.length < S.players[ME].mulligans) mullSel.push(u.uid); SFX.play(i >= 0 ? 'unpick' : 'pick');
     return render();
   }
-  if (mode === 'leader-hand') return doMove({ type: 'leader', arg: u.uid });
+  if (mode === 'leader-hand') { if (busy) return; const off = sel?.uid === u.uid; sel = off ? { arg: 'hand' } : { arg: 'hand', uid: u.uid }; if (off) { SFX.play('unpick'); return render(); } peek(u.card); return setPv({ type: 'leader', arg: u.uid }); } // 고르면 미리보기, 다시 누르면 고르기 전으로
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   if (TUT.on && !TUT.hand(u)) return render();
   if (sel && sel.uid === u.uid) { sel = null; SFX.play('unpick'); return render(); } SFX.play('pick');
@@ -9635,8 +9660,8 @@ $('bLeader').onclick = () => {
   if (again) return pvCancel(); // 한 번 더 누르면 취소
   const st = leaderState(S, ME); if (st.why) { render(); return deny(st.why); }
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
-  if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; toast('버릴 손패 선택'); return render(); }
-  if (L.arg === 'weather') return overlay(`<h2>발동할 날씨</h2><div class="pick">${['fire', 'flood', 'fog'].map(k => `<button onclick="closeOv();doMove({type:'leader',arg:'${k}'})">${WXKO[k]}</button>`).join('')}</div>`);
+  if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; return render(); }
+  if (L.arg === 'weather') { skSel = { lead: true, wx: true, hits: {} }; return render(); }
   skSel = { lead: true, side: L.arg === 'oprow' ? AI : ME, hits: st.hits, kills: killsOf(Object.keys(st.hits).map(arg => ({ type: 'leader', arg }))) }; render();
 };
 async function mullDo() {
