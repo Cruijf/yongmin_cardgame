@@ -7,11 +7,13 @@ const WXV = (() => {
     const k = kind + v + (ground ? 'g' : ''); if (cache.has(k)) return cache.get(k);
     const c = document.createElement('canvas'), x = c.getContext('2d'), r = rand(kind.length * 977 + v * 131 + 7), dot = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; c.width = W; c.height = H;
     const wave = (n, amp) => { const p = [r() * 6, r() * 6]; return Array.from({ length: n }, (_, i) => Math.sin(i * .55 + p[0]) * amp + Math.sin(i * 1.35 + p[1]) * amp * .6); };
-    if (kind === 'fire') {
-      dot(0, 0, ground ? '#1a080688' : '#ff50181f', W, H); const bot = wave(W, 2.4), le = wave(H, 1.5), ri = wave(H, 1.5), top = wave(W, 1);
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const e = Math.min(H - 1 - j - (ground ? 7 : 11) - bot[i], i - 2.6 - le[j], W - 1 - i - 2.6 - ri[j], j - .8 - top[i]); if (e < -1) dot(i, j, r() < .05 ? '#ff7a2a' : r() < .3 ? '#2b140cf0' : '#170a07f0'); else if (e < 0) dot(i, j, r() < .4 ? '#ffd45e' : '#ff8a2a'); else if (e < 1) dot(i, j, '#d8401ad0'); else if (e < 2.4 && r() < .6) dot(i, j, '#6a240f90'); }
-      const flame = (a, b, s) => ['..o..', '..oo.', '.oyo.', 'ooyoo', 'oywyo', 'oywyo', '.owo.'].slice(s ? 0 : 2).forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && dot(a + i, b + j, { o: '#ff7a1e', y: '#ffc23c', w: '#fff3b0' }[ch])));
-      [[2 + v, 32, 1], [13 - v, 36, 0], [23 - v, 31 + v, 1]].forEach(([a, b, s]) => flame(a, b, s)); for (let i = 0; i < 5; i++) dot(3 + (r() * 25 | 0), 14 + (r() * 14 | 0), r() < .5 ? '#ffb040' : '#ff7a2a');
+    if (kind === 'fire') { // 카드 테두리와 그림은 온전히 두고, 아래에서 불꽃이 타오르며 붉은 열기가 비침
+      for (let j = 0; j < H; j++) { const q = (j - (ground ? 16 : 9)) / (H - (ground ? 16 : 9)); if (q > 0) { dot(0, j, `rgba(255,${70 + q * 50 | 0},20,${(Math.ceil(q * 5) / 5 * (ground ? .42 : .5)).toFixed(2)})`, W); } }
+      const top = new Float32Array(W), tall = ground ? .62 : 1; // 불꽃 혀: 높이와 기울기가 다른 봉우리를 겹침
+      for (const [c0, h0, w0] of [[3, 13, 4], [9, 20, 4.6], [15, 12, 4], [21, 17, 4.6], [28, 14, 4.2]]) { const c = c0 + (r() - .5) * 3, h = h0 * (.82 + r() * .4) * tall, lean = (r() - .5) * 3; for (let k = 0; k < h; k++) { const q = k / h, m = c + lean * q + Math.sin(k * .55 + v) * .9 * q, hw = w0 * (1 - q) ** .75; for (let a = Math.round(m - hw); a <= Math.round(m + hw); a++) if (a >= 0 && a < W) top[a] = Math.max(top[a], k + 1); } }
+      const lay = (k, col, lo) => { for (let a = 0; a < W; a++) { const nb = Math.min(top[a], (top[a - 1] ?? top[a]) + 3, (top[a + 1] ?? top[a]) + 3), n = Math.round(nb * k - lo); if (n > 0) dot(a, H - n, col, 1, n); } };
+      lay(1, '#e2391ae0', 0); lay(.8, '#ff7a1ee8', 1); lay(.56, '#ffb732ee', 2); lay(.3, '#fff0a0f0', 2);
+      for (let n = 0; n < 7; n++) { const a = 2 + (r() * 27 | 0), b = (ground ? 18 : 10) + (r() * 13 | 0); dot(a, b, r() < .5 ? '#ffd45e' : '#ff8a2a', 1, r() < .4 ? 2 : 1); }
     } else if (kind === 'flood') {
       const y0 = ground ? 3 : 20, w = wave(W, 1.1); if (!ground) dot(0, 0, '#2a78d824', W, H);
       for (let i = 0; i < W; i++) { const t = Math.round(y0 + w[i]); for (let j = t; j < H; j++) { const d = j - t; dot(i, j, d === 0 ? '#f2fcff' : d === 1 ? '#9fdcff' : d < 5 ? '#3f97e4a0' : d < 12 ? '#2a72c890' : '#1d54a488'); } }

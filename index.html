@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="633f8ac0d7">
+<meta name="jjg-ver" content="f1d02c14f5">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -10448,11 +10448,13 @@ const WXV = (() => {
     const k = kind + v + (ground ? 'g' : ''); if (cache.has(k)) return cache.get(k);
     const c = document.createElement('canvas'), x = c.getContext('2d'), r = rand(kind.length * 977 + v * 131 + 7), dot = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; c.width = W; c.height = H;
     const wave = (n, amp) => { const p = [r() * 6, r() * 6]; return Array.from({ length: n }, (_, i) => Math.sin(i * .55 + p[0]) * amp + Math.sin(i * 1.35 + p[1]) * amp * .6); };
-    if (kind === 'fire') {
-      dot(0, 0, ground ? '#1a080688' : '#ff50181f', W, H); const bot = wave(W, 2.4), le = wave(H, 1.5), ri = wave(H, 1.5), top = wave(W, 1);
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const e = Math.min(H - 1 - j - (ground ? 7 : 11) - bot[i], i - 2.6 - le[j], W - 1 - i - 2.6 - ri[j], j - .8 - top[i]); if (e < -1) dot(i, j, r() < .05 ? '#ff7a2a' : r() < .3 ? '#2b140cf0' : '#170a07f0'); else if (e < 0) dot(i, j, r() < .4 ? '#ffd45e' : '#ff8a2a'); else if (e < 1) dot(i, j, '#d8401ad0'); else if (e < 2.4 && r() < .6) dot(i, j, '#6a240f90'); }
-      const flame = (a, b, s) => ['..o..', '..oo.', '.oyo.', 'ooyoo', 'oywyo', 'oywyo', '.owo.'].slice(s ? 0 : 2).forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && dot(a + i, b + j, { o: '#ff7a1e', y: '#ffc23c', w: '#fff3b0' }[ch])));
-      [[2 + v, 32, 1], [13 - v, 36, 0], [23 - v, 31 + v, 1]].forEach(([a, b, s]) => flame(a, b, s)); for (let i = 0; i < 5; i++) dot(3 + (r() * 25 | 0), 14 + (r() * 14 | 0), r() < .5 ? '#ffb040' : '#ff7a2a');
+    if (kind === 'fire') { // 카드 테두리와 그림은 온전히 두고, 아래에서 불꽃이 타오르며 붉은 열기가 비침
+      for (let j = 0; j < H; j++) { const q = (j - (ground ? 16 : 9)) / (H - (ground ? 16 : 9)); if (q > 0) { dot(0, j, `rgba(255,${70 + q * 50 | 0},20,${(Math.ceil(q * 5) / 5 * (ground ? .42 : .5)).toFixed(2)})`, W); } }
+      const top = new Float32Array(W), tall = ground ? .62 : 1; // 불꽃 혀: 높이와 기울기가 다른 봉우리를 겹침
+      for (const [c0, h0, w0] of [[3, 13, 4], [9, 20, 4.6], [15, 12, 4], [21, 17, 4.6], [28, 14, 4.2]]) { const c = c0 + (r() - .5) * 3, h = h0 * (.82 + r() * .4) * tall, lean = (r() - .5) * 3; for (let k = 0; k < h; k++) { const q = k / h, m = c + lean * q + Math.sin(k * .55 + v) * .9 * q, hw = w0 * (1 - q) ** .75; for (let a = Math.round(m - hw); a <= Math.round(m + hw); a++) if (a >= 0 && a < W) top[a] = Math.max(top[a], k + 1); } }
+      const lay = (k, col, lo) => { for (let a = 0; a < W; a++) { const nb = Math.min(top[a], (top[a - 1] ?? top[a]) + 3, (top[a + 1] ?? top[a]) + 3), n = Math.round(nb * k - lo); if (n > 0) dot(a, H - n, col, 1, n); } };
+      lay(1, '#e2391ae0', 0); lay(.8, '#ff7a1ee8', 1); lay(.56, '#ffb732ee', 2); lay(.3, '#fff0a0f0', 2);
+      for (let n = 0; n < 7; n++) { const a = 2 + (r() * 27 | 0), b = (ground ? 18 : 10) + (r() * 13 | 0); dot(a, b, r() < .5 ? '#ffd45e' : '#ff8a2a', 1, r() < .4 ? 2 : 1); }
     } else if (kind === 'flood') {
       const y0 = ground ? 3 : 20, w = wave(W, 1.1); if (!ground) dot(0, 0, '#2a78d824', W, H);
       for (let i = 0; i < W; i++) { const t = Math.round(y0 + w[i]); for (let j = t; j < H; j++) { const d = j - t; dot(i, j, d === 0 ? '#f2fcff' : d === 1 ? '#9fdcff' : d < 5 ? '#3f97e4a0' : d < 12 ? '#2a72c890' : '#1d54a488'); } }
@@ -10727,7 +10729,10 @@ const CASTFX = (() => {
       many(46, i => add({ x: -40, y: rnd(.05, .9) * innerHeight, vx: rnd(700, 1400) * Math.max(1, W / 1100), vy: rnd(-70, 70), l: rnd(.8, 1.3), z: px(rnd(5, 8)), c: pick([[.5, .85, .4], [1, .8, .9], ...X.cs]), k: i % 2 ? GL.leaf : GL.petal, vr: rnd(-7, 7), w: i * .014 })); if (!await wait(X, 170)) return false;
       const at = L.map(o => ({ o, t: clamp(o.b.x / W, 0, 1) * ms })).sort((a, b) => a.t - b.t); let now = 0;
       for (const { o, t } of at) { if (t > now + 15) { if (!await wait(X, t - now)) return false; now = t; } const { x, y, w, h } = o.b, far = Math.max(w * 3, W * .45);
-        o.e.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translate(10%,-2%) skewX(-12deg)', offset: .22 }, { opacity: .8, transform: `translate(${far * .3 | 0}px,${-h * .1 | 0}px) skewX(-26deg) scaleX(1.3)`, offset: .55 }, { opacity: 0, transform: `translate(${far | 0}px,${-h * .35 | 0}px) skewX(-34deg) scaleX(1.8)` }], { duration: 560, easing: 'ease-in', fill: 'forwards' }).onfinish = () => o.e.remove();
+        if (o.w === 'fire') { // 불꽃이 바람에 눕다가 꺼지고 연기만 날림
+          o.e.style.transformOrigin = '50% 100%'; o.e.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'skewX(-30deg) scaleY(1.12)', offset: .28 }, { opacity: .95, transform: 'translateX(12%) skewX(-52deg) scaleY(.55)', offset: .6 }, { opacity: 0, transform: 'translateX(26%) skewX(-60deg) scaleY(.05)' }], { duration: 480, easing: 'steps(9)', fill: 'forwards' }).onfinish = () => o.e.remove();
+          many(o.uid ? 10 : 5, i => add({ x: x + rnd(-.4, .4) * w, y: y + rnd(.1, .45) * h, vx: rnd(180, 520), vy: rnd(-150, -40), d: .9, l: rnd(.5, .95), z: px(rnd(9, 17)), c: i % 2 ? [.34, .32, .33] : [.5, .48, .48], a: .55, k: 40, w: .16 + i * .02 }));
+        } else o.e.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translate(10%,-2%) skewX(-12deg)', offset: .22 }, { opacity: .8, transform: `translate(${far * .3 | 0}px,${-h * .1 | 0}px) skewX(-26deg) scaleX(1.3)`, offset: .55 }, { opacity: 0, transform: `translate(${far | 0}px,${-h * .35 | 0}px) skewX(-34deg) scaleX(1.8)` }], { duration: 560, easing: 'ease-in', fill: 'forwards' }).onfinish = () => o.e.remove();
         const [cs, g, z] = { fire: [[[1, .75, .25], [1, .42, .12], [.35, .2, .15]], GL.flame, [4, 8]], flood: [[[.6, .85, 1], [.3, .62, 1], [1, 1, 1]], GL.drop, [3, 7]], fog: [[[.8, .84, .9], [.68, .73, .8]], 40, [12, 24]] }[o.w];
         many(o.uid ? 20 : 8, () => add({ x: x + rnd(-.45, .45) * w, y: y + rnd(-.2, .48) * h, vx: rnd(420, 1300), vy: rnd(-260, 30), g: g === 40 ? 0 : 160, d: .8, l: rnd(.35, .85), z: px(rnd(...z)), c: pick(cs), a: g === 40 ? .5 : 1, k: Math.random() < .25 && g !== 40 ? 0 : g, vr: g === GL.flame ? rnd(-6, 6) : 0 }));
         const m = o.uid != null && X.s.get(o.uid)?.m; if (m) { S1('whoosh'); T.quake(5); m.fl = .75; m.vs += 3 * T.K(); m.vx += 380 * T.K(); m.vr += 4 * T.K(); glow(x, y, h * 1.8, X.cs[1], .3, .5); ring(x, y, h * 1.5, X.cs[0], .34); T.shards(x, y, 0, 8, 620, X.cs); } }
