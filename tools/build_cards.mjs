@@ -91,6 +91,9 @@ for (const c of cards) c.power = Math.max(2, c.power); // 전력 하한 2: 진�
 // 12/17 JIN 요청: 위 A급 명장 상향(진영 보정·성장 감점이 겹쳐 지나치게 낮았음)
 const FIXP = { 전위: 5, 장합: 5, 서황: 5, 조창: 6, 마대: 6, 주치: 6, 국의: 7, 곽회: 4, 만총: 4, 문빙: 4 };
 for (const c of cards) if (FIXP[c.name]) c.power = FIXP[c.name];
+// 12/26 JIN 요청: 문관 차림 보병 5명을 그림에 맞는 병종으로(전력은 그대로)
+const RETROOP = { 미축: [6, 'ranged'], 제갈각: [6, 'ranged'], 보즐: [6, 'ranged'], 곽회: [6, 'ranged'], 육손: [4, 'tactic'] };
+for (const c of cards) if (RETROOP[c.name]) { c.troop = RETROOP[c.name][0]; c.row = [RETROOP[c.name][1]]; }
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
 fs.writeFileSync('data/bonds.json', JSON.stringify(bondsOut.map(z => ({ name: z.n, who: z.who, k: z.k || z.who.length, bonus: z.bonusFix ?? Math.max(1, Math.round(((z.atk || 0) + (z.hp || 0)) * 10)), flavor: z.h })), null, 1));
