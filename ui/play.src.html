@@ -1088,7 +1088,7 @@ function peek(c, full) {
 let PKALL = '';
 const ACTI = ' <i class="acti">발동</i>';
 // PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
-function hzShow(el, c) {
+function hzShow(el, c) { if (TUT.on) return; // 연습 전투: 큰 카드 창이 밝힌 칸을 가리지 않게
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
   if (el.closest('#hand') && innerHeight <= 800) return; // 낮은 화면: 놓을 칸을 가리지 않게 왼쪽 카드 정보만 씀
   const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림

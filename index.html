@@ -1661,6 +1661,7 @@ function newGame({ decks, factions = [null, null], leaders = [null, null], bonds
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn; s.handicap = handicap; s.boss = boss; s.scn = scn;
   if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외)
+  if (scn?.foeOff?.length) players[1].off = { ...players[1].off, ...Object.fromEntries(scn.foeOff.map(k => [k, 1])) }; // 적만 못 쓰는 규칙(첫 전투: 나는 진형을 쓰고 적은 못 씀)
   if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
   s.tempo = TUNE.tempo; addBonus(s, s.first, s.tempo, '선공'); qunAid(s); // 선공 보정: 1라운드 합계 +3
@@ -2578,7 +2579,7 @@ function scnSetup(sc, data, seed = 1) {
   return {
     decks: [scnAllyDeck(sc, data), scnEnemyDeck(sc, data)].map(d => (r.off?.includes('wx') ? d.filter(c => c.type !== 'weather') : d)), factions: [sc.nation, sc.enemy.faction], leaders: [L(sc.leader), L(sc.enemy.leader)], bonds: data.bonds, seed,
     grid: true, handicap: [0, sc.enemy.handicap || 0], boss: sc.enemy.boss ? { p: 1, rule: sc.enemy.boss } : null, lives: r.lives || 2,
-    scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, off: r.off, hold: r.win === 'hold' ? r.margin : null },
+    scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, off: r.off, foeOff: r.foeOff, hold: r.win === 'hold' ? r.margin : null },
   };
 }
 /** 결과 판정: clear(클리어 여부), reverse(역사 뒤집기 = 방어전 또는 reverse 전투에서 승리) */
@@ -2894,12 +2895,15 @@ const SCN = [
     "고순"
    ],
    "ai": 0,
-   "handicap": -6
+   "handicap": -8
   },
   "rules": {
    "win": "normal",
+   "note": "여포군은 진형을 쓰지 않음",
+   "foeOff": [
+    "fm"
+   ],
    "off": [
-    "fm",
     "ctr",
     "bond",
     "wx"
@@ -8447,7 +8451,7 @@ function peek(c, full) {
 let PKALL = '';
 const ACTI = ' <i class="acti">발동</i>';
 // PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
-function hzShow(el, c) {
+function hzShow(el, c) { if (TUT.on) return; // 연습 전투: 큰 카드 창이 밝힌 칸을 가리지 않게
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
   if (el.closest('#hand') && innerHeight <= 800) return; // 낮은 화면: 놓을 칸을 가리지 않게 왼쪽 카드 정보만 씀
   const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림
