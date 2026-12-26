@@ -1,4 +1,4 @@
-// 파괴 규칙 비교: SMASH='{"on":false}' node tools/smash_lab.mjs [쌍당 판수] [쌍 목록]. pairs.mjs와 같은 조건에 진형 완성·깨짐·쓰러진 장수 수를 함께 셈(M)
+// 파괴·영웅 피해 규칙 비교(env SMASH·HERO로 TUNE 값을 바꿈): SMASH='{"on":false}' node tools/smash_lab.mjs [쌍당 판수] [쌍 목록]. pairs.mjs와 같은 조건에 진형 완성·깨짐·쓰러진 장수 수를 함께 셈(M)
 // 매 판 단계(시작 보관함~전부 보유) 6개를 돌아가며, 두 진영 모두 같은 단계·코스트 상한 60 덱. 좌석(선공 후보) 번갈아.
 // env ADJ='{"qun":{"S":1,"A":0,"B":0}}' 진영·등급별 전력 보정 실험, SB 시드
 import fs from 'fs';
@@ -6,7 +6,7 @@ import { newGame, apply } from '../src/engine.js';
 import * as D from '../src/deck.js';
 import { chooseMove } from '../src/ai.js';
 import { TUNE } from '../src/tune.js';
-Object.assign(TUNE.smash, JSON.parse(process.env.SMASH || '{}')); const M = { r: 0, made: 0, end: 0, lost: 0, down: 0 };
+Object.assign(TUNE.smash, JSON.parse(process.env.SMASH || '{}')); Object.assign(TUNE.hero, JSON.parse(process.env.HERO || '{}')); const M = { r: 0, made: 0, end: 0, lost: 0, down: 0 };
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const ADJ = JSON.parse(process.env.ADJ || '{}'), SB = +(process.env.SB || 0), CAP = +(process.env.CAP || 60);
 const STRIP = (process.env.STRIP || '').split(',').filter(Boolean);

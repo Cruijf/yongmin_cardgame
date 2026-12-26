@@ -84,8 +84,8 @@ test('지도자 제갈량: 영웅도 맞고, 앞 장수가 지키는 줄·빈 �
   assert.deepEqual(legalMoves(s, 0).filter(m => m.type === 'leader').map(m => m.arg), ['front']);
   for (const r of ['ranged', 'tactic']) assert.throws(() => apply(s, 0, { type: 'leader', arg: r })); assert.equal(s.players[0].leader.used, false);
   const h0 = hero.power, b0 = b.power; apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(hero.power, h0 - 3); assert.equal(b.power, b0); assert.ok(s.players[0].leader.used);
-  ({ s, put } = zg({ id: 'scn_zhangliao', as: 'shu_zhuge' })); const h2 = put('장료', 'front', 0), b2 = put('악진', 'front', 1), p2 = b2.power; h2.power = 14; // 시나리오의 장료는 예전 규칙 그대로
-  apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(h2.power, 14); assert.equal(b2.power, p2 - 3);
+  ({ s, put } = zg({ id: 'scn_zhangliao', as: 'shu_zhuge' })); const h2 = put('장료', 'front', 0), b2 = put('악진', 'front', 1), p2 = b2.power; h2.power = 14;
+  apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(h2.power, 11); assert.equal(b2.power, p2);
 });
 test('지도자 유비: 버린 더미에서 등급과 상관없이 무작위 부활, 없으면 쓰이지 않음', () => {
   const got = new Set();
@@ -118,6 +118,19 @@ test('파괴: 공격 수치가 보이는 전력보다 클 때만, 영웅·지켜
   { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 2), r2 = g.put(1, 'ranged', 1, 3); g.cast('fog'); assert.ok(g.on(f) && g.on(r) && !g.on(r2)); } // 앞 장수가 지키는 중열은 남고, 드러난 쪽이 쓰러짐
   { const g = game('shu_zhuge', 'shu'), x = g.put(1, 'front', 0, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.ok(!g.on(x)); } // 1까지 깎인 장수도 제갈량이 쓰러뜨림
   { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 1); }
+});
+test('영웅: 공격 피해와 날씨 피해는 받지만 파괴·탈취되지 않음', () => {
+  const mkS = (sk, troop = 6) => {
+    const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'wei')], factions: ['qun', 'wei'], bonds: [], seed: 5, grid: true }), b = cards.find(c => c.tier === 'B'); let n = 900; s.turn = 0;
+    const put = (p, row, col, power, o = {}) => { const u = { uid: n++, card: { ...b, name: 'T' + n, faction: 'x', troop, kw: [], bond: [], ability: null, immune: false, power, ...o }, power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; };
+    return { s, put, a: put(0, 'front', 0, 5, sk), on: u => s.players[1].board[u.row].includes(u), fire: (a, t) => { s.turn = 0; apply(s, 0, { type: 'skill', uid: a.uid, ...(t ? { target: t.uid } : {}) }); } };
+  };
+  const van3 = { tier: 'A', ability: { key: 'vanguard', val: 3 } }, H = { immune: true, tier: 'S' };
+  { const g = mkS(van3), h = g.put(1, 'front', 0, 9, H); g.fire(g.a, h); assert.equal(h.power, 6); } // 공격 피해
+  { const g = mkS(van3), h = g.put(1, 'front', 0, 2, H); g.fire(g.a, h); assert.ok(g.on(h)); assert.equal(h.power, 1); } // 파괴되지 않고 1이 남음
+  for (const sk of ['duel', 'igan']) { const g = mkS({ tier: 'S', immune: true, sk }), h = g.put(1, 'front', 0, 1, H); assert.equal(skillState(g.s, 0, g.a).state, 'cond'); assert.ok(g.on(h)); }
+  { const g = mkS(van3), h = g.put(1, 'front', 0, 9, H), low = g.put(1, 'front', 1, 3, H), dry = g.put(1, 'front', 2, 9, { ...H, ability: { key: 'ironwall', val: 0 } }), w = weather.find(x => x.kind === 'flood'); g.s.players[0].hand.push({ uid: 990, card: w, power: 0, owner: 0, home: 0 });
+    apply(g.s, 0, { type: 'play', uid: 990, row: 'front' }); assert.deepEqual([h, low, dry].map(u => unitPower(g.s, 1, u)), [4, 1, 9]); assert.equal(h.power, 9); g.s.weather.front = null; assert.equal(unitPower(g.s, 1, h), 9); } // 날씨가 걷히면 돌아옴
 });
 test('파괴로 진형의 장수가 쓰러지면 결속이 깨지고 그 라운드에는 다시 결속되지 않음', () => {
   const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'shu')], factions: ['qun', 'shu'], bonds: [], seed: 5, grid: true }); let n = 900;
@@ -414,10 +427,10 @@ test('발동: 고를 적이 없으면 비었는지·영웅인지·앞 장수가 
     const u = put(0, hero('qun', sk), 'front', 0); foes.forEach(x => put(1, ...x)); return skillState(s, 0, u).why;
   };
   const S = hero('shu', 'yi', { immune: true, power: 9 });
-  assert.match(why('huaxiong', []), /상대 전열에 적이 없어요/); assert.match(why('huaxiong', [[S, 'front', 0]]), /영웅/);
+  assert.match(why('huaxiong', []), /상대 전열에 적이 없어요/); assert.match(why('duel', [[S, 'front', 0]]), /영웅/); assert.equal(why('huaxiong', [[S, 'front', 0]]), undefined); // 피해 능력은 영웅도 고를 수 있음
   assert.match(why('ambush', [[S, 'front', 0], [van('shu'), 'tactic', 0]]), /앞 장수가 지키고/);
   assert.match(why('duel', [[S, 'front', 0], [van('shu'), 'tactic', 0]]), /앞 장수가 지키고/);
-  assert.match(why('night', [[S, 'front', 0]]), /영웅/);
+  assert.equal(why('night', [[S, 'front', 0]]), undefined);
 });
 test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
