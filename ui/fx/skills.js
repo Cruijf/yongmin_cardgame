@@ -114,6 +114,10 @@ const CASTFX = (() => {
   /** 일기토: 두 장수가 가운데에서 맞부딪침. 진 쪽만 다침 */
   ACT.duel = async X => { const t = targets(X).find(x => x !== X.src) || X.s.get(X.target), a = X.src; if (!t) return ACT.erupt(X); const cx = innerWidth / 2, cy = (a.home.y + t.home.y) / 2, r = ang(a.home, t.home), ux = Math.cos(r), uy = Math.sin(r); T.top(t.m); T.top(a.m); for (let i = 0; i < 3; i++) { const L = i < 2 ? .62 : .5; [[a, -1], [t, 1]].forEach(([x, d]) => { x.m.st = 210; x.m.da = 19; x.m.to = { x: cx + ux * d * x.home.w * 1.3, y: cy + uy * d * x.home.w * 1.3, w: x.home.w, s: 1.3, lift: 1, gold: .5 }; }); if (!await wait(X, i ? 170 : 330)) return false; S1(i % 2 ? 'spear' : 'slash'); [[a, -1], [t, 1]].forEach(([x, d]) => { x.m.st = 2400; x.m.da = 70; x.m.to = { ...x.m.to, x: cx + ux * d * x.home.w * L, y: cy + uy * d * x.home.w * L }; }); if (!await wait(X, 100)) return false; boom(cx, cy, X.h, X.cs, .7 + i * .35); S1('hit'); bar(cx, cy, r + 1.2 - i * .9, X.h * 2.6, 22, X.cs[0], .26); } X.s.land(t, r); if (X.s.hits.some(h => h.uid === a.uid)) X.s.land(a, r + Math.PI); X.s.home(a, 230, 18); if (!X.s.done.has(t.uid)) X.s.home(t, 230, 18); return wait(X, 260); };
 
+  // ── 병종 공격 ── 상대를 때리는 능력(선봉·돌파·화공)은 병종마다 다른 무기로(ui/fx/troops.js)
+  const TRFX = TROOPFX({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many }), HITAB = ['vanguard', 'breakthrough', 'firestrike'];
+  const troopAct = c => HITAB.includes(c?.ability?.key) && (c.ability.key !== 'firestrike' || c.troop === 6) ? TRFX[c.troop] : null, troopOpt = c => ({ fire: c.ability.key === 'firestrike' });
+
   // ── 날씨 ── R=영향받는 줄의 네모
   const WXC = { fire: 'fire', flood: 'water', fog: 'ice', rain: 'bolt', clear: 'wind' };
   const WX = {
@@ -141,8 +145,9 @@ const CASTFX = (() => {
     try {
       if (c) {
         const { x, y } = X.src.home, cs = X.cs, low = POR.matches ? X.mine : y - X.h * 1.05 < 95; /* 세로는 상대 쪽을 가리지 않게 자기 진영 쪽에 */ s.title(skName(c, r), low ? y + X.h * .95 : y - X.h * .95); if (D.dark) { veil = document.createElement('i'); veil.className = 'skdk'; document.body.appendChild(veil); }
-        T.top(X.src.m); X.src.m.gc = cs[1]; X.src.m.st = 240; X.src.m.da = 20; X.src.m.to = { x, y: y - 10, w: X.src.home.w, s: 1.3, lift: 1.1, gold: .9 }; S1('cast'); CH[D.ch](X.src, cs, GL[D.g], D.ch === 'orbit' ? 8 : 26); glow(x, y, X.h * 2.6, cs[1], .6, .4); if (!await wait(X, 520)) return new Set(); s.home(X.src);
-        for (const [a, o] of D.act) if (!await ACT[a](X, o)) return new Set();
+        T.top(X.src.m); X.src.m.gc = cs[1]; X.src.m.st = 240; X.src.m.da = 20; const tr = r.ab && troopAct(c); if (tr) { X.src.m.to = { x, y: y - 6, w: X.src.home.w, s: 1.18, lift: .8, gold: .5 }; S1('pick'); if (!await wait(X, 200) || !await tr(X, troopOpt(c))) return new Set(); } // 자주 나오니 기 모으기를 줄이고 바로 공격
+        else { X.src.m.to = { x, y: y - 10, w: X.src.home.w, s: 1.3, lift: 1.1, gold: .9 }; S1('cast'); CH[D.ch](X.src, cs, GL[D.g], D.ch === 'orbit' ? 8 : 26); glow(x, y, X.h * 2.6, cs[1], .6, .4); if (!await wait(X, 520)) return new Set(); s.home(X.src);
+          for (const [a, o] of D.act) if (!await ACT[a](X, o)) return new Set(); }
         if (r.sk || r.ab) for (const k of r.kws) { X.cs = PAL[SKFX[k].c]; if (!await ACT[SKFX[k].act[0][0]](X, SKFX[k].act[0][1])) return new Set(); }
       }
       if (kind) { // 날씨: 카드로 냈거나, 스킬·지도자가 부름
@@ -155,5 +160,5 @@ const CASTFX = (() => {
       if (s.ok()) await tick(eff ? 900 : X.hits.length || X.buffs.length || X.kills.length ? 460 : 260); return new Set([...X.hits, ...X.buffs, ...X.kills, ...X.moved].map(h => h.uid));
     } finally { off(); fxResolve = null; }
   }
-  return { run, SKFX, WX };
+  return { run, SKFX, WX, TRFX };
 })();

@@ -72,6 +72,18 @@ const SFX = (() => {
     heroS: () => { gong(0, .17, 110, 1.8); arp([587, 784, 880, 1175], .06, 'triangle', .1, .4, .08); },
     // 공격·피해
     bow: (t = 0) => { t = t || 0; tone(420, .1, 'sawtooth', .1, t, 140); noise(.3, .2, 4200, t + .02, 'bandpass', 1500, 2.5); },
+    // 병종 공격(ui/fx/troops.js)
+    a_draw: () => { noise(.26, .12, 700, 0, 'bandpass', 1500, 6, .2); tone(120, .26, 'triangle', .07, 0, 190, .2); }, // 활시위 당기기
+    a_loose: () => { tone(330, .16, 'triangle', .26, 0, 110); noise(.42, .16, 5200, .01, 'bandpass', 1200, 2.5); }, // 활 놓기
+    a_thunk: () => { tone(190, .1, 'triangle', .4, 0, 80); noise(.05, .4, 1800, 0, 'bandpass', null, 2); tone(520, .16, 'triangle', .07, .02, 480); }, // 화살이 박힘
+    a_bolt: i => { noise(.03, .34, 2600 + (i || 0) * 160, 0, 'bandpass', null, 3); tone(300 + (i || 0) * 26, .06, 'square', .07, 0, 140); }, // 연노 한 발
+    a_tick: () => { noise(.03, .3, 3400, 0, 'bandpass', null, 2); tone(230, .05, 'triangle', .24, 0, 110); },
+    a_stab: () => { noise(.11, .36, 1200, 0, 'bandpass', 7000, 2.4, .02); tone(980, .22, 'triangle', .07, .06, 700); }, // 창 찌르기
+    a_cut: () => { noise(.13, .32, 2600, 0, 'bandpass', 8200, 2.6, .02); metal(.05, .07, 2900, .24); }, // 검 베기
+    a_swing: () => { noise(.38, .36, 260, 0, 'bandpass', 1700, 1.3, .2); tone(90, .34, 'sawtooth', .05, 0, 170, .2); }, // 극 휘두르기
+    a_cleave: () => { S.hit(); metal(0, .13, 900, .5); tone(62, .4, 'sine', .5, 0, 34); },
+    a_neigh: () => { tone(880, .34, 'sawtooth', .045, 0, 520, .04); tone(1180, .3, 'triangle', .05, .03, 640, .04); },
+    a_hoof: () => { tone(165, .07, 'triangle', .42, 0, 70); noise(.045, .3, 900, 0, 'bandpass', null, 2); },
     fireball: () => { noise(.55, .32, 380, 0, 'bandpass', 1500, .8, .08); noise(.3, .12, 3000, .1, 'highpass'); },
     charge: () => { [0, .07, .15, .22, .3, .37].forEach((t, i) => { tone(170, .05, 'triangle', .16 + i * .035, t, 85); noise(.035, .12 + i * .02, 1100, t, 'bandpass', null, 2); }); },
     slash: () => { noise(.2, .3, 1500, 0, 'bandpass', 6500, 2, .03); metal(.13, .06, 2600, .25); },
