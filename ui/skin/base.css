@@ -8,3 +8,5 @@
 .pcl,.pface,.elc.lo{display:none}
 /* 미리보기·대상 고르기 줄이 떠 있을 때 정렬 버튼이 '취소'를 가리지 않게 */
 #board:has(#pvbar.show) #hsort{visibility:hidden}
+/* 지도자 마주 보기: 초상화는 모두 오른쪽을 보고, 화면 오른쪽에 서는 지도자만 반전 그림(--facel)을 씀 */
+.fcl{--face:var(--facel)!important}@media(min-width:821px){.fclw{--face:var(--facel)!important}}@media(max-width:820px){.fclm{--face:var(--facel)!important}}

@@ -25,7 +25,7 @@ async function leaderReveal(p) {
   const [kind, col] = lfxOf(L), face = faceCls(c.id), side = p === ME ? 1 : -1;
   SFX.play('leader'); SFX.play('l_' + kind); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lcut ' + (p === ME ? 'me' : 'ai'); d.style.setProperty('--lc', col);
-  d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b>${L.name}</b><span>${L.text}</span></div>`;
+  d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${p === ME ? '' : 'fcl '}${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
   const q = s => d.querySelector(s), ez = 'cubic-bezier(.16,.9,.3,1)';
   q('.bd').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'both' });
