@@ -48,13 +48,13 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   // 카드 그림 + 덧그림(전력·특성)을 한 장으로 합쳐 텍스처로. 같은 그림은 다시 만들지 않음
   const texs = new Map(), img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
   function texOf(el) {
-    const cov = el.querySelector('.cov')?.src || '', wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse(), key = (wa || bg.join('|')) + '#' + cov;
+    const cov = el.querySelector('.cov')?.src || '', wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse(), wo = el.querySelector('.wxo:not(.wxn):not(.old)'), key = (wa || bg.join('|')) + '#' + cov + (wo ? wo.dataset.k : '');
     let t = texs.get(key); if (t) { texs.delete(key); texs.set(key, t); return t; } t = { tex: null }; texs.set(key, t);
     const nm = el.querySelector('.wn')?.textContent, rg = el.querySelector('.wr')?.textContent;
     Promise.all([...(wa ? [wa] : bg), cov].map(u => u ? img(u) : null)).then(im => {
       if (!G) return; const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; const cv = im.pop();
       if (wa) { x.imageSmoothingEnabled = true; const i = im[0], z = Math.max(330 / i.width, 342 / i.height); x.drawImage(i, (330 - i.width * z) / 2, 0, i.width * z, i.height * z); x.fillStyle = '#1c120a'; x.fillRect(0, 342, 330, 120); x.fillStyle = '#ffe9b0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 56px PXT,sans-serif'; x.fillText(nm, 165, 404); if (rg) { x.font = '700 36px PXT,sans-serif'; const w = x.measureText(rg).width + 36; x.fillStyle = '#000b'; x.fillRect(12, 12, w, 52); x.fillStyle = '#fff'; x.fillText(rg, 12 + w / 2, 39); } x.strokeStyle = '#f0d890'; x.lineWidth = 8; x.strokeRect(4, 4, 322, 454); }
-      else im.forEach(i => i && x.drawImage(i, 0, 0, 330, 462)); if (cv) x.drawImage(cv, 0, 0, 330, 330 * cv.height / cv.width);
+      else im.forEach(i => i && x.drawImage(i, 0, 0, 330, 462)); if (wo) x.drawImage(wo, 0, 0, 330, 462); if (cv) x.drawImage(cv, 0, 0, 330, 330 * cv.height / cv.width);
       const { gl } = G, o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); t.tex = o;
     });
     for (const [k, o] of texs) { if (texs.size <= 40) break; if (!o.tex || mesh.some(m => m.t === o)) continue; G.gl.deleteTexture(o.tex); texs.delete(k); }

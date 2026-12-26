@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="e4dc674c01">
+<meta name="jjg-ver" content="633f8ac0d7">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1186,6 +1186,11 @@ body.fldrag,body.fldrag *{cursor:grabbing!important}
 .skfl{position:absolute;inset:0}.skdk{position:fixed;inset:0;z-index:20;pointer-events:none;background:#04020cc8;animation:skdk .3s ease-out}@keyframes skdk{from{opacity:0}}
 .sks{display:grid;place-items:center;width:74px;height:74px;background:#b32a1c;border:4px double #ffd9b0;outline:3px solid #7a150c;color:#ffeed4;font-size:24px;line-height:1.05!important}
 .skwx{position:absolute!important;left:50%;width:132px!important;height:185px!important;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 3px #ffd36a,0 14px 30px #000!important}
+/* 날씨 표시(ui/fx/weather.js): 멈춘 도트 그림. 전력 숫자(.cov)보다 아래 */
+.wxo,.wxs,.wxl{position:absolute;image-rendering:pixelated;pointer-events:none}.wxo{inset:0;width:100%;height:100%;z-index:2;border-radius:inherit}.wxg{z-index:0;opacity:.62}.wxg.old{z-index:0}
+.wxs{right:5%;top:33%;width:27%;height:auto;aspect-ratio:1;z-index:4}.wxl{position:fixed;z-index:1}
+.wxn{animation:wxin .42s steps(5) both}@keyframes wxin{from{opacity:0;clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.wxo.old{visibility:visible;animation:wxout .45s steps(5) both}@keyframes wxout{to{opacity:0;transform:translateX(40%)}}
 
 /* 장수팩 오픈(ui/fx/pack.js) */
 .pko{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#17100a}
@@ -8775,6 +8780,7 @@ function cellEl(p, r, c, hl, tag) {
     const g = !isPv && cellGains()?.get(key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
+  if (S.grid) WXV.deco(d, d.querySelector('.card[data-uid]'), p, r, c, u); // 날씨를 받는 칸·카드 표시
   if (tag[p].has(key)) { const [tx, on] = tag[p].get(key), n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai') + (on ? '' : ' off'); n.textContent = tx; d.appendChild(n); }
   return d;
 }
@@ -8885,7 +8891,7 @@ function renderGrid() {
   const el = $('grid'), pA = $('p1'), pM = $('p0'), ctl = $('ctl');
   if (!POR.matches && pA.closest('#grid')) { const sd = $('side'); sd.prepend(pA); sd.append(pM); sd.children[1].prepend(ctl); layoutDesk(); }
   else if (!POR.matches && $('rcol') && !$('rcol').contains(pM)) layoutDesk();
-  el.innerHTML = '';
+  el.innerHTML = ''; WXV.begin();
   thrM = S.grid ? oppThreats() : new Map(); bdM = [0, 1].map(() => new Map()); const hl = bdM, tag = [new Map(), new Map()];
   if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const cs = h.inst[0].cells, on = h.bonded, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
@@ -10054,13 +10060,13 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   // 카드 그림 + 덧그림(전력·특성)을 한 장으로 합쳐 텍스처로. 같은 그림은 다시 만들지 않음
   const texs = new Map(), img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
   function texOf(el) {
-    const cov = el.querySelector('.cov')?.src || '', wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse(), key = (wa || bg.join('|')) + '#' + cov;
+    const cov = el.querySelector('.cov')?.src || '', wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse(), wo = el.querySelector('.wxo:not(.wxn):not(.old)'), key = (wa || bg.join('|')) + '#' + cov + (wo ? wo.dataset.k : '');
     let t = texs.get(key); if (t) { texs.delete(key); texs.set(key, t); return t; } t = { tex: null }; texs.set(key, t);
     const nm = el.querySelector('.wn')?.textContent, rg = el.querySelector('.wr')?.textContent;
     Promise.all([...(wa ? [wa] : bg), cov].map(u => u ? img(u) : null)).then(im => {
       if (!G) return; const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; const cv = im.pop();
       if (wa) { x.imageSmoothingEnabled = true; const i = im[0], z = Math.max(330 / i.width, 342 / i.height); x.drawImage(i, (330 - i.width * z) / 2, 0, i.width * z, i.height * z); x.fillStyle = '#1c120a'; x.fillRect(0, 342, 330, 120); x.fillStyle = '#ffe9b0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 56px PXT,sans-serif'; x.fillText(nm, 165, 404); if (rg) { x.font = '700 36px PXT,sans-serif'; const w = x.measureText(rg).width + 36; x.fillStyle = '#000b'; x.fillRect(12, 12, w, 52); x.fillStyle = '#fff'; x.fillText(rg, 12 + w / 2, 39); } x.strokeStyle = '#f0d890'; x.lineWidth = 8; x.strokeRect(4, 4, 322, 454); }
-      else im.forEach(i => i && x.drawImage(i, 0, 0, 330, 462)); if (cv) x.drawImage(cv, 0, 0, 330, 330 * cv.height / cv.width);
+      else im.forEach(i => i && x.drawImage(i, 0, 0, 330, 462)); if (wo) x.drawImage(wo, 0, 0, 330, 462); if (cv) x.drawImage(cv, 0, 0, 330, 330 * cv.height / cv.width);
       const { gl } = G, o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); t.tex = o;
     });
     for (const [k, o] of texs) { if (texs.size <= 40) break; if (!o.tex || mesh.some(m => m.t === o)) continue; G.gl.deleteTexture(o.tex); texs.delete(k); }
@@ -10433,6 +10439,56 @@ async function dealShow(g) {
   } finally { removeEventListener('click', tap, true); box.remove(); $('ophand').classList.remove('dlh'); }
   function thump(p) { SFX.play('smack'); FEEL.tap(cx, cy, p); const e = document.createElement('i'); e.className = 'landfx'; e.style.left = cx + 'px'; e.style.top = cy + h * .45 + 'px'; box.appendChild(e); cs.forEach((c, i) => c.e.animate([{ translate: '0 0' }, { translate: `0 ${5 * p}px`, offset: .3 }, { translate: '0 0' }], 130)); try { navigator.vibrate?.(12); } catch (_) { } }
 }
+// ── 날씨 표시 ── 날씨가 걸린 줄의 칸과 카드에 도트 그림을 한 장 덧씌움(움직이지 않음, 발열 없음). 날씨를 안 받는 카드는 방패만
+const WXV = (() => {
+  const W = 31, H = 43, cache = new Map(), born = new Map(); let last = [], key = '', gone = null;
+  const rand = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  /** 도트 그림. kind: fire 그을음·불씨 / flood 물에 잠김 / fog 안개. ground: 빈칸 바닥용 */
+  function art(kind, v, ground) {
+    const k = kind + v + (ground ? 'g' : ''); if (cache.has(k)) return cache.get(k);
+    const c = document.createElement('canvas'), x = c.getContext('2d'), r = rand(kind.length * 977 + v * 131 + 7), dot = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(a, b, w, h); }; c.width = W; c.height = H;
+    const wave = (n, amp) => { const p = [r() * 6, r() * 6]; return Array.from({ length: n }, (_, i) => Math.sin(i * .55 + p[0]) * amp + Math.sin(i * 1.35 + p[1]) * amp * .6); };
+    if (kind === 'fire') {
+      dot(0, 0, ground ? '#1a080688' : '#ff50181f', W, H); const bot = wave(W, 2.4), le = wave(H, 1.5), ri = wave(H, 1.5), top = wave(W, 1);
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const e = Math.min(H - 1 - j - (ground ? 7 : 11) - bot[i], i - 2.6 - le[j], W - 1 - i - 2.6 - ri[j], j - .8 - top[i]); if (e < -1) dot(i, j, r() < .05 ? '#ff7a2a' : r() < .3 ? '#2b140cf0' : '#170a07f0'); else if (e < 0) dot(i, j, r() < .4 ? '#ffd45e' : '#ff8a2a'); else if (e < 1) dot(i, j, '#d8401ad0'); else if (e < 2.4 && r() < .6) dot(i, j, '#6a240f90'); }
+      const flame = (a, b, s) => ['..o..', '..oo.', '.oyo.', 'ooyoo', 'oywyo', 'oywyo', '.owo.'].slice(s ? 0 : 2).forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && dot(a + i, b + j, { o: '#ff7a1e', y: '#ffc23c', w: '#fff3b0' }[ch])));
+      [[2 + v, 32, 1], [13 - v, 36, 0], [23 - v, 31 + v, 1]].forEach(([a, b, s]) => flame(a, b, s)); for (let i = 0; i < 5; i++) dot(3 + (r() * 25 | 0), 14 + (r() * 14 | 0), r() < .5 ? '#ffb040' : '#ff7a2a');
+    } else if (kind === 'flood') {
+      const y0 = ground ? 3 : 20, w = wave(W, 1.1); if (!ground) dot(0, 0, '#2a78d824', W, H);
+      for (let i = 0; i < W; i++) { const t = Math.round(y0 + w[i]); for (let j = t; j < H; j++) { const d = j - t; dot(i, j, d === 0 ? '#f2fcff' : d === 1 ? '#9fdcff' : d < 5 ? '#3f97e4a0' : d < 12 ? '#2a72c890' : '#1d54a488'); } }
+      for (let n = 0; n < (ground ? 9 : 4); n++) { const a = r() * (W - 8) | 0, b = y0 + 6 + (r() * (H - y0 - 9) | 0); dot(a, b, '#8fd2ffb0', 3 + (r() * 4 | 0)); dot(a + 2, b + 1, '#5fb2f0a0', 3); } for (let n = 0; n < 4; n++) { const a = 2 + (r() * 26 | 0), b = y0 + 5 + (r() * (H - y0 - 8) | 0); dot(a, b, '#d8f4ffd0', 2, 2); dot(a, b, '#ffffff'); }
+      if (!ground) for (let n = 0; n < 6; n++) { const a = 2 + (r() * 27 | 0), b = 12 + (r() * 6 | 0); dot(a, b, '#a8e0ffd0', 1, 2); }
+    } else {
+      dot(0, 0, ground ? '#c8d2dc30' : '#c4ced848', W, H); const L = new Uint8Array(W * H), puff = (cx, cy, rad) => { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const d = Math.hypot((i - cx) / 1.7, j - cy); if (d < rad) L[j * W + i] = Math.max(L[j * W + i], d < rad - 2.2 ? 3 : d < rad - 1 ? 2 : 1); } };
+      for (const [y, n, q] of ground ? [[13, 2, 4], [34, 3, 6]] : [[16, 2, 2.6], [26, 3, 3.6], [37, 4, 5.6]]) for (let i = 0; i < n; i++) puff((i + .2 + r() * .6) * W / n, y + r() * 3 - 1, q * (.8 + r() * .4));
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const l = L[j * W + i]; if (l) dot(i, j, ['', '#aab6c290', '#cdd6deb8', '#eef2f5cc'][l]); }
+    }
+    cache.set(k, c); return c;
+  }
+  const SH = ['.########.', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '.#wwwbbb#.', '..#wwbb#..', '...#wb#...', '....##....']; let sh = null;
+  const shield = () => { if (!sh) { sh = document.createElement('canvas'); sh.width = sh.height = 10; const x = sh.getContext('2d'); SH.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = { '#': '#10202e', w: '#e8f6ff', b: '#6fb4e8' }[ch]; x.fillRect(i, j, 1, 1); } })); } return sh; };
+  const pic = (src, cls) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.className = cls; return c; };
+  /** 상대가 건 날씨면 그 종류 */
+  const kindAt = (p, r) => { const w = S.weather[r], src = S.wsrc?.[r]; return w && WXKO[w] && src !== p ? w : null; };
+  /** 새로 그리기 시작(renderGrid 맨 앞). 같은 라운드에 날씨가 걷혔으면 방금까지의 표시를 잠깐 남겨 사라지게 함 */
+  function begin() {
+    const k = gen + '|' + S.round, now = performance.now(); if (k !== key) { key = k; born.clear(); last = []; gone = null; }
+    if (last.length && ROWS.every(r => !S.weather[r])) gone = { at: now, L: last }; if (gone && now - gone.at > 900) gone = null; last = [];
+    for (const p of [0, 1]) for (const r of ROWS) { const id = p + r, w = kindAt(p, r); if (w && !born.has(id + w)) born.set(id + w, now); }
+  }
+  /** 칸 하나에 덧씌움. d: 칸, k: 카드(없으면 빈칸) */
+  function deco(d, k, p, r, c, u) {
+    const w = kindAt(p, r), v = c % 3; if (!w) { const o = gone?.L.find(x => x.p === p && x.r === r && x.c === c); if (o) { const e = pic(art(o.w, v, !o.uid), 'wxo old' + (o.uid ? '' : ' wxg')); e.style.animationDelay = `${250 - (performance.now() - gone.at)}ms`; (k && o.uid === u.uid ? k : d).appendChild(e); } return; }
+    const age = performance.now() - born.get(p + r + w), wait = FEEL.on ? 1250 : 150, put = (h, e) => { if (age < wait + 500) { e.classList.add('wxn'); e.style.animationDelay = `${wait - age}ms`; } h.insertBefore(e, h.firstChild); };
+    const hit = u && weatherHits(S, S.players[p], u); last.push({ p, r, c, w, uid: hit ? u.uid : null }); if (!hit) put(d, pic(art(w, v, true), 'wxo wxg'));
+    if (hit) { const e = pic(art(w, v), 'wxo'); e.dataset.k = w + v; put(k, e); k.classList.add('wxh'); } else if (k) { const e = pic(shield(), 'wxs'); e.title = `${WXKO[w]}의 영향을 받지 않아요`; put(k, e); }
+  }
+  /** 동남풍 연출용: 걷히는 표시를 화면 고정 그림으로 옮겨 돌려줌 */
+  function lift(box, rect) {
+    const L = (gone?.L || []).map(o => { const b = rect(o); if (!b) return null; const e = pic(art(o.w, o.c % 3, !o.uid), 'wxl'); Object.assign(e.style, { left: b.x - b.w / 2 + 'px', top: b.y - b.h / 2 + 'px', width: b.w + 'px', height: b.h + 'px' }); box.appendChild(e); return { ...o, b, e }; }).filter(Boolean); gone = null; document.querySelectorAll('.wxo.old').forEach(e => e.remove()); return L;
+  }
+  return { begin, deco, lift, held: () => gone?.L || [] };
+})();
 // ── 병종별 공격 ── 장수가 선봉·돌파·화공으로 때릴 때 병종마다 다른 무기와 움직임. S급 고유 스킬은 skills.js가 그대로 맡음
 // 창병: 창을 당겼다가 몸을 실어 찌르기 / 검병: 뛰어들어 두 번 베기 / 극병: 크게 휩쓸기 / 궁병: 높이 쏘아 꽂기 / 연노병: 곧게 연달아 쏘기 / 기병: 말을 달려 들이받기
 const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many, flash }) => {
@@ -10568,7 +10624,7 @@ const CASTFX = (() => {
   /** 무대: 관련 카드를 띄우고, 맞음·격파·이름표를 다룸 */
   async function open(X) {
     const gh = X.kills.map(k => ({ uid: k.uid, el: cardEl(k.c), b: cellBox(k.p, k.r, k.col) })).filter(g => g.b); gh.forEach(g => { g.b.w = document.querySelector('#grid .card')?.offsetWidth || g.b.w; });
-    const s = await T.stage([X.uid, ...X.hits.map(h => h.uid), ...X.buffs.map(h => h.uid), ...X.moved.map(h => h.uid), ...X.born].filter(v => v != null), gh); if (!s) return null;
+    const s = await T.stage([X.uid, ...X.hits.map(h => h.uid), ...X.buffs.map(h => h.uid), ...X.moved.map(h => h.uid), ...X.born, ...(X.wet || [])].filter(v => v != null), gh); if (!s) return null;
     for (const m of X.moved) { const x = s.get(m.uid), b = x && cellBox(m.p, m.r, m.col); if (b) { x.from = b; x.m.x = b.x; x.m.y = b.y; x.m.to = { x: b.x, y: b.y, w: x.home.w }; } }
     for (const u of X.born) { const x = s.get(u); if (x) { x.m.x = x.home.x; x.m.y = -x.h; x.m.to = { x: x.home.x, y: -x.h, w: x.home.w }; } }
     s.hits = X.hits.filter(h => s.get(h.uid)); s.kills = X.kills.filter(k => s.get(k.uid)); s.tg = [...s.hits.filter(h => h.uid !== X.uid), ...s.kills].map(h => s.get(h.uid)); s.done = new Set();
@@ -10665,7 +10721,18 @@ const CASTFX = (() => {
     async flood(X, R) { S1('wx_flood'); T.quake(6); const n = 16, t = .62; for (let i = 0; i < n; i++) { const u = i / (n - 1), x = R.x0 - 60 + (R.w + 120) * u, h = Math.max(R.h, X.h) * 1.35; bar(x, R.y, 1.5708, h * 1.5, 74, X.cs[1], .4, u * t, .8); bar(x + 16, R.y, 1.5708, h * 1.2, 26, X.cs[0], .24, u * t); many(6, () => add({ x: x + rnd(0, 26), y: R.y + rnd(-.6, .6) * h, vx: rnd(120, 420), vy: rnd(-260, 40), g: 700, d: 1, l: rnd(.3, .65), z: px(rnd(2, 8)), c: pick([[1, 1, 1], ...X.cs]), k: Math.random() < .5 ? GL.drop : 0, w: u * t })); } const L = targets(X).sort((a, b) => a.home.x - b.home.x); let now = 0; for (const x of L) { const at = clamp((x.home.x - R.x0 + 60) / (R.w + 120), 0, 1) * t * 1000; if (!await wait(X, Math.max(0, at - now))) return false; now = Math.max(now, at); T.quake(11, .05); S1('hit'); T.shards(x.home.x, x.home.y, -.3, 16, 620, X.cs); X.s.land(x, 0); } return wait(X, Math.max(260, t * 1000 - now + 260)); },
     async fog(X, R) { S1('wx_fog'); many(34, i => { const d = i % 2 ? 1 : -1, y = R.y + rnd(-.6, .6) * Math.max(R.h, X.h); add({ x: R.x + d * (R.w * .5 + rnd(120, 260)), y, vx: -d * rnd(230, 420), vy: rnd(-10, 10), d: .9, l: rnd(1, 1.7), z: rnd(1, 1.9) * X.h, c: i % 3 ? [.55, .6, .68] : [.74, .78, .84], a: .62, k: 40, w: i * .012 }); }); if (!await wait(X, 640)) return false; S1('gong'); T.quake(9, .05); ring(R.x, R.y, R.w * 1.3, [.9, .93, 1], .5); for (const x of targets(X)) { x.m.gc = [.6, .65, .75]; x.m.to = { ...x.m.to, gold: .6 }; X.s.land(x, 1.57); if (!await wait(X, 110)) return false; } return wait(X, 420); },
     async rain(X, R) { S1('wx_rain'); many(120, i => add({ x: rnd(-.05, 1.15) * innerWidth, y: rnd(-.3, .7) * innerHeight, vx: -170, vy: 1300, l: rnd(.25, .5), z: 3, len: 12, r: 1.7, c: [.65, .8, 1], a: .75, w: i * .011 })); if (!await wait(X, 460)) return false; const L = targets(X); for (const x of L.length ? L : [null]) { const b = x ? x.home : R; S1('thunder'); flash(X.s.box, '#dfe8ff', .75); boltAt(b.x, -20, b.y, X.cs); boom(b.x, b.y, X.h, X.cs, 1.4, -1.57); if (x) X.s.land(x, 1.57); if (!await wait(X, 340)) return false; } return wait(X, 300); },
-    async clear(X, R) { S1('wx_clear'); many(30, i => { const y0 = rnd(.08, .85) * innerHeight; let t = 0; add({ x: -120, y: y0, vx: rnd(1100, 1700), z: rnd(10, 26), len: rnd(7, 12), c: pick(X.cs), k: 1, l: .8, a: .7, w: i * .018, f(q, dt) { t += dt; q.y = y0 + Math.sin(t * 7 + i) * 16; } }); }); many(34, i => add({ x: -40, y: rnd(.1, .85) * innerHeight, vx: rnd(600, 1100), vy: rnd(-60, 60), l: rnd(.8, 1.2), z: px(rnd(5, 8)), c: pick([[.5, .85, .4], [1, .8, .9], ...X.cs]), k: i % 2 ? GL.leaf : GL.petal, vr: rnd(-6, 6), w: i * .016 })); if (!await wait(X, 620)) return false; T.quake(8); ring(R.x, R.y, R.w * 1.6, X.cs[1], .5); return wait(X, 120); }
+    async clear(X, R) { // 바람이 왼쪽에서 오른쪽으로 불며, 지나는 자리의 날씨 표시를 차례로 쓸어 감
+      S1('wx_clear'); T.quake(5); const L = X.gone, W = innerWidth, ms = 560;
+      many(46, i => { const y0 = rnd(.05, .9) * innerHeight; let t = 0; add({ x: -160, y: y0, vx: rnd(1300, 2100) * Math.max(1, W / 1000), z: rnd(8, 24), len: rnd(8, 14), c: pick(X.cs), k: 1, l: 1, a: .7, w: i * .016, f(q, dt) { t += dt; q.y = y0 + Math.sin(t * 7 + i) * 18; } }); });
+      many(46, i => add({ x: -40, y: rnd(.05, .9) * innerHeight, vx: rnd(700, 1400) * Math.max(1, W / 1100), vy: rnd(-70, 70), l: rnd(.8, 1.3), z: px(rnd(5, 8)), c: pick([[.5, .85, .4], [1, .8, .9], ...X.cs]), k: i % 2 ? GL.leaf : GL.petal, vr: rnd(-7, 7), w: i * .014 })); if (!await wait(X, 170)) return false;
+      const at = L.map(o => ({ o, t: clamp(o.b.x / W, 0, 1) * ms })).sort((a, b) => a.t - b.t); let now = 0;
+      for (const { o, t } of at) { if (t > now + 15) { if (!await wait(X, t - now)) return false; now = t; } const { x, y, w, h } = o.b, far = Math.max(w * 3, W * .45);
+        o.e.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translate(10%,-2%) skewX(-12deg)', offset: .22 }, { opacity: .8, transform: `translate(${far * .3 | 0}px,${-h * .1 | 0}px) skewX(-26deg) scaleX(1.3)`, offset: .55 }, { opacity: 0, transform: `translate(${far | 0}px,${-h * .35 | 0}px) skewX(-34deg) scaleX(1.8)` }], { duration: 560, easing: 'ease-in', fill: 'forwards' }).onfinish = () => o.e.remove();
+        const [cs, g, z] = { fire: [[[1, .75, .25], [1, .42, .12], [.35, .2, .15]], GL.flame, [4, 8]], flood: [[[.6, .85, 1], [.3, .62, 1], [1, 1, 1]], GL.drop, [3, 7]], fog: [[[.8, .84, .9], [.68, .73, .8]], 40, [12, 24]] }[o.w];
+        many(o.uid ? 20 : 8, () => add({ x: x + rnd(-.45, .45) * w, y: y + rnd(-.2, .48) * h, vx: rnd(420, 1300), vy: rnd(-260, 30), g: g === 40 ? 0 : 160, d: .8, l: rnd(.35, .85), z: px(rnd(...z)), c: pick(cs), a: g === 40 ? .5 : 1, k: Math.random() < .25 && g !== 40 ? 0 : g, vr: g === GL.flame ? rnd(-6, 6) : 0 }));
+        const m = o.uid != null && X.s.get(o.uid)?.m; if (m) { S1('whoosh'); T.quake(5); m.fl = .75; m.vs += 3 * T.K(); m.vx += 380 * T.K(); m.vr += 4 * T.K(); glow(x, y, h * 1.8, X.cs[1], .3, .5); ring(x, y, h * 1.5, X.cs[0], .34); T.shards(x, y, 0, 8, 620, X.cs); } }
+      if (!await wait(X, Math.max(0, 620 - now) + 160)) return false; T.quake(8); ring(R.x, R.y, R.w * 1.6, X.cs[1], .5); return wait(X, 120);
+    }
   };
 
   /** 한 수의 결과를 전후 필드에서 뽑음 */
@@ -10678,7 +10745,7 @@ const CASTFX = (() => {
   async function run(b4, mv, p, runs) {
     if (!FEEL.on || !['skill', 'play', 'leader'].includes(mv.type)) return null; const wc = b4.wc?.get(mv.uid), after = snap(), kind = wc ? wc.kind : mv.type !== 'play' && wxKind(b4.wx, after.wx); if (mv.type !== 'skill' && !kind) return null;
     const c = mv.type === 'skill' ? b4.get(mv.uid)?.c : null, r = c && runs, key = r ? (r.sk ? c.sk : r.ab ? c.ability.key : r.kws[0]) : null; if (mv.type === 'skill' && !SKFX[key]) return null;
-    const D = SKFX[key], X = diff(b4, after, p, mv, c ? mv.uid : null); X.cs = PAL[c ? D.c : WXC[kind]]; if (mv.type === 'skill' && mv.target != null && !X.hits.some(h => h.uid === mv.target) && !X.kills.some(h => h.uid === mv.target)) X.moved.length || X.hits.push({ uid: mv.target, d: 0 }); // 일기토에서 진 경우에도 상대를 무대에 올림
+    const D = SKFX[key], X = diff(b4, after, p, mv, c ? mv.uid : null); X.cs = PAL[c ? D.c : WXC[kind]]; if (kind === 'clear') X.wet = WXV.held().map(o => o.uid).filter(u => u != null && !X.buffs.some(h => h.uid === u) && after.has(u)); if (mv.type === 'skill' && mv.target != null && !X.hits.some(h => h.uid === mv.target) && !X.kills.some(h => h.uid === mv.target)) X.moved.length || X.hits.push({ uid: mv.target, d: 0 }); // 일기토에서 진 경우에도 상대를 무대에 올림
     const zero = X.hits.filter(h => !h.d).map(h => h.uid), fx = $('fx'), bn = $('fxb'); fxSkip = false; fx.classList.add('on'); document.querySelectorAll('.landfx').forEach(e => e.remove());
     let veil = null; const s = X.s = await open(X), off = () => { veil?.remove(); s?.end(); fx.classList.remove('on'); bn.classList.remove('on'); }; if (!s) { off(); return null; } zero.forEach(u => s.done.add(u)); if (zero.length) s.tg = s.tg.filter(x => !zero.includes(x.uid)); X.src = c ? s.get(mv.uid) : null; X.h = X.src?.h || (document.querySelector('#grid .cell')?.offsetHeight || 110); if (c && !X.src) { off(); return null; }
     const eff = !X.mine && c && r ? foeView(castText(c, r)) : ''; if (eff) { bn.innerHTML = `<b>AI · ${c.name}</b><em class="fxe">${eff}</em>`; bn.classList.add('on'); }
@@ -10691,6 +10758,7 @@ const CASTFX = (() => {
         if (r.sk || r.ab) for (const k of r.kws) { X.cs = PAL[SKFX[k].c]; if (!await ACT[SKFX[k].act[0][0]](X, SKFX[k].act[0][1])) return new Set(); }
       }
       if (kind) { // 날씨: 카드로 냈거나, 스킬·지도자가 부름
+        if (kind === 'clear') X.gone = WXV.lift(s.box, o => { const b = cellBox(o.p, o.r, o.c), e = document.querySelector('#grid .card'); return b && (o.uid ? { ...b, w: e?.offsetWidth || b.w, h: e?.offsetHeight || b.h } : b); });
         X.cs = PAL[WXC[kind]]; const card = wc || WEATHER.find(w => w.kind === kind), R = kind === 'clear' ? area(p) : kind === 'rain' ? area(1 - p) : area(1 - p, [{ fire: 'tactic', flood: 'front', fog: 'ranged' }[kind]]);
         const e = cardEl(card); e.classList.add('skwx'); s.box.appendChild(e); const cy = innerHeight * .4; e.style.top = cy + 'px'; e.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 760, fill: 'forwards', easing: 'ease-out' }); S1('pick'); if (!await wait(X, 640)) return new Set(); boom(innerWidth / 2, cy, 120, X.cs, .8); e.remove();
         if (!await WX[kind](X, R)) return new Set();

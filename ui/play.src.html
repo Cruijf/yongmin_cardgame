@@ -1385,6 +1385,7 @@ function cellEl(p, r, c, hl, tag) {
     const g = !isPv && cellGains()?.get(key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c })); d.appendChild(t);
   }
+  if (S.grid) WXV.deco(d, d.querySelector('.card[data-uid]'), p, r, c, u); // 날씨를 받는 칸·카드 표시
   if (tag[p].has(key)) { const [tx, on] = tag[p].get(key), n = document.createElement('i'); n.className = 'fmn ' + (p === ME ? 'me' : 'ai') + (on ? '' : ' off'); n.textContent = tx; d.appendChild(n); }
   return d;
 }
@@ -1495,7 +1496,7 @@ function renderGrid() {
   const el = $('grid'), pA = $('p1'), pM = $('p0'), ctl = $('ctl');
   if (!POR.matches && pA.closest('#grid')) { const sd = $('side'); sd.prepend(pA); sd.append(pM); sd.children[1].prepend(ctl); layoutDesk(); }
   else if (!POR.matches && $('rcol') && !$('rcol').contains(pM)) layoutDesk();
-  el.innerHTML = '';
+  el.innerHTML = ''; WXV.begin();
   thrM = S.grid ? oppThreats() : new Map(); bdM = [0, 1].map(() => new Map()); const hl = bdM, tag = [new Map(), new Map()];
   if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const cs = h.inst[0].cells, on = h.bonded, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];

@@ -27,3 +27,8 @@ body.fldrag,body.fldrag *{cursor:grabbing!important}
 .skfl{position:absolute;inset:0}.skdk{position:fixed;inset:0;z-index:20;pointer-events:none;background:#04020cc8;animation:skdk .3s ease-out}@keyframes skdk{from{opacity:0}}
 .sks{display:grid;place-items:center;width:74px;height:74px;background:#b32a1c;border:4px double #ffd9b0;outline:3px solid #7a150c;color:#ffeed4;font-size:24px;line-height:1.05!important}
 .skwx{position:absolute!important;left:50%;width:132px!important;height:185px!important;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 0 3px #ffd36a,0 14px 30px #000!important}
+/* 날씨 표시(ui/fx/weather.js): 멈춘 도트 그림. 전력 숫자(.cov)보다 아래 */
+.wxo,.wxs,.wxl{position:absolute;image-rendering:pixelated;pointer-events:none}.wxo{inset:0;width:100%;height:100%;z-index:2;border-radius:inherit}.wxg{z-index:0;opacity:.62}.wxg.old{z-index:0}
+.wxs{right:5%;top:33%;width:27%;height:auto;aspect-ratio:1;z-index:4}.wxl{position:fixed;z-index:1}
+.wxn{animation:wxin .42s steps(5) both}@keyframes wxin{from{opacity:0;clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.wxo.old{visibility:visible;animation:wxout .45s steps(5) both}@keyframes wxout{to{opacity:0;transform:translateX(40%)}}
