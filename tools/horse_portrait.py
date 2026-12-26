@@ -6,8 +6,8 @@ import os, sys
 from PIL import Image, ImageDraw, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# 원본이 왼쪽을 보는 장수: 관평·악진·육손·제갈량·서서·장소·간옹·법정·만총·황개·요화
-LEFT = ['shu_018', 'wei_030', 'wu_041', 'shu_054', 'wei_112', 'wu_117', 'shu_095', 'shu_092', 'wei_101', 'wu_029', 'shu_019']
+# 원본이 왼쪽을 보는 장수: 관우·관평·악진·육손·제갈량·서서·장소·간옹·법정·만총·황개·요화
+LEFT = ['shu_023', 'shu_018', 'wei_030', 'wu_041', 'shu_054', 'wei_112', 'wu_117', 'shu_095', 'shu_092', 'wei_101', 'wu_029', 'shu_019']
 # 털·갈기·굴레 색: 어두운 색 → 밝은 색
 COAT = {
     'red': ['#4a1210', '#7e2418', '#a83826', '#cc5a3c'], 'white': ['#5c606c', '#a3a8b4', '#d6d9e0', '#f4f5f8'],

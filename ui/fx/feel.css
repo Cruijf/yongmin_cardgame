@@ -13,6 +13,7 @@ body.fldrag,body.fldrag *{cursor:grabbing!important}
 .flpop{position:absolute;font-size:34px;font-weight:900;line-height:1;color:#fff;text-shadow:0 3px 0 #0b2a5a,3px 0 0 #0b2a5a,-3px 0 0 #0b2a5a,0 -3px 0 #0b2a5a}
 .flturn{position:fixed;left:50%;top:42%;z-index:23;pointer-events:none;white-space:nowrap;font-size:clamp(56px,13vmin,120px);font-weight:900;line-height:1;color:#fff3c0;text-shadow:0 6px 0 #a8281c,6px 0 0 #a8281c,-6px 0 0 #a8281c,0 -6px 0 #a8281c,0 14px 0 #0008}
 #sndp h3{margin:0 0 6px;font-size:16px;color:var(--gold)}
+#sndp{max-height:calc(100dvh - 60px);overflow-y:auto}#sndp .grst{margin-top:12px;padding-top:10px;border-top:1px solid #a8803e66}#sndp .grst button{margin:0;min-height:44px}#sndp .grst p{margin:0 0 8px;font-size:13px;line-height:1.45}#sndp .grst p b{display:block;font-size:15px;color:#ff9a7a}#sndp .grst div{display:grid;grid-template-columns:1fr 1.3fr;gap:6px}#sndp .grst .dg{background:#8a2318;border-color:#e0604a;color:#fff}
 #sndp .fset{margin-top:12px;padding-top:10px;border-top:1px solid #a8803e66}#sndp .fset div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}#sndp .fset button{margin:0;padding:0;min-height:44px}
 #sndp .fset button[aria-pressed=true]{background:#e8b040;color:#2a1608;border-color:#ffe9a0}#sndp .fset small{display:block;font-size:12px;line-height:1.4;opacity:.8}
 #mute svg{display:block;width:20px;height:20px;margin:auto}
