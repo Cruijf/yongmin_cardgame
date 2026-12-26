@@ -23,7 +23,7 @@ let img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards
 const bgd = path.join(root, 'assets/bg'), bgo = {};
 if (fs.existsSync(bgd)) for (const f of fs.readdirSync(bgd)) if (/\.webp$/.test(f)) bgo[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(bgd, f)).toString('base64');
 const bgj = JSON.stringify(bgo);
-// 지도자 도트 초상화(투명 배경): PC 화면에서 크게 씀. { 장수 카드 id: webp dataURL, id_l: 왼쪽을 보는 반전 그림 }
+// 지도자 도트 초상화(투명 배경): PC 화면에서 크게 씀. { 장수 카드 id: webp dataURL, id_l: 왼쪽을 보는 반전 그림, id_o: 로비 전용 처음 그림(assets/portraits_lobby) }
 const lids = [...new Set(JSON.parse(J('leaders.json')).map(l => JSON.parse(J('cards.json')).find(c => c.name === l.name && c.faction === l.faction)?.id).filter(Boolean))];
 const faces = execFileSync('python3', ['-I', '-c', `import sys,io,base64,json,os
 from PIL import Image,ImageOps
@@ -33,6 +33,8 @@ for i in sys.argv[2:]:
   if os.path.exists(f):
     p=Image.open(f).convert('RGBA')
     for k,q in ((i,p),(i+'_l',ImageOps.mirror(p))): b=io.BytesIO();q.save(b,'WEBP',lossless=True);o[k]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+d=sys.argv[1]+'_lobby'
+for f in sorted(os.listdir(d)): b=io.BytesIO();Image.open(os.path.join(d,f)).convert('RGBA').save(b,'WEBP',lossless=True);o[f[:-4]+'_o']='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 print(json.dumps(o))`, path.join(root, 'assets/portraits'), ...lids], { maxBuffer: 1 << 28 }).toString().trim();
 // 스킨: ui/skin/common.css(공용 재질)를 PC 가로(pc.css)와 세로(m.css) 미디어쿼리에 각각 넣음. url(skin:이름) → ui/skin/이름.svg
 const skinCss = () => `${R('ui/skin/base.css')}\n${R('ui/fx/leader.css')}

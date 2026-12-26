@@ -4,16 +4,18 @@ const PCW = matchMedia('(min-width:821px)'), CALM = matchMedia('(prefers-reduced
 const faceOf = id => FACES[id] || '';
 /** 초상화 CSS 클래스: --face(오른쪽을 봄)와 --facel(반전, 왼쪽을 봄) 변수를 넣어 줌. 반전 그림을 쓸 곳은 fcl(항상)·fclw(가로 화면만)·fclm(세로 화면만) 클래스를 함께 붙임 */
 const faceCls = id => FACES[id] ? 'pf-' + id : '';
-(() => { const s = document.createElement('style'); s.textContent = Object.keys(FACES).filter(k => !k.endsWith('_l')).map(k => `.pf-${k}{--face:url(${FACES[k]});--facel:url(${FACES[k + '_l']})}`).join('')
+(() => { const s = document.createElement('style'); s.textContent = Object.keys(FACES).filter(k => !/_[lo]$/.test(k)).map(k => `.pf-${k}{--face:url(${FACES[k]});--facel:url(${FACES[k + '_l']})}${FACES[k + '_o'] ? `.pfo-${k}{--face:url(${FACES[k + '_o']})}` : ''}`).join('')
   + ['wei', 'shu', 'wu', 'qun', 'boss', 'lobby', 'bg_pack', 'bg_pack_m', 'pack_wei', 'pack_shu', 'pack_wu', 'pnl_wei', 'pnl_shu', 'pnl_wu', 'pnl_qun', 'pnw_wei', 'pnw_shu', 'pnw_wu', 'pnw_qun'].filter(k => BG[k]).map(k => `:root{--bg-${k}:url(${BG[k]})}`).join(''); document.head.appendChild(s); })();
+/** 로비에서 쓰는 초상화: 카드 그림의 방향·말이 바뀌어도 로비는 처음 구도를 지킴 */
+const lobFace = id => FACES[id + '_o'] ? 'pfo-' + id : faceCls(id);
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
   const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${PXI.icons[k] ? pxIcon(k) : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
-  return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${faceCls(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
+  return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${lobFace(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
   <div class="pcl-m"><h1><span>짭국지</span><em>카드전</em></h1>
-  <button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? faceCls(scLeaderCard(sc.enemy.leader)?.id) : faceCls('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">출전</u></button>
-  <div class="pcr"><button class="pct run" onclick="lobbyGo('streak')"><i class="pcf ${faceCls('qun_126')}"></i><span><b>연승 모드</b><small>${runLobbyTx()}</small></span></button>
+  <button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? lobFace(scLeaderCard(sc.enemy.leader)?.id) : lobFace('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">출전</u></button>
+  <div class="pcr"><button class="pct run" onclick="lobbyGo('streak')"><i class="pcf ${lobFace('qun_126')}"></i><span><b>연승 모드</b><small>${runLobbyTx()}</small></span></button>
   <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>
   <div class="pcs">${sm('play', '시나리오')}${sm('deck', '보관함')}${sm('dogam', '도감')}${sm('how', '게임 방법')}</div></div></div>`;
 }
