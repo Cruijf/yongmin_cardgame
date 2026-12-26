@@ -8465,7 +8465,16 @@ function bondEvents(a, b, first = 0) {
   }
   return [...o.brk[first], ...o.form[first], ...o.brk[1 - first], ...o.form[1 - first]];
 }
-function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, col: u.col, rx: reactOf(st, p, u), tg: troopGain(st, p, u) }); m.wc = new Map(st.players.flatMap(P => P.hand).filter(u => u.card.type === 'weather').map(u => [u.uid, u.card])); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
+/** 카드가 자리·동료 덕에 받는 전력의 출처별 값(병종·나라 특성·인연·응원) */
+function gainsOf(st, p, u) { const P = st.players[p], w = { cheer: 0, rx: 0, trait: 0, sk: 0 }, al = isAlien(P, u); unitPower(st, p, u, w); const tg = w.trait ? troopGain(st, p, u) : 0; return { tg, tr: w.trait - tg, bd: al ? 0 : bondBonus(st, P, u) + comboAura(P, u), ch: w.cheer }; }
+const TRAITN = { wei: '군단', shu: '연노 강화', wu: '수전', qun: '경기병' };
+/** 직접 맞지 않고(기본 전력·날씨 그대로) 받던 효과만 사라져 약해졌으면 그 효과 이름, 아니면 null. o=전, n=후 */
+function lostOf(o, n, faction) {
+  const d = n.v - o.v; if (d >= 0 || n.pw < o.pw || n.wet && !o.wet || S.lanes) return null;
+  const was = [[n.tg < o.tg, TN[n.c.troop] + ' 효과'], [n.tr < o.tr, TRAITN[faction]], [(n.rx?.n || 0) < (o.rx?.n || 0), o.rx && RXN[o.rx.k]], [n.bd < o.bd, '인연'], [n.ch < o.ch, '응원']].filter(x => x[0]);
+  return was.length === 1 ? was[0][1] : '받던 효과';
+}
+function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, col: u.col, rx: reactOf(st, p, u), pw: u.power, wet: weatherHits(st, st.players[p], u), ...gainsOf(st, p, u) }); m.wc = new Map(st.players.flatMap(P => P.hand).filter(u => u.card.type === 'weather').map(u => [u.uid, u.card])); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -8577,7 +8586,7 @@ async function playSeq(before, mv, p) {
   const done = castDone; castDone = null; const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' && !done ? before.get(mv.uid) : null, wc = before.wc?.get(mv.uid), c = (played || cast)?.c;
   const hits = [], buffs = [], kills = [], rxs = [], bev = bondEvents(before.bd, after.bd, p);
   for (const [uid, o] of before) { if (done?.has(uid)) continue; const n = after.get(uid); if (!n) kills.push(o); else if (n.p === o.p) { const d = n.v - o.v; if (d) (d < 0 ? hits : n.p !== p ? rxs : buffs).push({ uid, d, o: n, was: o }); } } // rxs: 내가 한 일에 맞서 오른 상대 카드(시너지 아님)
-  const fades = hits.filter(h => h.o.tg < (h.was.tg || 0) && h.o.tg - h.was.tg === h.d); fades.forEach(h => hits.splice(hits.indexOf(h), 1)); // 받던 병종 효과만 사라진 카드: 공격당한 게 아니므로 파괴 뒤에 따로 표시
+  const fades = hits.filter(h => (h.lost = lostOf(h.was, h.o, S.players[h.o.p].faction))); fades.forEach(h => hits.splice(hits.indexOf(h), 1)); // 받던 효과만 사라진 카드: 공격당한 게 아니므로 파괴 뒤에 따로 표시
   bev.forEach(FEEL.expect);
   if (mv.type === 'pass') { if (rxs.length) { $('fx').classList.add('on'); fxSkip = false; await reactFx(rxs, p, null, before.wx !== after.wx); $('fxb').classList.remove('on'); $('fx').classList.remove('on'); fxResolve = null; render(); } return; }
   if (played) { const n = after.get(mv.uid); if (n) { const d = n.v - played.c.power; if (d > 0) buffs.unshift({ uid: mv.uid, d, o: n, self: true }); } }
@@ -8607,7 +8616,7 @@ async function playSeq(before, mv, p) {
   for (const h of hits) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
-    const lbl = (h.was.rx?.n || 0) - (h.o.rx?.n || 0) === -h.d ? RXN[h.was.rx.k] + ' 사라짐' : (h.o.p === p ? '자해 ' : '') + dmgLab;
+    const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
     SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a', '✖'); await tick(900);
   }
   for (const k of kills) {
@@ -8619,7 +8628,7 @@ async function playSeq(before, mv, p) {
     await tick(1000); t.remove();
   }
   if (fades.length) {
-    unspot(); fades.forEach(h => { const el = elOf(h.uid); if (!el) return; spot(el); floatNum(el, h.d, '#d8c7a0'); chip(el, `${h.d} · ${TN[h.o.c.troop]} 효과 사라짐`, '#d8c7a0', '▼'); }); await tick(900);
+    unspot(); fades.forEach(h => { const el = elOf(h.uid); if (!el) return; spot(el); floatNum(el, h.d, '#d8c7a0'); chip(el, `${h.d} · ${h.lost} 사라짐`, '#d8c7a0', '▼'); }); await tick(900);
   }
   const bt = c && bondTag(p, c.name), fixL = x => x === '인연·진영 효과' ? (bt ? '인연 ' + bt : '진영 효과') : x, icoL = x => /^인연/.test(x) ? '♥' : /^★/.test(x) ? '★' : '▲', colL = (x, d) => /^인연/.test(x) ? '#ff8fb8' : '#8fe08a';
   const cause0 = cast ? '★ ' + cn : fixL(buffCause(c || { ability: {} }, false, false, S.players[p].faction, 'front'));
@@ -10341,7 +10350,7 @@ const CASTFX = (() => {
   /** 한 수의 결과를 전후 필드에서 뽑음 */
   function diff(b4, after, p, mv, src) {
     const X = { p, mine: p === ME, uid: src, hits: [], buffs: [], kills: [], moved: [], born: [], target: mv.target };
-    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (n.tg - (o.tg || 0) !== d) X.hits.push({ uid, d }); } /* 병종 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
+    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
   }
   const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return ROWS.map(r => y[r] !== x[r] && y[r]).find(Boolean); };
   /** 발동·날씨 연출. 다 보여 준 카드 uid 모음을 돌려줌. null이면 연출하지 않음(예전 연출로) */
