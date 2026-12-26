@@ -185,7 +185,7 @@ function comboFx(s, p, cb) {
   if (cb.onComplete === 'ganeon') dmg(O, pickBy(foes(O, 'any'), 'max'), 3);
   if (cb.onComplete === 'baegui') dmg(O, pickBy(foes(O, 'any'), 'max'), 4);
   if (cb.onComplete === 'eupcham') { const m = mates(P).find(u => u.card.name === '마속'); if (m) kill(P, m); for (const u of mates(P)) if (u.card.name === '제갈량' || u.card.name === '왕평') u.power += 3; }
-  if (cb.onComplete === 'jeokbyeok') { const r = WEATHER_ROW.fire; s.weather[r] = 'fire'; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = p; }
+  if (cb.onComplete === 'jeokbyeok') applyWeather(s, p, 'fire');
 }
 // ── 연승 모드 보스 규칙: boss={p, rule}. 라운드 시작마다 발동(첫 라운드 포함). 효과는 s.bossLog에 남겨 UI가 알려줌 ──
 export const BOSS_RULES = {
@@ -315,14 +315,23 @@ const normals = (P, row) => (row === 'any' ? units(P) : P.board[row]).filter(u =
 const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
 const kill = (P, u) => { P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u); };
-const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; u.power = Math.max(1, u.power - n); };
+const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n)) return; u.power = Math.max(1, u.power - n); };
+// ── 파괴(진형 모드): 공격 수치가 상대의 보이는 전력보다 크면 깎는 대신 쓰러뜨린다. 영웅(S급)과 앞 장수가 지키는 뒷줄은 파괴되지 않는다 ──
+let HIT = null; // 지금 처리 중인 행동 {s, n: 이번 행동으로 파괴한 수}. apply가 시작할 때마다 새로 만든다
+function smash(P, u, n, v = unitPower(HIT.s, P.idx, u)) {
+  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune || !exposed(P, u)) return false;
+  HIT.n++; kill(P, u); return true;
+}
 
 function applyWeather(s, p, kind) {
   // 날씨는 상대 쪽에만 큰 피해를 준다(낸 사람 유닛은 면역). 한 장으로 판을 뒤집을 수 있음
   s.wsrc ||= { front: null, ranged: null, tactic: null };
   if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').filter(u => !isAlien(s.players[p], u)).forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
-  else if (kind === 'rain') { const O = s.players[1 - p]; normals(O, 'any').sort((a, b) => b.power - a.power).slice(0, 2).forEach(t => { t.power = Math.max(1, t.power - 4); }); } // 폭우: 상대 최강 2장 -4
-  else { const r = WEATHER_ROW[kind]; s.weather[r] = kind; s.wsrc[r] = p; }
+  else if (kind === 'rain') { const O = s.players[1 - p]; normals(O, 'any').sort((a, b) => b.power - a.power).slice(0, 2).forEach(t => dmg(O, t, 4)); } // 폭우: 상대 최강 2장 -4
+  else { // 줄 날씨: 전력을 1로 낮추고, 원래 전력이 날씨의 공격력보다 낮던 가장 약한 1명은 파괴
+    const r = WEATHER_ROW[kind], O = s.players[1 - p], was = O.board[r].map(u => [u, unitPower(s, 1 - p, u)]).sort((a, b) => a[1] - b[1]); s.weather[r] = kind; s.wsrc[r] = p;
+    for (const [u, v] of was) if (weatherHits(s, O, u) && smash(O, u, TUNE.smash.wx, v)) break;
+  }
 }
 
 /** 카드의 능동 효과. t: 고른 대상 uid(없으면 자동), parts: 발동할 부분(생략하면 전부 = 진형 모드가 아닐 때의 등장 효과) */
@@ -518,7 +527,7 @@ function useLeader(s, p, arg) {
     }
     case 'shu_zhuge': dmg(O, leaderHits(s, p, arg)[0], 3); break;
     case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
-    case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
+    case 'wu_zhouyu': foes(O, arg).sort((a, b) => b.power - a.power).forEach(t => dmg(O, t, 2, true)); break; // 강한 순서: 파괴는 한 명뿐이라 가장 값진 쪽부터
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
     case 'qun_dongzhuo': dmg(O, pickBy(foes(O, 'any'), 'max'), 4); break;
@@ -533,6 +542,7 @@ function useLeader(s, p, arg) {
 export function apply(s, p, mv) {
   if (s.phase !== 'play' || s.turn !== p) throw new Error('차례가 아님');
   const P = s.players[p], O = s.players[1 - p];
+  HIT = { s, n: 0 };
   if (s.grid) for (const u of units(P)) u.fresh = false; // 지난 차례까지 배치한 장수는 이제 발동 가능
   if (mv.type === 'pass') P.passed = true;
   else if (mv.type === 'skill') useSkill(s, p, mv.uid, mv.target);

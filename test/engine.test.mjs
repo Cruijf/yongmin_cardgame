@@ -98,6 +98,34 @@ test('지도자 유비: 버린 더미에서 등급과 상관없이 무작위 부
   }
   assert.equal(got.size, 3);
 });
+test('파괴: 공격 수치가 보이는 전력보다 클 때만, 영웅·지켜진 뒷줄 제외, 한 번에 1명', () => {
+  const base = cards.find(c => c.tier === 'B' && c.troop === 6 && c.faction === 'qun');
+  const game = (leader = null, me = 'qun', foe = 'wei') => {
+    const s = newGame({ decks: [cards.filter(c => c.faction === me), cards.filter(c => c.faction === foe)], factions: [me, foe], leaders: [leader && leaders.find(l => l.id === leader), null], bonds: [], seed: 5, grid: true }); s.turn = 0; let n = 900;
+    const put = (p, row, col, power, o = {}) => { const u = { uid: n++, card: { ...base, name: 'T' + n, faction: 'x', troop: 6, kw: [], bond: [], ability: null, immune: false, power, ...o }, power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; };
+    const cast = kind => { const w = weather.find(x => x.kind === kind), u = { uid: n++, card: w, power: 0, owner: 0, home: 0 }; s.players[0].hand.push(u); s.turn = 0; apply(s, 0, { type: 'play', uid: u.uid, row: w.row[0] }); };
+    return { s, put, cast, on: u => s.players[1].board[u.row].includes(u) };
+  };
+  const van = { tier: 'A', ability: { key: 'vanguard', val: 3 } };
+  for (const [pw, dead] of [[2, true], [3, false], [6, false]]) { // 같으면 파괴되지 않고 1이 남음
+    const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, pw); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid });
+    assert.equal(g.on(t), !dead); if (dead) assert.ok(g.s.players[1].grave.includes(t)); else assert.equal(t.power, Math.max(1, pw - 3));
+  }
+  { const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, 2); g.put(1, 'front', 1, 4, { ability: { key: 'morale', val: 1 } }); assert.equal(unitPower(g.s, 1, t), 3); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid }); assert.ok(g.on(t)); } // 응원으로 보이는 전력이 3이면 버팀
+  { const g = game(), x = g.put(1, 'front', 0, 3), y = g.put(1, 'front', 1, 4), z = g.put(1, 'front', 2, 5); g.cast('flood'); assert.deepEqual([x, y, z].map(g.on), [false, true, true]); assert.equal(unitPower(g.s, 1, y), 1); // 날씨: 가장 약한 1명만
+    const a = g.put(0, 'front', 0, 5, van); g.s.turn = 0; apply(g.s, 0, { type: 'skill', uid: a.uid, target: z.uid }); assert.ok(!g.on(z)); } // 날씨로 약해진 장수는 선제공격에 쓰러짐
+  { const g = game(), x = g.put(1, 'front', 0, 5), h = g.put(1, 'front', 1, 2, { immune: true, tier: 'S' }), w = g.put(1, 'front', 2, 2, { ability: { key: 'ironwall', val: 0 } }); g.cast('flood'); assert.ok([x, h, w].every(g.on)); } // 5는 버티고, 영웅·날씨 면역은 무사
+  { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 2), r2 = g.put(1, 'ranged', 1, 3); g.cast('fog'); assert.ok(g.on(f) && g.on(r) && !g.on(r2)); } // 앞 장수가 지키는 중열은 남고, 드러난 쪽이 쓰러짐
+  { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 1); }
+});
+test('파괴로 진형의 장수가 쓰러지면 결속이 깨지고 그 라운드에는 다시 결속되지 않음', () => {
+  const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'shu')], factions: ['qun', 'shu'], bonds: [], seed: 5, grid: true }); let n = 900;
+  const b = cards.find(c => c.tier === 'B'), put = (p, row, col, power, o = {}) => { const u = { uid: n++, card: { ...b, name: 'T' + n, faction: 'x', troop: 2, kw: [], bond: [], ability: null, immune: false, power, ...o }, power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; };
+  const a = put(0, 'front', 0, 5, { tier: 'A', ability: { key: 'vanguard', val: 3 } }), t = [2, 5, 5].map((v, i) => put(1, 'front', i, v)); s.turn = 1; put(1, 'ranged', 0, 1);
+  s.players[1].hand.length && apply(s, 1, legalMoves(s, 1).find(m => m.type === 'play' && s.players[1].hand.find(u => u.uid === m.uid).card.type !== 'weather' && m.row !== 'front')); assert.equal(s.players[1].bond?.id, 'bangjin');
+  apply(s, 0, { type: 'skill', uid: a.uid, target: t[0].uid }); assert.equal(s.players[1].bond, null); assert.equal(s.players[1].broken.bangjin, 'lost');
+  put(1, 'front', 0, 5); apply(s, 1, legalMoves(s, 1).find(m => m.type === 'play')); assert.equal(s.players[1].bond, null);
+});
 test('모든 진영 매치업 랜덤 플레이가 종료(지도자 포함)', () => {
   let n = 0;
   for (const a of F) for (const b of F) for (let seed = 1; seed <= 25; seed++) {
