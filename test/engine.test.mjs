@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import { TUNE } from '../src/tune.js';
-import { newGame, apply, legalMoves, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, bondScore, skillState, skillParts, FBEATS } from '../src/engine.js';
+import { newGame, apply, legalMoves, leaderState, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, bondScore, skillState, skillParts, FBEATS } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
@@ -76,6 +76,27 @@ test('지도자: 제갈량 -3, 원소 +5, 1회만 사용', () => {
   apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(t.power, Math.max(1, before - 3));
   assert.throws(() => apply(s, 0, { type: 'leader', arg: 'front' }));
   const y = fixture('qun', 'wei', ['안량', '문추'], ['조인', '조홍'], 'qun_yuanshao'); const sc = score(y, 0); apply(y, 0, { type: 'leader', arg: null }); assert.equal(score(y, 0), sc + 5);
+});
+test('지도자 제갈량: 영웅도 맞고, 앞 장수가 지키는 줄·빈 줄에는 헛되이 쓰이지 않음', () => {
+  const zg = as => { const s = newGame({ decks: [cards.filter(c => c.faction === 'shu'), cards.filter(c => c.faction === 'wei')], factions: ['shu', 'wei'], leaders: [{ ...leaders.find(l => l.id === 'shu_zhuge'), ...(as || {}) }, null], bonds, seed: 3, grid: true }); s.turn = 0; let n = 900; const put = (name, row, col) => { const c = cards.find(x => x.name === name), u = { uid: n++, card: c, power: c.power, row, col, owner: 1, home: 1 }; s.players[1].board[row].push(u); return u; }; return { s, put }; };
+  let { s, put } = zg(); const hero = put('장료', 'front', 0), b = put('악진', 'front', 1); hero.power = 14; put('이전', 'ranged', 0);
+  assert.ok(hero.card.immune); assert.deepEqual(leaderState(s, 0).hits, { front: [hero.uid] });
+  assert.deepEqual(legalMoves(s, 0).filter(m => m.type === 'leader').map(m => m.arg), ['front']);
+  for (const r of ['ranged', 'tactic']) assert.throws(() => apply(s, 0, { type: 'leader', arg: r })); assert.equal(s.players[0].leader.used, false);
+  const h0 = hero.power, b0 = b.power; apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(hero.power, h0 - 3); assert.equal(b.power, b0); assert.ok(s.players[0].leader.used);
+  ({ s, put } = zg({ id: 'scn_zhangliao', as: 'shu_zhuge' })); const h2 = put('장료', 'front', 0), b2 = put('악진', 'front', 1), p2 = b2.power; h2.power = 14; // 시나리오의 장료는 예전 규칙 그대로
+  apply(s, 0, { type: 'leader', arg: 'front' }); assert.equal(h2.power, 14); assert.equal(b2.power, p2 - 3);
+});
+test('지도자 유비: 버린 더미에서 등급과 상관없이 무작위 부활, 없으면 쓰이지 않음', () => {
+  const got = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = newGame({ decks: [cards.filter(c => c.faction === 'shu'), cards.filter(c => c.faction === 'wei')], factions: ['shu', 'wei'], leaders: [leaders.find(l => l.id === 'shu_liubei'), null], bonds, seed, grid: true }); s.turn = 0; const P = s.players[0];
+    if (seed === 1) { assert.equal(leaderState(s, 0).why, '버린 더미에 장수가 없어요'); assert.ok(!legalMoves(s, 0).some(m => m.type === 'leader')); assert.throws(() => apply(s, 0, { type: 'leader', arg: null })); assert.equal(P.leader.used, false); }
+    ['S', 'A', 'B'].forEach((t, i) => { const c = cards.find(x => x.faction === 'shu' && x.tier === t); P.grave.push({ uid: 900 + i, card: c, power: 1, owner: 0, home: 0, row: null, used: true }); });
+    P.grave.push({ uid: 950, card: cards.find(x => x.faction === 'wei'), power: 1, owner: 1, home: 1, row: null });
+    apply(s, 0, { type: 'leader', arg: null }); const u = Object.values(P.board).flat(); assert.equal(u.length, 1); assert.equal(u[0].owner, 0); assert.ok(u[0].power >= u[0].card.power); assert.equal(u[0].used, false); assert.equal(P.grave.length, 3); got.add(u[0].card.tier);
+  }
+  assert.equal(got.size, 3);
 });
 test('모든 진영 매치업 랜덤 플레이가 종료(지도자 포함)', () => {
   let n = 0;

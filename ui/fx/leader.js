@@ -127,14 +127,14 @@ async function leaderFx(p, mv, b4, had) {
   const L = S.players[p].leader, id = L.as || L.id, P = S.players[p], O = S.players[1 - p], mine = p === ME;
   if (mine) await drawnFx(had);
   else if (id === 'wei_caocao' || id === 'wei_guojia') await showCards([null], { from: deckEl(p), to: opHandEl, label: '상대가 1장을 얻어요' });
-  if (id === 'wei_guojia' && mine && !newGot.size) return sayFx('덱에 남은 카드가 없어요', true);
+  if (id === 'wei_caocao' || id === 'wei_guojia') return mine && !newGot.size ? sayFx('덱에 남은 카드가 없어요', true) : undefined; // 손패를 바꾸는 능력: 아래의 '효과를 받은 장수' 확인은 필드 능력에만
   if (id === 'wei_simayi') {
     const seen = O.hand.filter(u => P.revealed.includes(u.uid)).slice(0, 3);
     if (!seen.length) return sayFx('공개할 손패가 없어요', true);
     return showCards(seen.map(u => u.card), { from: (mine ? opHandEl() : $('hand')), to: () => (mine ? opHandEl() : $('hand')), label: mine ? '상대 손패 공개' : '내 손패가 공개됐어요' });
   }
   if (id === 'shu_liubei') {
-    const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 B급 장수가 없어요', true);
+    const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 장수가 없어요', true);
     if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { SFX.play('revive'); if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
   }
   if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); if (c) SFX.play('wx_' + c.kind); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }

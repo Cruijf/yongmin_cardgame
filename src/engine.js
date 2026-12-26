@@ -447,6 +447,41 @@ function useSkill(s, p, uid, target) {
 }
 
 
+/** 지도자 능력이 그 줄(row)에서 실제로 건드릴 장수들. 앞 장수가 지키는 뒷줄은 다른 능력처럼 닿지 않는다 */
+function leaderHits(s, p, row) {
+  const P = s.players[p], O = s.players[1 - p], L = P.leader;
+  switch (L.as || L.id) {
+    case 'shu_zhuge': {
+      if (L.as) return [pickBy(foes(O, row), 'max')].filter(Boolean); // 장료(시나리오)는 영웅에게 닿지 않음
+      const pw = u => unitPower(s, 1 - p, u); // 제갈량: 영웅 포함, 화면에 보이는 전력이 가장 높은 장수
+      return O.board[row].filter(u => exposed(O, u) && u.power > 1).sort((a, b) => pw(b) - pw(a)).slice(0, 1);
+    }
+    case 'wu_zhouyu': return O.faction === 'wu' && row !== 'front' ? [] : foes(O, row); // 오나라 후열은 화공 면역(dmg)
+    case 'qun_lubu': return [pickBy(foes(O, row).filter(x => x.power <= 8), 'max')].filter(Boolean);
+    case 'shu_guanyu': return normals(P, row).filter(u => !isAlien(P, u));
+    default: return [];
+  }
+}
+const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
+/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만)} */
+export function leaderState(s, p) {
+  const P = s.players[p], L = P.leader; if (!L || L.used) return { why: '이미 능력을 썼어요', hits: null };
+  if ((L.as || L.id) === 'shu_liubei') return { why: canRise(s, p).length ? null : P.grave.some(u => u.owner === p && u.card.type !== 'weather') ? '부활한 장수를 놓을 빈칸이 없어요' : '버린 더미에 장수가 없어요', hits: null };
+  if (L.arg !== 'oprow' && L.arg !== 'myrow') {
+    const O = s.players[1 - p], no = (ok, why) => ({ why: ok ? null : why, hits: null }), hit = foes(O, 'any').length, far = '효과를 받을 상대 장수가 없어요';
+    switch (L.as || L.id) {
+      case 'wei_caocao': return no(P.hand.length, '버릴 손패가 없어요');
+      case 'wei_simayi': return no(O.hand.length, '상대 손패가 없어요');
+      case 'wei_guojia': return no(P.deck.length, '덱에 남은 카드가 없어요');
+      case 'wu_luxun': return units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) < 15 ? no(false, '상대 필드 합이 15 이상이어야 쓸 수 있어요') : no(hit, far);
+      case 'qun_dongzhuo': return no(hit, far);
+      default: return no(true);
+    }
+  }
+  const hits = {}; for (const r of ROWS) { const h = leaderHits(s, p, r); if (h.length) hits[r] = h.map(u => u.uid); }
+  return { why: Object.keys(hits).length ? null : L.arg === 'oprow' ? '효과를 받을 상대 장수가 없어요' : '효과를 받을 내 장수가 없어요', hits };
+}
+
 export const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null] };
 export function legalMoves(s, p) {
   if (s.phase !== 'play' || s.turn !== p) return [];
@@ -463,7 +498,7 @@ export function legalMoves(s, p) {
   if (s.grid) for (const u of mates(P)) { const st = skillState(s, p, u); if (st?.state === 'ready') for (const t of st.targets || [null]) m.push(t == null ? { type: 'skill', uid: u.uid } : { type: 'skill', uid: u.uid, target: t }); }
   if (P.leader && !P.leader.used) {
     if (P.leader.arg === 'hand') P.hand.forEach(u => m.push({ type: 'leader', arg: u.uid }));
-    else LEADER_ARGS[P.leader.arg].forEach(a => m.push({ type: 'leader', arg: a }));
+    else { const st = leaderState(s, p); if (!st.why) (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg]).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
   return m;
 }
@@ -471,13 +506,17 @@ export function legalMoves(s, p) {
 function useLeader(s, p, arg) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   if (!L || L.used) throw new Error('지도자 사용 불가');
+  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg]) throw new Error(st.why || '그 줄에는 효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
   L.used = true;
   switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
     case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
     case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
-    case 'shu_liubei': { const i = P.grave.findIndex(u => u.card.tier === 'B' && u.owner === p); if (i >= 0) { const [u] = P.grave.splice(i, 1); u.power = u.card.power; if (s.grid) { if (!place(P, u, allowedRows(u.card))) P.grave.push(u); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } } break; }
-    case 'shu_zhuge': dmg(O, pickBy(foes(O, arg), 'max'), 3); break;
+    case 'shu_liubei': { // 버린 더미에서 등급과 상관없이 무작위 1장(놓을 칸이 있는 장수 중에서)
+      const all = canRise(s, p), u = all[Math.floor(rng(s.seed + s.round * 6133 + all.length * 17 + p)() * all.length)]; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power;
+      if (s.grid) { u.fresh = true; u.used = false; place(P, u, allowedRows(u.card)); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } break;
+    }
+    case 'shu_zhuge': dmg(O, leaderHits(s, p, arg)[0], 3); break;
     case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': foes(O, arg).forEach(t => dmg(O, t, 2, true)); break;
     case 'wu_sunquan': P.sunquan = true; break;

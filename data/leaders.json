@@ -25,14 +25,14 @@
   "name": "유비",
   "faction": "shu",
   "arg": "none",
-  "text": "버린 더미의 B급 1장을 부활시켜 필드에 냄"
+  "text": "버린 더미의 장수 1장을 무작위로 부활시켜 필드에 냄"
  },
  {
   "id": "shu_zhuge",
   "name": "제갈량",
   "faction": "shu",
   "arg": "oprow",
-  "text": "상대 열 하나의 최고 일반 장수 -3"
+  "text": "상대 열 하나의 가장 강한 장수 -3 (영웅 포함)"
  },
  {
   "id": "shu_guanyu",

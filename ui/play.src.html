@@ -849,6 +849,7 @@ body.nofm #fmp,body.nofm #synbar{visibility:hidden}body.noctr #fmp .cyb,body.noc
 button.actb::after{content:"";position:absolute;inset:-8px -10px}
 @keyframes actp{to{filter:drop-shadow(0 0 5px #ffd24a) brightness(1.12)}}
 .cell.tgt .card,.cell.tgt.bond .card,#grid .cell.tgt .card{outline:3px solid #ff4a2a;outline-offset:2px;box-shadow:0 0 0 2px #000,0 0 20px 7px #ff5a3a;cursor:crosshair;animation:tgtp .8s ease-in-out infinite alternate}@keyframes tgtp{to{outline-color:#ffd0a0}}.cell.casting .card{outline:3px solid #ffd36a;outline-offset:1px}
+.cell.ldrow{cursor:pointer;box-shadow:inset 0 0 0 2px #ff8a5acc,inset 0 0 18px #ff6a3a55}.cell.me.ldrow{box-shadow:inset 0 0 0 2px #ffd36acc,inset 0 0 18px #ffd36a55}.cell.ldno{opacity:.5}
 .pvchip{white-space:nowrap}
 .acti{font:800 10px sans-serif;font-style:normal;background:#e2a21c;color:#2a1800;border-radius:7px;padding:0 5px;vertical-align:1px}
 .mg u.z-i{background:#5b86c9;color:#fff}.mg u.z-c{background:#d98a3a;color:#fff}.mg u.z-a{background:#4f9d62;color:#fff}.mg u.z-h{background:#a067c9;color:#fff}.fmc.done .mg u.on{background:var(--gold);color:#2a1800}
@@ -1411,12 +1412,13 @@ let skSel = null; // 발동 대상을 고르는 중 {uid, targets}
 function cellEl(p, r, c, hl, tag) {
   const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
+  if (skSel?.lead && p === skSel.side) { const h = skSel.hits[r]; d.classList.add(h ? 'ldrow' : 'ldno'); if (u && h?.includes(u.uid)) d.classList.add('tgt'); d.addEventListener('click', () => pickLeadRow(r)); }
   if (hl[p].has(key)) d.classList.add('bond', hl[p].get(key));
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv'); if (pvInfo?.brkCells?.[p]?.has(key)) { d.classList.add('brkpv'); d.insertAdjacentHTML('beforeend', CRACK); }
   if (u) {
-    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
+    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets?.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
     if (isNew && !busyDeal()) { if (FEEL.on) FEEL.land(u.uid, p); else setTimeout(() => slamImpact(k), 230); }
-    if (skSel?.targets.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
+    if (skSel?.targets?.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
@@ -1682,11 +1684,13 @@ function render() {
   $('bLeader').disabled = mode === 'mull' || !myTurn || L.used;
   if ($('bPass').dataset.m !== String(POR.matches)) { $('bPass').dataset.m = POR.matches; $('bPass').innerHTML = passPlate(); }
   $('bPass').disabled = !myTurn || mode === 'mull';
-  document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', (!!pvInfo || !!skSel) && mode === 'play' && !busy);
-  if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
+  document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
+  if (mode === 'leader-hand') pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.side === ME ? '내' : '상대'} 줄을 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  else if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
-    pb.innerHTML = `<span class="pt">미리보기</span>` + (i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
+    pb.innerHTML = `<span class="pt">미리보기</span>` + (i.rand ? `<span class="pc up">${i.rand}</span>` : i.ended ? `<span class="pc">이 카드로 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
       ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
       (i.kills ? `<span class="pc up">격파 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
@@ -1776,8 +1780,11 @@ function applyHints() {
   for (const [id, d] of R.board) { const el = $('grid').querySelector(`.cell.me [data-uid="${id}"]`); if (!el) continue; el.classList.add('synb'); const b = document.createElement('b'); b.className = 'sb up'; b.textContent = '+' + d; el.appendChild(b); }
   for (const [k, v] of R.cells) { const el = $('grid').querySelector(`.cell.me[data-k="${k}"]`); if (!el) continue; el.classList.add('hintc', v.done.length ? 'done' : 'adv'); const t = document.createElement('i'); t.className = 'ctag' + (v.done.length ? ' done' : ''); t.textContent = v.done.length ? '★ ' + v.done.join('·') : `${v.adv[0]} ${v.adv[1]}/${v.adv[2]}`; el.appendChild(t); }
 }
+// 줄을 고르는 지도자(제갈량·주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
+function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); if (pv?.arg === r) return pvConfirm(); setPv({ type: 'leader', arg: r }); }
 function setPv(mv) {
   if (!mv) { pv = null; pvInfo = null; return render(); }
+  if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, rand: '버린 더미의 장수 1장이 무작위로 부활해요' }; SFX.play('aim'); return render(); } // 결과는 미리 알려 주지 않음
   const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
   if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
@@ -1793,7 +1800,7 @@ function setPv(mv) {
   } else { const h = C.history[C.history.length - 1]; info.winner = h?.winner; info.scores = h?.scores; }
   pv = mv; pvInfo = info; render();
 }
-const pvCancel = () => { pv = null; pvInfo = null; skSel = null; render(); };
+const pvCancel = () => { pv = null; pvInfo = null; skSel = null; if (mode === 'leader-hand') { mode = 'play'; sel = null; } render(); };
 function pvConfirm() { const mv = pv; pv = null; pvInfo = null; skSel = null; doMove(mv); }
 function clickHand(u) {
   skSel = null; if (pv) { pv = null; pvInfo = null; }
@@ -1967,12 +1974,15 @@ function lpLeader(el, p) {
 lpLeader($('bLeader'), ME);
 $('bLeader').onclick = () => {
   if (lpFired) return;
-  const L = S.players[ME].leader;
-  skSel = null;
+  if (busy || S.turn !== ME || S.phase !== 'play') return;
+  const L = S.players[ME].leader, again = skSel?.lead || mode === 'leader-hand' || pv?.type === 'leader';
+  skSel = null; sel = null; pv = null; pvInfo = null;
+  if (again) return pvCancel(); // 한 번 더 누르면 취소
+  const st = leaderState(S, ME); if (st.why) { render(); return deny(st.why); }
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; toast('버릴 손패 선택'); return render(); }
   if (L.arg === 'weather') return overlay(`<h2>발동할 날씨</h2><div class="pick">${['fire', 'flood', 'fog'].map(k => `<button onclick="closeOv();doMove({type:'leader',arg:'${k}'})">${WXKO[k]}</button>`).join('')}</div>`);
-  mode = 'leader-row'; sel = { arg: L.arg }; toast(L.arg === 'oprow' ? '상대 열 선택' : '내 열 선택'); render();
+  skSel = { lead: true, side: L.arg === 'oprow' ? AI : ME, hits: st.hits }; render();
 };
 async function mullDo() {
   if (mode !== 'mull' || !mullReady || busy || !mullSel.length) return; busy = true; const g = gen, ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show'); SFX.play('swap');

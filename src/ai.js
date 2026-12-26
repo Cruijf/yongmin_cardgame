@@ -24,6 +24,7 @@ export function chooseMove(s, p, opt = {}) {
   for (const m of moves) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s);
+    if (m.type === 'leader') c.seed += 7919; // 무작위 능력(유비)의 실제 결과를 미리 보지 않게
     try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - (score(s, p) - score(s, 1 - p));
     const u = m.type === 'play' ? me.hand.find(x => x.uid === m.uid) : null;
@@ -79,7 +80,7 @@ export function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
   if (final && op.passed && lead > holdOf(s, p)) return { type: 'pass' }; // 이미 이긴 마지막 라운드
   for (const m of moves) {
     if (m.type === 'pass') continue;
-    const c = structuredClone(s); try { apply(c, p, m); } catch { continue; }
+    const c = structuredClone(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - lead;
     const g = ended ? real : margin(c, p) - base + (m.type === 'skill' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
     if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g, real });
