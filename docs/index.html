@@ -9088,11 +9088,11 @@ async function doMove(mv) {
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
-  castDone = null; if (mv.type !== 'leader' && S.round === before && S.phase === 'play') { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
-  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before && S.phase === 'play') castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
+  castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
+  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
-  if (S.round === before && S.phase === 'play') await comboFxUI(cb4, ME);
-  if (S.round === before && S.phase === 'play') await playSeq(b4, mv, ME);
+  if (S.round === before) await comboFxUI(cb4, ME);
+  if (S.round === before) await playSeq(b4, mv, ME);
   await after(before);
 }
 async function after(before) {
@@ -9111,10 +9111,10 @@ async function after0(before) {
     if (g0 !== gen) return;
     log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
-    castDone = null; if (S.round === r0 && S.phase === 'play') { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
-    if (S.round === r0 && S.phase === 'play') { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
+    castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
+    if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
-    if (S.round === r0 && S.phase === 'play') await playSeq(b4, mv, AI);
+    if (S.round === r0) await playSeq(b4, mv, AI);
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
