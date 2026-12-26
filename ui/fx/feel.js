@@ -229,7 +229,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
       stop = (first ? .1 : .06) * k; shake += 15 * k * pw; SFX.play('smack'); SFX.play(t ? 'hit' : 'boom'); buzz(first ? 28 : 16); m.fl = .7;
       ring(px, py, x.h * 2.1, cs[0], .34); glow(px, py, x.h * 2.4, cs[0].map(v => v * .8), .22, .55); shards(px, py, t ? a : -1.57, 26 * pw, 760, cs); jolt(px, py, 13 * k, x.h * 2, null);
       if (t) { slash(px, py, a + 1.05, x.h * 2.3, cs[1]); slash(px, py, a - 1.05, x.h * 2.3, cs[1]); const n = t.m; n.fl = .9; n.vx += ux * 900 * k; n.vy += uy * 900 * k; n.vr += rnd(-1, 1) * 9 * k; n.vtx += -uy * 9 * k; n.vty += ux * 9 * k; s.home(t, 260, 15); }
-      s.home(x, 230, 17); m.vs += 3 * k; s.num(x, hs[i].d, cl); if (first) { const v = t && Math.abs(uy) > .6; s.tag(x.home.x, x.home.y + (v ? -Math.sign(uy) * x.h * .5 : x.h * .42), label, cl); } await sleep(first ? 260 : 130); if (!s.ok()) return s.end(), true;
+      s.home(x, 230, 17); m.vs += 3 * k; s.num(x, hs[i].d, cl); if (first) { const v = t && Math.abs(uy) > .6; s.tag(x.home.x, x.home.y + (v ? -Math.sign(uy) * x.h * .76 : x.h * .42), label, cl); } await sleep(first ? 260 : 130); if (!s.ok()) return s.end(), true;
     }
     await tick(720); s.end(); return true;
   }
@@ -261,13 +261,15 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     SFX.play('turnover'); shake += 12 * K(); burst(t.x, t.y, 40, 480, 160); const d = document.createElement('div'); d.className = 'flturn'; d.textContent = '역전!'; document.body.appendChild(d);
     d.animate([{ transform: 'translate(-50%,-50%) scale(4) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-4deg)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) rotate(-4deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) scale(1.2) rotate(-4deg)', opacity: 0 }], { duration: 1150 }).onfinish = () => d.remove();
   }
+  /** 카드 뭉치를 바닥에 탁 내려놓음 */
+  const tap = (x, y, p) => { if (!act() || !boot()) return; shake += 7 * p * K(); burst(x, y + 30, 16 * p, 330, 40, 24, [[.75, .66, .5], [1, .9, .7]]); };
   const crash = (x, y) => { if (!act() || !boot()) return; shake += 16 * K(); burst(x, y, 60, 640, 80, 30, [[.85, .95, 1], [.6, .75, .9], [1, .6, .5]]); ring(x, y, innerHeight * .5, [1, .6, .5], .4); };
 
   // ── 환경 설정: 소리 창에 '손맛' 줄 ──
   { const p = $('sndp'), r = document.createElement('div'); r.className = 'fset'; r.innerHTML = `<span id="fsetl">손맛</span><div role="group" aria-labelledby="fsetl">${NM.map((t, i) => `<button data-f="${i}">${t}</button>`).join('')}</div><small>카드를 내고 진형을 완성할 때의 흔들림과 효과 세기</small>`; p.appendChild(r);
     const up = () => { r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === lv)); document.body.classList.toggle('feel', act()); };
     r.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (drag) end(false); lv = +b.dataset.f; try { localStorage.setItem(KEY, lv); } catch (_) { } if (!lv) { reset(); if (S && $('p0 .tot')) render(); } up(); if (lv && boot()) { const c = mid(b.getBoundingClientRect()); SFX.play('smack'); shake += 9 * K(); burst(c.x, c.y, 22, 380, 90); } else if (lv) toast('이 기기에서는 손맛 연출을 쓸 수 없어요'); up(); }; up(); }
-  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, expect, clash, rally, wave,
+  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, tap, expect, clash, rally, wave,
     /** 스킬·날씨 연출(ui/fx/skills.js)이 쓰는 도구 */
     kit: { GL, stage, pops, ring, glow, burst, shards, slash, icons, jolt, buzz, wake, drop, rnd, clamp, mid, totEl, motes, K, add: q => { parts.push({ vx: 0, vy: 0, g: 0, d: 0, a: 1, k: 0, ...q }); if (parts.length > 900) parts.splice(0, parts.length - 900); wake(); }, quake: (n, st = 0) => { shake += n * K(); if (st) stop = st * K(); wake(); }, top: m => { mesh = [...mesh.filter(z => z !== m), m]; } },
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
