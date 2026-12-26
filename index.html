@@ -8646,7 +8646,7 @@ function skillBtn(p, u) {
   const my = p === ME, can = my && S.turn === ME && !busy && mode === 'play' && S.phase === 'play', b = document.createElement(my ? 'button' : 'i'); b.className = `actb s-${st.state}${can ? ' can' : ''}`;
   b.appendChild(actPlate(!my && (st.state === 'ready' || st.state === 'cond') ? 'star' : st.state));
   b.title = `${skName(u.card)} · ${{ ready: '발동할 수 있어요', wait: '배치한 다음 차례부터 쓸 수 있어요', used: '이번 라운드에 썼어요', cond: st.why }[st.state]}`;
-  if (my) b.onclick = e => { e.stopPropagation(); if (can) clickSkill(u, st); };
+  if (my) b.onclick = e => { if (skSel?.lead) return; e.stopPropagation(); if (can) clickSkill(u, st); };
   return b;
 }
 function clickSkill(u, st) {
