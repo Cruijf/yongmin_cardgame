@@ -3,6 +3,7 @@
 .pko .bg{position:absolute;inset:-12px;background:var(--pkm) center bottom/cover no-repeat}
 .pko.god .bg{background-image:var(--pkg)}
 @media(orientation:landscape){.pko .bg{background-image:var(--pkl)}}
+.pko .st{position:absolute;left:0;top:0;transform-origin:0 0}.pko .w{position:absolute;inset:0}
 .pko .dk{position:absolute;inset:0;background:#050209;opacity:0;transition:opacity .32s}
 body.pkon #feel{z-index:45}
 .pko .pc{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
