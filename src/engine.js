@@ -38,6 +38,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn; s.handicap = handicap; s.boss = boss; s.scn = scn;
   if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외)
+  if (scn?.foeOff?.length) players[1].off = { ...players[1].off, ...Object.fromEntries(scn.foeOff.map(k => [k, 1])) }; // 적만 못 쓰는 규칙(첫 전투: 나는 진형을 쓰고 적은 못 씀)
   if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
   s.tempo = TUNE.tempo; addBonus(s, s.first, s.tempo, '선공'); qunAid(s); // 선공 보정: 1라운드 합계 +3
