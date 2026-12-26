@@ -1168,6 +1168,11 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 .rdeal b{display:block;font:400 clamp(44px,9vh,84px)/1.05 var(--f-title,'Yeon Sung'),serif!important}
 .rdeal span{display:inline-block;margin-top:6px;padding:4px 16px;background:#140c06e6;border:1px solid #a87a3c;font-size:clamp(13px,2vh,18px);font-weight:700;white-space:nowrap}
 .fdeal{position:fixed;left:0;top:0;z-index:9;aspect-ratio:5/7;border-radius:5px;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 6px 14px #000;pointer-events:none}
+/* 카드 지급(ui/fx/deal.js) */
+.dlx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}.dlv{position:absolute;inset:0;background:#070403b0;transition:opacity .35s;animation:dlv .3s ease-out}.dlx.go .dlv{opacity:0}@keyframes dlv{from{opacity:0}}
+.dlc{position:absolute;left:0;top:0;aspect-ratio:5/7;border-radius:5px;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 3px 6px #000a;will-change:transform}
+.dls{position:absolute;left:50%;top:70%;transform:translateX(-50%);z-index:200;padding:7px 12px;font-size:15px;color:#ffe8b0;background:#1a100ae8;box-shadow:0 0 0 2px #a87a3c;white-space:nowrap}
+#ophand.dlh i{visibility:hidden}#ophand.dlh i.on{visibility:visible;animation:dlon .16s ease-out}@keyframes dlon{from{transform:translateY(-8px) scale(1.4)}}
 
 /* 손맛(ui/fx/feel.js) */
 #feel{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
@@ -8031,6 +8036,8 @@ const SFX = (() => {
     swap: () => { for (let i = 0; i < 3; i++) noise(.09, .2, 1800 + i * 500, i * .07, 'bandpass', 3600, 1.2); },
     coin: () => { tone(1319, .09, 'square', .07); tone(1760, .22, 'square', .07, .07); metal(.07, .04, 2600, .25); },
     // 카드
+    riffle: i => { noise(.028, .2 + (i || 0) * .008, 2300 + (i || 0) * 130, 0, 'bandpass', null, 2.4); }, // 섞을 때 카드가 맞물리는 소리
+    flick: () => { noise(.07, .2, 2600, 0, 'bandpass', 5200, 1.6, .012); }, // 카드를 튕겨 보내는 소리
     deal: () => { tone(120 + Math.random() * 30, .13, 'sine', .38, 0, 50); noise(.06, .22, 2600, 0, 'highpass'); },
     thud: () => { tone(95, .18, 'sine', .6, 0, 38); noise(.09, .5, 900, 0, 'lowpass', 300); noise(.05, .3, 2600, .01, 'bandpass', null, 2); },
     place: () => { noise(.07, .3, 1700, .08, 'bandpass', null, 1.5); tone(150, .11, 'triangle', .3, .08, 70); },
@@ -8889,8 +8896,8 @@ function render() {
   $('hsort').querySelector('b').textContent = HSORTS[hdSort];
   for (const u of handList()) {
     const dl = dealSet.get(u.uid);
-    const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl != null ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
-    k.dataset.uid = u.uid; if (dl != null) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
+    const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl >= 0 ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
+    k.dataset.uid = u.uid; if (dl < 0) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { hzShow(k, u.card); }); k.addEventListener('mouseleave', hzHide); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
@@ -10116,15 +10123,64 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     SFX.play('turnover'); shake += 12 * K(); burst(t.x, t.y, 40, 480, 160); const d = document.createElement('div'); d.className = 'flturn'; d.textContent = '역전!'; document.body.appendChild(d);
     d.animate([{ transform: 'translate(-50%,-50%) scale(4) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-4deg)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-50%) rotate(-4deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-50%) scale(1.2) rotate(-4deg)', opacity: 0 }], { duration: 1150 }).onfinish = () => d.remove();
   }
+  /** 카드 뭉치를 바닥에 탁 내려놓음 */
+  const tap = (x, y, p) => { if (!act() || !boot()) return; shake += 7 * p * K(); burst(x, y + 30, 16 * p, 330, 40, 24, [[.75, .66, .5], [1, .9, .7]]); };
   const crash = (x, y) => { if (!act() || !boot()) return; shake += 16 * K(); burst(x, y, 60, 640, 80, 30, [[.85, .95, 1], [.6, .75, .9], [1, .6, .5]]); ring(x, y, innerHeight * .5, [1, .6, .5], .4); };
 
   // ── 환경 설정: 소리 창에 '손맛' 줄 ──
   { const p = $('sndp'), r = document.createElement('div'); r.className = 'fset'; r.innerHTML = `<span id="fsetl">손맛</span><div role="group" aria-labelledby="fsetl">${NM.map((t, i) => `<button data-f="${i}">${t}</button>`).join('')}</div><small>카드를 내고 진형을 완성할 때의 흔들림과 효과 세기</small>`; p.appendChild(r);
     const up = () => { r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === lv)); document.body.classList.toggle('feel', act()); };
     r.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (drag) end(false); lv = +b.dataset.f; try { localStorage.setItem(KEY, lv); } catch (_) { } if (!lv) { reset(); if (S && $('p0 .tot')) render(); } up(); if (lv && boot()) { const c = mid(b.getBoundingClientRect()); SFX.play('smack'); shake += 9 * K(); burst(c.x, c.y, 22, 380, 90); } else if (lv) toast('이 기기에서는 손맛 연출을 쓸 수 없어요'); up(); }; up(); }
-  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, expect, clash, rally, wave,
+  return { get on() { return act(); }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, tap, expect, clash, rally, wave,
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
 })();
+// ── 카드 지급 ── 뒷면으로 흩어진 카드를 쓸어 모아 → 두 번 섞고 → 상대와 나에게 번갈아 한 장씩. 매 판 나오고, 끝나면 아무것도 남지 않음
+// 넘기기: 한 번 누르면 안내만 뜨고, 이어서 한 번 더 눌러야 넘어감(실수로 사라지지 않게)
+/** 손패를 나눠 줌. 나누는 동안 내 손패 카드는 dealSet 값 -1(자리만 차지하고 안 보임) */
+async function dealShow(g) {
+  const N = 26, z = POR.matches ? 74 : 92, h = z * 1.4, W = innerWidth, H = innerHeight, cx = W / 2, cy = H * (POR.matches ? .4 : .42), rnd = (a, b) => a + Math.random() * (b - a);
+  const mine = handList(), foeN = S.players[AI].hand.length, box = document.createElement('div'); box.className = 'dlx'; box.innerHTML = '<i class="dlv"></i>'; let skip = false, wake = null, armed = 0;
+  mine.forEach(u => dealSet.set(u.uid, -1)); render(); $('ophand').classList.add('dlh'); document.body.appendChild(box);
+  const live = () => !skip && g === gen, nap = ms => live() ? new Promise(r => { const t = setTimeout(r, ms); wake = () => { clearTimeout(t); r(); }; }) : Promise.resolve();
+  const tap = e => { // 버튼(나가기·설정)은 그대로 눌림
+    if (g !== gen || e.target.closest('button,#sndp')) return; e.stopPropagation(); e.preventDefault(); if (performance.now() < armed) { skip = true; wake?.(); return; }
+    armed = performance.now() + 1600; box.querySelector('.dls')?.remove(); const s = document.createElement('b'); s.className = 'dls'; s.textContent = '한 번 더 누르면 넘어가요'; box.appendChild(s); s.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1600, fill: 'forwards' });
+  }; addEventListener('click', tap, true);
+  const css = o => `translate(${o.x - z / 2}px,${o.y - h / 2}px) rotate(${o.r || 0}deg) scale(${o.s ?? 1})`;
+  /** 카드 하나를 o로 옮김. via: 가는 길에 들르는 곳 */
+  const go = (c, o, ms, delay = 0, easing = 'cubic-bezier(.3,.7,.3,1)', via) => { const a = c.e.animate([{ transform: css(c) }, ...(via ? [{ transform: css(via), offset: .5 }] : []), { transform: css(o) }], { duration: ms, delay, easing, fill: 'both' }); Object.assign(c, { r: 0, s: 1 }, o); return a; };
+  const pile = i => ({ x: cx - i * .3, y: cy - i * .55, r: 0 });
+  const cs = Array.from({ length: N }, (_, i) => { const e = document.createElement('i'); e.className = 'dlc'; e.style.width = z + 'px'; box.appendChild(e); const a = i / N * 6.283 * 2.62 + rnd(-.3, .3), d = Math.sqrt((i + .6) / N); return { e, x: cx + Math.cos(a) * d * W * .43, y: cy + Math.sin(a) * d * H * .33, r: rnd(-170, 170) }; });
+  try {
+    // 1. 흩뿌려진 카드
+    cs.forEach((c, i) => { const o = { x: c.x, y: c.y, r: c.r }; Object.assign(c, { x: cx + (c.x - cx) * .2, y: -h, r: c.r - 220, s: 1.3 }); go(c, o, 460, i * 17, 'cubic-bezier(.15,.8,.3,1)'); }); SFX.play('whoosh'); for (let i = 0; i < 6 && live(); i++) { await nap(95); if (live()) SFX.play('land'); } await nap(480); if (!live()) return;
+    // 2. 쓸어 모으기: 빙 돌며 가운데로
+    SFX.play('sweep'); cs.forEach((c, i) => { const a = Math.atan2(c.y - cy, c.x - cx) + .9, d = Math.hypot(c.x - cx, c.y - cy) * .6; go(c, pile(i), 470, i * 9, 'cubic-bezier(.5,0,.3,1)', { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r: c.r * .4 }); }); await nap(700); if (!live()) return; thump(1);
+    await nap(170);
+    // 3. 섞기: 반으로 갈라 한 장씩 맞물림. 두 번째는 더 빠르게
+    for (let k = 0; k < 2 && live(); k++) {
+      const q = k ? .74 : 1, ord = cs.map((c, i) => ({ c, i })); ord.forEach(({ c, i }) => { const R = i >= N / 2, j = R ? i - N / 2 : i; go(c, { x: cx + (R ? 1 : -1) * z * .74, y: cy + 8 - j * 1.1, r: (R ? 1 : -1) * 11 }, 210 * q, 0, 'ease-out'); }); SFX.play('swap'); await nap(270 * q); if (!live()) return;
+      const nx = []; for (let j = 0; j < N / 2; j++) nx.push(cs[j], cs[j + N / 2]);
+      nx.forEach((c, i) => { const d = i % 2 ? 1 : -1; setTimeout(() => { c.e.style.zIndex = i; }, (i * 21 + 60) * q); go(c, pile(i), 190 * q, i * 21 * q, 'ease-in', { x: cx + d * z * .5, y: cy - h * .3 - i * .55, r: d * 7 }); });
+      for (let i = 0; i < N / 2 && live(); i++) { SFX.play('riffle', i); await nap(42 * q); } cs.splice(0, N, ...nx); await nap(170 * q); if (!live()) return; thump(k ? 1.5 : .8); await nap(k ? 260 : 110);
+    }
+    // 4. 나누기: 상대 → 나 → 상대 …
+    box.classList.add('go'); const fo = POR.matches ? null : [...$('ophand').children], ft = i => rcOf(fo?.[i] || opHandEl()); let top = N - 1; const take = () => { let c = cs[top--]; if (c) return c; const e = document.createElement('i'); e.className = 'dlc'; e.style.width = z + 'px'; box.appendChild(e); return { e, ...pile(0) }; };
+    for (let i = 0; i < Math.max(mine.length, foeN) && live(); i++) {
+      if (i < foeN) { const c = take(), t = ft(i); c.e.style.zIndex = 60 + i; SFX.play('flick'); go(c, { x: t.left + t.width / 2, y: t.top + t.height / 2, r: rnd(-30, 30) - 360, s: Math.max(.24, Math.min(.5, t.width / z)) }, 270, 0, 'cubic-bezier(.2,.6,.4,1)').onfinish = () => { c.e.remove(); if (fo?.[i]) fo[i].classList.add('on'); }; await nap(95); if (!live()) return; }
+      const u = mine[i], k = u && document.querySelector(`#hand .card[data-uid="${u.uid}"]`); if (!k) continue;
+      const c = take(), b = rcOf(k), sz = k.offsetWidth / z, big = u.card.tier === 'S', to = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: 0, s: sz }; c.e.style.zIndex = 90 + i; SFX.play('flick');
+      if (big) { const S2 = POR.matches ? 2 : 1.7, dx = Math.max(k.offsetWidth * S2 / 2 + 8 - to.x, Math.min(0, W - k.offsetWidth * S2 / 2 - 8 - to.x)), up = k.offsetHeight * (POR.matches ? 1.15 : .75); go(c, { x: to.x + dx, y: to.y - up, r: 360, s: sz * S2 }, 330, 0, 'ease-out'); await nap(320); if (!live()) return;
+        c.e.animate([{ transform: css(c) }, { transform: css(c) + ' scaleX(0)' }], { duration: 110, fill: 'forwards' }).onfinish = () => c.e.remove(); await nap(110); if (!live()) return; dealSet.delete(u.uid); k.style.visibility = ''; k.style.zIndex = 30; SFX.play('pick');
+        k.animate([{ transform: `translate(${dx}px,${-up}px) scale(0,${S2})` }, { transform: `translate(${dx}px,${-up}px) scale(${S2})`, offset: .17 }, { transform: `translate(${dx}px,${-up - 8}px) scale(${S2 * 1.04})`, offset: .72, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: 'none' }], { duration: 640 }).onfinish = () => { k.style.zIndex = ''; }; await nap(630); if (g !== gen) return; if (k.isConnected) sLand(k, u.card); await nap(300);
+      } else { go(c, to, 250, 0, 'cubic-bezier(.25,.6,.5,1)', { x: cx + (to.x - cx) * .55, y: cy + (to.y - cy) * .5 - 24, r: rnd(150, 210), s: 1 }).onfinish = () => { if (g !== gen) return; c.e.remove(); if (!k.isConnected) return; dealSet.delete(u.uid); k.style.visibility = ''; k.animate([{ transform: 'scaleX(0) translateY(-6px)' }, { transform: 'scaleX(1.06) translateY(-3px)', offset: .7 }, { transform: 'none' }], { duration: 150, easing: 'ease-out' }); landFx(k); if (u.card.tier === 'A') aName(k, u.card); }; await nap(u.card.tier === 'A' ? 190 : 115); }
+    }
+    await nap(330); if (!live()) return;
+    // 5. 남은 더미는 양쪽 덱으로
+    SFX.play('sweep'); for (let i = 0; i <= top; i++) { const t = rcOf(deckEl(i % 2 ? ME : AI)); go(cs[i], { x: t.left + t.width / 2, y: t.top + t.height / 2, r: i % 2 ? 40 : -40, s: .3 }, 300, i * 10, 'ease-in'); cs[i].e.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 300, delay: i * 10, fill: 'forwards' }); } await nap(420);
+  } finally { removeEventListener('click', tap, true); box.remove(); $('ophand').classList.remove('dlh'); }
+  function thump(p) { SFX.play('smack'); FEEL.tap(cx, cy, p); const e = document.createElement('i'); e.className = 'landfx'; e.style.left = cx + 'px'; e.style.top = cy + h * .45 + 'px'; box.appendChild(e); cs.forEach((c, i) => c.e.animate([{ translate: '0 0' }, { translate: `0 ${5 * p}px`, offset: .3 }, { translate: '0 0' }], 130)); try { navigator.vibrate?.(12); } catch (_) { } }
+}
 
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
@@ -11154,7 +11210,7 @@ async function scnStart(id) {
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
-  dealHand(gen, 6000, () => { toast(`${yrs(sc)} ${sc.title}`); scnBadge(); }); // 시작 버튼이 너무 늦게 뜨지 않게 상한
+  dealHand(gen, () => { toast(`${yrs(sc)} ${sc.title}`); scnBadge(); });
 }
 function scnEnd(w) {
   const sc = SCO.sc, pg = scProg(sc.nation), res = scnResult(sc, S), rw = scnReward(sc, res, pg); $('scb')?.remove();
@@ -11200,13 +11256,9 @@ async function vsIntro() {
   d.classList.add('clash'); await tick(w3);
   d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: short ? 230 : 400, fill: 'forwards' }); await sleep(short ? 220 : 380); d.remove(); fx.classList.remove('on'); fxResolve = null; introOn = false;
 }
-function dealHand(g, cap, ready) { // 손패를 한 장씩 나눠 주고 교체 창을 엶. 나누는 동안 화면을 누르면 바로 끝남
-  const [first, step, sStep, tail] = introShort() ? [200, 110, 420, 700] : [500, 340, 1100, 1000]; let dt = first, t = null, done = false;
-  const end = () => { if (done) return; done = true; clearTimeout(t); removeEventListener('click', tap, true); if (g !== gen) return; dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); };
-  const tap = e => { if (g === gen && e.target.closest('button')) return; if (g === gen) { e.stopPropagation(); e.preventDefault(); } end(); };
-  const skip = fxSkip; fxSkip = false; if (!skip) handList().forEach(u => { dealSet.set(u.uid, dt); dt += u.card.tier === 'S' ? sStep : step; });
-  ready(); render(); if (skip) return end();
-  t = setTimeout(end, Math.min(dt + tail, cap)); addEventListener('click', tap, true);
+async function dealHand(g, ready) { // 카드를 모아 섞고 나눠 준 뒤(ui/fx/deal.js) 교체 창을 엶. 지도자 장면을 넘겼어도 지급은 그대로 보여 줌
+  fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return;
+  dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); ready();
 }
 async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();
@@ -11221,7 +11273,7 @@ function battleReset(state) { // 새 전투 화면 준비(이전 전투의 임�
 async function openBattle(state, title, badge) { // 지도자 연출 → 카드 배분 → 교체
   const g = ++gen; battleReset(state); mode = 'mull';
   await vsIntro(); if (g !== gen) return; busy = false;
-  dealHand(g, Infinity, () => { toast(title); badge?.(); });
+  dealHand(g, () => { toast(title); badge?.(); });
 }
 // ── 연출 확인 페이지: 조합 룰렛 연출을 등급·멈칫·재료를 골라 바로 재생(저장 데이터는 건드리지 않음) ──
 const FXL = { tier: 'S', mode: 'auto', mats: 'SBB', cut: true };
