@@ -1964,7 +1964,7 @@ function lobby() {
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
-  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(starterPick, 300);
+  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(() => { if (!SV && !TUT.on && $('lobby')) TUT.done ? starterPick() : TUT.start(); }, 300);
 }
 function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나리오
   if (!SV) return null; const facs = SCN_NATIONS.filter(x => scnUnlocked(SCN, SV.scn, x));
@@ -1973,7 +1973,6 @@ function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나
   return { f, sc, n: list.length, done: Math.min(pg.cleared, list.length) };
 }
 function lobbyCont() {
-  if (SV && SV.tut === 0) return `<div class="lcont new" onclick="TUT.start()"><div><small>처음이라면</small><b>연습 전투</b><span>한 판 두면서 규칙을 익혀요</span></div></div>`; // 초기팩만 열고 나온 경우
   const x = lobbyNext(); if (!x || !x.sc) return `<div class="lcont new"><div><small>처음 오셨네요</small><b>초기팩을 받고 시작해요</b><span>위나라 시나리오부터 진행해요</span></div></div>`;
   const lc = scLeaderCard(x.sc.enemy.leader), el = LEADERS.find(l => l.id === x.sc.enemy.leader);
   return `<div class="lcont" onclick="lobbyGo('go')"><i class="card" style="background-image:${lc ? imgOf(lc) : 'none'}"></i><div><small>이어하기 · ${FAC[x.f]} 시나리오 ${x.done}/${x.n}</small><b>${x.sc.title}</b><span>${yrs(x.sc)}${el ? ' · 적 지도자 ' + el.name : ''}</span><em><i style="width:${x.done / x.n * 100}%"></i></em></div></div>`;
@@ -2080,7 +2079,7 @@ function howto() { // 게임 방법: 그림(실제 카드·점수판·진형)에
     ['날씨는 상대 줄에', `<span class="hwc wx">${cardEl(W('fog'), '').outerHTML}</span><i class="hwo">▶</i><span class="hwr fog">${card('조인')}${card('문빙')}</span>`, '내 장수는 영향을 받지 않아요'],
     ['손패는 이어져요', `${bk}${bk}${bk}<span class="hwp"><b class="up">이기면 +1장</b><b class="dn">지면 +2장</b></span>`, '아낄 라운드를 정해 패스하세요. 최대 10장'],
   ];
-  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${SV?.tut ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
+  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${TUT.done ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
   <h3>전력 숫자 색</h3><div class="hwn"><span><b style="color:#9cf04a">8</b>강해짐</span><span><b style="color:#ff8a68">3</b>약해짐</span><span><b style="color:#ffb03a">7</b>대응: 상대에 맞서 오름</span></div>
   <h3>카드의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div></div>`;
 }
@@ -2124,7 +2123,7 @@ function grantStarter(f) { // 진영 시작 보관함 지급 + 기본 덱 편성
   const kit = starterKit(CARDS, f); kit.forEach(c => { SV.own[c.id] = (SV.own[c.id] || 0) + 1; });
   SV.starter[f] = 1; baseLeader(f); SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
 }
-function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f, tut: 0 }; const kit = grantStarter(f); svSave(); return kit; }
+function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
 /** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
 function myDeck(f, ln = '') {
   const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
@@ -2144,8 +2143,8 @@ function starterPick() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
   <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
-  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>연습 전투 한 판으로 규칙을 익혀요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
-  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 연습 전투를 할 수 있어요</div>`);
+  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>첫 전투 '복양 전투'에 나가요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
+  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 첫 전투에 나갈 수 있어요</div>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -2160,7 +2159,7 @@ async function starterOpen(f, again) {
     const g = document.createElement('div'); g.className = 'stkg'; st.appendChild(g);
     show.forEach((c, i) => { const k = cardEl(c, ''); k.onmouseenter = null; k.style.animationDelay = i * 90 + 'ms'; k.classList.add('stkc'); if (c.soldier) k.insertAdjacentHTML('beforeend', '<i class="inf">∞</i>'); g.appendChild(k); setTimeout(() => SFX.play(c.tier === 'S' ? 'victory' : 'deal'), i * 90 + 200); });
     await sleep(show.length * 90 + 600);
-    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="TUT.start()">연습 전투</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
+    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="lobby();lobbyGo('go')">첫 전투로</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
   };
 }
 
@@ -2516,7 +2515,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (!svLoad() && !TUT.done) TUT.start(); else lobby(); // 처음 켜면 연습 전투부터
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>

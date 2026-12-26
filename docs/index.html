@@ -1254,6 +1254,10 @@ body.tuton .toast{z-index:50}body.tuton #bLeader{opacity:.45}
 .hwc.ko{filter:grayscale(1) brightness(.55);transform:rotate(9deg)}.hwt{margin:0 0 14px}
 body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh{outline:0;box-shadow:none}
 @media(orientation:landscape){#tut .tbox{grid-template-columns:58px 1fr}#tut .tp{grid-column:1/-1;margin:4px 0}}
+@media(max-width:599px) and (orientation:portrait){#tut .tbox{grid-template-columns:40px 1fr;gap:5px 8px;padding:8px 10px 6px}#tut .tbox .pface{width:40px;height:40px}#tut .tt{grid-area:2/1/3/-1}#tut .tt small{display:none}#tut .tt p{font-size:18px;line-height:1.35;min-height:2.7em}#tut .tp{grid-area:1/2}}
+#tut .trot{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#140d08;color:#ffe9b0;font-size:22px;pointer-events:auto}#tut.low .trot{display:flex}
+body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
+.stkt+.pkbt{position:sticky;bottom:-28px;margin:0 -12px -28px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));align-self:stretch;background:#140d08;z-index:3}
 
 @media(min-width:821px){
 /* PC 가로와 세로가 함께 쓰는 재질: 변수·버튼·판 */
@@ -10666,7 +10670,7 @@ function lobby() {
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
-  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(starterPick, 300);
+  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(() => { if (!SV && !TUT.on && $('lobby')) TUT.done ? starterPick() : TUT.start(); }, 300);
 }
 function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나리오
   if (!SV) return null; const facs = SCN_NATIONS.filter(x => scnUnlocked(SCN, SV.scn, x));
@@ -10675,7 +10679,6 @@ function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나
   return { f, sc, n: list.length, done: Math.min(pg.cleared, list.length) };
 }
 function lobbyCont() {
-  if (SV && SV.tut === 0) return `<div class="lcont new" onclick="TUT.start()"><div><small>처음이라면</small><b>연습 전투</b><span>한 판 두면서 규칙을 익혀요</span></div></div>`; // 초기팩만 열고 나온 경우
   const x = lobbyNext(); if (!x || !x.sc) return `<div class="lcont new"><div><small>처음 오셨네요</small><b>초기팩을 받고 시작해요</b><span>위나라 시나리오부터 진행해요</span></div></div>`;
   const lc = scLeaderCard(x.sc.enemy.leader), el = LEADERS.find(l => l.id === x.sc.enemy.leader);
   return `<div class="lcont" onclick="lobbyGo('go')"><i class="card" style="background-image:${lc ? imgOf(lc) : 'none'}"></i><div><small>이어하기 · ${FAC[x.f]} 시나리오 ${x.done}/${x.n}</small><b>${x.sc.title}</b><span>${yrs(x.sc)}${el ? ' · 적 지도자 ' + el.name : ''}</span><em><i style="width:${x.done / x.n * 100}%"></i></em></div></div>`;
@@ -10782,7 +10785,7 @@ function howto() { // 게임 방법: 그림(실제 카드·점수판·진형)에
     ['날씨는 상대 줄에', `<span class="hwc wx">${cardEl(W('fog'), '').outerHTML}</span><i class="hwo">▶</i><span class="hwr fog">${card('조인')}${card('문빙')}</span>`, '내 장수는 영향을 받지 않아요'],
     ['손패는 이어져요', `${bk}${bk}${bk}<span class="hwp"><b class="up">이기면 +1장</b><b class="dn">지면 +2장</b></span>`, '아낄 라운드를 정해 패스하세요. 최대 10장'],
   ];
-  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${SV?.tut ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
+  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${TUT.done ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
   <h3>전력 숫자 색</h3><div class="hwn"><span><b style="color:#9cf04a">8</b>강해짐</span><span><b style="color:#ff8a68">3</b>약해짐</span><span><b style="color:#ffb03a">7</b>대응: 상대에 맞서 오름</span></div>
   <h3>카드의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div></div>`;
 }
@@ -11235,7 +11238,7 @@ function grantStarter(f) { // 진영 시작 보관함 지급 + 기본 덱 편성
   const kit = starterKit(CARDS, f); kit.forEach(c => { SV.own[c.id] = (SV.own[c.id] || 0) + 1; });
   SV.starter[f] = 1; baseLeader(f); SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
 }
-function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f, tut: 0 }; const kit = grantStarter(f); svSave(); return kit; }
+function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
 /** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
 function myDeck(f, ln = '') {
   const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
@@ -11255,8 +11258,8 @@ function starterPick() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
   <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
-  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>연습 전투 한 판으로 규칙을 익혀요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
-  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 연습 전투를 할 수 있어요</div>`);
+  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>첫 전투 '복양 전투'에 나가요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
+  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 첫 전투에 나갈 수 있어요</div>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -11271,7 +11274,7 @@ async function starterOpen(f, again) {
     const g = document.createElement('div'); g.className = 'stkg'; st.appendChild(g);
     show.forEach((c, i) => { const k = cardEl(c, ''); k.onmouseenter = null; k.style.animationDelay = i * 90 + 'ms'; k.classList.add('stkc'); if (c.soldier) k.insertAdjacentHTML('beforeend', '<i class="inf">∞</i>'); g.appendChild(k); setTimeout(() => SFX.play(c.tier === 'S' ? 'victory' : 'deal'), i * 90 + 200); });
     await sleep(show.length * 90 + 600);
-    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="TUT.start()">연습 전투</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
+    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="lobby();lobbyGo('go')">첫 전투로</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
   };
 }
 
@@ -11316,12 +11319,12 @@ const TUT = (() => {
   const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : `<i class="tc em${q === k ? ' nx' : ''}"></i>`).join('');
   /** 단계마다 붙는 작은 그림. d: 두고 난 뒤 */
   const PIC = {
-    place: d => `<em class="me">${d ? 7 : 12}</em><u>&gt;</u><em>${d ? 0 : 9}</em>`, turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
+    place: d => (d ? '<em class="me">7</em><u>&gt;</u><em>0</em>' : `${cd('장료')}<u>▶</u><em class="me">7</em>`), turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
     skill: d => `${cd('장료')}<u>▶</u><em class="up">${d ? '+2' : '발동'}</em>`, pass: d => (d ? '<i class="tw"></i><i class="tw no"></i>' : `<i class="tc bk"></i><i class="tc bk"></i><i class="tc bk"></i><u>▶</u><em class="rd">2</em>`),
     form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
     smash: d => (d ? `<i class="tc br"></i><u class="xx">✕</u><i class="tc br"></i>` : `<i class="tc wv"></i><u>▶</u><i class="tc en"></i><i class="tc en"></i><i class="tc en"></i>`), free: () => '<i class="tw"></i><i class="tw nx"></i>'
   };
-  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
+  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
   const box = (s, text, d, more = '') => { const b = el.querySelector('.tbox'); b.innerHTML = `${face()}<div class="tt"><small>${s.learn}</small><p>${tx(text)}</p></div><div class="tp">${PIC[s.id](d)}</div><div class="tf"><span>${TUTD.steps.map((_, k) => `<i class="${k < i || d && k === i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</span>${more || '<button onclick="TUT.skip()">건너뛰기</button>'}</div>`; return b; };
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
@@ -11336,29 +11339,30 @@ const TUT = (() => {
   };
   function draw() {
     if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
-    const show = said || me; el.classList.toggle('hide', !show); if (!show) { last = ''; return; } if (said) return;
+    const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
     const s = step(), sp = spots().filter(Boolean), key = JSON.stringify([i, !!pvInfo, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
     box(s, pvInfo && s.do ? '*확정*을 눌러요' : s.say, false); el.classList.toggle('free', !s.do); light(sp); place(sp);
   }
-  function light(sp) {
-    const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${sp.map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
+  function light(sp) { // 두 점수는 늘 밝게
+    const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp, ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
     el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r ? '' : 'none'; if (r) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === sp.length - 1); });
     const f = el.querySelector('.tfin'), r = sp[sp.length - 1]; f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
   function place(sp) {
     const wide = innerWidth > innerHeight, ef = wide && rect(document.querySelector('#grid .cell:not(.me)[data-k="0"]')); if (ef) { const b = el.querySelector('.tbox'), l = Math.max(8, $('board').getBoundingClientRect().left + 8), w = Math.max(300, Math.min(440, ef.x - l - 12)); b.style.width = w + 'px'; b.style.left = Math.max(8, ef.x - 12 - w) + 'px'; b.style.top = Math.max(56, $('grid').getBoundingClientRect().top + $('grid').offsetHeight / 2 - b.offsetHeight / 2) + 'px'; return; }
+    const c0 = rect(document.querySelector('#grid .cell.ai')); if (innerWidth < 600 && c0) { const b = el.querySelector('.tbox'), x = c0.x - 6; b.style.width = innerWidth - x - 8 + 'px'; b.style.left = x + 'px'; b.style.top = Math.max(50, c0.y) + 'px'; return; } // 폰: 적 뒤쪽 두 줄 자리. 적 점수와 앞줄이 보임
     const b = el.querySelector('.tbox'), g = $('grid').getBoundingClientRect(), w = Math.min(innerWidth - 16, 440); b.style.width = w + 'px'; const h = b.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, g.left + g.width / 2 - w / 2)), hit = y => sp.some(r => y < r.y + r.h + 10 && y + h > r.y - 10);
     const ys = [56, g.top + 6, innerHeight * .3, innerHeight * .5, innerHeight - h - 12], y = ys.find(y => !hit(y)) ?? 56; b.style.left = x + 'px'; b.style.top = y + 'px';
   }
   /** 두고 난 뒤의 한마디. 누르거나 잠시 지나면 넘어감 */
   const say = async (s, k) => { if (!s?.done || !on) return; const g = gen; said = 1; const at = i; i = k; el.classList.remove('hide'); el.classList.add('done'); el.classList.remove('free'); const b = box(s, s.done, true, '<em>눌러서 계속</em>'); i = at; light([]); place([]); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 180); SFX.play('point', 4);
     await new Promise(r => { const t = setTimeout(r, 5200); skipSay = () => { clearTimeout(t); r(); }; const t0 = performance.now(); el.onclick = () => { if (performance.now() - t0 > 350) skipSay(); }; }); skipSay = null; said = 0; last = ''; if (g !== gen || !el) return; el.onclick = null; el.classList.remove('done'); el.classList.add('hide'); };
-  let noAt = 0;
+  let noAt = 0, fin = false;
   const stop = () => { on = false; said = 0; clearInterval(tick); skipSay?.(); el?.remove(); el = null; document.body.classList.remove('tuton'); };
-  const finish = () => { if (svLoad() && SV.tut !== 1) { SV.tut = 1; svSave(); } };
+  const KEY = 'jjg_tut', finish = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} fin = true; }; // 초기팩보다 먼저 하므로 저장(SV)과 따로 기억
   return {
-    get on() { return on; }, sync: draw, stop,
+    get on() { return on; }, get done() { try { return fin || !!localStorage.getItem(KEY); } catch (e) { return fin; } }, sync: draw, stop,
     /** 둘 수 있는 수인지. 아니면 짧게 막음 */
     ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny('밝은 곳을 눌러 보세요'); } return false; },
     hand: u => { const d = step().do; if (!d || d.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
@@ -11372,10 +11376,10 @@ const TUT = (() => {
       fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
     skip() { overlay('<h2>연습을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
-    end() { // 이겼을 때: 배운 것 세 가지와 첫 전투
-      stop(); finish(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
-      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">첫 전투로</button><button id="tlb">로비로</button></div>`); $('ov').classList.add('ovx');
-      $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); lobbyGo('go'); };
+    end() { // 이겼을 때: 배운 것 세 가지와 다음 할 일(처음이면 초기팩)
+      stop(); finish(); const first = !svLoad(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
+      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
+      if (!first) $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); first ? starterPick() : lobbyGo('go'); };
     }
   };
 })();
@@ -11837,7 +11841,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else lobby();
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (!svLoad() && !TUT.done) TUT.start(); else lobby(); // 처음 켜면 연습 전투부터
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>

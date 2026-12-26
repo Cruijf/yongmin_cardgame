@@ -29,5 +29,5 @@
 ## 손맛(12/26)
 - `ui/fx/feel.js`(FEEL)·`feel.css`: 카드 끌어서 던지기, 내리꽂힘, 진형 점수 쌓기, 점수 굴리기. 움직이는 동안만 WebGL 캔버스(#feel)에 그림. 소리는 `sfx.js`의 smack·point·rise·multi·roll·sum·turnover
 - 세기: 오른쪽 위 환경 설정의 '손맛'(끔·약·중·강, 기본 중), localStorage `jjg_feel`(0~3). 끔이거나 WebGL2가 없으면 예전 연출
-- 연습 전투: `ui/tut/tut.js`(TUT)·`tut.css`, 내용 `data/tutorial.json`, 규칙 `src/tutorial.js`. 초기팩을 연 뒤와 게임 방법에서 시작. 마치거나 건너뛰면 저장 `SV.tut` 1
+- 연습 전투: `ui/tut/tut.js`(TUT)·`tut.css`, 내용 `data/tutorial.json`, 규칙 `src/tutorial.js`. 저장이 없으면 켜자마자 시작(그다음 초기팩), 게임 방법에서 다시. 마치거나 건너뛰면 localStorage `jjg_tut`
 - S급 등장: `ui/fx/hero.js`(`heroShow`)·`hero.css`. 고유 스킬 묶음(`HGRP`)마다 다른 장면 다섯 종류. 장수팩과 장수 조합에서 사용. 새 S급 장수는 `HGRP`에 스킬 키를 추가

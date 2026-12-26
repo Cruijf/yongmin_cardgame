@@ -8,12 +8,12 @@ const TUT = (() => {
   const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : `<i class="tc em${q === k ? ' nx' : ''}"></i>`).join('');
   /** 단계마다 붙는 작은 그림. d: 두고 난 뒤 */
   const PIC = {
-    place: d => `<em class="me">${d ? 7 : 12}</em><u>&gt;</u><em>${d ? 0 : 9}</em>`, turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
+    place: d => (d ? '<em class="me">7</em><u>&gt;</u><em>0</em>' : `${cd('장료')}<u>▶</u><em class="me">7</em>`), turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
     skill: d => `${cd('장료')}<u>▶</u><em class="up">${d ? '+2' : '발동'}</em>`, pass: d => (d ? '<i class="tw"></i><i class="tw no"></i>' : `<i class="tc bk"></i><i class="tc bk"></i><i class="tc bk"></i><u>▶</u><em class="rd">2</em>`),
     form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
     smash: d => (d ? `<i class="tc br"></i><u class="xx">✕</u><i class="tc br"></i>` : `<i class="tc wv"></i><u>▶</u><i class="tc en"></i><i class="tc en"></i><i class="tc en"></i>`), free: () => '<i class="tw"></i><i class="tw nx"></i>'
   };
-  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
+  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
   const box = (s, text, d, more = '') => { const b = el.querySelector('.tbox'); b.innerHTML = `${face()}<div class="tt"><small>${s.learn}</small><p>${tx(text)}</p></div><div class="tp">${PIC[s.id](d)}</div><div class="tf"><span>${TUTD.steps.map((_, k) => `<i class="${k < i || d && k === i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</span>${more || '<button onclick="TUT.skip()">건너뛰기</button>'}</div>`; return b; };
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
@@ -28,29 +28,30 @@ const TUT = (() => {
   };
   function draw() {
     if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
-    const show = said || me; el.classList.toggle('hide', !show); if (!show) { last = ''; return; } if (said) return;
+    const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
     const s = step(), sp = spots().filter(Boolean), key = JSON.stringify([i, !!pvInfo, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
     box(s, pvInfo && s.do ? '*확정*을 눌러요' : s.say, false); el.classList.toggle('free', !s.do); light(sp); place(sp);
   }
-  function light(sp) {
-    const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${sp.map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
+  function light(sp) { // 두 점수는 늘 밝게
+    const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp, ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
     el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r ? '' : 'none'; if (r) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === sp.length - 1); });
     const f = el.querySelector('.tfin'), r = sp[sp.length - 1]; f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
   function place(sp) {
     const wide = innerWidth > innerHeight, ef = wide && rect(document.querySelector('#grid .cell:not(.me)[data-k="0"]')); if (ef) { const b = el.querySelector('.tbox'), l = Math.max(8, $('board').getBoundingClientRect().left + 8), w = Math.max(300, Math.min(440, ef.x - l - 12)); b.style.width = w + 'px'; b.style.left = Math.max(8, ef.x - 12 - w) + 'px'; b.style.top = Math.max(56, $('grid').getBoundingClientRect().top + $('grid').offsetHeight / 2 - b.offsetHeight / 2) + 'px'; return; }
+    const c0 = rect(document.querySelector('#grid .cell.ai')); if (innerWidth < 600 && c0) { const b = el.querySelector('.tbox'), x = c0.x - 6; b.style.width = innerWidth - x - 8 + 'px'; b.style.left = x + 'px'; b.style.top = Math.max(50, c0.y) + 'px'; return; } // 폰: 적 뒤쪽 두 줄 자리. 적 점수와 앞줄이 보임
     const b = el.querySelector('.tbox'), g = $('grid').getBoundingClientRect(), w = Math.min(innerWidth - 16, 440); b.style.width = w + 'px'; const h = b.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, g.left + g.width / 2 - w / 2)), hit = y => sp.some(r => y < r.y + r.h + 10 && y + h > r.y - 10);
     const ys = [56, g.top + 6, innerHeight * .3, innerHeight * .5, innerHeight - h - 12], y = ys.find(y => !hit(y)) ?? 56; b.style.left = x + 'px'; b.style.top = y + 'px';
   }
   /** 두고 난 뒤의 한마디. 누르거나 잠시 지나면 넘어감 */
   const say = async (s, k) => { if (!s?.done || !on) return; const g = gen; said = 1; const at = i; i = k; el.classList.remove('hide'); el.classList.add('done'); el.classList.remove('free'); const b = box(s, s.done, true, '<em>눌러서 계속</em>'); i = at; light([]); place([]); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 180); SFX.play('point', 4);
     await new Promise(r => { const t = setTimeout(r, 5200); skipSay = () => { clearTimeout(t); r(); }; const t0 = performance.now(); el.onclick = () => { if (performance.now() - t0 > 350) skipSay(); }; }); skipSay = null; said = 0; last = ''; if (g !== gen || !el) return; el.onclick = null; el.classList.remove('done'); el.classList.add('hide'); };
-  let noAt = 0;
+  let noAt = 0, fin = false;
   const stop = () => { on = false; said = 0; clearInterval(tick); skipSay?.(); el?.remove(); el = null; document.body.classList.remove('tuton'); };
-  const finish = () => { if (svLoad() && SV.tut !== 1) { SV.tut = 1; svSave(); } };
+  const KEY = 'jjg_tut', finish = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} fin = true; }; // 초기팩보다 먼저 하므로 저장(SV)과 따로 기억
   return {
-    get on() { return on; }, sync: draw, stop,
+    get on() { return on; }, get done() { try { return fin || !!localStorage.getItem(KEY); } catch (e) { return fin; } }, sync: draw, stop,
     /** 둘 수 있는 수인지. 아니면 짧게 막음 */
     ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny('밝은 곳을 눌러 보세요'); } return false; },
     hand: u => { const d = step().do; if (!d || d.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
@@ -64,10 +65,10 @@ const TUT = (() => {
       fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
     skip() { overlay('<h2>연습을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
-    end() { // 이겼을 때: 배운 것 세 가지와 첫 전투
-      stop(); finish(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
-      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">첫 전투로</button><button id="tlb">로비로</button></div>`); $('ov').classList.add('ovx');
-      $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); lobbyGo('go'); };
+    end() { // 이겼을 때: 배운 것 세 가지와 다음 할 일(처음이면 초기팩)
+      stop(); finish(); const first = !svLoad(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
+      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
+      if (!first) $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); first ? starterPick() : lobbyGo('go'); };
     }
   };
 })();
