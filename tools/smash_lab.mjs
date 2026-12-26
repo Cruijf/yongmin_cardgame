@@ -25,7 +25,7 @@ for (const pr of PAIRS) {
   const [a, b] = pr.split('-'); let w = 0, g = 0; const ws = Array(6).fill(0), gs = Array(6).fill(0);
   for (let i = 0; i < N; i++) {
     const st = STAGES[i % 6], r = mulberry(i * 7919 + SB * 104729 + 17), da = deckAt(a, st, r), db = deckAt(b, st, r), sw = (i >> 0) % 2;
-    const s = newGame({ decks: sw ? [db, da] : [da, db], factions: sw ? [b, a] : [a, b], leaders: sw ? [lead(b, i), lead(a, i + 1)] : [lead(a, i), lead(b, i + 1)], bonds, seed: i * 31 + 5 + SB * 1000, grid: true, firstEdge: .4, pool: sw ? [cards.filter(c => c.faction === b), cards.filter(c => c.faction === a)] : [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
+    const s = newGame({ decks: sw ? [db, da] : [da, db], factions: sw ? [b, a] : [a, b], leaders: sw ? [lead(b, i), lead(a, i + 1)] : [lead(a, i), lead(b, i + 1)], bonds, seed: i * 31 + 5 + SB * 1000, grid: true, pool: sw ? [cards.filter(c => c.faction === b), cards.filter(c => c.faction === a)] : [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
     if (process.env.FM === '0') s.fmatch = false; let k = 0; while (s.phase === 'play' && k++ < 600) {
       const p = s.turn, b = s.players.map(P => P.bond?.id), rr = s.round, foe = Object.values(s.players[1 - p].board).flat(); apply(s, p, chooseMove(s, p)); if (s.round !== rr || s.phase !== 'play') continue;
       const all = new Set(s.players.flatMap(P => Object.values(P.board).flat())); M.down += foe.filter(u => !all.has(u)).length; // 상대 행동으로 필드에서 사라진 장수(기존 파괴 능력 포함)

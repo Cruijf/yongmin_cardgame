@@ -174,7 +174,7 @@ export function runQuit(R, D) { if (R.end) throw new Error('이미 끝난 런');
 export function runSetup(R, D, bonds) {
   const st = runNow(R); if (st?.t !== 'fight') throw new Error('전투 차례가 아님');
   return { decks: [[...runDeck(R, D), weatherOf(D.weather, R.f)[0]], [...runFoeDeck(R, st, D), ...weatherOf(D.weather, st.f)]], factions: [R.f, st.f], leaders: [runLeader(D, R.leader), runLeader(D, st.leader)], bonds, seed: st.seed,
-    grid: true, firstEdge: .4, handicap: [0, st.hc], boss: st.boss ? { p: 1, rule: st.boss } : null };
+    grid: true, handicap: [0, st.hc], boss: st.boss ? { p: 1, rule: st.boss } : null };
 }
 
 // ── 저장: { v, run, fight, wins:{국가:천하통일 횟수}, hist:[끝난 런 요약] } ──

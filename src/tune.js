@@ -11,6 +11,9 @@ export const TUNE = {
   redraw: { win: 1, lose: 2, max: 10 }, // 라운드 시작 지급: 이긴 쪽 win장, 진 쪽(무승부는 둘 다) lose장. 손패가 max장이면 더 받지 않음
   crossbow: { dmg: 3 },                 // 연노병 저격: 상대 최강 1기 -dmg
   archer: { col: 1 },                   // 궁병 광역: 상대 같은 세로줄 전체 -col
-  qun: { aid: 0 },                      // 군웅: 라운드마다 합계 보너스 (할거 보정)
+  tempo: 3,                             // 선공 보정: 1라운드 합계
+  wei: { corps: 3 },                    // 위 군단: 같은 줄 위나라 장수 3명 이상이면 +corps
+  wu: { bond: 1, navy: 1, navyMin: 2 }, // 오: 인연 보너스 +bond, 수전(후열에 navyMin명 이상이면 +navy)
+  qun: { cav: 2, aid: 0 },              // 군웅: 경기병(기병 +cav), 라운드마다 합계 보너스 (할거 보정)
   shu: { deokK: 3, jgMin: 2, broTop: 6 } // 촉: 인덕(손패 deokK장 이하일 때 드로우), 제갈연노(같은 줄 연노 jgMin장 이상), 의형제(덱 위 broTop장에서 탐색)
 };

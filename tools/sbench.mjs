@@ -13,7 +13,7 @@ const by = (f, t) => cards.filter(c => c.faction === f && c.tier === t);
 const deckAt = (f, k) => { const pool = k === 'kit' ? starterKit(cards, f) : [...by(f, 'A'), ...by(f, 'B'), ...by(f, 'S').sort((a, b) => b.power - a.power).slice(0, k)]; return [...autoDeck(pool, soldiers, f, 60), ...weatherOf(weather, f)]; };
 const lead = (f, i) => leaders.filter(l => l.faction === f)[i % 3];
 function play(fa, da, fb, db, seed, i) {
-  const s = newGame({ decks: [da, db], factions: [fa, fb], leaders: [lead(fa, i), lead(fb, i + 1)], bonds, seed, grid: true, firstEdge: .4, pool: [cards.filter(c => c.faction === fa), cards.filter(c => c.faction === fb)] });
+  const s = newGame({ decks: [da, db], factions: [fa, fb], leaders: [lead(fa, i), lead(fb, i + 1)], bonds, seed, grid: true, pool: [cards.filter(c => c.faction === fa), cards.filter(c => c.faction === fb)] });
   let k = 0; while (s.phase === 'play' && k++ < 600) apply(s, s.turn, chooseMove(s, s.turn));
   return s.winner;
 }

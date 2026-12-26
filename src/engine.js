@@ -40,7 +40,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외)
   if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
-  s.tempo = 3; addBonus(s, s.first, s.tempo, '선공'); qunAid(s); // 선공 보정: 1라운드 합계 +3
+  s.tempo = TUNE.tempo; addBonus(s, s.first, s.tempo, '선공'); qunAid(s); // 선공 보정: 1라운드 합계 +3
   bossRound(s); scnRound(s);
   return s;
 }
@@ -101,7 +101,7 @@ function reshuffle(P, i, r) {
 const SUN = ['손견', '손책', '손권'];
 const bondBonus = (s, P, u) => {
   let b = 0;
-  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && mates(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (P.faction === 'wu' ? 1 : 0); // 오: 결속 보너스 +1
+  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && mates(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (P.faction === 'wu' ? TUNE.wu.bond : 0); // 오: 결속 보너스 +1
   if (P.faction === 'wu' && SUN.includes(u.card.name)) b += mates(P).filter(x => x !== u && SUN.includes(x.card.name)).length; // 손씨 혈연: 손견·손책·손권 서로 +1씩
   return b;
 };
@@ -160,10 +160,10 @@ export function unitPower(s, p, u, why = null) {
   v += cheer + snow; const v0 = v;
   const O = s.players[1 - p], T = u.card.troop;
   v += troopGain(s, p, u);
-  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += 2; // 위 군단(12/20 +1→+2)
+  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += TUNE.wei.corps; // 위 군단
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
-  if (P.faction === 'wu' && u.row === 'tactic') v += 1; // 오 수전
-  if (P.faction === 'qun' && T === 1) v += 1; // 군웅 경기병
+  if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy; // 오 수전
+  if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav; // 군웅 경기병
   if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; }
   return Math.max(1, v);
 }

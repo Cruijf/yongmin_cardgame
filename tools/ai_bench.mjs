@@ -9,7 +9,7 @@ const N = +process.argv[2] || 20, R = +process.argv[3] || 8, T = +process.argv[4
 let win = 0, lose = 0, draw = 0, t = 0, calls = 0;
 for (let i = 0; i < N; i++) {
   const a = F[i % 4], b = F[(i * 3 + 1) % 4], me = i % 2; // 탐색 AI 좌석 번갈아
-  const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [leaders.filter(l => l.faction === a)[0], leaders.filter(l => l.faction === b)[0]], bonds, seed: i * 17 + 3, grid: true, reward: true, firstEdge: .4, auto: [true, true] });
+  const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [leaders.filter(l => l.faction === a)[0], leaders.filter(l => l.faction === b)[0]], bonds, seed: i * 17 + 3, grid: true, reward: true, auto: [true, true] });
   let k = 0;
   while (s.phase === 'play' && k++ < 600) {
     if (s.phase === 'reward') break;

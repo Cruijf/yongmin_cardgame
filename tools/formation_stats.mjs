@@ -12,7 +12,7 @@ const pts = P => Object.fromEntries(formationsOf(P).filter(x => x.inst.length).m
 const st = {}, add = (id, k, v = 1) => { st[id] = st[id] || { rounds: 0, done: 0, win: 0, soleDone: 0, soleWin: 0, pts: 0, won2: 0, flip: 0 }; st[id][k] += v; };
 let none = { r: 0, w: 0 }, rounds = 0; const base = {}, byF = {}; const cnt = P => ['front', 'ranged', 'tactic'].reduce((t, r) => t + P.board[r].length, 0);
 for (const a of F) for (const b of F) if (a !== b) for (let i = 0; i < N; i++) {
-  const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [lead(a, i), lead(b, i + 1)], bonds, seed: i * 31 + SB, grid: true, reward: true, firstEdge: 0.4, pool: [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
+  const s = newGame({ decks: [starterDeck(cards, weather, a), starterDeck(cards, weather, b)], factions: [a, b], leaders: [lead(a, i), lead(b, i + 1)], bonds, seed: i * 31 + SB, grid: true, reward: true, pool: [cards.filter(c => c.faction === a), cards.filter(c => c.faction === b)] });
   if (process.env.FM === '0') s.fmatch = false;
   let snap = [[], []], k = 0, cn = [0, 0], sp = [{}, {}], sc = [0, 0];
   while (s.phase === 'play' && k++ < 600) {

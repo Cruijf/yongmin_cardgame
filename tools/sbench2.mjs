@@ -17,7 +17,7 @@ const pick = (arr, n, r) => { const a = [...arr]; for (let i = a.length - 1; i >
 const deckAt = (f, st, r) => { const pool = st[0] === 'kit' ? D.starterKit(cards, f) : [...by(f, 'B'), ...pick(by(f, 'A'), st[0], r), ...pick(by(f, 'S'), st[1], r)]; return [...D.autoDeck(pool, soldiers, f, CAP), ...D.weatherOf(weather, f)]; };
 const lead = (f, i) => leaders.filter(l => l.faction === f)[i % 3];
 function play(fa, da, fb, db, seed, i) {
-  const s = newGame({ decks: [da, db], factions: [fa, fb], leaders: [lead(fa, i), lead(fb, i + 1)], bonds, seed, grid: true, firstEdge: .4, pool: [cards.filter(c => c.faction === fa), cards.filter(c => c.faction === fb)] });
+  const s = newGame({ decks: [da, db], factions: [fa, fb], leaders: [lead(fa, i), lead(fb, i + 1)], bonds, seed, grid: true, pool: [cards.filter(c => c.faction === fa), cards.filter(c => c.faction === fb)] });
   let k = 0; while (s.phase === 'play' && k++ < 600) apply(s, s.turn, chooseMove(s, s.turn)); return s.winner;
 }
 const out = {};

@@ -40,7 +40,7 @@ export function scnSetup(sc, data, seed = 1) {
   const L = id => data.leaders.find(l => l.id === id), r = sc.rules || {};
   return {
     decks: [scnAllyDeck(sc, data), scnEnemyDeck(sc, data)].map(d => (r.off?.includes('wx') ? d.filter(c => c.type !== 'weather') : d)), factions: [sc.nation, sc.enemy.faction], leaders: [L(sc.leader), L(sc.enemy.leader)], bonds: data.bonds, seed,
-    grid: true, firstEdge: 0.4, handicap: [0, sc.enemy.handicap || 0], boss: sc.enemy.boss ? { p: 1, rule: sc.enemy.boss } : null, lives: r.lives || 2,
+    grid: true, handicap: [0, sc.enemy.handicap || 0], boss: sc.enemy.boss ? { p: 1, rule: sc.enemy.boss } : null, lives: r.lives || 2,
     scn: { must: [sc.ally.must || [], []], handCut: r.handCut, reveal: r.reveal, wx: r.wx, off: r.off, hold: r.win === 'hold' ? r.margin : null },
   };
 }
