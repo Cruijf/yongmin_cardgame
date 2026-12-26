@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="b0acfc612d">
+<meta name="jjg-ver" content="ff86723b29">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9143,8 +9143,12 @@ function leadNote(b, a, mv) {
     case 'qun_yuanshao': return { t: '이번 라운드 동안 내 합계가 5 늘어요' };
     case 'qun_menghuo': return { t: '이번 라운드 동안 코끼리(5)가 함께 싸워요' };
   }
-  if (id === 'qun_zhangjiao' && b.weather[WEATHER_ROW[mv.arg]] === mv.arg && b.wsrc?.[WEATHER_ROW[mv.arg]] === ME) return { t: '이미 같은 날씨가 걸려 있어요', bad: true };
   const now = new Map(a.players.flatMap(units).map(u => [u.uid, u])), hit = (id === 'shu_guanyu' ? units(P) : units(O)).filter(u => { const n = now.get(u.uid); return !n || n.power !== u.power || id === 'qun_zhangjiao' && unitPower(a, AI, n) < unitPower(b, AI, u); }).map(u => u.card.name);
+  if (!hit.length && id === 'qun_zhangjiao') {
+    const row = WEATHER_ROW[mv.arg], mine = b.wsrc?.[row] === ME;
+    if (b.weather[row] === mv.arg && mine) return { t: '이미 같은 날씨가 걸려 있어요', bad: true };
+    if (score(a, ME) > score(b, ME)) return { t: '상대가 건 날씨를 밀어내서 내 장수가 회복돼요' };
+  }
   if (!hit.length) return { t: '지금 쓰면 전력이 바뀌는 장수가 없어요', bad: true };
   return { t: `대상 ${hit.slice(0, 2).join('·')}${hit.length > 2 ? ` 외 ${hit.length - 2}명` : ''}` };
 }
@@ -9232,7 +9236,7 @@ async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, �
 async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
-  const before = S.round; sel = null; skSel = null; mode = 'play'; busy = true;
+  const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
