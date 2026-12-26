@@ -1,0 +1,40 @@
+/* 장수팩 오픈(ui/fx/pack.js) */
+.pko{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#17100a}
+.pko .bg{position:absolute;inset:-12px;background:var(--pkm) center bottom/cover no-repeat}
+.pko.god .bg{background-image:var(--pkg)}
+@media(orientation:landscape){.pko .bg{background-image:var(--pkl)}}
+.pko .dk{position:absolute;inset:0;background:#050209;opacity:0;transition:opacity .32s}
+body.pkon #feel{z-index:45}
+.pko .pc{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+.pko .pc>div{position:absolute;inset:0;will-change:transform}
+.pko .pc .bk{position:absolute;inset:0;border-radius:3.2%/2.3%;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 8px 14px #000a}
+.pko .pc .fr{position:absolute;inset:0;visibility:hidden;box-shadow:0 8px 14px #000a}
+.pko .pc .fr>.card{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;animation:none!important;pointer-events:none}
+.pko .pc.up .bk{visibility:hidden}.pko .pc.up .fr{visibility:visible}
+.pko .pc .wh{position:absolute;inset:0;background:#fff6dc;opacity:0;border-radius:3.2%/2.3%;pointer-events:none}
+.pko .halo{position:absolute;inset:-34% -48%;background:radial-gradient(ellipse at center,#ffe9a0 0,#ffbf3a99 34%,#ff9a1a33 56%,#0000 70%);opacity:0;pointer-events:none}
+.pko .halo.on{animation:pkoh 1.2s steps(6) infinite alternate}
+@keyframes pkoh{from{opacity:.55}to{opacity:1}}
+.pko .ray{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(#ffd24a77 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 12%,#0000 68%);mask:radial-gradient(circle,#000 12%,#0000 68%);opacity:0;pointer-events:none}
+.pko .nm{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-size:16px;line-height:1.25;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000;pointer-events:none}
+.pko .nm{color:#9cf04a}
+.pko .pk{position:absolute;left:0;top:0;container-type:inline-size;cursor:grab}
+.pko .pk .bd,.pko .pk .sl{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.pko .pk .bd{clip-path:var(--zz)}
+.pko .pk .lb{position:absolute;left:0;right:0;top:35%;text-align:center;font-size:32cqw;line-height:1;text-shadow:0 0 4cqw #fffc}
+.pko .pk .lb u{display:block;margin-top:3cqw;text-decoration:none;font-size:9cqw}
+.pko .pk .gap{position:absolute;left:3%;right:3%;top:3.5%;height:7%;background:linear-gradient(#fff0,#fffbe0 45%,#ffd24a 60%,#ffb02a00);transform:scaleX(0)}
+.pko .pk .col{position:absolute;left:6%;right:6%;bottom:92%;height:90%;background:linear-gradient(#ffd24a00,#ffd24a66 60%,#fff6d0dd);-webkit-mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000);mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000);opacity:0;pointer-events:none}
+.pko .hint{position:absolute;left:0;right:0;text-align:center;font-size:18px;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000;pointer-events:none}
+.pko .arr{position:absolute;left:0;top:0;width:60px;height:30px;pointer-events:none}
+.pko .arr i{position:absolute;top:0;width:18px;height:30px;background:#ffe27a;clip-path:polygon(0 0,34% 0,34% 20%,67% 20%,67% 40%,100% 40%,100% 60%,67% 60%,67% 80%,34% 80%,34% 100%,0 100%);opacity:.35;animation:pkoa .9s steps(3) infinite}
+.pko .arr i:nth-child(2){left:21px;animation-delay:.18s}.pko .arr i:nth-child(3){left:42px;animation-delay:.36s}
+@keyframes pkoa{0%{opacity:1}100%{opacity:.25}}
+.pko .fl{position:absolute;inset:0;background:#fff6d8;opacity:0;pointer-events:none}
+.pko .all{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:46px;padding:0 18px;font:inherit;font-size:16px;color:#f3e6c8;background:#2b1c10;border:2px solid #8a6334;border-radius:0}
+.pko .gt{position:absolute;left:0;right:0;top:9%;text-align:center;line-height:1;font-size:clamp(54px,min(17vw,13vh),120px);color:#ffd24a;text-shadow:0 0 30px #ff9a1a,0 5px 0 #7a3a00;pointer-events:none}
+body.pkon .toast,body:has(>.sc) .toast{z-index:50} /* 메뉴·팩 화면 뒤에 가려지던 안내를 앞으로 */
+.pko .slot{position:absolute;border:2px dashed #ffe9b055}
+.pko .hint small{display:block;margin-top:6px;font-size:14px;color:#8fe08a}
+.pko .pk .lb.s{font-size:15cqw}
+.pko .pkbt{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:40;gap:8px;touch-action:manipulation}

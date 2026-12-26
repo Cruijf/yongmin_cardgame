@@ -344,42 +344,15 @@ html,body{background:
 .sc.pkbg{background:linear-gradient(#0002,#0004),var(--pkl) center bottom/cover no-repeat,#17100a}.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkg) center bottom/cover no-repeat,#17100a}@media (orientation:portrait){.sc.pkbg,.sc.pkbg.god{background:linear-gradient(#0002,#0004),var(--pkm) center bottom/cover no-repeat,#17100a}.sc.pkbg.god::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#ffd24a66,#0000 60%)}}
 .pkth{font:900 22px sans-serif;color:var(--gold);text-align:center}.pkth small{display:block;font:600 12px sans-serif;opacity:.6;text-align:center;margin-top:3px}.pkn{font:600 13px sans-serif;opacity:.75}.pkn b{color:#ffd24a}
 .pkmode{display:flex;gap:6px}.pkmode button{font:800 14px sans-serif;padding:7px 16px;border-radius:99px;border:2px solid #7a5a2c;background:#2a1f15;color:#d8c4a0;cursor:pointer}.pkmode button.on{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}
-.pkpickt{animation:pkpt 1s ease-in-out infinite alternate;color:#ffe08a!important;font:900 17px sans-serif!important}@keyframes pkpt{to{opacity:.55}}
-.pkcell.pickable{cursor:pointer}.pkcell.pickable:hover{transform:translateY(-10px) scale(1.06);z-index:4}.pkcell.pickable{transition:transform .2s,filter .3s,opacity .3s}.pkcell.dim{opacity:.25!important;filter:grayscale(.8);transform:scale(.92)}.pkcell.picked{z-index:6}
-.pkrow0{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-.pktile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:900 16px sans-serif;transition:transform .2s}.pktile:hover{transform:translateY(-10px) rotate(-2deg)}
 .pkart,.pkbig{position:relative;width:min(150px,22vw);aspect-ratio:459/820;filter:drop-shadow(0 10px 14px #000c);container-type:inline-size}.pkart .pksv,.pkbig .pksv{position:absolute;inset:0;object-fit:contain}.pklb{position:absolute;left:0;right:0;top:35%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1cqw;pointer-events:none}.pklb b{font:900 34cqw/1 serif,sans-serif;white-space:nowrap;text-shadow:0 0 4cqw #fffc,0 .5cqw 0 #fff8}.pklb u{text-decoration:none;font:900 9cqw sans-serif;letter-spacing:1cqw;text-shadow:0 0 3cqw #fffc}.pkshw{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:var(--pm) center/contain no-repeat;mask:var(--pm) center/contain no-repeat}
 .pkbig{aspect-ratio:auto;cursor:pointer;animation:pkfloat 2s ease-in-out infinite alternate}@keyframes pkfloat{to{transform:translateY(-8px) rotate(1.5deg)}}
 .pksv{width:100%;height:100%;display:block}.pkshine{position:absolute;inset:0;background:linear-gradient(105deg,#0000 35%,#ffffff88 50%,#0000 65%);transform:translateX(-120%);animation:pksh 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes pksh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .pkhint{font:800 16px sans-serif;color:#ffe8b0;animation:ebp .8s infinite alternate}
 /* 텍스트: 배경에 녹이기 */
-.pkhint,.pkkit,.pkname,.stkt{background:none!important;border:0!important;box-shadow:none!important;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
-.pkpickt{color:#fff4cf!important}
-.pkname.S b{color:#ffd24a}.pkname.A b{color:#e8ecf4}.pkname.B b{color:#e0b078}
-.pkflash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#fff0 70%);animation:pkfl .7s ease-out forwards;pointer-events:none;z-index:4}.pkflash.god{background:radial-gradient(circle,#ffe27a,#ff9a3a00 70%)}
-@keyframes pkfl{from{opacity:1}to{opacity:0}}
-.pkgod{position:absolute;font:900 clamp(50px,12vmin,110px) sans-serif;color:#ffd24a;text-shadow:0 0 30px #ff9a1a,0 5px 0 #7a3a00;animation:eslam .6s cubic-bezier(.2,1.4,.4,1);z-index:5}
-.pkx{display:block!important;position:relative}.pkx+.pkall{margin-top:44px}.pkx .pkcell{position:absolute}.pkcell.hid:not(.flip) .pkb{animation:pkhid 1.4s ease-in-out infinite alternate}@keyframes pkhid{from{filter:drop-shadow(0 0 8px #ffd24a) brightness(1.05)}to{filter:drop-shadow(0 0 22px #ffe27a) drop-shadow(0 0 55px #ffa51a) drop-shadow(0 0 90px #ff9a1a99) brightness(1.3)}}.pkcell.hid:not(.flip)::before{content:'';position:absolute;inset:-16% -22%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,#ffe27acc 0,#ffb21a66 45%,#0000 70%);animation:pkhalo 1.4s ease-in-out infinite alternate;pointer-events:none}@keyframes pkhalo{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
-.pkrow{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
-.pkcell{position:relative;perspective:900px;cursor:pointer;opacity:0;animation:pkdeal .55s cubic-bezier(.2,.9,.3,1.2) forwards;flex:none}
-@keyframes pkdeal{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-10deg)}to{opacity:1}}
-.pkin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.3,1)}.pkcell.flip .pkin{transform:rotateY(180deg)}
-.pkb,.pkf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7px}
-.pkb{background:var(--cback,#7a1a1a) center/100% 100% no-repeat;border-radius:3.2%/2.3%;filter:drop-shadow(0 4px 6px #000a)}
+.pkhint,.stkt{background:none!important;border:0!important;box-shadow:none!important;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000}
 
 
-.pkst.chg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 12%,#000e 80%);animation:pkdim .6s forwards;pointer-events:none;z-index:2}@keyframes pkdim{from{opacity:0}}
-.pkcell{transition:filter .3s}.pkst.chg .pkcell:not(.chg){filter:brightness(.3)}.pkcell.chg{z-index:5}
-.pkin{transition:transform .6s cubic-bezier(.3,.8,.3,1),scale .5s}.pkcell.chg .pkin{scale:1.4;transition:scale var(--dur) cubic-bezier(.5,0,.9,.6);animation:pkshk .09s linear infinite alternate}
-@keyframes pkshk{from{translate:-3px 1px;rotate:-1.6deg}to{translate:3px -1px;rotate:1.6deg}}
-.pkcell.chg .pkb{animation:pkglow var(--dur) ease-in forwards}@keyframes pkglow{0%{filter:drop-shadow(0 4px 6px #000a)}60%{filter:drop-shadow(0 0 14px #fff8)}100%{filter:brightness(1.5) drop-shadow(0 0 30px #fff) drop-shadow(0 0 60px #fffc)}}
-@keyframes pkS{to{box-shadow:inset 0 0 0 4px #ffd24a,inset 0 0 0 7px #3a0a0a,0 0 26px #ffd24a,0 0 50px #ff9a1a99}}
-.pkf{transform:rotateY(180deg)}
-.pkcell.big{z-index:3}.pkcell.big .pkin{animation:pkbig .9s ease-out}@keyframes pkbig{50%{transform:rotateY(180deg) scale(1.25)}}
-.pkrays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(from 0deg,#ffd24a66 0 8deg,#0000 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 70%);mask:radial-gradient(circle,#000 0,#0000 70%);animation:erot 6s linear,efade 1.6s forwards;pointer-events:none;z-index:-1}
-.pkname{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;text-align:center;animation:eup .4s;font:900 14px sans-serif}.pkname i{display:block;font:600 11px sans-serif;font-style:normal;opacity:.8}.pkname.S b{color:#ffd24a}.pkname.A b{color:#d8dde8}.pkname.B b{color:#d8a868}
-.pkall{margin-top:84px;font:800 14px sans-serif;padding:7px 18px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
 .pkbt{display:flex;gap:10px;margin-top:30px;animation:eup .5s;flex-wrap:wrap;justify-content:center}.pkbt button{white-space:nowrap}@media(max-width:820px){.pkbt button{font-size:14px!important;padding:8px 14px!important}.pkname{font-size:11px}.pkname i{font-size:9px}.pkrow{gap:4px}}.pkbt button{font:900 17px sans-serif;padding:10px 24px;border-radius:12px;border:2px solid #a8803e;background:linear-gradient(#5a4220,#3a2810);color:#f4e4c0;cursor:pointer}.pkbt button.pri{background:linear-gradient(#ffd24a,#e8921a);color:#3a2200;border-color:#fff2b0}
 
 /* 종료 화면 */
@@ -2017,7 +1990,7 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; pend = null; runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
@@ -2157,56 +2130,11 @@ function rollPack(f) { // 1~3번 B 75%·A 25%, 4번 A, 5번(희귀) S 18%·A 82%
   const cards = tiers.map(draw); SV.pity[f] = cards.some(c => c.tier === 'S') ? 0 : (SV.pity[f] || 0) + 1;
   return { god, cards };
 }
-async function packOpen(f, R) {
-  const body = document.querySelector('.sc .body'); if (!body) return; const w = Math.min(190, Math.max(120, innerWidth * .2)); const SP = R.mode === 'pick' || R.mode === 'prem', PM = R.mode === 'prem'; pkBg(R.god || PM);
-  body.innerHTML = `<div class="pkst"><div class="pkbig" style="width:${w}px;height:${w * 1.79}px">${packSVG(f, R.god || PM, R.mode)}</div><div class="pkhint">팩을 눌러 뜯어요</div>${R.kit ? `<div class="pkkit">${FAC[f]} 진영 첫 팩! 기본 장수 ${R.kit.length}명도 함께 들어왔어요</div>` : ''}</div>`;
-  const st = body.querySelector('.pkst'), big = st.querySelector('.pkbig'); let opened = false;
-  big.onclick = async () => {
-    if (opened) return; opened = true; st.querySelector('.pkhint').remove(); SFX.play('whoosh');
-    big.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg) scale(1.04)' }, { transform: 'rotate(5deg) scale(1.08)' }, { transform: 'rotate(-6deg) scale(1.12)' }, { transform: 'rotate(6deg) scale(1.16)' }, { transform: 'rotate(0) scale(1.2)' }], { duration: 900, easing: 'ease-in' }); await sleep(900);
-    SFX.play('boom'); const fl = document.createElement('div'); fl.className = 'pkflash' + (R.god ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700);
-    big.animate([{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 0, transform: 'scale(2) translateY(-30px)' }], { duration: 400, fill: 'forwards' }); await sleep(380); big.remove();
-    if (R.god) { const g = document.createElement('div'); g.className = 'pkgod'; g.textContent = '갓팩!'; st.appendChild(g); SFX.play('victory'); await sleep(1500); g.remove(); }
-    const X = !SP && innerHeight > innerWidth, cw = SP ? Math.max(70, Math.min(PM ? 210 : 160, PM ? innerWidth * .5 : (innerWidth - 56) / 3, (innerHeight - 260) / 1.42)) : X ? Math.max(60, Math.min(150, (innerWidth - 24) / 3 - 2, (innerHeight - 215) / 3.64)) : Math.min(150, Math.max(52, (innerWidth - 40 - 4 * Math.min(30, innerWidth * .022)) / 5)), ch = cw * 1.42, row = document.createElement('div'); row.className = 'pkrow' + (X ? ' pkx' : ''); st.appendChild(row);
-    if (!X) row.style.gap = (SP ? 16 : Math.min(30, innerWidth * .022)) + 'px';
-    if (X) { const W = Math.min(innerWidth - 16, cw * 3 + 24); row.style.cssText = `width:${W}px;height:${ch * 2.56 + 34}px`; row.dataset.w = W; }
-    const lastC = R.mode === 'pick' ? null : R.cards[R.cards.length - 1]; let revBusy = false;
-    const reveal = async (cell, c, i, quick) => {
-      if (cell.classList.contains('flip') || revBusy) return; revBusy = true;
-      const dur = quick && c !== lastC ? 380 : c.tier === 'S' ? 1300 : c === lastC ? 1800 : c.tier === 'A' ? 1000 : 650;
-      cell.style.setProperty('--dur', dur + 'ms'); st.classList.add('chg'); cell.classList.add('chg'); SFX.play('riser', dur / 1000);
-      const t0 = performance.now(); let gap = 520; while (performance.now() - t0 < dur - 120) { SFX.play('beat'); await sleep(gap); gap = Math.max(230, gap * .82); }
-      await sleep(Math.max(0, dur - (performance.now() - t0)));
-      cell.classList.remove('chg'); st.classList.remove('chg'); if (c.tier === 'S') await sCut(c); cell.classList.add('flip');
-      if (c.tier !== 'B') { const fl = document.createElement('div'); fl.className = 'pkflash' + (c.tier === 'S' ? ' god' : ''); st.appendChild(fl); setTimeout(() => fl.remove(), 700); }
-      SFX.play(c.tier === 'S' ? 'victory' : c.tier === 'A' ? 'buff' : 'place'); if (c.tier === 'S') SFX.play('boom');
-      if (c.tier === 'S') { const rr = document.createElement('div'); rr.className = 'pkrays'; cell.appendChild(rr); setTimeout(() => rr.remove(), 1600); cell.classList.add('big'); }
-      const nm = document.createElement('div'); nm.className = 'pkname ' + c.tier; nm.innerHTML = `<b>${c.name}</b><i>${R.res[i] ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}</i>`; cell.appendChild(nm);
-      await sleep(c.tier === 'S' ? 900 : 450); revBusy = false; if (++flipped === R.cards.length) setTimeout(R.mode === 'pick' ? choose : done, 500);
-    };
-    let flipped = 0; const done = () => { const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri" id="pkAgain">한 팩 더 <small>${SP ? '공훈 ' + SV.merit + '/' + (PM ? PREM_PRICE : PICK_PRICE) : SV.tickets ? '팩권 ' + SV.tickets : '공훈 ' + SV.merit + '/' + PACK_PRICE}</small></button><button id="pkPick">팩 고르기</button><button onclick="deckEdit('${f}')">덱 편성</button><button onclick="lobby()">로비로</button>`; st.appendChild(b); b.querySelector('#pkAgain').onclick = () => SP ? buySpecial(f, R.mode) : buyPack(f); b.querySelector('#pkPick').onclick = packHome; };
-    const choose = () => { // A급 선택팩: 3장이 모두 공개되면 1장을 골라요
-      const tip = document.createElement('div'); tip.className = 'pkhint pkpickt'; tip.textContent = '마음에 드는 장수 1장을 골라요'; st.insertBefore(tip, row); SFX.play('buff');
-      [...row.children].forEach((cell, i) => { cell.classList.add('pickable'); cell.onclick = () => {
-        if (R.picked != null) return; R.picked = i; const c = R.cards[i]; tip.remove(); const nw = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (nw) (SV.fresh ||= {})[c.id] = 1; svSave();
-        [...row.children].forEach((o, k) => { o.classList.remove('pickable'); if (k !== i) o.classList.add('dim'); }); cell.classList.add('big', 'picked'); SFX.play('victory');
-        const fl = document.createElement('div'); fl.className = 'pkflash'; st.appendChild(fl); setTimeout(() => fl.remove(), 700);
-        const nm = cell.querySelector('.pkname'); if (nm) nm.querySelector('i').innerHTML = nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'; setTimeout(done, 900); }; });
-    };
-    R.cards.forEach((c, i) => {
-      const cell = document.createElement('div'); cell.className = 'pkcell' + ((SP ? PM : i === 4) ? ' hid' : ''); cell.style.cssText = `width:${cw}px;height:${ch}px;animation-delay:${i * 170}ms${X ? '' : ';order:' + [0, 1, 3, 4, 2][i]}`;
-      if (X) { const W = +row.dataset.w, pos = [[0, 0], [W - cw, 0], [0, ch * 1.56], [W - cw, ch * 1.56], [(W - cw) / 2, ch * .78]][i]; cell.style.left = pos[0] + 'px'; cell.style.top = pos[1] + 'px'; }
-      const inner = document.createElement('div'); inner.className = 'pkin'; const front = cardEl({ card: c, power: c.power }, ''); front.classList.add('pkf'); front.style.setProperty('--cw', cw + 'px'); front.style.width = cw + 'px'; front.style.height = ch + 'px'; front.style.margin = '0'; front.onmouseenter = null; front.onmouseleave = null;
-      const back = document.createElement('div'); back.className = 'pkb'; inner.append(back, front); cell.append(inner); row.append(cell);
-      setTimeout(() => SFX.play('deal'), i * 170 + 300);
-      cell.onclick = () => reveal(cell, c, i, false);
-    });
-    const all = document.createElement('button'); all.className = 'pkall'; all.textContent = '모두 뒤집기'; if (!SP || PM) st.appendChild(all);
-    const autoAll = async () => { for (const [k, cell] of [...row.children].entries()) { while (revBusy) await sleep(60); await reveal(cell, R.cards[k], k, true); } };
-    if (R.mode === 'pick') { [...row.children].forEach(cell => cell.onclick = null); setTimeout(autoAll, 1100); }
-    if (PM) all.remove();
-    all.onclick = async () => { all.remove(); const cells = [...row.children]; for (let k = 0; k < cells.length; k++) { if (!cells[k].classList.contains('flip')) { while (revBusy) await sleep(60); await reveal(cells[k], R.cards[k], k, true); } } };
-  };
+async function packOpen(f, R) { // 여는 연출은 ui/fx/pack.js. 여기서는 고른 카드 저장과 끝난 뒤의 버튼만 맡음
+  const PM = R.mode === 'prem', SP = R.mode === 'pick' || PM; packClose(); pkBg(R.god || PM);
+  const box = await packShow(f, R, i => { const c = R.cards[i]; R.res[i] = !SV.own[c.id]; SV.own[c.id] = (SV.own[c.id] || 0) + 1; if (R.res[i]) (SV.fresh ||= {})[c.id] = 1; svSave(); }); if (!box) return;
+  const b = document.createElement('div'); b.className = 'pkbt'; b.innerHTML = `<button class="pri">한 팩 더 <small>${SP ? '공훈 ' + SV.merit + '/' + (PM ? PREM_PRICE : PICK_PRICE) : SV.tickets ? '팩권 ' + SV.tickets : '공훈 ' + SV.merit + '/' + PACK_PRICE}</small></button><button>팩 고르기</button><button>덱 편성</button><button>로비로</button>`; box.appendChild(b);
+  [() => SP ? buySpecial(f, R.mode) : buyPack(f), () => { packClose(); packHome(); }, () => { packClose(); deckEdit(f); }, () => lobby()].forEach((go, i) => { b.children[i].onclick = go; });
 }
 // ── 보관함·공훈 (저장: localStorage jjg_save) ──
 // own: 장수 id → 보유 장수(1장=보유, 2장부터는 잔여 카드). decks: 진영별 장수 id 목록(빈칸은 무료 병사 자동).
