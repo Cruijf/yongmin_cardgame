@@ -116,6 +116,7 @@ test('파괴: 공격 수치가 보이는 전력보다 클 때만, 영웅·지켜
     const a = g.put(0, 'front', 0, 5, van); g.s.turn = 0; apply(g.s, 0, { type: 'skill', uid: a.uid, target: z.uid }); assert.ok(!g.on(z)); } // 날씨로 약해진 장수는 선제공격에 쓰러짐
   { const g = game(), x = g.put(1, 'front', 0, 5), h = g.put(1, 'front', 1, 2, { immune: true, tier: 'S' }), w = g.put(1, 'front', 2, 2, { ability: { key: 'ironwall', val: 0 } }); g.cast('flood'); assert.ok([x, h, w].every(g.on)); } // 5는 버티고, 영웅·날씨 면역은 무사
   { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 2), r2 = g.put(1, 'ranged', 1, 3); g.cast('fog'); assert.ok(g.on(f) && g.on(r) && !g.on(r2)); } // 앞 장수가 지키는 중열은 남고, 드러난 쪽이 쓰러짐
+  { const g = game('shu_zhuge', 'shu'), x = g.put(1, 'front', 0, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.ok(!g.on(x)); } // 1까지 깎인 장수도 제갈량이 쓰러뜨림
   { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 1); }
 });
 test('파괴로 진형의 장수가 쓰러지면 결속이 깨지고 그 라운드에는 다시 결속되지 않음', () => {

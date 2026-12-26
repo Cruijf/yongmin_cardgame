@@ -462,8 +462,8 @@ function leaderHits(s, p, row) {
   switch (L.as || L.id) {
     case 'shu_zhuge': {
       if (L.as) return [pickBy(foes(O, row), 'max')].filter(Boolean); // 장료(시나리오)는 영웅에게 닿지 않음
-      const pw = u => unitPower(s, 1 - p, u); // 제갈량: 영웅 포함, 화면에 보이는 전력이 가장 높은 장수
-      return O.board[row].filter(u => exposed(O, u) && u.power > 1).sort((a, b) => pw(b) - pw(a)).slice(0, 1);
+      const pw = u => unitPower(s, 1 - p, u); // 제갈량: 영웅 포함, 화면에 보이는 전력이 가장 높은 장수. 1까지 깎인 장수는 파괴할 수 있을 때만
+      return O.board[row].filter(u => exposed(O, u) && (u.power > 1 || s.grid && TUNE.smash.on && !u.card.immune && pw(u) < 3)).sort((a, b) => pw(b) - pw(a)).slice(0, 1);
     }
     case 'wu_zhouyu': return O.faction === 'wu' && row !== 'front' ? [] : foes(O, row); // 오나라 후열은 화공 면역(dmg)
     case 'qun_lubu': return [pickBy(foes(O, row).filter(x => x.power <= 8), 'max')].filter(Boolean);
