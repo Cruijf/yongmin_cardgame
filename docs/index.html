@@ -1164,6 +1164,7 @@ body.fldrag,body.fldrag *{cursor:grabbing!important}
 .flpop{position:absolute;font-size:34px;font-weight:900;line-height:1;color:#fff;text-shadow:0 3px 0 #0b2a5a,3px 0 0 #0b2a5a,-3px 0 0 #0b2a5a,0 -3px 0 #0b2a5a}
 .flturn{position:fixed;left:50%;top:42%;z-index:23;pointer-events:none;white-space:nowrap;font-size:clamp(56px,13vmin,120px);font-weight:900;line-height:1;color:#fff3c0;text-shadow:0 6px 0 #a8281c,6px 0 0 #a8281c,-6px 0 0 #a8281c,0 -6px 0 #a8281c,0 14px 0 #0008}
 #sndp h3{margin:0 0 6px;font-size:16px;color:var(--gold)}
+#sndp{max-height:calc(100dvh - 60px);overflow-y:auto}#sndp .grst{margin-top:12px;padding-top:10px;border-top:1px solid #a8803e66}#sndp .grst button{margin:0;min-height:44px}#sndp .grst p{margin:0 0 8px;font-size:13px;line-height:1.45}#sndp .grst p b{display:block;font-size:15px;color:#ff9a7a}#sndp .grst div{display:grid;grid-template-columns:1fr 1.3fr;gap:6px}#sndp .grst .dg{background:#8a2318;border-color:#e0604a;color:#fff}
 #sndp .fset{margin-top:12px;padding-top:10px;border-top:1px solid #a8803e66}#sndp .fset div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}#sndp .fset button{margin:0;padding:0;min-height:44px}
 #sndp .fset button[aria-pressed=true]{background:#e8b040;color:#2a1608;border-color:#ffe9a0}#sndp .fset small{display:block;font-size:12px;line-height:1.4;opacity:.8}
 #mute svg{display:block;width:20px;height:20px;margin:auto}
@@ -10176,6 +10177,24 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     kit: { GL, boot, stage, pops, ring, glow, burst, shards, slash, icons, jolt, buzz, wake, drop, rnd, clamp, mid, totEl, motes, K, add: q => { parts.push({ vx: 0, vy: 0, g: 0, d: 0, a: 1, k: 0, ...q }); if (parts.length > 900) parts.splice(0, parts.length - 900); wake(); }, quake: (n, st = 0) => { shake += n * K(); if (st) stop = st * K(); wake(); }, top: m => { mesh = [...mesh.filter(z => z !== m), m]; } },
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
 })();
+// ── 환경 설정: 게임 초기화 ──
+// 진행 기록(jjg_*)을 모두 지우고 처음 켠 상태로 다시 시작함. 소리·손맛·정렬처럼 기기에 맞춘 설정만 남김.
+// 새 기록을 추가해도 jjg_로 시작하면 함께 지워짐. 남겨야 하는 설정이면 KEEPKEY에 넣을 것
+const KEEPKEY = ['jjg_mute', 'jjg_vol', 'jjg_feel', 'jjg_sort', 'jjg_hsort'];
+function resetGame() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('jjg_') && !KEEPKEY.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { }
+  location.reload();
+}
+{
+  const p = $('sndp'), r = document.createElement('div'); r.className = 'grst'; p.appendChild(r);
+  const ask = on => {
+    r.innerHTML = on ? '<p role="alert"><b>정말 초기화할까요?</b>모은 장수와 덱, 공훈, 시나리오·연승 기록이 모두 사라지고 되돌릴 수 없어요.</p><div><button data-r="no">취소</button><button data-r="ok" class="dg">모두 지우기</button></div>' : '<button data-r="ask">게임 초기화</button>';
+    if (on) { p.scrollTop = p.scrollHeight; r.querySelector('[data-r=no]').focus(); }
+  };
+  r.onclick = e => { const k = e.target.closest('button')?.dataset.r; if (k === 'ok') resetGame(); else if (k) ask(k === 'ask'); };
+  new MutationObserver(() => { if (p.hidden) ask(false); }).observe(p, { attributes: true, attributeFilter: ['hidden'] }); // 창을 닫으면 확인 단계도 처음으로
+  ask(false);
+}
 // ── 카드 지급 ── 뒷면으로 흩어진 카드를 쓸어 모아 → 두 번 섞고 → 상대와 나에게 번갈아 한 장씩. 매 판 나오고, 끝나면 아무것도 남지 않음
 // 넘기기: 한 번 누르면 안내만 뜨고, 이어서 한 번 더 눌러야 넘어감(실수로 사라지지 않게)
 /** 손패를 나눠 줌. 나누는 동안 내 손패 카드는 dealSet 값 -1(자리만 차지하고 안 보임) */
