@@ -931,9 +931,9 @@
   "name": "육손",
   "faction": "wu",
   "tier": "S",
-  "troop": 3,
+  "troop": 4,
   "row": [
-   "front"
+   "tactic"
   ],
   "power": 9,
   "immune": true,
@@ -1490,9 +1490,9 @@
   "name": "곽회",
   "faction": "wei",
   "tier": "B",
-  "troop": 5,
+  "troop": 6,
   "row": [
-   "front"
+   "ranged"
   ],
   "power": 5,
   "immune": false,
@@ -1862,9 +1862,9 @@
   "name": "미축",
   "faction": "shu",
   "tier": "B",
-  "troop": 3,
+  "troop": 6,
   "row": [
-   "front"
+   "ranged"
   ],
   "power": 5,
   "immune": false,
@@ -3038,9 +3038,9 @@
   "name": "제갈각",
   "faction": "wu",
   "tier": "B",
-  "troop": 3,
+  "troop": 6,
   "row": [
-   "front"
+   "ranged"
   ],
   "power": 7,
   "immune": false,
@@ -3112,9 +3112,9 @@
   "name": "보즐",
   "faction": "wu",
   "tier": "B",
-  "troop": 5,
+  "troop": 6,
   "row": [
-   "front"
+   "ranged"
   ],
   "power": 5,
   "immune": false,
