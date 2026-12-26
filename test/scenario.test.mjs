@@ -66,10 +66,11 @@ test('시나리오 패배: 한 라운드라도 이겼을 때만 위로 공훈', 
 
 test('순차 해금: 꺼 둔 규칙은 적용되지 않고 위 5단계부터 모두 열림', () => {
   const off = n => S.find(s => s.id === `wei_0${n}`).rules.off || [];
-  assert.deepEqual([1, 2, 3, 4, 5].map(n => off(n).length), [4, 3, 2, 1, 0]);
+  assert.deepEqual([1, 2, 3, 4, 5].map(n => off(n).length), [3, 3, 2, 1, 0]);
   const g = scnSetup(S.find(s => s.id === 'wei_01'), { owned: cards, cards, soldiers, weather, leaders, bonds }, 5);
   assert.equal(g.decks.flat().some(c => c.type === 'weather'), false);
-  const s = newGame(g); let k = 0;
-  while (s.phase === 'play' && k++ < 600) { apply(s, s.turn, chooseMove(s, s.turn)); assert.equal(s.players.some(P => P.bond), false); }
+  const s = newGame(g); let k = 0, mine = 0;
+  while (s.phase === 'play' && k++ < 600) { apply(s, s.turn, chooseMove(s, s.turn)); mine += !!s.players[0].bond; assert.equal(!!s.players[1].bond, false); } // 위 1: 나는 진형을 쓰고 적은 못 씀
+  assert.ok(mine > 0);
   assert.equal(s.phase, 'over'); assert.equal((s.comboLog || []).length, 0);
 });

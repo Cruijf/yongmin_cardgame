@@ -23,12 +23,15 @@
     "고순"
    ],
    "ai": 0,
-   "handicap": -6
+   "handicap": -8
   },
   "rules": {
    "win": "normal",
+   "note": "여포군은 진형을 쓰지 않음",
+   "foeOff": [
+    "fm"
+   ],
    "off": [
-    "fm",
     "ctr",
     "bond",
     "wx"
