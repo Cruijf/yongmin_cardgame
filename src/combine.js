@@ -18,6 +18,17 @@ export function comboOdds(tiers, boost = false) {
   return { S: r4(S), A: r4(A), B: r4(1 - r4(S) - r4(A)) };
 }
 
+// 자동 채우기: A급 1장과 B급 2장이 기본. 이미 고른 재료는 두고 3장이 될 때까지 모자란 만큼만 더하며, 등급이 모자라면 있는 만큼만.
+// 많이 겹친 카드부터, 같으면 전력이 낮은 카드부터. S급은 넣지 않음. left(id): 더 넣을 수 있는 잔여 장수 → 더할 카드 id 목록
+export function comboFill(cards, picked, left) {
+  const add = [], rest = c => left(c.id) - add.filter(x => x === c.id).length, tierOf = new Map(cards.map(c => [c.id, c.tier]));
+  const put = t => { const c = cards.filter(c => c.tier === t && !c.soldier && rest(c) > 0).sort((a, b) => rest(b) - rest(a) || a.power - b.power)[0]; if (c) add.push(c.id); return !!c; };
+  let room = COMBO_MIN - picked.length; const nB = picked.filter(id => tierOf.get(id) === 'B').length; if (room <= 0) return add;
+  if (nB === picked.length && put('A')) room--; else if (nB === picked.length) room = Math.min(room, 2 - nB); // A급이 없으면 그 자리는 비워 둠
+  while (room-- > 0 && put('B'));
+  return add;
+}
+
 // 결과 등급 뽑기(rnd: 0~1 난수)
 export function rollTier(odds, rnd = Math.random()) { return rnd < odds.S ? 'S' : rnd < odds.S + odds.A ? 'A' : 'B'; }
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="2d1f5660d8">
+<meta name="jjg-ver" content="ba68c821b2">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -689,6 +689,7 @@ html,body{background:
 
 .dbt button:disabled{opacity:.4;cursor:default}.dbt button.pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#f0d890}
 .cmslots{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.cms{width:52px;aspect-ratio:.71;border:2px dashed #a8803e;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.6;cursor:pointer}.cms.opt{opacity:.3}.cms.on{border-style:solid;opacity:1;padding:0}.cms.tS{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}.cms.tA{border-color:#dfe6f0}.cms.tB{border-color:#c88a52}.cms .card{width:100%;height:100%;border-radius:6px;background-size:cover}
+@media(min-width:821px){#cmr .dbt{flex-wrap:wrap}#cmgo{flex:1 0 100%}}#cmr .dbt button{white-space:nowrap}
 .cmrate{text-align:center;font:800 15px sans-serif}.cmb{font-size:12px;display:flex;gap:6px;align-items:center;justify-content:center}.cmb small{opacity:.7}
 .cmodd{display:flex;gap:3px;width:min(92%,360px);margin:0 auto;height:40px}.cmodd div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;min-width:44px;font:800 11px sans-serif;color:#1a1000;transition:.3s}.cmodd b{font-size:13px}.cmodd .tS{background:linear-gradient(#fff3b0,#e8b030)}.cmodd .tA{background:linear-gradient(#fff,#a8b4c4)}.cmodd .tB{background:linear-gradient(#e8b088,#9a5a2a)}.cmodd .hit{outline:3px solid #fff;box-shadow:0 0 16px #fff;transform:scale(1.08)}.cmodd div:not(.hit){opacity:.85}
 .cmoddw{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cmoddw small{opacity:.75}
@@ -2434,6 +2435,17 @@ function comboOdds(tiers, boost = false) {
   let B = 1 - S - A;
   if (boost) { A += B / 2; B /= 2; }
   return { S: r4(S), A: r4(A), B: r4(1 - r4(S) - r4(A)) };
+}
+
+// 자동 채우기: A급 1장과 B급 2장이 기본. 이미 고른 재료는 두고 3장이 될 때까지 모자란 만큼만 더하며, 등급이 모자라면 있는 만큼만.
+// 많이 겹친 카드부터, 같으면 전력이 낮은 카드부터. S급은 넣지 않음. left(id): 더 넣을 수 있는 잔여 장수 → 더할 카드 id 목록
+function comboFill(cards, picked, left) {
+  const add = [], rest = c => left(c.id) - add.filter(x => x === c.id).length, tierOf = new Map(cards.map(c => [c.id, c.tier]));
+  const put = t => { const c = cards.filter(c => c.tier === t && !c.soldier && rest(c) > 0).sort((a, b) => rest(b) - rest(a) || a.power - b.power)[0]; if (c) add.push(c.id); return !!c; };
+  let room = COMBO_MIN - picked.length; const nB = picked.filter(id => tierOf.get(id) === 'B').length; if (room <= 0) return add;
+  if (nB === picked.length && put('A')) room--; else if (nB === picked.length) room = Math.min(room, 2 - nB); // A급이 없으면 그 자리는 비워 둠
+  while (room-- > 0 && put('B'));
+  return add;
 }
 
 // 결과 등급 뽑기(rnd: 0~1 난수)
@@ -10923,7 +10935,7 @@ function heroShow(card, o = {}) {
     let t = 0, prev = performance.now(), rv = -1, dead = false; if (o.short) rv = 0;
     const turn = () => { if (innerWidth !== VW) close(); };
     const END = HIT + (o.short ? 1.1 : 1.6 + sname.length * .07), close = () => { if (dead) return; dead = true; removeEventListener('resize', turn); o.land?.({ x: VW / 2, y: cY, w: cW }); document.body.classList.remove('hron'); box.animate([{ opacity: 1 }, { opacity: 0 }], 140).finished.catch(() => { }).then(() => { box.remove(); done(); }); };
-    box.onpointerdown = e => { e.stopPropagation(); if (rv < 0) rv = t; else if (t - rv > .7) close(); }; addEventListener('resize', turn); // 도중에 화면을 돌리면 바로 카드로. 높이만 바뀌는 것(폰 주소창)은 무시
+    box.onpointerdown = e => { e.stopPropagation(); if (rv < 0) { if (t > .7) rv = t; } /* 카드를 뒤집으려고 연달아 누른 것이 장면을 건너뛰지 않게 */ else if (t - rv > .7) close(); }; addEventListener('resize', turn); // 도중에 화면을 돌리면 바로 카드로. 높이만 바뀌는 것(폰 주소창)은 무시
     const frame = now => { if (!box.isConnected) return removeEventListener('resize', turn); if (dead) return; const dt = Math.min(.05, (now - prev) / 1000); prev = now; if (froze > 0) froze -= dt; else t += dt; g.setTransform(1, 0, 0, 1, 0, 0);
       if (rv < 0 && t >= sc.R) rv = t; if (rv < 0) sc.pre(t);
       if (rv >= 0) { const u = t - rv; once('in', () => { HC.classList.add('on'); HC.style.setProperty('--l', `rgb(${{ fire: '255,140,50', charge: '255,200,110', strike: '190,220,240', scheme: '130,170,255', guard: '210,230,240' }[KIND]})`); if (!calm) HC.animate([{ transform: IN2[KIND] }, { transform: 'scale(.94)' }], { duration: HIT * 1000 + 10, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => HC.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], 200)).catch(() => { }); }); g = gb; fin.back(u, t); g = gf; gf.clearRect(0, 0, W, H); fin.front(u, t); g = gb; names(u); if (u > END) return close(); }
@@ -10985,8 +10997,8 @@ async function packShow(f, R, onPick) {
   const hid = cards[SN], halo = hid?.el.querySelector('.halo'), ray = hid?.el.querySelector('.ray'), z = (o, v) => { o.el.style.zIndex = v; }; let nth = 0;
   const label = (o, below = true) => { o.nm?.remove(); if (!R.res[o.i]) return; const e = mk('nm'); e.textContent = '새 장수!'; e.style.zIndex = 30; e.style.fontSize = (o.w * o.s < 100 ? 14 : 18) + 'px'; o.nm = e; const y = o.y + ch * o.s / 2 + 6; e.style.transform = `translate(${o.x}px,${y}px) translate(-50%,0)`; e.animate([{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: 160, easing: 'ease-in' }); };
   const jolt = (o, n) => cards.forEach(q => { if (q === o || !q.home) return; const dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy) || 1, a = n * K() * Math.min(1.4, 180 / l); q.el.animate([{ translate: '0 0' }, { translate: `${dx / l * a}px ${dy / l * a}px`, offset: .2 }, { translate: `${-dx / l * a * .3}px ${-dy / l * a * .3}px`, offset: .55 }, { translate: '0 0' }], { duration: 340, easing: 'ease-out' }); });
-  // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 이미 있는 장수·모두 열기·갓팩의 두 번째 S급은 짧은 판
-  let heroes = 0; const cut = o => heroShow(o.c, { short: !R.res[o.i] || auto || heroes++ > 0, tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
+  // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 한 팩에서 두 번째부터 나온 이미 있는 S급만 짧은 판
+  let heroes = 0; const cut = o => heroShow(o.c, { short: heroes++ > 0 && !R.res[o.i], tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
   /** 뒤집어 내리꽂기. s0: 제자리 크기 */
   const flip = async (o, s0, heavy = 1) => {
     const t = o.c.tier, cs = TC[t], w = base * s0, k = nth++, gold = t === 'S', { x: x0, y: y0, r: r0 } = o.from || o; o.up = true; z(o, 20);
@@ -11986,11 +11998,15 @@ function combineHome() {
     $('cmr').innerHTML = `<h3>재료 ${n}/${COMBO_MAX} <small>(최소 ${COMBO_MIN}장)</small></h3><div class="cmslots">${Array.from({ length: COMBO_MAX }, (_, i) => cmPick[i] ? `<div class="cms on t${CID[cmPick[i]].tier}" data-i="${i}"><div class="card" style="background-image:${imgOf(CID[cmPick[i]])}"></div></div>` : `<div class="cms${i >= COMBO_MIN ? ' opt' : ''}"><span>+</span></div>`).join('')}</div>
       ${o ? `<div class="cmrate">결과 등급 확률</div>${oddsBar(o)}<div class="dnote">${FAC[majorFaction(mats)]} 장수가 나와요 (재료에 가장 많은 진영)</div>` : `<div class="cmrate">장수 카드를 ${COMBO_MIN}장 이상 넣어요</div>`}
       <label class="cmb"><input type="checkbox" ${cmBoost ? 'checked' : ''} id="cmbs"> 공훈 ${COMBO_BOOST.cost}: B 확률 절반을 A로 <small>(보유 ${SV.merit})</small></label>
-      <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>조합 시작</button><button id="cmx">비우기</button><button id="cmtb">확률표</button></div>
+      <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>조합 시작</button><button id="cmfl">자동 채우기</button><button id="cmx">비우기</button><button id="cmtb">확률표</button></div>
       <div class="dnote">S급 재료 1장 + 2장 이상이면 S급 확률이 높아요. 카드를 우클릭(길게)하거나 슬롯을 누르면 빼요.</div>`;
     $('cmr').querySelectorAll('.cms.on').forEach(e => e.onclick = () => { cmPick.splice(+e.dataset.i, 1); draw(); });
     $('cmbs').onchange = e => { cmBoost = e.target.checked && SV.merit >= COMBO_BOOST.cost; if (e.target.checked && !cmBoost) toast('공훈이 모자라요'); draw(); };
     $('cmx').onclick = () => { cmPick = []; draw(); };
+    $('cmfl').onclick = () => {
+      if (cmPick.length >= COMBO_MIN) return deny('이미 재료가 들어 있어요. 비우고 다시 눌러 주세요'); const add = comboFill(ALLC, cmPick, id => spare(id) - cnt(id)); if (!add.length) return deny('채울 A급·B급 잔여 카드가 없어요');
+      cmPick.push(...add); SFX.play('place'); draw(); if (cmPick.length < COMBO_MIN) toast(`${cmPick.some(id => CID[id].tier !== 'B') ? 'B급' : 'A급'} 잔여 카드가 모자라 있는 만큼만 채웠어요`);
+    };
     $('cmtb').onclick = comboTablePop;
     $('cmgo').onclick = () => ready && comboSpin();
   };
@@ -12060,7 +12076,7 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
   const shake = (a, ms) => o.animate([{ transform: `translate(${-a}px,${a / 2}px)` }, { transform: `translate(${a}px,${-a / 2}px)` }, { transform: `translate(${-a / 2}px,${a / 3}px)` }, { transform: 'none' }], { duration: ms });
   if (tier === 'B') { cmBurst(o, 'B', 14); stamp('B급'); SFX.play('buff'); await wait(900); }
   else if (tier === 'A') { o.classList.add('silver'); cmBurst(o, 'A', 40); stamp('A급!'); SFX.play('win'); shake(8, 300); await wait(1400); }
-  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await heroShow(prize, { short: !nw, tag: nw ? '새 장수!' : '잔여 카드 +1' }); }
+  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await heroShow(prize, { tag: nw ? '새 장수!' : '잔여 카드 +1' }); }
   const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); const kw = document.createElement('div'); kw.className = 'cmkw'; kw.innerHTML = `<i class="cmpil t${tier}"></i>`; kw.append(k); st.replaceWith(kw);
   tx.innerHTML = `<span class="cmtier t${tier}">${TNM[tier]}</span> <b>${prize.name}</b> ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}`;
   o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률${boosted ? ' (공훈 부스트)' : ''}</small>${oddsBar(odds, tier)}</div>`;

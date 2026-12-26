@@ -52,8 +52,8 @@ async function packShow(f, R, onPick) {
   const hid = cards[SN], halo = hid?.el.querySelector('.halo'), ray = hid?.el.querySelector('.ray'), z = (o, v) => { o.el.style.zIndex = v; }; let nth = 0;
   const label = (o, below = true) => { o.nm?.remove(); if (!R.res[o.i]) return; const e = mk('nm'); e.textContent = '새 장수!'; e.style.zIndex = 30; e.style.fontSize = (o.w * o.s < 100 ? 14 : 18) + 'px'; o.nm = e; const y = o.y + ch * o.s / 2 + 6; e.style.transform = `translate(${o.x}px,${y}px) translate(-50%,0)`; e.animate([{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: 160, easing: 'ease-in' }); };
   const jolt = (o, n) => cards.forEach(q => { if (q === o || !q.home) return; const dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy) || 1, a = n * K() * Math.min(1.4, 180 / l); q.el.animate([{ translate: '0 0' }, { translate: `${dx / l * a}px ${dy / l * a}px`, offset: .2 }, { translate: `${-dx / l * a * .3}px ${-dy / l * a * .3}px`, offset: .55 }, { translate: '0 0' }], { duration: 340, easing: 'ease-out' }); });
-  // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 이미 있는 장수·모두 열기·갓팩의 두 번째 S급은 짧은 판
-  let heroes = 0; const cut = o => heroShow(o.c, { short: !R.res[o.i] || auto || heroes++ > 0, tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
+  // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 한 팩에서 두 번째부터 나온 이미 있는 S급만 짧은 판
+  let heroes = 0; const cut = o => heroShow(o.c, { short: heroes++ > 0 && !R.res[o.i], tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
   /** 뒤집어 내리꽂기. s0: 제자리 크기 */
   const flip = async (o, s0, heavy = 1) => {
     const t = o.c.tier, cs = TC[t], w = base * s0, k = nth++, gold = t === 'S', { x: x0, y: y0, r: r0 } = o.from || o; o.up = true; z(o, 20);

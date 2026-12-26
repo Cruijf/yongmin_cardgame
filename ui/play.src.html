@@ -505,6 +505,7 @@ html,body{background:
 
 .dbt button:disabled{opacity:.4;cursor:default}.dbt button.pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#f0d890}
 .cmslots{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.cms{width:52px;aspect-ratio:.71;border:2px dashed #a8803e;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.6;cursor:pointer}.cms.opt{opacity:.3}.cms.on{border-style:solid;opacity:1;padding:0}.cms.tS{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}.cms.tA{border-color:#dfe6f0}.cms.tB{border-color:#c88a52}.cms .card{width:100%;height:100%;border-radius:6px;background-size:cover}
+@media(min-width:821px){#cmr .dbt{flex-wrap:wrap}#cmgo{flex:1 0 100%}}#cmr .dbt button{white-space:nowrap}
 .cmrate{text-align:center;font:800 15px sans-serif}.cmb{font-size:12px;display:flex;gap:6px;align-items:center;justify-content:center}.cmb small{opacity:.7}
 .cmodd{display:flex;gap:3px;width:min(92%,360px);margin:0 auto;height:40px}.cmodd div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;min-width:44px;font:800 11px sans-serif;color:#1a1000;transition:.3s}.cmodd b{font-size:13px}.cmodd .tS{background:linear-gradient(#fff3b0,#e8b030)}.cmodd .tA{background:linear-gradient(#fff,#a8b4c4)}.cmodd .tB{background:linear-gradient(#e8b088,#9a5a2a)}.cmodd .hit{outline:3px solid #fff;box-shadow:0 0 16px #fff;transform:scale(1.08)}.cmodd div:not(.hit){opacity:.85}
 .cmoddw{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cmoddw small{opacity:.75}
@@ -2337,11 +2338,15 @@ function combineHome() {
     $('cmr').innerHTML = `<h3>재료 ${n}/${COMBO_MAX} <small>(최소 ${COMBO_MIN}장)</small></h3><div class="cmslots">${Array.from({ length: COMBO_MAX }, (_, i) => cmPick[i] ? `<div class="cms on t${CID[cmPick[i]].tier}" data-i="${i}"><div class="card" style="background-image:${imgOf(CID[cmPick[i]])}"></div></div>` : `<div class="cms${i >= COMBO_MIN ? ' opt' : ''}"><span>+</span></div>`).join('')}</div>
       ${o ? `<div class="cmrate">결과 등급 확률</div>${oddsBar(o)}<div class="dnote">${FAC[majorFaction(mats)]} 장수가 나와요 (재료에 가장 많은 진영)</div>` : `<div class="cmrate">장수 카드를 ${COMBO_MIN}장 이상 넣어요</div>`}
       <label class="cmb"><input type="checkbox" ${cmBoost ? 'checked' : ''} id="cmbs"> 공훈 ${COMBO_BOOST.cost}: B 확률 절반을 A로 <small>(보유 ${SV.merit})</small></label>
-      <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>조합 시작</button><button id="cmx">비우기</button><button id="cmtb">확률표</button></div>
+      <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>조합 시작</button><button id="cmfl">자동 채우기</button><button id="cmx">비우기</button><button id="cmtb">확률표</button></div>
       <div class="dnote">S급 재료 1장 + 2장 이상이면 S급 확률이 높아요. 카드를 우클릭(길게)하거나 슬롯을 누르면 빼요.</div>`;
     $('cmr').querySelectorAll('.cms.on').forEach(e => e.onclick = () => { cmPick.splice(+e.dataset.i, 1); draw(); });
     $('cmbs').onchange = e => { cmBoost = e.target.checked && SV.merit >= COMBO_BOOST.cost; if (e.target.checked && !cmBoost) toast('공훈이 모자라요'); draw(); };
     $('cmx').onclick = () => { cmPick = []; draw(); };
+    $('cmfl').onclick = () => {
+      if (cmPick.length >= COMBO_MIN) return deny('이미 재료가 들어 있어요. 비우고 다시 눌러 주세요'); const add = comboFill(ALLC, cmPick, id => spare(id) - cnt(id)); if (!add.length) return deny('채울 A급·B급 잔여 카드가 없어요');
+      cmPick.push(...add); SFX.play('place'); draw(); if (cmPick.length < COMBO_MIN) toast(`${cmPick.some(id => CID[id].tier !== 'B') ? 'B급' : 'A급'} 잔여 카드가 모자라 있는 만큼만 채웠어요`);
+    };
     $('cmtb').onclick = comboTablePop;
     $('cmgo').onclick = () => ready && comboSpin();
   };
@@ -2411,7 +2416,7 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
   const shake = (a, ms) => o.animate([{ transform: `translate(${-a}px,${a / 2}px)` }, { transform: `translate(${a}px,${-a / 2}px)` }, { transform: `translate(${-a / 2}px,${a / 3}px)` }, { transform: 'none' }], { duration: ms });
   if (tier === 'B') { cmBurst(o, 'B', 14); stamp('B급'); SFX.play('buff'); await wait(900); }
   else if (tier === 'A') { o.classList.add('silver'); cmBurst(o, 'A', 40); stamp('A급!'); SFX.play('win'); shake(8, 300); await wait(1400); }
-  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await heroShow(prize, { short: !nw, tag: nw ? '새 장수!' : '잔여 카드 +1' }); }
+  else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await heroShow(prize, { tag: nw ? '새 장수!' : '잔여 카드 +1' }); }
   const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); const kw = document.createElement('div'); kw.className = 'cmkw'; kw.innerHTML = `<i class="cmpil t${tier}"></i>`; kw.append(k); st.replaceWith(kw);
   tx.innerHTML = `<span class="cmtier t${tier}">${TNM[tier]}</span> <b>${prize.name}</b> ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}`;
   o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률${boosted ? ' (공훈 부스트)' : ''}</small>${oddsBar(odds, tier)}</div>`;
