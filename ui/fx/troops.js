@@ -1,6 +1,6 @@
 // ── 병종별 공격 ── 장수가 선봉·돌파·화공으로 때릴 때 병종마다 다른 무기와 움직임. S급 고유 스킬은 skills.js가 그대로 맡음
 // 창병: 창을 당겼다가 몸을 실어 찌르기 / 검병: 뛰어들어 두 번 베기 / 극병: 크게 휩쓸기 / 궁병: 높이 쏘아 꽂기 / 연노병: 곧게 연달아 쏘기 / 기병: 말을 달려 들이받기
-const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many }) => {
+const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many, flash }) => {
   const C = { s: [.8, .86, .94], l: [1, 1, 1], d: [.45, .52, .64], w: [.58, .36, .18], W: [.4, .23, .1], r: [.9, .18, .14], g: [1, .8, .3], f: [.95, .92, .85], b: [.5, .28, .12], t: [.95, .9, .75], m: [.36, .22, .12] };
   const ART = {
     spear: ['...........................rr...ss......', '...........................rrr.slls.....', '...........................rrrrsllllss..', 'sswwwwwwwwwwwwwwwwwwwwwwwwwwwrrlllllllll', 'ddWWWWWWWWWWWWWWWWWWWWWWWWWWWrrsddddss..', '...........................rrr.sdds.....', '...........................rr...ss......'],
@@ -22,6 +22,14 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
   const land = (X, x, a, cs = STEEL) => { if (!x.none) X.s.land(x, a, cs); };
   const spark = (x, y, a, n, cs = STEEL, v = 620) => T.shards(x, y, a, n, v, cs);
   const dust = (x, y, n, a = -1.57) => many(n, () => { const r = a + rnd(-.9, .9), v = rnd(40, 200); add({ x: x + rnd(-14, 14), y, vx: Math.cos(r) * v, vy: Math.sin(r) * v, d: 3, l: rnd(.25, .55), z: px(rnd(1.5, 3.5)), c: [.62, .52, .38], a: .7, k: GL.dot }); });
+  /** 맞는 순간: 잠깐 멈춤 + 화면 흔들림 + 하얀 충돌 섬광 + 파편 + 묵직한 소리. p: 세기. hit=false면 피해 숫자 없이 충격만 */
+  const slam = (X, x, a, p = 1, cs = STEEL, hit = true) => {
+    const { x: cx, y: cy } = x.home, h = x.h, ux = Math.cos(a), uy = Math.sin(a), k = T.K(); T.quake(17 * p, .085 * p); T.buzz(Math.round(26 * p)); S1('a_slam', p); S1('hit'); if (p >= 1) { S1('smack'); flash(X.s.box, '#fff', .13 * p); }
+    glow(cx, cy, h * 3 * p, cs[0], .13, 1); glow(cx, cy, h * 3.4 * p, cs[2] || cs[1], .3, .6); ring(cx, cy, h * 2.5 * p, [1, 1, 1], .28); ring(cx, cy, h * 1.7 * p, cs[2] || cs[1], .4, .05);
+    for (const [r, len, th] of [[a + .5, 2.6, 15], [a - .6, 2.2, 11], [a + 1.57, 3, 13], [a + 2.3, 1.7, 8]]) bar(cx, cy, r, h * len * p, th * p, [1, 1, 1], .17);
+    T.shards(cx, cy, a, Math.round(30 * p), 900, cs); T.burst(cx, cy, Math.round(16 * p), 520, 110, 0, cs); dust(cx, cy + h * .35, Math.round(9 * p), a); T.jolt(cx, cy, 15 * p * k, h * 2.4, null);
+    if (hit) land(X, x, a, cs); if (x.m) { x.m.fl = 1; x.m.vs -= 4.5 * p * k; x.m.vx += ux * 620 * p * k; x.m.vy += uy * 620 * p * k; x.m.vr += (ux < 0 ? -1 : 1) * 7 * p * k; }
+  };
   const recoil = (X, a, v) => { X.src.m.vx -= Math.cos(a) * v * T.K(); X.src.m.vy -= Math.sin(a) * v * T.K(); };
 
   return {
@@ -32,8 +40,8 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
         T.top(m); S1('a_neigh'); m.st = 260; m.da = 20; m.tr = .3 * side; m.to = { x: h.x - ux * 22, y: h.y - uy * 22 - 12, w: h.w, s: 1.28, lift: 1.2, gold: .5 }; if (!await wait(X, 270)) return false;
         m.tr = -.12 * side; const N = clamp(Math.round(D / (X.h * .8)), 2, 4);
         for (let i = 1; i <= N; i++) { const bx = h.x + ux * R * i / N, by = h.y + uy * R * i / N; m.st = 1500; m.da = 62; m.to = { x: bx - ux * R / N * .4, y: by - uy * R / N * .4 - X.h * .24, w: h.w, s: 1.24, lift: 1.3, gold: .6 }; if (!await wait(X, 62)) return false; m.to = { x: bx, y: by, w: h.w, s: 1.14, lift: .2, gold: .7 }; if (!await wait(X, 52)) return false; S1('a_hoof'); T.quake(4 + i * 1.5); dust(bx - ux * 14, by + X.h * .42, 9, a + Math.PI); bar(bx - ux * 40, by, a, X.h * 1.1, 10, [1, .95, .8], .18); }
-        const tx = h.x + ux * (R + h.w * .45), ty = h.y + uy * (R + h.w * .45); T.quake(19, .09); T.buzz(26); S1('smack'); S1('hit'); ring(tx, ty, x.h * 2.3, [1, .8, .4], .34); glow(tx, ty, x.h * 2.4, [1, .7, .3], .2, .6); spark(tx, ty, a, 22); dust(tx, ty + X.h * .3, 18, a); T.jolt(tx, ty, 14 * T.K(), x.h * 2.2, null);
-        land(X, x, a); if (x.m) { x.m.vx += ux * 700 * T.K(); x.m.vy += uy * 700 * T.K(); x.m.vr += side * -9 * T.K(); } m.tr = 0; X.s.home(X.src, 190, 18); if (!await wait(X, 250)) return false;
+        const tx = h.x + ux * (R + h.w * .45), ty = h.y + uy * (R + h.w * .45); slam(X, x, a, 1.45); dust(tx, ty + X.h * .3, 18, a); m.vs -= 3 * T.K();
+        if (x.m) { x.m.vx += ux * 400 * T.K(); x.m.vy += uy * 400 * T.K(); } m.tr = 0; if (!await wait(X, 130)) return false; X.s.home(X.src, 190, 18); if (!await wait(X, 230)) return false;
       } return true;
     },
     /** 극병: 한 걸음 나와 극을 크게 돌려 반원으로 휩쓺. 둘레 카드도 바람에 밀림 */
@@ -44,8 +52,8 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
         const W = .27, B = .17, at = t => t < W ? A0 + .5 * d * (1 - ease(t, 0, W)) : A0 + (A1 - A0) * ease(t, W, W + B); let lr = null;
         prop('halberd', 2, .78, (o, t) => { o.fy = d; o.s = s * 1.2; o.r = at(t); o.x = m.x; o.y = m.y; o.a = Math.min(1, t * 9); if (t > W && t < W + B + .03) { const r0 = lr ?? o.r; for (let i = 0; i < 5; i++) { const r = r0 + (o.r - r0) * i / 5; for (const [k, z, c, al] of [[.98, 11, [1, 1, 1], .9], [.86, 24, [1, .82, .4], .5], [.68, 30, [.8, .5, .2], .3]]) add({ x: o.x + Math.cos(r) * L * k, y: o.y + Math.sin(r) * L * k, z: z * s / 3, len: 1.6, r: r + 1.57, c, a: al, l: .24, k: k > .9 ? GL.dot : 1 }); } lr = o.r; } });
         if (!await wait(X, 265)) return false; m.tr = .2 * d; S1('a_swing'); if (!await wait(X, 95)) return false;
-        const v = a + 1.57 * d; S1('a_cleave'); T.quake(17, .1); T.buzz(24); ring(x.home.x, x.home.y, x.h * 2, [1, .85, .5], .32); bar(x.home.x, x.home.y, v, x.h * 3.2, 30, [1, .85, .45], .3); bar(x.home.x, x.home.y, v, x.h * 2.6, 9, [1, 1, 1], .3); spark(x.home.x, x.home.y, v, 24, STEEL, 720); T.jolt(x.home.x, x.home.y, 15 * T.K(), x.h * 3, null); land(X, x, v);
-        if (!await wait(X, 190)) return false; m.tr = 0; X.s.home(X.src, 200, 19); if (!await wait(X, 150)) return false;
+        const v = a + 1.57 * d; S1('a_cleave'); slam(X, x, v, 1.3); bar(x.home.x, x.home.y, v, x.h * 3.2, 30, [1, .85, .45], .3); bar(x.home.x, x.home.y, v, x.h * 2.6, 9, [1, 1, 1], .3);
+        if (!await wait(X, 260)) return false; m.tr = 0; X.s.home(X.src, 200, 19); if (!await wait(X, 150)) return false;
       } return true;
     },
     /** 검병: 코앞까지 파고들어 엇갈려 두 번 베고 물러남 */
@@ -55,7 +63,7 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
         T.top(m); m.st = 1700; m.da = 66; m.to = { x: h.x + ux * R, y: h.y + uy * R, w: h.w, s: 1.12, lift: .6, gold: .4 }; S1('whoosh'); many(10, i => add({ x: h.x + ux * R * i / 10, y: h.y + uy * R * i / 10, vx: -ux * 60, vy: -uy * 60, r: a, len: 5, z: 4, c: [.8, .9, 1], a: .6, l: .2, w: i * .008 })); if (!await wait(X, 130)) return false;
         for (let i = 0; i < 2; i++) {
           const q = i ? -1 : 1, S = .1; prop('sword', 1, .26, (o, t) => { o.s = s * 1.1; o.r = a + q * d * (1.5 - 3 * ease(t, 0, S)); o.x = bx - ux * 11 * s; o.y = by - uy * 11 * s; });
-          m.tr = .14 * q * d; S1('a_cut'); if (!await wait(X, 62)) return false; const v = a - 1.57 * q * d + q * .5; for (const [th, len, c, l] of [[26, 2.4, [.55, .8, 1], .26], [7, 2.7, [1, 1, 1], .3]]) bar(x.home.x, x.home.y, v, x.h * len, th, c, l); T.quake(7 + i * 5, .03 + i * .03); T.buzz(12); spark(x.home.x, x.home.y, v, 12 + i * 6, [[1, 1, 1], [.6, .85, 1], [.8, .9, 1]]); if (x.m) x.m.vr += q * 7 * T.K(); if (i) land(X, x, v, [[1, 1, 1], [.6, .85, 1], [.8, .9, 1]]); if (!await wait(X, i ? 130 : 95)) return false;
+          m.tr = .14 * q * d; S1('a_cut'); if (!await wait(X, 62)) return false; const v = a - 1.57 * q * d + q * .5; for (const [th, len, c, l] of [[26, 2.4, [.55, .8, 1], .26], [7, 2.7, [1, 1, 1], .3]]) bar(x.home.x, x.home.y, v, x.h * len, th, c, l); slam(X, x, v, i ? 1.15 : .7, [[1, 1, 1], [.6, .85, 1], [.45, .7, 1]], !!i); if (!await wait(X, i ? 230 : 140)) return false;
         } m.tr = 0; X.s.home(X.src, 260, 21); if (!await wait(X, 130)) return false;
       } return true;
     },
@@ -65,8 +73,8 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
       prop('xbow', 7, .24 + .07 * N * L.length + .16, (o, t) => { kick *= .82; o.s = s * 1.15; o.r = a; const R = X.h * .6 * ease(t, 0, .1) - kick; o.x = X.src.m.x + Math.cos(a) * R; o.y = X.src.m.y + Math.sin(a) * R; }); if (!await wait(X, 170)) return false;
       for (const x of L) { a = ang(h, x.home); const D = Math.hypot(x.home.x - h.x, x.home.y - h.y), F = clamp(D / 2600, .06, .13), nx = -Math.sin(a), ny = Math.cos(a);
         for (let i = 0; i < N; i++) { const e = ((i * 5) % N / (N - 1) - .5) * x.home.w * .62, sx = h.x + Math.cos(a) * X.h * .85, sy = h.y + Math.sin(a) * X.h * .85, ex = x.home.x + nx * e, ey = x.home.y + ny * e, r = Math.atan2(ey - sy, ex - sx); kick = 9; recoil(X, a, 170); S1('a_bolt', i); glow(sx, sy, X.h * .5, [1, .9, .6], .08, .7);
-          let hit = false; prop('bolt', 9, F + .2, (o, t) => { const u = Math.min(1, t / F); o.s = s * .95; o.r = r; o.x = sx + (ex - sx) * u; o.y = sy + (ey - sy) * u; if (u >= 1 && !hit) { hit = true; if (!X.s.ok()) return; S1('a_tick'); T.quake(3.5); spark(ex, ey, r, 5, STEEL, 420); if (x.m) { x.m.vx += Math.cos(r) * 230 * T.K(); x.m.vy += Math.sin(r) * 230 * T.K(); x.m.fl = .3; } } }); bar((sx + ex) / 2, (sy + ey) / 2, r, D * 1.1, 5, [1, .95, .75], .12, F * .4, .8); if (!await wait(X, 68)) return false; }
-        if (!await wait(X, F * 1000 - 20)) return false; T.quake(8, .04); T.buzz(16); ring(x.home.x, x.home.y, x.h * 1.7, [1, .9, .6], .28); land(X, x, a); if (!await wait(X, 130)) return false; }
+          let hit = false; prop('bolt', 9, F + .2, (o, t) => { const u = Math.min(1, t / F); o.s = s * .95; o.r = r; o.x = sx + (ex - sx) * u; o.y = sy + (ey - sy) * u; if (u >= 1 && !hit) { hit = true; if (!X.s.ok()) return; if (i === N - 1) return slam(X, x, a, 1.05); S1('a_tick'); S1('a_slam', .4); T.quake(8, .018); T.buzz(9); glow(ex, ey, x.h * 1.1, [1, 1, 1], .09, .9); ring(ex, ey, x.h * .8, STEEL[2], .18); spark(ex, ey, r, 9, STEEL, 620); if (x.m) { x.m.vx += Math.cos(r) * 420 * T.K(); x.m.vy += Math.sin(r) * 420 * T.K(); x.m.vr += (i % 2 ? -5 : 5) * T.K(); x.m.fl = .6; } } }); bar((sx + ex) / 2, (sy + ey) / 2, r, D * 1.1, 5, [1, .95, .75], .12, F * .4, .8); if (!await wait(X, 68)) return false; }
+        if (!await wait(X, F * 1000 + 380)) return false; }
       X.s.home(X.src); return wait(X, 90);
     },
     /** 창병: 창 길이는 그대로. 창을 뒤로 당기며 다가가, 몸을 실어 창째로 찌르고 바로 거둠 */
@@ -77,8 +85,8 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
         T.top(m); m.st = 300; m.da = 25; m.tr = -.1 * d; m.to = { x: h.x + ux * (R - X.h * .32), y: h.y + uy * (R - X.h * .32), w: h.w, s: 1.14, lift: .8, gold: .4 }; if (R > X.h * .4) S1('whoosh');
         prop('spear', 40, life, (o, t) => { const e = tip(t); o.s = s; o.r = a; o.x = m.x + ux * e; o.y = m.y + uy * e; o.a = Math.min(1, t * 12, (life - t) * 12); if (t > P && t < P + G + .02) for (const q of [-1, 1]) add({ x: o.x - ux * L * .35 - uy * q * 6 * s, y: o.y - uy * L * .35 + ux * q * 6 * s, r: a, z: s, len: 16, c: [.85, .93, 1], a: .6, l: .13, k: GL.dot }); });
         if (!await wait(X, P * 1000 - 10)) return false; m.tr = .05 * d; S1('a_stab'); m.st = 2600; m.da = 80; m.to = { x: h.x + ux * R, y: h.y + uy * R, w: h.w, s: 1.12, gold: .6 }; dust(h.x + ux * (R - X.h * .3), h.y + uy * (R - X.h * .3) + X.h * .4, 7, a + Math.PI); if (!await wait(X, G * 1000)) return false;
-        const { x: tx, y: ty } = x.home; T.quake(14, .08); T.buzz(20); S1('hit'); bar(tx + ux * x.h * .7, ty + uy * x.h * .7, a, x.h * 2.2, 12, [1, .95, .75], .18); ring(tx + ux * deep, ty + uy * deep, x.h * 1.3, [1, 1, .9], .24); spark(tx, ty, a, 20, STEEL, 860); land(X, x, a); if (x.m) { x.m.vx += ux * 320 * T.K(); x.m.vy += uy * 320 * T.K(); }
-        if (!await wait(X, 190)) return false; m.tr = 0; X.s.home(X.src, 230, 20); if (!await wait(X, 160)) return false;
+        const { x: tx, y: ty } = x.home; slam(X, x, a, 1.25); bar(tx + ux * x.h * .9, ty + uy * x.h * .9, a, x.h * 3, 18, [1, .95, .75], .22); spark(tx + ux * x.h * .4, ty + uy * x.h * .4, a, 14, STEEL, 1300);
+        if (!await wait(X, 260)) return false; m.tr = 0; X.s.home(X.src, 230, 20); if (!await wait(X, 160)) return false;
       } return true;
     },
     /** 궁병: 시위를 당겨 하늘 높이 쏘고, 화살이 떨어져 박힘. 화공이면 불화살을 모든 대상에게 */
@@ -89,9 +97,9 @@ const TROOPFX = ({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring
       prop('arrow', 0, P - .01, (o, t) => { o.s = s; o.r = a; o.x = bx() - Math.cos(a) * pull(t) * 11 * s; o.y = by() - Math.sin(a) * pull(t) * 11 * s; }, tint); if (!await wait(X, P * 1000)) return false;
       S1('a_loose'); recoil(X, a, 420); T.quake(4); const F = .42, sx = bx(), sy = by(); let last = 0;
       L.forEach((x, i) => { const w = i * .07, ex = x.home.x, ey = x.home.y, top = Math.min(innerHeight * .3, X.h * 1.9 + Math.abs(ex - sx) * .12); last = Math.max(last, w); const bow = POR.matches ? X.h * .5 * (ex < innerWidth * .6 ? 1 : -1) : 0; let px0 = sx, py0 = sy, hit = false, e = 0;
-        prop('arrow', 17, w + F + .42, (o, t) => { const u = clamp((t - w) / F, 0, 1); if (t < w) { o.a = 0; return; } o.a = 1; const X1 = sx + (ex - sx) * u + bow * Math.sin(u * Math.PI), Y1 = sy + (ey - sy) * u + up * top * 4 * u * (1 - u); if (u < 1) { o.r = u < .02 ? a : Math.atan2(Y1 - py0, X1 - px0); if (++e % 2) add({ x: X1, y: Y1, vx: rnd(-14, 14), vy: rnd(-14, 14), z: fire ? px(rnd(4, 7)) : px(1), c: fire ? [1, rnd(.35, .8), .15] : [1, 1, .9], a: .8, l: fire ? .34 : .22, k: fire ? GL.flame : GL.dot }); px0 = X1; py0 = Y1; } o.x = X1; o.y = Y1; o.s = s * (1.05 + Math.sin(u * 3.14) * .5);
-          if (u >= 1 && !hit) { hit = true; if (!X.s.ok()) return; const cs = fire ? [[1, .92, .5], [1, .5, .15], [.8, .15, .05]] : STEEL; S1('a_thunk'); if (fire) { S1('fireball'); many(14, () => add({ x: ex + rnd(-.35, .35) * X.h, y: ey + rnd(0, .4) * X.h, vy: rnd(-200, -50), l: rnd(.3, .7), z: px(rnd(4, 9)), c: cs[Math.random() * 3 | 0], k: GL.flame })); } T.quake(11, .05); T.buzz(18); ring(ex, ey, x.h * 1.5, cs[1], .28); spark(ex, ey, -o.r, 13, cs, 460); dust(ex, ey, 7, o.r + 3.14); land(X, x, o.r, cs); } }, tint); });
-      if (!await wait(X, (F + last) * 1000 + 230)) return false; X.s.home(X.src); return true;
+        prop('arrow', 17, w + F + .42, (o, t) => { const v = clamp((t - w) / F, 0, 1), u = v >= 1 ? 1 : v < .55 ? v * .5 / .55 : .5 + .5 * ((v - .55) / .45) ** 1.7; if (t < w) { o.a = 0; return; } o.a = 1; const X1 = sx + (ex - sx) * u + bow * Math.sin(u * Math.PI), Y1 = sy + (ey - sy) * u + up * top * 4 * u * (1 - u); if (u < 1) { o.r = u < .02 ? a : Math.atan2(Y1 - py0, X1 - px0); if (++e % 2) add({ x: X1, y: Y1, vx: rnd(-14, 14), vy: rnd(-14, 14), z: fire ? px(rnd(4, 7)) : px(1), c: fire ? [1, rnd(.35, .8), .15] : [1, 1, .9], a: .8, l: fire ? .34 : .22, k: fire ? GL.flame : GL.dot }); px0 = X1; py0 = Y1; } o.x = X1; o.y = Y1; o.s = s * (1.05 + Math.sin(u * 3.14) * .5);
+          if (u >= 1 && !hit) { hit = true; if (!X.s.ok()) return; const cs = fire ? [[1, .92, .5], [1, .5, .15], [.8, .15, .05]] : STEEL; S1('a_thunk'); if (fire) { S1('fireball'); many(14, () => add({ x: ex + rnd(-.35, .35) * X.h, y: ey + rnd(0, .4) * X.h, vy: rnd(-200, -50), l: rnd(.3, .7), z: px(rnd(4, 9)), c: cs[Math.random() * 3 | 0], k: GL.flame })); } slam(X, x, o.r, fire && L.length > 1 ? .85 : 1.2, cs); } }, tint); });
+      if (!await wait(X, (F + last) * 1000 + 300)) return false; X.s.home(X.src); return true;
     }
   };
 };

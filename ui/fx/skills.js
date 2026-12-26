@@ -115,7 +115,7 @@ const CASTFX = (() => {
   ACT.duel = async X => { const t = targets(X).find(x => x !== X.src) || X.s.get(X.target), a = X.src; if (!t) return ACT.erupt(X); const cx = innerWidth / 2, cy = (a.home.y + t.home.y) / 2, r = ang(a.home, t.home), ux = Math.cos(r), uy = Math.sin(r); T.top(t.m); T.top(a.m); for (let i = 0; i < 3; i++) { const L = i < 2 ? .62 : .5; [[a, -1], [t, 1]].forEach(([x, d]) => { x.m.st = 210; x.m.da = 19; x.m.to = { x: cx + ux * d * x.home.w * 1.3, y: cy + uy * d * x.home.w * 1.3, w: x.home.w, s: 1.3, lift: 1, gold: .5 }; }); if (!await wait(X, i ? 170 : 330)) return false; S1(i % 2 ? 'spear' : 'slash'); [[a, -1], [t, 1]].forEach(([x, d]) => { x.m.st = 2400; x.m.da = 70; x.m.to = { ...x.m.to, x: cx + ux * d * x.home.w * L, y: cy + uy * d * x.home.w * L }; }); if (!await wait(X, 100)) return false; boom(cx, cy, X.h, X.cs, .7 + i * .35); S1('hit'); bar(cx, cy, r + 1.2 - i * .9, X.h * 2.6, 22, X.cs[0], .26); } X.s.land(t, r); if (X.s.hits.some(h => h.uid === a.uid)) X.s.land(a, r + Math.PI); X.s.home(a, 230, 18); if (!X.s.done.has(t.uid)) X.s.home(t, 230, 18); return wait(X, 260); };
 
   // ── 병종 공격 ── 상대를 때리는 능력(선봉·돌파·화공)은 병종마다 다른 무기로(ui/fx/troops.js)
-  const TRFX = TROOPFX({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many }), HITAB = ['vanguard', 'breakthrough', 'firestrike'];
+  const TRFX = TROOPFX({ T, GL, S1, rnd, clamp, add, wait, targets, foeSide, bar, ring, glow, trail, px, many, flash }), HITAB = ['vanguard', 'breakthrough', 'firestrike'];
   const troopAct = c => HITAB.includes(c?.ability?.key) && (c.ability.key !== 'firestrike' || c.troop === 6) ? TRFX[c.troop] : null, troopOpt = c => ({ fire: c.ability.key === 'firestrike' });
 
   // ── 날씨 ── R=영향받는 줄의 네모

@@ -82,6 +82,7 @@ const SFX = (() => {
     a_cut: () => { noise(.13, .32, 2600, 0, 'bandpass', 8200, 2.6, .02); metal(.05, .07, 2900, .24); }, // 검 베기
     a_swing: () => { noise(.38, .36, 260, 0, 'bandpass', 1700, 1.3, .2); tone(90, .34, 'sawtooth', .05, 0, 170, .2); }, // 극 휘두르기
     a_cleave: () => { S.hit(); metal(0, .13, 900, .5); tone(62, .4, 'sine', .5, 0, 34); },
+    a_slam: p => { const v = Math.min(1.3, p || 1), k = rnd(.94, 1.06); tone(150 * k, .34, 'sine', .8 * v, 0, 30); tone(58, .42, 'triangle', .34 * v, .01, 30); noise(.05, .75 * v, 3200, 0, 'bandpass', 1400, 1.2); noise(.2, .55 * v, 1100 * k, .008, 'lowpass', 180); tone(300 * k, .09, 'square', .12 * v, 0, 60); }, // 묵직한 타격
     a_neigh: () => { tone(880, .34, 'sawtooth', .045, 0, 520, .04); tone(1180, .3, 'triangle', .05, .03, 640, .04); },
     a_hoof: () => { tone(165, .07, 'triangle', .42, 0, 70); noise(.045, .3, 900, 0, 'bandpass', null, 2); },
     fireball: () => { noise(.55, .32, 380, 0, 'bandpass', 1500, .8, .08); noise(.3, .12, 3000, .1, 'highpass'); },
