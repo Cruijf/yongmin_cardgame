@@ -1,13 +1,13 @@
 """초상화 방향 통일 + 기병 말 머리.
-1) 왼쪽을 보던 장수를 뒤집어 모두 오른쪽을 보게 함  2) 기병은 앞쪽 구석에 말 머리와 목을 덧그림(몸통·다리·안장 없음)
+1) 왼쪽을 보던 장수를 뒤집어 모두 오른쪽을 보게 함  2) 여포·공손찬은 앞쪽 구석에 말 머리와 목을 덧그림(몸통·다리·안장 없음). 나머지 기병 18명은 제미나이 그림을 tools/sheet_portrait.py로 넣음
 사용: python3 -I tools/horse_portrait.py <원본 초상화 폴더> [출력폴더=assets/portraits]
 원본은 말을 그리기 전 초상화(커밋 d933df0의 assets/portraits). 이미 고친 그림에 다시 돌리면 겹치거나 도로 뒤집힌다."""
 import os, sys
 from PIL import Image, ImageDraw, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# 원본이 왼쪽을 보는 장수: 마대·손권·관평·악진·육손·제갈량·서서·장소·간옹·법정·만총·관흥·황개·요화
-LEFT = ['shu_000', 'wu_011', 'shu_018', 'wei_030', 'wu_041', 'shu_054', 'wei_112', 'wu_117', 'shu_095', 'shu_092', 'wei_101', 'shu_085', 'wu_029', 'shu_019']
+# 원본이 왼쪽을 보는 장수: 관평·악진·육손·제갈량·서서·장소·간옹·법정·만총·황개·요화
+LEFT = ['shu_018', 'wei_030', 'wu_041', 'shu_054', 'wei_112', 'wu_117', 'shu_095', 'shu_092', 'wei_101', 'wu_029', 'shu_019']
 # 털·갈기·굴레 색: 어두운 색 → 밝은 색
 COAT = {
     'red': ['#4a1210', '#7e2418', '#a83826', '#cc5a3c'], 'white': ['#5c606c', '#a3a8b4', '#d6d9e0', '#f4f5f8'],
@@ -22,13 +22,7 @@ REIN = {'red': ['#5a1414', '#a82a22', '#d8553c'], 'blue': ['#16264e', '#2f56a0',
         'orange': ['#5e2a0c', '#b8581a', '#ec9140']}
 # id: (털, 갈기, 굴레, 오른쪽으로 넓힐 칸)
 RIDERS = {
-    'qun_024': ('red', 'red', 'leather', 20), 'shu_008': ('white', 'silver', 'red', 20), 'qun_009': ('white', 'silver', 'blue', 22),
-    'qun_006': ('dark', 'black', 'gold', 20), 'wu_011': ('bay', 'black', 'red', 20), 'wei_012': ('chest', 'brown', 'leather', 20),
-    'wei_003': ('bay', 'brown', 'blue', 24), 'wei_001': ('white', 'silver', 'leather', 24), 'wei_010': ('gold', 'cream', 'leather', 20),
-    'wei_098': ('black', 'black', 'green', 22), 'shu_000': ('gold', 'brown', 'green', 20), 'shu_085': ('chest', 'black', 'green', 20),
-    'qun_096': ('dark', 'brown', 'red', 22), 'qun_002': ('grey', 'black', 'leather', 24), 'wu_005': ('chest', 'red', 'gold', 26),
-    'wu_086': ('black', 'brown', 'red', 20), 'wu_153': ('white', 'cream', 'gold', 22), 'shu_004': ('bay', 'cream', 'green', 20),
-    'wei_097': ('black', 'silver', 'purple', 26), 'qun_099': ('gold', 'black', 'orange', 24),
+    'qun_024': ('red', 'red', 'leather', 20), 'qun_009': ('white', 'silver', 'blue', 22),
 }
 HW, HH, HX, HY = 66, 54, 27, 4  # 말 그림 크기, 그 안에서 머리 위치
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
@@ -90,18 +84,6 @@ def horse(coat, mane, rein):
     return o
 
 
-def no_scroll(a):
-    """조홍: 두루마리를 든 팔을 지우고 반대쪽 팔·망토를 뒤집어 채움"""
-    o = a.copy(); p = a.load(); q = o.load(); axis = 95
-    for y in range(64, a.height):
-        for x in range(0, 32):
-            inside = x < 24 + max(0, (y - 86) * .3) or not p[x, y][3] or p[x, y][0] > 120
-            if inside: s = axis - x; q[x, y] = p[s, y] if 0 <= s < a.width else (0, 0, 0, 0)
-    for y in range(60, 68):
-        for x in range(22, 33): q[x, y] = (0, 0, 0, 0)  # 남은 두루마리 끝
-    return o
-
-
 def despeck(a):
     """본체와 떨어진 작은 얼룩(20칸 미만) 지우기"""
     p = a.load(); W, H = a.size; seen = set()
@@ -124,7 +106,6 @@ if __name__ == '__main__':
     src = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '../assets/portraits')
     for cid in sorted(set(LEFT) | set(RIDERS)):
         a = Image.open(os.path.join(src, cid + '.png')).convert('RGBA')
-        if cid == 'wei_003': a = no_scroll(a)
         a = despeck(a)
         if cid in LEFT: a = ImageOps.mirror(a)
         if cid in RIDERS:
