@@ -24,6 +24,7 @@ const WXV = (() => {
       for (const [y, n, q] of ground ? [[13, 2, 4], [34, 3, 6]] : [[16, 2, 2.6], [26, 3, 3.6], [37, 4, 5.6]]) for (let i = 0; i < n; i++) puff((i + .2 + r() * .6) * W / n, y + r() * 3 - 1, q * (.8 + r() * .4));
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const l = L[j * W + i]; if (l) dot(i, j, ['', '#aab6c290', '#cdd6deb8', '#eef2f5cc'][l]); }
     }
+    if (!ground && kind !== 'fog') { x.globalCompositeOperation = 'destination-out'; for (let j = 28; j < H; j++) dot(0, j, `rgba(0,0,0,${Math.min(kind === 'fire' ? .26 : .36, (j - 27) * .045)})`, W); } // 카드 아래의 병종·이름이 비쳐 보이게
     cache.set(k, c); return c;
   }
   const SH = ['.########.', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '.#wwwbbb#.', '..#wwbb#..', '...#wb#...', '....##....']; let sh = null;
@@ -46,7 +47,7 @@ const WXV = (() => {
   }
   /** 동남풍 연출용: 걷히는 표시를 화면 고정 그림으로 옮겨 돌려줌 */
   function lift(box, rect) {
-    const L = (gone?.L || []).map(o => { const b = rect(o); if (!b) return null; const e = pic(art(o.w, o.c % 3, !o.uid), 'wxl'); Object.assign(e.style, { left: b.x - b.w / 2 + 'px', top: b.y - b.h / 2 + 'px', width: b.w + 'px', height: b.h + 'px' }); box.appendChild(e); return { ...o, b, e }; }).filter(Boolean); gone = null; document.querySelectorAll('.wxo.old').forEach(e => e.remove()); return L;
+    const L = (gone?.L || []).map(o => { const b = rect(o); if (!b) return null; const e = pic(art(o.w, o.c % 3, !o.uid), 'wxgo'); Object.assign(e.style, { left: b.x - b.w / 2 + 'px', top: b.y - b.h / 2 + 'px', width: b.w + 'px', height: b.h + 'px' }); box.appendChild(e); return { ...o, b, e }; }).filter(Boolean); gone = null; document.querySelectorAll('.wxo.old').forEach(e => e.remove()); return L;
   }
   return { begin, deco, lift, held: () => gone?.L || [] };
 })();
