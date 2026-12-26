@@ -1642,7 +1642,7 @@ function render() {
   if (mode === 'mull' && mullReady) { const c = document.querySelectorAll('#grid .cell.me'), m = $('mull').style; if (POR.matches && c.length) { const a = c[0].getBoundingClientRect(), b = c[c.length - 1].getBoundingClientRect(); m.left = (a.left + b.right) / 2 + 'px'; m.top = (a.top + b.bottom) / 2 + 'px'; } else m.left = m.top = ''; } // 세로: 내 점수·능력 버튼을 가리지 않게 내 칸 위에
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
   beastCheck(); applyHints();
-  FEEL.sync();
+  FEEL.sync(); TUT.sync();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
@@ -1722,7 +1722,7 @@ function applyHints() {
 // 줄을 고르는 지도자(제갈량·주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
 function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); if (pv?.arg === r) return pvConfirm(); setPv({ type: 'leader', arg: r }); }
 function setPv(mv) {
-  if (!mv) { pv = null; pvInfo = null; return render(); }
+  if (!mv || TUT.on && !TUT.ok(mv, document.body.classList.contains('fldrag'))) { pv = null; pvInfo = null; return render(); }
   if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, rand: '버린 더미의 장수 1장이 무작위로 부활해요' }; SFX.play('aim'); return render(); } // 결과는 미리 알려 주지 않음
   const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
   if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
@@ -1752,6 +1752,7 @@ function clickHand(u) {
   }
   if (mode === 'leader-hand') return doMove({ type: 'leader', arg: u.uid });
   if (busy || S.turn !== ME || S.phase !== 'play') return;
+  if (TUT.on && !TUT.hand(u)) return render();
   if (sel && sel.uid === u.uid) { sel = null; SFX.play('unpick'); return render(); } SFX.play('pick');
   sel = { uid: u.uid, rows: u.card.type === 'weather' ? u.card.row : allowedRows(u.card) }; peek(u.card);
   if (u.card.row.length === 1 && u.card.type === 'weather') return setPv({ type: 'play', uid: u.uid, row: u.card.row[0] });
@@ -1796,6 +1797,7 @@ async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, �
 }
 async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
+  if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; mode = 'play'; busy = true;
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
@@ -1815,10 +1817,11 @@ async function after0(before) {
   const g0 = gen; let foe = false;
   if (pend) await roundEnd();
   if (g0 !== gen || S.phase === 'over') return;
+  if (TUT.on) { await TUT.after(); if (g0 !== gen) return; }
   while (S.turn === AI && S.phase === 'play') {
     busy = foe = true; // AI 차례가 도는 동안 내 입력을 막음(겹쳐 진행되어 멈추던 문제)
     render(); await sleep(1200); if (g0 !== gen) return;
-    const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
+    const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
     log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
@@ -1830,6 +1833,7 @@ async function after0(before) {
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
+  if (TUT.on) { await TUT.late(); if (g0 !== gen) return; }
   render(); if (foe && S.turn === ME) SFX.play('myturn');
 }
 async function roundEnd() {
@@ -1847,8 +1851,8 @@ async function roundEnd() {
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
-    if (RUN.on) runEnd(w); else if (SCO) scnEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
-  } else { await bossFx(); if (S.turn === ME) { toast('내 차례'); SFX.play('turn'); } }
+    if (TUT.on) TUT.end(); else if (RUN.on) runEnd(w); else if (SCO) scnEnd(w); else endScreen(w, null, SV && w === ME ? { merit: addMerit(MERIT.quick), tickets: 0 } : null);
+  } else { await bossFx(); if (S.turn === ME && !TUT.on) { toast('내 차례'); SFX.play('turn'); } }
 }
 const comboOn = () => { const r = [0, 1].map(q => new Set(combosOf(S.players[q]).filter(x => x.on).map(x => x.c.id))); r.n = (S.comboLog || []).length; return r; };
 async function comboFxUI(b4, p) {
@@ -1904,7 +1908,7 @@ function rewardPick() {
 function overlay(html) { closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(o); }
 function closeOv() { $('ov')?.remove(); }
 $('bPass').onclick = () => doMove({ type: 'pass' });
-$('bExit').onclick = () => { overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
+$('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
 let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 손을 떼면 닫음. 길게 누른 뒤의 탭은 무시
 function lpLeader(el, p) {
@@ -1917,6 +1921,7 @@ function lpLeader(el, p) {
 lpLeader($('bLeader'), ME);
 $('bLeader').onclick = () => {
   if (lpFired) return;
+  if (TUT.on) return deny('연습에서는 쓰지 않아요');
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   const L = S.players[ME].leader, again = skSel?.lead || mode === 'leader-hand' || pv?.type === 'leader';
   skSel = null; sel = null; pv = null; pvInfo = null;
@@ -1951,7 +1956,7 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; pend = null; packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; TUT.stop(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
@@ -1968,6 +1973,7 @@ function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나
   return { f, sc, n: list.length, done: Math.min(pg.cleared, list.length) };
 }
 function lobbyCont() {
+  if (SV && SV.tut === 0) return `<div class="lcont new" onclick="TUT.start()"><div><small>처음이라면</small><b>연습 전투</b><span>한 판 두면서 규칙을 익혀요</span></div></div>`; // 초기팩만 열고 나온 경우
   const x = lobbyNext(); if (!x || !x.sc) return `<div class="lcont new"><div><small>처음 오셨네요</small><b>초기팩을 받고 시작해요</b><span>위나라 시나리오부터 진행해요</span></div></div>`;
   const lc = scLeaderCard(x.sc.enemy.leader), el = LEADERS.find(l => l.id === x.sc.enemy.leader);
   return `<div class="lcont" onclick="lobbyGo('go')"><i class="card" style="background-image:${lc ? imgOf(lc) : 'none'}"></i><div><small>이어하기 · ${FAC[x.f]} 시나리오 ${x.done}/${x.n}</small><b>${x.sc.title}</b><span>${yrs(x.sc)}${el ? ' · 적 지도자 ' + el.name : ''}</span><em><i style="width:${x.done / x.n * 100}%"></i></em></div></div>`;
@@ -2068,12 +2074,13 @@ function howto() { // 게임 방법: 그림(실제 카드·점수판·진형)에
     ['내 차례에는 하나만', `<span class="hwa">${card('조인')}<b>놓기</b></span><span class="hwa">${card('하후돈', 'act', '<em>발동</em>')}<b>장수</b></span><span class="hwa"><i class="hwi pface ${faceCls('wei_037')}"></i><b>능력</b></span><span class="hwa"><i class="hwi ps">▶▶</i><b>패스</b></span>`, '장수 발동은 놓은 다음 차례부터, 라운드마다 한 번'],
     ['진형을 맞추면 배율', `<span class="hwr">${card('조인', 'dr')}${card('문빙', 'dr d2')}${card('조휴', 'dr d3')}</span><b class="hwm">×1.2</b>`, '칸의 모양과 병종을 맞추면 결속돼요'],
     ['상성으로 진형 깨기', `${fm('jangsa')}<i class="hwo at">▶</i><span class="hwbr">${fm('eorin')}</span>`, '상성에 맞는 진형은 상대 결속을 깨요'],
+    ['약한 적은 파괴', `${card('태사자', 'atk')}<b class="hws me">6</b><i class="hwo">&gt;</i><b class="hws">4</b><i class="hwo at">▶</i>${card('조인', 'ko')}`, '공격이 적의 전력보다 크면 쓰러져요'],
     ['함께 있으면 인연', `${card('유비', 'hb')}${card('관우', 'hb')}${card('장비', 'hb')}<b class="hwm hp">♥ +2</b>`, '인연 장수가 모이면 전력이 올라요'],
     ['앞 장수가 뒤를 지켜요', `${card('태사자', 'atk')}<i class="hwo dn">▶</i>${card('조인', 'grd')}${card('순유', 'saf')}`, '앞 장수가 있으면 뒤 장수를 노릴 수 없어요'],
     ['날씨는 상대 줄에', `<span class="hwc wx">${cardEl(W('fog'), '').outerHTML}</span><i class="hwo">▶</i><span class="hwr fog">${card('조인')}${card('문빙')}</span>`, '내 장수는 영향을 받지 않아요'],
     ['손패는 이어져요', `${bk}${bk}${bk}<span class="hwp"><b class="up">이기면 +1장</b><b class="dn">지면 +2장</b></span>`, '아낄 라운드를 정해 패스하세요. 최대 10장'],
   ];
-  body.innerHTML = `<div class="pg hw"><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
+  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${SV?.tut ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
   <h3>전력 숫자 색</h3><div class="hwn"><span><b style="color:#9cf04a">8</b>강해짐</span><span><b style="color:#ff8a68">3</b>약해짐</span><span><b style="color:#ffb03a">7</b>대응: 상대에 맞서 오름</span></div>
   <h3>카드의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div></div>`;
 }
@@ -2117,7 +2124,7 @@ function grantStarter(f) { // 진영 시작 보관함 지급 + 기본 덱 편성
   const kit = starterKit(CARDS, f); kit.forEach(c => { SV.own[c.id] = (SV.own[c.id] || 0) + 1; });
   SV.starter[f] = 1; baseLeader(f); SV.decks[f] = autoDeck(owned(f), SOLDIERS, f, DECK_CAP).filter(c => !c.soldier).map(c => c.id); return kit;
 }
-function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f }; const kit = grantStarter(f); svSave(); return kit; }
+function newSave(f) { SV = { v: 1, merit: 0, tickets: 0, own: {}, decks: {}, pity: {}, starter: {}, leaders: {}, packOpen: false, fav: f, tut: 0 }; const kit = grantStarter(f); svSave(); return kit; }
 /** 진영 덱(장수 + 병사 채움). ln: 지도자 이름(덱에서 빠지고 병사로 대체) */
 function myDeck(f, ln = '') {
   const hs = (SV.decks[f] || []).map(id => CID[id]).filter(c => c && SV.own[c.id] && c.name !== ln);
@@ -2137,8 +2144,8 @@ function starterPick() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
   <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
-  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>위 시나리오 1단계부터 규칙을 익혀요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
-  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 첫 전투를 안내해요</div>`);
+  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>연습 전투 한 판으로 규칙을 익혀요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
+  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 연습 전투를 할 수 있어요</div>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -2153,10 +2160,11 @@ async function starterOpen(f, again) {
     const g = document.createElement('div'); g.className = 'stkg'; st.appendChild(g);
     show.forEach((c, i) => { const k = cardEl(c, ''); k.onmouseenter = null; k.style.animationDelay = i * 90 + 'ms'; k.classList.add('stkc'); if (c.soldier) k.insertAdjacentHTML('beforeend', '<i class="inf">∞</i>'); g.appendChild(k); setTimeout(() => SFX.play(c.tier === 'S' ? 'victory' : 'deal'), i * 90 + 200); });
     await sleep(show.length * 90 + 600);
-    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
+    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="TUT.start()">연습 전투</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
   };
 }
 
+/*TUT_JS*/
 /*DECKUI_JS*/
 /*DECKLAB_JS*/
 

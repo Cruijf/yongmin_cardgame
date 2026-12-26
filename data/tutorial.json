@@ -19,14 +19,14 @@
     { "type": "play", "name": "장완", "row": "ranged", "col": 1 }
   ],
   "steps": [
-    { "id": "place", "round": 1, "learn": "배치와 점수", "say": "장료를 앞줄에 놓아 보세요. 필드의 전력 합이 높은 쪽이 이겨요.", "done": "전력 7이 내 점수가 됐어요.", "do": { "type": "play", "name": "장료", "row": "front", "col": 0 }, "score": [7, 3] },
-    { "id": "turn", "round": 1, "learn": "차례마다 하나", "say": "내 차례에는 한 가지만 할 수 있어요. 만총도 앞줄에 놓아요.", "done": "서로 한 번씩 번갈아 둬요.", "do": { "type": "play", "name": "만총", "row": "front", "col": 1 }, "score": [13, 7] },
-    { "id": "skill", "round": 1, "learn": "발동", "say": "놓은 장수는 다음 차례부터 능력을 쓸 수 있어요. 장료의 발동을 누르고 확정하세요.", "done": "합비 방어! 적 장수 수만큼 강해졌어요.", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
-    { "id": "pass", "round": 1, "learn": "패스와 손패", "say": "충분히 앞서고 있어요. 패스하면 남은 손패를 다음 라운드에 쓸 수 있어요.", "done": "적이 따라오지 못했어요. 1라운드 승리! 두 번 먼저 이기면 끝나요.", "do": { "type": "pass" }, "score": [15, 10] },
-    { "id": "form1", "round": 2, "learn": "진형 만들기", "say": "이번에는 진형을 만들어요. 앞줄 세 칸을 보병으로 채우면 방진이에요. 문빙부터 놓아요.", "do": { "type": "play", "name": "문빙", "row": "front", "col": 0 }, "score": [5, 3] },
-    { "id": "form2", "round": 2, "learn": "진형 만들기", "say": "검병도 보병이에요. 바로 옆 칸에 놓아요.", "do": { "type": "play", "name": "검병", "row": "front", "col": 1 }, "score": [9, 7] },
-    { "id": "form3", "round": 2, "learn": "결속", "say": "마지막 칸이에요. 창병을 놓아 방진을 완성하세요.", "done": "방진 완성! 결속된 카드의 전력 합이 1.2배가 돼요. 위나라 장수 셋이 한 줄에 모여 군단 +3도 받았어요.", "do": { "type": "play", "name": "창병", "row": "front", "col": 2 }, "score": [26, 13] },
-    { "id": "smash", "round": 2, "learn": "파괴로 진형 깨기", "say": "적도 방진을 완성했어요! 수공으로 앞줄을 덮치면 약한 장수가 쓰러지고 진형이 깨져요.", "done": "적 진형이 깨졌어요. 공격이 적의 전력보다 크면 장수를 파괴할 수 있어요.", "do": { "type": "play", "name": "수공", "row": "front" }, "score": [26, 5] },
-    { "id": "free", "round": 2, "learn": "스스로 마무리", "say": "이제 직접 마무리해 보세요. 순유를 놓아도, 패스해도 이길 수 있어요.", "done": "승리! 이제 첫 전투에 나갈 준비가 됐어요.", "do": null }
+    { "id": "place", "round": 1, "learn": "배치와 점수", "say": "*장료*를 앞줄에 놓아요", "done": "전력 *7*이 내 점수가 됐어요", "do": { "type": "play", "name": "장료", "row": "front", "col": 0 }, "score": [7, 3] },
+    { "id": "turn", "round": 1, "learn": "차례마다 하나", "say": "한 차례에 *하나씩*. 만총도 앞줄에!", "done": "이제 적의 차례예요", "do": { "type": "play", "name": "만총", "row": "front", "col": 1 }, "score": [13, 7] },
+    { "id": "skill", "round": 1, "learn": "발동", "say": "놓은 다음 차례부터 *발동*할 수 있어요", "done": "적이 많을수록 강해졌어요!", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
+    { "id": "pass", "round": 1, "learn": "패스와 손패", "say": "앞설 때 *패스*하면 손패를 아껴요", "done": "1라운드 승리! *두 번* 이기면 끝나요", "do": { "type": "pass" }, "score": [15, 10] },
+    { "id": "form1", "round": 2, "learn": "진형 만들기", "say": "앞줄을 *보병 셋*으로 채우면 방진!", "do": { "type": "play", "name": "문빙", "row": "front", "col": 0 }, "score": [5, 3] },
+    { "id": "form2", "round": 2, "learn": "진형 만들기", "say": "검병도 *보병*이에요. 바로 옆에!", "do": { "type": "play", "name": "검병", "row": "front", "col": 1 }, "score": [9, 7] },
+    { "id": "form3", "round": 2, "learn": "결속", "say": "*마지막 한 칸!* 창병을 놓아요", "done": "*방진* 완성! 전력 합이 *1.2배*", "do": { "type": "play", "name": "창병", "row": "front", "col": 2 }, "score": [26, 13] },
+    { "id": "smash", "round": 2, "learn": "파괴로 진형 깨기", "say": "적도 방진! *수공*으로 무너뜨려요", "done": "약한 장수가 쓰러져 *진형이 깨졌어요*", "do": { "type": "play", "name": "수공", "row": "front" }, "score": [26, 5] },
+    { "id": "free", "round": 2, "learn": "스스로 마무리", "say": "이제 *직접* 끝내 보세요", "done": "승리! 이제 첫 전투에 나갈 준비가 됐어요", "do": null }
   ]
 }
