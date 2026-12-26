@@ -565,6 +565,11 @@ html,body{background:
   #stk{top:9px;right:58px;font-size:12px;padding:2px 10px;white-space:nowrap}
   #fmp{padding:8px 4px 2px}.fmc{padding:1px 4px}.fn b{font-size:10px;line-height:12px}.fn small,.fn em{font-size:8px;line-height:9px}#fmp .mg{grid-template-columns:repeat(3,7px)}#fmp .mg u{width:7px;height:7px;font-size:6px;line-height:7px}
 }
+#pkw{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:#0009;padding:14px}#pkw.on{display:flex}#tip{z-index:73}
+#pkw .pkb{position:relative;box-sizing:border-box;width:min(400px,100%);max-height:86vh;display:flex;padding:16px;background:radial-gradient(ellipse at 50% 0,#3b2a1c,#1a120c 70%);border:3px solid #a8803e;box-shadow:0 10px 40px #000;color:#f3e6c8;animation:efade .12s}
+#pkw .x{position:absolute;right:6px;top:6px;z-index:2;width:46px;height:46px;padding:0;font:700 20px/1 sans-serif;color:#fff2c8;background:#5a2418;border:2px solid #e0a060;border-radius:0;cursor:pointer;touch-action:manipulation}
+#pkw .pkc{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 14px;align-content:start}#pkw .pkc>*{grid-column:1/-1;margin:0}#pkw .big{grid-column:1;grid-row:1/3;width:112px;height:157px;background:center/cover;border:2px solid #e8c46a66;box-sizing:border-box;position:relative}#pkw .pk-h{grid-column:2;grid-row:1;align-self:start;flex-wrap:wrap;padding:4px 48px 10px 0}#pkw .pk-h .nm{font-size:22px}#pkw .pk-h .pw2{margin-left:0}#pkw .pk-tags{grid-column:2;grid-row:2;align-content:start}
+#pkw .pk-list{grid-template-columns:1fr;gap:7px}#pkw .pk-i b{font-size:15px}#pkw :is(.pk-i span,.pk-sk small,.pk-c){font-size:14px!important;line-height:1.45;display:inline}#pkw .pk-sk b{display:block;font-size:15px;margin-bottom:4px}#pkw .pk-hint{display:none}
 #hz{position:fixed;z-index:70;display:none;gap:12px;padding:10px;background:linear-gradient(#34261a,#22180f);border:3px solid #a8803e;border-radius:14px;box-shadow:0 10px 30px #000;pointer-events:none;max-width:min(560px,90vw)}#hz .hzi{flex:none;border-radius:10px;background-size:cover;border:3px solid #e8c46a66}#hz .hzt{width:260px;min-width:0;font-size:13px}#hz .pk-list{display:flex;flex-direction:column;gap:5px;margin-top:6px}#hz .pk-i span{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:12.5px}#hz .pk-i b{white-space:normal}#hz .pk-tags{margin-top:6px}
 
 .dec.in .card{outline:3px solid #6fe08a;box-shadow:0 0 14px #6fe08acc}.dec .sel{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font:900 12px/1 sans-serif;font-style:normal;background:#2fa84a;color:#fff;border:2px solid #0a3a16;border-radius:8px;padding:3px 9px;box-shadow:0 2px 0 #000a;z-index:2}
@@ -914,7 +919,7 @@ function layoutDesk() {
   const out = e => e.clientY < H.getBoundingClientRect().top - 40;
   let pid = null;
   H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = y0 = e.clientY; hov(pick(e.clientX)); k0 = cur; });
-  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .4, gk = lift ? k0 : moved && out(e) ? cur : null;
+  addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; if (infoOn) { on = false; skip = true; hov(null); return; } ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .4, gk = lift ? k0 : moved && out(e) ? cur : null;
     if (!lift && Math.abs(e.clientX - x0) > 8 && !(FEEL.on && dy > Math.abs(e.clientX - x0) * .4)) moved = true; // 비스듬히 올리는 중이면 훑기로 보지 않음
     if (gk && FEEL.on && FEEL.grab(+gk.dataset.uid, e.clientX, e.clientY, e.pointerId, true)) { on = false; skip = true; cur = null; return; } // 손패 위로 끌어 올리면 카드를 집어 듦
     H.classList.toggle('cancel', out(e)); hov(pick(e.clientX)); }, true);
@@ -1020,9 +1025,9 @@ function cardEl(u, cls = '', s, p, opt = {}) {
   el.onmouseenter = () => { if (el.closest('.cell')) { if (POR.matches) return; showZoom(el); } const pc = pinnedCard(); if (pc && pc !== c && !el.classList.contains('synh') && !el.classList.contains('synb')) return; peek(c); };
   el.onmouseleave = () => { hideZoom(); const pc = pinnedCard(); if (pc && pc !== c) peek(pc); };
   let lp = null, fired = false, p0 = null;
-  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; fired = false; p0 = [e.clientX, e.clientY]; lp = setTimeout(() => { fired = true; peek(c, true); navigator.vibrate?.(12); }, 420); });
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || el.closest('.dk-c')) return; fired = false; p0 = [e.clientX, e.clientY]; lp = setTimeout(() => { fired = true; peek(c, true); navigator.vibrate?.(12); }, 420); });
   el.addEventListener('pointermove', e => { if (lp && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) { clearTimeout(lp); lp = null; } });
-  const end = () => { clearTimeout(lp); lp = null; if (fired) setTimeout(() => { $('peek').classList.remove('show', 'full'); }, 250); };
+  const end = () => { clearTimeout(lp); lp = null; }; // 정보창은 손을 떼도 남고 닫기 버튼으로 닫음
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
@@ -1071,7 +1076,17 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
   return o;
 }
+// 카드·지도자 정보창(폰과 메뉴 화면): 손을 떼도 남고 오른쪽 위 닫기 버튼으로만 닫힘. 내용은 카드 정보 패널과 같음
+let infoOn = false;
+const infoBig = () => !matchMedia('(min-width:821px)').matches || !!document.querySelector('.sc');
+function infoOpen(html) {
+  hideZoom(); let w = $('pkw'); if (!w) { w = document.createElement('div'); w.id = 'pkw'; w.innerHTML = '<div class="pkb" role="dialog" aria-modal="true"><button class="x" aria-label="닫기">✕</button><div class="pkc"></div></div>'; w.querySelector('.x').onclick = infoClose; document.body.append(w); }
+  w.querySelector('.pkc').innerHTML = `<div class="big${$('pkImg').classList.contains('wcard') ? ' wcard' : ''}" style='background-image:${$('pkImg').style.backgroundImage}'>${$('pkImg').innerHTML}</div>${html}`; w.querySelector('.pkc').scrollTop = 0; w.classList.add('on'); infoOn = true;
+}
+function infoClose() { if (!infoOn) return; infoOn = false; $('pkw').classList.remove('on'); $('tip').style.display = 'none'; SFX.play('click'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') infoClose(); });
 function peek(c, full) {
+  if (full && infoBig()) { peek(c); clearTimeout(pkT); if (!pinnedCard()) $('peek').classList.remove('show'); return infoOpen(c.type === 'weather' ? $('pkTxt').innerHTML : PKALL); }
   const pk = $('peek'), pc = pinnedCard(); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pinShown = !!pc; if (!(pc && !full)) pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none'; $('pkImg').classList.toggle('wcard', c.type === 'weather'); $('pkImg').innerHTML = c.type === 'weather' ? wxHTML(c) : '';
   if (c.type === 'weather') { const w = WHJ[c.kind] || ['특', '#888']; $('pkTxt').innerHTML = `<div class="pk-h"><i class="ti" style="background:${w[1]}">${w[0]}</i><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>`; return; }
@@ -1113,6 +1128,7 @@ function showTip(el) {
 }
 function peekLeader(p, full) {
   const P = S.players[p], L = P.leader; if (!L) return;
+  if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
   const ARG = { hand: '손패 1장을 골라서 써요', none: '누르면 바로 발동해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
@@ -1913,12 +1929,12 @@ function closeOv() { $('ov')?.remove(); }
 $('bPass').onclick = () => doMove({ type: 'pass' });
 $('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
-let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 손을 떼면 닫음. 길게 누른 뒤의 탭은 무시
+let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 닫기 버튼으로 닫음. 길게 누른 뒤의 탭은 무시
 function lpLeader(el, p) {
   let t = null, p0 = null;
   el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; lpFired = false; p0 = [e.clientX, e.clientY]; t = setTimeout(() => { lpFired = true; peekLeader(p, true); navigator.vibrate?.(12); }, 420); });
   el.addEventListener('pointermove', e => { if (t && p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 10) { clearTimeout(t); t = null; } });
-  const end = () => { clearTimeout(t); t = null; if (lpFired) setTimeout(() => { $('peek').classList.remove('show', 'full'); lpFired = false; }, 250); };
+  const end = () => { clearTimeout(t); t = null; if (lpFired) setTimeout(() => { lpFired = false; }, 250); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('contextmenu', e => e.preventDefault());
 }
 lpLeader($('bLeader'), ME);
@@ -1959,7 +1975,7 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; pend = null; TUT.stop(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; infoClose(); TUT.stop(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
