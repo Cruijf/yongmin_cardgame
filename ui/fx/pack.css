@@ -22,8 +22,6 @@ body.pkon #feel{z-index:45}
 .pko .pk{position:absolute;left:0;top:0;container-type:inline-size;cursor:grab}
 .pko .pk .bd,.pko .pk .sl{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
 .pko .pk .bd{clip-path:var(--zz)}
-.pko .pk .lb{position:absolute;left:0;right:0;top:35%;text-align:center;font-size:32cqw;line-height:1;text-shadow:0 0 4cqw #fffc}
-.pko .pk .lb u{display:block;margin-top:3cqw;text-decoration:none;font-size:9cqw}
 .pko .pk .gap{position:absolute;left:3%;right:3%;top:3.5%;height:7%;background:linear-gradient(#fff0,#fffbe0 45%,#ffd24a 60%,#ffb02a00);transform:scaleX(0)}
 .pko .pk .col{position:absolute;left:6%;right:6%;bottom:92%;height:90%;background:linear-gradient(#ffd24a00,#ffd24a66 60%,#fff6d0dd);-webkit-mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000);mask:linear-gradient(90deg,#0000,#000 22% 78%,#0000);opacity:0;pointer-events:none}
 .pko .hint{position:absolute;left:0;right:0;text-align:center;font-size:18px;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000;pointer-events:none}
@@ -37,5 +35,4 @@ body.pkon #feel{z-index:45}
 body.pkon .toast,body:has(>.sc) .toast{z-index:50} /* 메뉴·팩 화면 뒤에 가려지던 안내를 앞으로 */
 .pko .slot{position:absolute;border:2px dashed #ffe9b055}
 .pko .hint small{display:block;margin-top:6px;font-size:14px;color:#8fe08a}
-.pko .pk .lb.s{font-size:15cqw}
 .pko .pkbt{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:40;gap:8px;touch-action:manipulation}
