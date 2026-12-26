@@ -1869,8 +1869,8 @@ async function doMove(mv) {
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
-  if (S.round === before) await comboFxUI(cb4, ME);
-  if (S.round === before) await playSeq(b4, mv, ME);
+  if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
+  if (S.round === before) { await playSeq(b4, mv, ME); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -2017,7 +2017,7 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
