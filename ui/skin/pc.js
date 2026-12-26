@@ -17,13 +17,13 @@ function pcLobby() {
   <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>
   <div class="pcs">${sm('play', '시나리오')}${sm('deck', '보관함')}${sm('dogam', '도감')}${sm('how', '게임 방법')}</div></div></div>`;
 }
-/** 불티: 캔버스가 화면에 있는 동안만 그림. 동작 줄이기 설정이거나 off()가 참이면 안 그림. 발열 때문에 초당 fps번만 깨어남 */
-function pcEmbers(cv, n = 46, fps = 24, off) {
+/** 불티: 캔버스가 화면에 있는 동안만 그림. 동작 줄이기 설정이면 안 그림. 발열 때문에 초당 fps번만 깨어남 */
+function pcEmbers(cv, n = 46, fps = 24) {
   if (!cv) return; const g = cv.getContext('2d'), P = []; let last = 0;
   const born = (p, any) => Object.assign(p, { x: Math.random(), y: any ? Math.random() : 1.03, v: .03 + Math.random() * .07, s: .8 + Math.random() * 2.2, w: Math.random() * 6.3, h: Math.random() });
   for (let i = 0; i < n; i++) P.push(born({}, true));
   const step = t => {
-    if (!cv.isConnected) return; const idle = CALM.matches || document.hidden || !cv.clientWidth || off?.(); setTimeout(() => requestAnimationFrame(step), idle ? 500 : 1000 / fps - 8);
+    if (!cv.isConnected) return; const idle = CALM.matches || document.hidden || !cv.clientWidth; setTimeout(() => requestAnimationFrame(step), idle ? 500 : 1000 / fps - 8);
     if (idle) return; const dt = Math.min(.1, (t - last) / 1000); last = t;
     const W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
@@ -36,6 +36,5 @@ function pcEmbers(cv, n = 46, fps = 24, off) {
   };
   requestAnimationFrame(step);
 }
-{ const c = document.createElement('canvas'); c.id = 'emb0'; document.body.prepend(c); pcEmbers(c, 26, 12, () => { const e = document.elementFromPoint(innerWidth / 2, 4); return !!e?.closest('#lobby,.sc,.ov') || !S?.grid; }); } // 대전 배경 불티(카드 뒤). 다른 화면이 덮고 있으면 쉼
 // 가로로 늘어선 시나리오 족자: 마우스 휠로도 옆으로 넘김
 document.addEventListener('wheel', e => { const r = PCW.matches && e.target.closest?.('.scroad'); if (r && r.scrollWidth > r.clientWidth && !e.deltaX) r.scrollLeft += e.deltaY; }, { passive: true });

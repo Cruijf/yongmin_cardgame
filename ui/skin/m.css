@@ -44,7 +44,7 @@
 /* 출전 안내 */
 .box:has(.sbr){position:relative;overflow:hidden;max-height:94dvh}.sbr .pface{inset:auto;right:2px;top:12px;width:150px;height:158px;z-index:0}.sbr>*:not(.pface){position:relative}.sbr h2{font-size:40px}.sbh,.sbr h2,.sbs{padding-right:126px}.sbs{min-height:74px}.sbn{background:#0006;border-radius:2px;border-left:3px solid #a87a3c}.nxt{border-radius:2px;background:#0d0806d0}
 /* 대전 */
-body{background:none}#emb0{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}html{background:linear-gradient(#0a060466,#0a060422 40%,#0a0604aa),var(--bgimg,none) center/cover no-repeat,#1a120b}#board::before{display:none}
+body{background:none}html{background:linear-gradient(#0a060466,#0a060422 40%,#0a0604aa),var(--bgimg,none) center/cover no-repeat,#1a120b}#board::before{display:none}
 .cell.ai,.cell.me{border:1px solid #0000;border-image:var(--sk-slot) 8/16px;border-radius:3px;background:linear-gradient(#2a0c08c8,#3a120ca0),var(--floor) center/600px;box-shadow:inset 0 2px 9px #000c}.cell.me{background-image:linear-gradient(#0a1424c8,#12243ea0),var(--floor)}
 .cell .card{box-shadow:0 5px 9px #000c}
 .gmid{height:3px;background:linear-gradient(90deg,#0000 var(--sw),#ffd98a calc(var(--sw) + 40px) 85%,#0000);box-shadow:none}.gh{font-size:11px;opacity:.85;text-shadow:0 1px 3px #000}

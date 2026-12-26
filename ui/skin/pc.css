@@ -74,7 +74,7 @@
 /* 장수팩 */
 .pki,.pkinfo{border-radius:2px!important;border:1px solid #0000!important;border-image:var(--sk-frame) 10/20px!important}
 /* ── 대전 ── */
-body{background:none}#emb0{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body{background:none}
 html{background:radial-gradient(ellipse at 50% 45%,#0000 45%,#0a0604b8 100%),var(--bgimg,none) center/cover no-repeat,#1a120b}
 #side,#rcol{background:linear-gradient(#1a110bf0,#0e0805f0);border:0!important;padding-top:58px}
 #side{box-shadow:inset -2px 0 #1a0f06,inset -5px 0 #a87a3c,inset -6px 0 #f0d092,8px 0 24px #000a}#rcol{box-shadow:inset 2px 0 #1a0f06,inset 5px 0 #a87a3c,inset 6px 0 #f0d092,-8px 0 24px #000a}
