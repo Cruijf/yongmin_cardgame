@@ -152,6 +152,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     if (!(ok && Math.hypot(m.to.x - d.x0, m.to.y + d.up - d.y0) < 30)) { sel = null; pv = null; pvInfo = null; } if (!busy) render(); // 거의 안 움직였으면 누른 것으로 보고 고른 채로 둠
     SFX.play('unpick'); const e = handEl(d.uid); if (!e) { drop(m); show(d.uid); return; } const r = mid(e.getBoundingClientRect()); m.held = false; m.to = { x: r.x, y: r.y, w: e.offsetWidth, s: 1, lift: 0 }; m.end = .3; wake();
   }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && drag) end(false); }); // 끌던 중 다른 앱으로 넘어가면 손패로 되돌림
   let press = null; // PC: 누른 채 8px 넘게 움직이면 끌기. 세로는 손패 훑기 코드가 위로 벗어날 때 grab을 부름
   addEventListener('pointerdown', e => { const k = e.button === 0 && !POR.matches && e.target.closest?.('#hand .card'); press = k && (e.pointerType === 'mouse' || innerWidth > 820) && canDrag() ? { uid: +k.dataset.uid, x: e.clientX, y: e.clientY, id: e.pointerId, t: e.pointerType !== 'mouse' } : null; }, true);
   addEventListener('pointermove', e => { if (drag) { if (e.pointerId === drag.id) move(e.clientX, e.clientY); return; } if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { const p = press; press = null; if (grab(p.uid, e.clientX, e.clientY, p.id, p.t)) eat = performance.now(); } else if (!press) tilt(e); }, true);

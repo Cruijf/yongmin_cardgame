@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="a23a23f778">
+<meta name="jjg-ver" content="fae75d40de">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1266,7 +1266,7 @@ body.hron.hron #feel{z-index:61}
 body.tuton .toast{z-index:50}body.tuton #bLeader{opacity:.45}
 .tend{text-align:center}.tend .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tend section{padding:12px 4px;background:#1a0f07;border:2px solid #6e4d28}.tend section .tp{min-height:44px}.tend section b{display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.35;word-break:keep-all}
 @media(max-width:480px){.tend .tp .tc{width:21px;height:30px}.tend .tp em{font-size:15px;padding:5px 4px 4px}.tend .tp{gap:2px}}
-@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tring.go::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tfin.mv,#tut .tring.go::after{animation:none}}
 .hwc.ko{filter:grayscale(1) brightness(.55);transform:rotate(9deg)}.hwt{margin:0 0 14px}
 body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh{outline:0;box-shadow:none}
 @media(orientation:landscape){#tut .tbox{grid-template-columns:58px 1fr}#tut .tp{grid-column:1/-1;margin:4px 0}}
@@ -10201,6 +10201,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     if (!(ok && Math.hypot(m.to.x - d.x0, m.to.y + d.up - d.y0) < 30)) { sel = null; pv = null; pvInfo = null; } if (!busy) render(); // 거의 안 움직였으면 누른 것으로 보고 고른 채로 둠
     SFX.play('unpick'); const e = handEl(d.uid); if (!e) { drop(m); show(d.uid); return; } const r = mid(e.getBoundingClientRect()); m.held = false; m.to = { x: r.x, y: r.y, w: e.offsetWidth, s: 1, lift: 0 }; m.end = .3; wake();
   }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && drag) end(false); }); // 끌던 중 다른 앱으로 넘어가면 손패로 되돌림
   let press = null; // PC: 누른 채 8px 넘게 움직이면 끌기. 세로는 손패 훑기 코드가 위로 벗어날 때 grab을 부름
   addEventListener('pointerdown', e => { const k = e.button === 0 && !POR.matches && e.target.closest?.('#hand .card'); press = k && (e.pointerType === 'mouse' || innerWidth > 820) && canDrag() ? { uid: +k.dataset.uid, x: e.clientX, y: e.clientY, id: e.pointerId, t: e.pointerType !== 'mouse' } : null; }, true);
   addEventListener('pointermove', e => { if (drag) { if (e.pointerId === drag.id) move(e.clientX, e.clientY); return; } if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { const p = press; press = null; if (grab(p.uid, e.clientX, e.clientY, p.id, p.t)) eat = performance.now(); } else if (!press) tilt(e); }, true);

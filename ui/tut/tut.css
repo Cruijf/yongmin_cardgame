@@ -15,7 +15,7 @@
 body.tuton .toast{z-index:50}body.tuton #bLeader{opacity:.45}
 .tend{text-align:center}.tend .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tend section{padding:12px 4px;background:#1a0f07;border:2px solid #6e4d28}.tend section .tp{min-height:44px}.tend section b{display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.35;word-break:keep-all}
 @media(max-width:480px){.tend .tp .tc{width:21px;height:30px}.tend .tp em{font-size:15px;padding:5px 4px 4px}.tend .tp{gap:2px}}
-@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tring.go::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tfin.mv,#tut .tring.go::after{animation:none}}
 .hwc.ko{filter:grayscale(1) brightness(.55);transform:rotate(9deg)}.hwt{margin:0 0 14px}
 body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh{outline:0;box-shadow:none}
 @media(orientation:landscape){#tut .tbox{grid-template-columns:58px 1fr}#tut .tp{grid-column:1/-1;margin:4px 0}}
