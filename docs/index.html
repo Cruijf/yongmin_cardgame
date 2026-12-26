@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="1de2f21389">
+<meta name="jjg-ver" content="6477f27d19">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1272,6 +1272,7 @@ body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh
 #tut .trot{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#140d08;color:#ffe9b0;font-size:22px;pointer-events:auto}#tut.low .trot{display:flex}
 body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
 .stkt+.pkbt{position:sticky;bottom:-28px;margin:0 -12px -28px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));align-self:stretch;background:#140d08;z-index:3}
+@media(max-height:480px){#ov .steps,#ov .facs+.steps~.meta{display:none}}/* 가로로 눕힌 폰: 초기팩 창의 버튼이 화면 안에 들어오게 */
 
 #sndp .offs{margin-top:12px;padding-top:10px;border-top:1px solid #a8803e66}#sndp .offs small{display:block;font-size:12px;line-height:1.4;opacity:.8}#sndp .offs div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0 4px}#sndp .offs button{margin:0;padding:0 4px;min-height:44px}
 #offd{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
@@ -1314,7 +1315,7 @@ body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
 /* 둥근 알약·동그라미를 도트풍 네모로 */
 #hsort,.rflag,.rsail,.sgo,.fmb,.fmc,.hzi,.sbn,.tile,.ckm,.cs,.ctag,.fc,.fmn,.pkdots i,.rowp i,.pk-c,.pk-c .ti,.sst,.thn,.cb,.cb i,.rplate p,.csort,.pw2,.rstack,.sy,.bc em,.fn .fb,#synbar,.nd,.ndot,.erw span,.er,.er *,.sbs2,.pc,.mt span,.card>:is(span,i,em,b):not(.im){border-radius:2px!important}
 /* 도트 글꼴은 가로가 넓어 한 줄로 고정 */
-#lobby .pcl h1 span,.pct b{white-space:nowrap}
+#lobby .pcl h1 span,.pct b{white-space:nowrap}.pcr.one{grid-template-columns:1fr!important}
 
 /* 읽기 쉬운 최소 글자 크기 */
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
@@ -1506,7 +1507,7 @@ button.actb.can{width:80%}
 /* 둥근 알약·동그라미를 도트풍 네모로 */
 #hsort,.rflag,.rsail,.sgo,.fmb,.fmc,.hzi,.sbn,.tile,.ckm,.cs,.ctag,.fc,.fmn,.pkdots i,.rowp i,.pk-c,.pk-c .ti,.sst,.thn,.cb,.cb i,.rplate p,.csort,.pw2,.rstack,.sy,.bc em,.fn .fb,#synbar,.nd,.ndot,.erw span,.er,.er *,.sbs2,.pc,.mt span,.card>:is(span,i,em,b):not(.im){border-radius:2px!important}
 /* 도트 글꼴은 가로가 넓어 한 줄로 고정 */
-#lobby .pcl h1 span,.pct b{white-space:nowrap}
+#lobby .pcl h1 span,.pct b{white-space:nowrap}.pcr.one{grid-template-columns:1fr!important}
 
 /* 읽기 쉬운 최소 글자 크기 */
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
@@ -9709,13 +9710,15 @@ const faceCls = id => FACES[id] ? 'pf-' + id : '';
 const lobFace = id => FACES[id + '_o'] ? 'pfo-' + id : faceCls(id);
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
+  const nu = !SV && !TUT.done; // 처음 온 사람: 튜토리얼과 바로 시작하기 두 칸만
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
   const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${PXI.icons[k] ? pxIcon(k) : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
   return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${lobFace(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
   <div class="pcl-m"><h1><span>짭국지</span><em>카드전</em></h1>
-  <button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? lobFace(scLeaderCard(sc.enemy.leader)?.id) : lobFace('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">출전</u></button>
+  ${nu ? `<button class="pct go nf-wei" onclick="TUT.start()"><i class="pcf ${lobFace('wei_037')}"></i><span><small>처음 오셨네요</small><b>튜토리얼</b><small>직접 두면서 배워요</small></span><u class="skb gold">시작</u></button>
+  <div class="pcr one"><button class="pct pk" onclick="starterPick()"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>바로 시작하기</b><small>초기팩을 받고 첫 전투로 가요</small></span></button></div>` : `<button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? lobFace(scLeaderCard(sc.enemy.leader)?.id) : lobFace('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">${sc ? '출전' : '받기'}</u></button>
   <div class="pcr"><button class="pct run" onclick="lobbyGo('streak')"><i class="pcf ${lobFace('qun_126')}"></i><span><b>연승 모드</b><small>${runLobbyTx()}</small></span></button>
-  <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>
+  <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>`}
   <div class="pcs">${sm('play', '시나리오')}${sm('deck', '보관함')}${sm('dogam', '도감')}${sm('how', '게임 방법')}</div></div></div>`;
 }
 /** 불티: 캔버스가 화면에 있는 동안만 그림. 동작 줄이기 설정이면 안 그림. 발열 때문에 초당 fps번만 깨어남 */
@@ -10417,7 +10420,7 @@ const OFF = (() => {
   }
   return {
     lobby: bar,
-    /** 홈 화면 앱을 처음 켰을 때: 하던 기록이 있으면 먼저 가져오게 함. 아니면 바로 시작 */
+    /** 홈 화면 앱을 처음 켰을 때: 하던 기록이 있으면 먼저 가져오게 함. 아니면 로비 그대로 */
     first(start) {
       if (!APP) return start();
       const ask = () => { const q = box('<h3>짭국지 카드전</h3><p>사파리에서 하던 기록이 있으면 가져와서 이어 할 수 있어요.</p><div class="ob"><button data-i>기록 가져오기</button><button class="pri" data-s>처음부터 시작</button></div>'); q('[data-s]').onclick = () => { close(); start(); }; q('[data-i]').onclick = () => { into(); back = ask; }; }; ask();
@@ -11032,11 +11035,11 @@ function lobby() {
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
-  <div class="mhud"></div><div class="mn">${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">출전하기</button>
+  <div class="mhud"></div><div class="mn">${!SV && !TUT.done ? `<button class="pri" onclick="TUT.start()">튜토리얼 시작</button><button onclick="lobbyGo('go')">바로 시작하기</button>` : `${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">${SV ? '출전하기' : '초기팩 받기'}</button>`}
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
-  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); OFF.lobby(); hudMerit(); if (!SV) setTimeout(() => { if (!SV && !TUT.on && $('lobby')) TUT.done ? starterPick() : TUT.start(); }, 300);
+  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); OFF.lobby(); hudMerit();
 }
 function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나리오
   if (!SV) return null; const facs = SCN_NATIONS.filter(x => scnUnlocked(SCN, SV.scn, x));
@@ -11151,7 +11154,7 @@ function howto() { // 게임 방법: 그림(실제 카드·점수판·진형)에
     ['날씨는 상대 줄에', `<span class="hwc wx">${cardEl(W('fog'), '').outerHTML}</span><i class="hwo">▶</i><span class="hwr fog">${card('조인')}${card('문빙')}</span>`, '내 장수는 영향을 받지 않아요'],
     ['손패는 이어져요', `${bk}${bk}${bk}<span class="hwp"><b class="up">이기면 +1장</b><b class="dn">지면 +2장</b></span>`, '아낄 라운드를 정해 패스하세요. 최대 10장'],
   ];
-  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">연습 전투 ${TUT.done ? '다시 하기' : '하기'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
+  body.innerHTML = `<div class="pg hw"><button class="cta hwt" onclick="TUT.start()">튜토리얼 ${TUT.done ? '다시 하기' : '시작'}</button><div class="hwg">${P.map(([t, a, d], i) => `<section><h3>${i + 1}. ${t}</h3><div class="hwb">${a}</div><p>${d}</p></section>`).join('')}</div>
   <h3>전력 숫자 색</h3><div class="hwn"><span><b style="color:#9cf04a">8</b>강해짐</span><span><b style="color:#ff8a68">3</b>약해짐</span><span><b style="color:#ffb03a">7</b>대응: 상대에 맞서 오름</span></div>
   <h3>카드의 효과 표식</h3><div class="mkl">${Object.keys(MARKS).map(k => `<div>${markI(k)}<span><b>${MARKS[k][0]}</b> ${MARKS[k][3]}</span></div>`).join('')}</div></div>`;
 }
@@ -11625,7 +11628,7 @@ function starterPick() {
   overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
   <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
   <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>첫 전투 '복양 전투'에 나가요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
-  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><div class="meta">팩을 열면 바로 첫 전투에 나갈 수 있어요</div>`);
+  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><button onclick="closeOv()">로비로</button><div class="meta">팩을 열면 바로 첫 전투에 나갈 수 있어요</div>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -11741,10 +11744,10 @@ const TUT = (() => {
       const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; render(); await vsIntro(); if (g !== gen) return;
       fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
-    skip() { overlay('<h2>연습을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
+    skip() { overlay('<h2>튜토리얼을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
     end() { // 이겼을 때: 배운 것 세 가지와 다음 할 일(처음이면 초기팩)
       stop(); finish(); const first = !svLoad(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
-      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
+      overlay(`<div class="tend"><h1>튜토리얼 완료!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
       if (!first) $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); first ? starterPick() : lobbyGo('go'); };
     }
   };
@@ -12207,7 +12210,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (!svLoad() && !TUT.done) OFF.first(() => TUT.start()); else lobby(); // 처음 켜면 연습 전투부터
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else { lobby(); if (!SV && !TUT.done) OFF.first(() => { }); } // 처음 켜도 로비부터. 튜토리얼은 로비의 버튼으로 시작
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>

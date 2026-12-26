@@ -64,10 +64,10 @@ const TUT = (() => {
       const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; render(); await vsIntro(); if (g !== gen) return;
       fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
-    skip() { overlay('<h2>연습을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
+    skip() { overlay('<h2>튜토리얼을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
     end() { // 이겼을 때: 배운 것 세 가지와 다음 할 일(처음이면 초기팩)
       stop(); finish(); const first = !svLoad(); BGM.scene('win', 2); SFX.play('victory'); const P = ['place', 'form3', 'smash'], T = ['전력 합으로 승부', '진형을 맞추면 배율', '파괴로 진형 깨기'];
-      overlay(`<div class="tend"><h1>연습 전투 승리!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
+      overlay(`<div class="tend"><h1>튜토리얼 완료!</h1><div class="tl">${P.map((k, q) => `<section><div class="tp">${PIC[k](k !== 'place')}</div><b>${T[q]}</b></section>`).join('')}</div><button class="cta" id="tgo">${first ? '초기팩 받기' : '출전하기'}</button>${first ? '' : '<button id="tlb">로비로</button>'}</div>`); $('ov').classList.add('ovx');
       if (!first) $('tlb').onclick = () => lobby(); $('tgo').onclick = () => { lobby(); first ? starterPick() : lobbyGo('go'); };
     }
   };

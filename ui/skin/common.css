@@ -29,7 +29,7 @@
 /* 둥근 알약·동그라미를 도트풍 네모로 */
 #hsort,.rflag,.rsail,.sgo,.fmb,.fmc,.hzi,.sbn,.tile,.ckm,.cs,.ctag,.fc,.fmn,.pkdots i,.rowp i,.pk-c,.pk-c .ti,.sst,.thn,.cb,.cb i,.rplate p,.csort,.pw2,.rstack,.sy,.bc em,.fn .fb,#synbar,.nd,.ndot,.erw span,.er,.er *,.sbs2,.pc,.mt span,.card>:is(span,i,em,b):not(.im){border-radius:2px!important}
 /* 도트 글꼴은 가로가 넓어 한 줄로 고정 */
-#lobby .pcl h1 span,.pct b{white-space:nowrap}
+#lobby .pcl h1 span,.pct b{white-space:nowrap}.pcr.one{grid-template-columns:1fr!important}
 
 /* 읽기 쉬운 최소 글자 크기 */
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}

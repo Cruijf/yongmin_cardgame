@@ -74,7 +74,7 @@ const OFF = (() => {
   }
   return {
     lobby: bar,
-    /** 홈 화면 앱을 처음 켰을 때: 하던 기록이 있으면 먼저 가져오게 함. 아니면 바로 시작 */
+    /** 홈 화면 앱을 처음 켰을 때: 하던 기록이 있으면 먼저 가져오게 함. 아니면 로비 그대로 */
     first(start) {
       if (!APP) return start();
       const ask = () => { const q = box('<h3>짭국지 카드전</h3><p>사파리에서 하던 기록이 있으면 가져와서 이어 할 수 있어요.</p><div class="ob"><button data-i>기록 가져오기</button><button class="pri" data-s>처음부터 시작</button></div>'); q('[data-s]').onclick = () => { close(); start(); }; q('[data-i]').onclick = () => { into(); back = ask; }; }; ask();

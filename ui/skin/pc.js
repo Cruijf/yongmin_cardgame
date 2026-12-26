@@ -10,13 +10,15 @@ const faceCls = id => FACES[id] ? 'pf-' + id : '';
 const lobFace = id => FACES[id + '_o'] ? 'pfo-' + id : faceCls(id);
 const PCHERO = ['qun_024', 'shu_023', 'shu_039', 'wu_011', 'wei_037']; // 뒷줄 여포·관우, 앞줄 유비·손권·조조
 function pcLobby() {
+  const nu = !SV && !TUT.done; // 처음 온 사람: 튜토리얼과 바로 시작하기 두 칸만
   const x = lobbyNext(), sc = x?.sc, el = sc && LEADERS.find(l => l.id === sc.enemy.leader), nw = SV ? Object.keys(SV.fresh || {}).length : 0, can = SV && (SV.merit >= PACK_PRICE || SV.tickets);
   const sm = (k, t) => `<button class="skb" onclick="lobbyGo('${k}')">${PXI.icons[k] ? pxIcon(k) : ''}${t}${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`;
   return `<div class="pcl"><div class="pcl-h">${PCHERO.map(id => `<i class="${lobFace(id)}"></i>`).join('')}</div><canvas class="emb"></canvas>
   <div class="pcl-m"><h1><span>짭국지</span><em>카드전</em></h1>
-  <button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? lobFace(scLeaderCard(sc.enemy.leader)?.id) : lobFace('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">출전</u></button>
+  ${nu ? `<button class="pct go nf-wei" onclick="TUT.start()"><i class="pcf ${lobFace('wei_037')}"></i><span><small>처음 오셨네요</small><b>튜토리얼</b><small>직접 두면서 배워요</small></span><u class="skb gold">시작</u></button>
+  <div class="pcr one"><button class="pct pk" onclick="starterPick()"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>바로 시작하기</b><small>초기팩을 받고 첫 전투로 가요</small></span></button></div>` : `<button class="pct go nf-${sc ? sc.enemy.faction : 'qun'}" onclick="lobbyGo('go')"><i class="pcf ${sc ? lobFace(scLeaderCard(sc.enemy.leader)?.id) : lobFace('qun_024')}"></i><span><small>${sc ? `${FAC[x.f]} 시나리오 ${x.done}/${x.n}` : '첫 전투'}</small><b>${sc ? sc.title : '초기팩 받기'}</b><small>${el ? `적 지도자 ${el.name}` : '위나라 장수들과 시작해요'}</small></span><u class="skb gold">${sc ? '출전' : '받기'}</u></button>
   <div class="pcr"><button class="pct run" onclick="lobbyGo('streak')"><i class="pcf ${lobFace('qun_126')}"></i><span><b>연승 모드</b><small>${runLobbyTx()}</small></span></button>
-  <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>
+  <button class="pct pk${can ? ' can' : ''}" onclick="lobbyGo('pack')"><i class="pcp"></i><i class="pcp"></i><i class="pcp"></i><span><b>장수팩</b><small>${can ? '지금 열 수 있어요' : '공훈을 모아 열어요'}</small></span></button></div>`}
   <div class="pcs">${sm('play', '시나리오')}${sm('deck', '보관함')}${sm('dogam', '도감')}${sm('how', '게임 방법')}</div></div></div>`;
 }
 /** 불티: 캔버스가 화면에 있는 동안만 그림. 동작 줄이기 설정이면 안 그림. 발열 때문에 초당 fps번만 깨어남 */

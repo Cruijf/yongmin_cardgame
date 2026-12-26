@@ -23,3 +23,4 @@ body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh
 #tut .trot{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#140d08;color:#ffe9b0;font-size:22px;pointer-events:auto}#tut.low .trot{display:flex}
 body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
 .stkt+.pkbt{position:sticky;bottom:-28px;margin:0 -12px -28px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));align-self:stretch;background:#140d08;z-index:3}
+@media(max-height:480px){#ov .steps,#ov .facs+.steps~.meta{display:none}}/* 가로로 눕힌 폰: 초기팩 창의 버튼이 화면 안에 들어오게 */
