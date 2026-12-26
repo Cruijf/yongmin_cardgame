@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
+<meta name="jjg-ver" content="__VER__">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
 <style>
 :root{--ch:clamp(54px,min(calc((100vh - 335px) / 3 - 6px),calc((100vw - 500px) / 6 / .71)),150px);--cw:calc(var(--ch) * .71);--hw:84px;--hh:118px;--bg:#1a130d;--pan:#2a1f15;--line:#5a4226;--gold:#e8c46a;--txt:#f3e6c8}
@@ -1964,7 +1967,7 @@ function lobby() {
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
-  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); hudMerit(); if (!SV) setTimeout(() => { if (!SV && !TUT.on && $('lobby')) TUT.done ? starterPick() : TUT.start(); }, 300);
+  document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); OFF.lobby(); hudMerit(); if (!SV) setTimeout(() => { if (!SV && !TUT.on && $('lobby')) TUT.done ? starterPick() : TUT.start(); }, 300);
 }
 function lobbyNext() { // 이어하기: 지금 도전할 국가의 다음 시나리오
   if (!SV) return null; const facs = SCN_NATIONS.filter(x => scnUnlocked(SCN, SV.scn, x));
@@ -2515,7 +2518,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (!svLoad() && !TUT.done) TUT.start(); else lobby(); // 처음 켜면 연습 전투부터
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (!svLoad() && !TUT.done) OFF.first(() => TUT.start()); else lobby(); // 처음 켜면 연습 전투부터
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>

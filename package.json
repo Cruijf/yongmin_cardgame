@@ -5,7 +5,7 @@
   "scripts": {
     "build:cards": "node tools/build_cards.mjs ../dice-formation-war/src",
     "test": "node --test test/*.test.mjs",
-    "pages": "node tools/build_play.mjs && cp dist/play.html index.html && cp dist/play.html docs/index.html",
+    "pages": "node tools/build_play.mjs && cp dist/play.html index.html && cp dist/play.html docs/index.html && cp dist/version.json version.json",
     "deck:apply": "cp ui/deck/draft.js ui/deck/live.js && cp ui/deck/draft.css ui/deck/live.css && npm run pages"
   }
 }

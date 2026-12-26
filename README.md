@@ -31,3 +31,8 @@
 - 세기: 오른쪽 위 환경 설정의 '손맛'(끔·약·중·강, 기본 중), localStorage `jjg_feel`(0~3). 끔이거나 WebGL2가 없으면 예전 연출
 - 연습 전투: `ui/tut/tut.js`(TUT)·`tut.css`, 내용 `data/tutorial.json`, 규칙 `src/tutorial.js`. 저장이 없으면 켜자마자 시작(그다음 초기팩), 게임 방법에서 다시. 마치거나 건너뛰면 localStorage `jjg_tut`
 - S급 등장: `ui/fx/hero.js`(`heroShow`)·`hero.css`. 고유 스킬 묶음(`HGRP`)마다 다른 장면 다섯 종류. 장수팩과 장수 조합에서 사용. 새 S급 장수는 `HGRP`에 스킬 키를 추가
+
+## 오프라인 실행(12/26)
+- `sw.js`(저장·새 버전 확인)·`manifest.webmanifest`·`assets/icon`(`tools/app_icon.py`)·`ui/pwa/offline.js`(OFF: 환경 설정의 기록 옮기기, 새 버전 알림, 홈 화면 앱 첫 실행).
+- 켤 때마다 `version.json`을 확인해 버전이 다르면 새 본체를 받음. `npm run pages`가 함께 만들므로 `index.html`과 **반드시 같이 커밋**(`test/offline.test.mjs`가 확인).
+- 게임이 새 파일을 인터넷에서 불러오게 되면 `sw.js`에도 저장하도록 추가할 것
