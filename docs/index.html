@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="fae75d40de">
+<meta name="jjg-ver" content="2d1f5660d8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1323,7 +1323,7 @@ body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
 .acti,.rowp i{font-size:12px!important}.ctag{font-size:11px!important;padding:1px 2px!important;letter-spacing:-.04em}.rowp i{width:22px;height:18px;line-height:18px}.pk-i span,.pk-c{font-size:12.5px!important}.pk-c .ti{font-size:11px}#fmp .fn em{font-size:12px!important}
 /* 발동 버튼: 그림은 조금, 누르는 범위는 크게 */
-button.actb.can::after{inset:-18px -14px -8px}
+button.actb.can:not(.s-wait,.s-used)::after{inset:-18px -14px -8px}
 /* 살 수 없는 버튼 */
 .pkcta button.no{color:#ff9f8a!important;filter:saturate(.35) brightness(.72)!important;cursor:default}.pkcta button.no:hover{transform:none!important}
 /* 카드 교체 안내 */
@@ -1474,7 +1474,7 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 @media (max-height:800px){#rcol .fmnear{gap:4px}#rcol .fmnear .fmc{padding:3px 8px}#rcol #fmp .fmr{top:auto;bottom:-10px}.fmall{padding:5px}}
 /* 낮은 PC 화면: 손패 설명 창 대신 왼쪽 카드 정보에 전부 보여줌 */
 @media (max-height:800px){#side #peek .big[style*="url("]{width:88px!important}#side .pk-list{grid-template-columns:1fr;gap:4px}#side .pk-i{padding:3px 7px;gap:0}#side .pk-i.sk{grid-column:auto}#side .pk-i span{-webkit-line-clamp:unset;overflow:visible;display:block}#side .pk-tags{margin-bottom:5px}#side #peek:has(.pk-i:nth-child(4)) .big{display:none}#side .pk-i.cb,#side .pk-i.bd{display:block}#side .pk-i.cb b,#side .pk-i.bd b,#side .pk-i.cb span,#side .pk-i.bd span{display:inline;white-space:normal}#side .pk-i.cb b,#side .pk-i.bd b{margin-right:6px}}
-button.actb.can{width:80%}
+button.actb.can:not(.s-wait,.s-used){width:80%}
 
 }
 @media(max-width:820px) and (orientation:portrait){
@@ -1515,7 +1515,7 @@ button.actb.can{width:80%}
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
 .acti,.rowp i{font-size:12px!important}.ctag{font-size:11px!important;padding:1px 2px!important;letter-spacing:-.04em}.rowp i{width:22px;height:18px;line-height:18px}.pk-i span,.pk-c{font-size:12.5px!important}.pk-c .ti{font-size:11px}#fmp .fn em{font-size:12px!important}
 /* 발동 버튼: 그림은 조금, 누르는 범위는 크게 */
-button.actb.can::after{inset:-18px -14px -8px}
+button.actb.can:not(.s-wait,.s-used)::after{inset:-18px -14px -8px}
 /* 살 수 없는 버튼 */
 .pkcta button.no{color:#ff9f8a!important;filter:saturate(.35) brightness(.72)!important;cursor:default}.pkcta button.no:hover{transform:none!important}
 /* 카드 교체 안내 */
@@ -1608,7 +1608,7 @@ body{background:none}html{background:linear-gradient(#0a060466,#0a060422 40%,#0a
 
 /* 위로 들린 카드가 손패 테두리에 잘리지 않게 */
 #hand{isolation:isolate}#hand::after{z-index:-1}
-button.actb.can{width:84%}#mull{bottom:auto;transform:translate(-50%,-50%);width:auto;max-width:56vw;box-sizing:border-box;flex-direction:column;gap:8px;padding:10px}#mull #mTxt{white-space:normal;word-break:keep-all}#mull button{padding:9px 13px!important}.hwg{grid-template-columns:1fr;gap:10px}
+button.actb.can:not(.s-wait,.s-used){width:84%}#mull{bottom:auto;transform:translate(-50%,-50%);width:auto;max-width:56vw;box-sizing:border-box;flex-direction:column;gap:8px;padding:10px}#mull #mTxt{white-space:normal;word-break:keep-all}#mull button{padding:9px 13px!important}.hwg{grid-template-columns:1fr;gap:10px}
 
 }
 </style></head><body>

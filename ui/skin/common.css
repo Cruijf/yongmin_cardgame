@@ -35,7 +35,7 @@
 .scf,.gside .scf,.scf *,.pl .fc,.gside .fc,.pk-h .fc{font-size:12px!important}.gside .ldd,.pl .ldd{font-size:13px!important}.gside .pl h3{font-size:12px!important}#grid .gh{font-size:12px}
 .acti,.rowp i{font-size:12px!important}.ctag{font-size:11px!important;padding:1px 2px!important;letter-spacing:-.04em}.rowp i{width:22px;height:18px;line-height:18px}.pk-i span,.pk-c{font-size:12.5px!important}.pk-c .ti{font-size:11px}#fmp .fn em{font-size:12px!important}
 /* 발동 버튼: 그림은 조금, 누르는 범위는 크게 */
-button.actb.can::after{inset:-18px -14px -8px}
+button.actb.can:not(.s-wait,.s-used)::after{inset:-18px -14px -8px}
 /* 살 수 없는 버튼 */
 .pkcta button.no{color:#ff9f8a!important;filter:saturate(.35) brightness(.72)!important;cursor:default}.pkcta button.no:hover{transform:none!important}
 /* 카드 교체 안내 */
