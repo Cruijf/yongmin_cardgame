@@ -127,7 +127,7 @@ const CASTFX = (() => {
   /** 한 수의 결과를 전후 필드에서 뽑음 */
   function diff(b4, after, p, mv, src) {
     const X = { p, mine: p === ME, uid: src, hits: [], buffs: [], kills: [], moved: [], born: [], target: mv.target };
-    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) X.hits.push({ uid, d }); else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
+    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (n.tg - (o.tg || 0) !== d) X.hits.push({ uid, d }); } /* 병종 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
   }
   const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return ROWS.map(r => y[r] !== x[r] && y[r]).find(Boolean); };
   /** 발동·날씨 연출. 다 보여 준 카드 uid 모음을 돌려줌. null이면 연출하지 않음(예전 연출로) */
