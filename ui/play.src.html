@@ -559,7 +559,7 @@ html,body{background:
   #fmp{margin-top:auto!important}#synbar{position:absolute;left:4px;right:4px;bottom:3px;z-index:5;min-height:0;padding:0;border:0;background:none;flex:none;pointer-events:none}#synbar .sh0{display:none}#synbar:has(.sy){padding:4px 6px;background:#1a130df0;border:1px solid #e8c46a66;pointer-events:auto}
   #hand{min-height:calc(var(--hh) + 16px);padding:12px 8px 4px;gap:0;justify-content:center;overflow:visible!important}#hand::before{display:none}
   #hand .card{width:var(--hw);height:var(--hh);transition:transform .15s,margin .15s}#hand .card+.card{margin-left:var(--hs,4px)}
-  #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translate(var(--dx,0px),calc(var(--hh) * -1.1)) scale(2.15);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12);z-index:3}#hand .card.mul{transform:translateY(-16px);z-index:2}
+  #hand .card:hover{transform:none}#hand{touch-action:none}#hand .card.hov{transform:translate(var(--dx,0px),calc(var(--hh) * -1.1)) scale(2.15);z-index:6;box-shadow:0 10px 24px #000,0 0 0 2px #ffd36a,0 0 18px #ffd36a99}#hand.cancel .card.hov{opacity:.45;filter:grayscale(1)}#hand.cancel::after{content:'놓으면 취소';position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 13px sans-serif;color:#ffb0a0;background:#000c;border-radius:99px;padding:3px 12px;pointer-events:none}#hand .card.sel{transform:translateY(-16px) scale(1.12)}#hand .card.mul{transform:translateY(-16px)}/* 고른 카드도 겹친 순서는 그대로: 앞으로 나오면 바로 오른쪽 카드를 가려 누를 수 없음 */
   #pvbar{gap:6px;padding:8px}#pvbar button{font:900 16px sans-serif;padding:9px 22px;border-radius:10px}#pvbar button:first-of-type{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#fff2b0}
   #mull{bottom:calc(var(--hh) + 40px)}#mull button{font:900 15px sans-serif;padding:8px 20px;border-radius:10px}
   #stk{top:9px;right:58px;font-size:12px;padding:2px 10px;white-space:nowrap}
@@ -913,12 +913,14 @@ function layoutDesk() {
 }
 // 세로 손패 훑기: 누른 채 좌우로 움직이면 손가락 아래 카드가 크게 올라오고, 떼면 선택. 손패 위로 끌어 올려서 떼면 취소
 (() => {
-  const H = $('hand'); let on = false, cur = null, k0 = null, x0 = 0, y0 = 0, ly = 0, moved = false, skip = false;
-  const pick = x => { let k = null; for (const c of H.querySelectorAll('.card')) if (c.getBoundingClientRect().left <= x) k = c; return k || H.querySelector('.card'); };
+  const H = $('hand'); let on = false, cur = null, k0 = null, x0 = 0, y0 = 0, ly = 0, moved = false, skip = false, tap = null;
+  // 카드는 커지거나 들린 모습이 아니라 원래 자리로 찾는다(커지는 중인 옆 카드가 눌리지 않게). 들린 카드의 튀어나온 윗부분만 그 카드로 봄
+  const pick = (x, y = 1e9) => { const o = H.getBoundingClientRect(), cs = [...H.querySelectorAll('.card')], X = x - o.left - H.clientLeft + H.scrollLeft, Y = y - o.top - H.clientTop; let k = null; for (const c of cs) if (c.offsetLeft <= X) k = c;
+    if (k && Y < k.offsetTop && !k.matches('.mul,.sel')) k = cs.findLast?.(c => c.matches('.mul,.sel') && c.offsetLeft <= X && X < c.offsetLeft + c.offsetWidth) || k; return k || cs[0]; };
   const hov = k => { if (cur === k) return; cur?.classList.remove('hov'); cur = k; if (k) { const r = k.getBoundingClientRect(), cx = r.left + r.width / 2, hw = r.width * 2.15 / 2 + 6; k.style.setProperty('--dx', Math.max(hw - cx, Math.min(innerWidth - hw - cx, 0)) + 'px'); k.classList.add('hov'); if (moved) navigator.vibrate?.(5); } };
   const out = e => e.clientY < H.getBoundingClientRect().top - 40;
   let pid = null;
-  H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = y0 = e.clientY; hov(pick(e.clientX)); k0 = cur; });
+  H.addEventListener('pointerdown', e => { if (!POR.matches || dealSet.size || !S) return; on = true; pid = e.pointerId; moved = false; skip = false; x0 = e.clientX; ly = y0 = e.clientY; hov(pick(e.clientX, e.clientY)); k0 = tap = cur; });
   addEventListener('pointermove', e => { if (!on || e.pointerId !== pid) return; if (infoOn) { on = false; skip = true; hov(null); return; } ly = e.clientY; const dy = y0 - e.clientY, lift = FEEL.on && !moved && dy > 14 && dy > Math.abs(e.clientX - x0) * .4, gk = lift ? k0 : moved && out(e) ? cur : null;
     if (!lift && Math.abs(e.clientX - x0) > 8 && !(FEEL.on && dy > Math.abs(e.clientX - x0) * .4)) moved = true; // 비스듬히 올리는 중이면 훑기로 보지 않음
     if (gk && FEEL.on && FEEL.grab(+gk.dataset.uid, e.clientX, e.clientY, e.pointerId, true)) { on = false; skip = true; cur = null; return; } // 손패 위로 끌어 올리면 카드를 집어 듦
@@ -932,7 +934,8 @@ function layoutDesk() {
     clickHand(u);
   };
   addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-  H.addEventListener('click', e => { if (skip) { e.stopPropagation(); e.preventDefault(); } }, true);
+  H.addEventListener('click', e => { const k = tap; tap = null; if (skip) { e.stopPropagation(); e.preventDefault(); return; }
+    if (k && POR.matches && k.isConnected && !k.contains(e.target)) { e.stopPropagation(); k.click(); } }, true); // 누른 순간의 카드로 처리
 })();
 layoutDesk(); matchMedia('(min-width:821px)').addEventListener('change', layoutDesk); POR.addEventListener('change', () => { layoutDesk(); if (S) render(); });
 // 돋보기: 판 위의 카드에 마우스를 올리면 크게 보여줘요(PC)
