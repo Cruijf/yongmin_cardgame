@@ -2,6 +2,8 @@
 #feel{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
 body.feel #grid .card.new{animation:none}
 body.fldrag,body.fldrag *{cursor:grabbing!important}
+/* 끄는 중에는 놓으면 바로 배치되므로 예상 점수만 보임. 확정·취소는 눌러서 놓을 때만 */
+body.fldrag #pvbar .pvb{display:none}
 @media(min-width:821px){body.feel #hand{touch-action:none;perspective:900px}body.feel #hand .card:not(.deal){transition:transform .15s,margin .15s,rotate .1s}}
 .flb{z-index:22}
 .flc{position:absolute;left:50%;transform:translate(-50%,0);text-align:center;white-space:nowrap;color:#ffe2a0}

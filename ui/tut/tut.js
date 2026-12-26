@@ -17,6 +17,7 @@ const TUT = (() => {
   const box = (s, text, d, more = '') => { const b = el.querySelector('.tbox'); b.innerHTML = `${face()}<div class="tt"><small>${s.learn}</small><p>${tx(text)}</p></div><div class="tp">${PIC[s.id](d)}</div><div class="tf"><span>${TUTD.steps.map((_, k) => `<i class="${k < i || d && k === i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</span>${more || '<button onclick="TUT.skip()">건너뛰기</button>'}</div>`; return b; };
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
+  const dragging = () => document.body.classList.contains('fldrag'), foeRow = r => { const L = [...document.querySelectorAll('#grid .cell.ai')].filter(e => (+e.dataset.k / 3 | 0) === ROWS.indexOf(r)).map(rect).filter(Boolean); if (!L.length) return null; const x = Math.min(...L.map(q => q.x)), y = Math.min(...L.map(q => q.y)); return { x, y, w: Math.max(...L.map(q => q.x + q.w)) - x, h: Math.max(...L.map(q => q.y + q.h)) - y }; };
   /** 지금 밝힐 곳들. 마지막 것이 눌러야 할 곳 */
   const spots = () => {
     const d = step().do; if (!d) return []; const P = S.players[ME];
@@ -24,18 +25,20 @@ const TUT = (() => {
     const ok = rect($('pvbar').querySelector('.pvb button'));
     if (d.type === 'skill') { const u = units(P).find(x => x.card.name === d.name), c = u && elOf(u.uid); return pvInfo ? [rect(c), ok] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean).slice(-2); }
     const u = P.hand.find(x => x.card.name === d.name), h = u && rect(document.querySelector(`#hand .card[data-uid="${u.uid}"]`)), c = d.col != null ? rect(cellOf(d)) : null;
-    return pvInfo ? [c || h, ok] : sel?.uid === u?.uid && c ? [h, c] : c ? [c, h] : [h];
+    if (pvInfo && !dragging()) return [c || h, ok]; // 눌러서 놓는 중: 임시로 놓인 칸과 확정
+    const to = c || foeRow(d.row); if (dragging()) return [to]; if (sel?.uid === u?.uid && c) return [h, c];
+    return FEEL.on ? [h, to] : c ? [c, h] : [h]; // 끌어 놓기: 카드에서 놓을 곳까지 손가락이 따라감
   };
   function draw() {
     if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
     const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
-    const s = step(), sp = spots().filter(Boolean), key = JSON.stringify([i, !!pvInfo, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
-    box(s, pvInfo && s.do ? '*확정*을 눌러요' : s.say, false); el.classList.toggle('free', !s.do); light(sp); place(sp);
+    const s = step(), sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
+    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); place(sp);
   }
-  function light(sp) { // 두 점수는 늘 밝게
+  function light(sp, mv, dg) { // 두 점수는 늘 밝게
     const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp, ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
     el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r ? '' : 'none'; if (r) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === sp.length - 1); });
-    const f = el.querySelector('.tfin'), r = sp[sp.length - 1]; f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.y + r.h * .62) + 'px'; }
+    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
   function place(sp) {

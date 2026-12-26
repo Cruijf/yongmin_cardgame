@@ -19,7 +19,7 @@
     { "type": "play", "name": "장완", "row": "ranged", "col": 1 }
   ],
   "steps": [
-    { "id": "place", "round": 1, "learn": "배치와 점수", "say": "*장료*를 앞줄에 놓아요", "done": "전력 *7*이 내 점수가 됐어요", "do": { "type": "play", "name": "장료", "row": "front", "col": 0 }, "score": [7, 3] },
+    { "id": "place", "round": 1, "learn": "배치와 점수", "say": "*장료*를 앞줄로 *끌어다* 놓아요", "tap": "*장료*를 누르고 앞줄 칸을 눌러요", "done": "전력 *7*이 내 점수가 됐어요", "do": { "type": "play", "name": "장료", "row": "front", "col": 0 }, "score": [7, 3] },
     { "id": "turn", "round": 1, "learn": "차례마다 하나", "say": "한 차례에 *하나씩*. 만총도 앞줄에!", "done": "이제 적의 차례예요", "do": { "type": "play", "name": "만총", "row": "front", "col": 1 }, "score": [13, 7] },
     { "id": "skill", "round": 1, "learn": "발동", "say": "놓은 다음 차례부터 *발동*할 수 있어요", "done": "적이 많을수록 강해졌어요!", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
     { "id": "pass", "round": 1, "learn": "패스와 손패", "say": "앞설 때 *패스*하면 손패를 아껴요", "done": "1라운드 승리! *두 번* 이기면 끝나요", "do": { "type": "pass" }, "score": [15, 10] },
