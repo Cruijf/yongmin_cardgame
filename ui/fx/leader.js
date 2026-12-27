@@ -109,12 +109,21 @@ async function shuffleFx(p) {
   await tick(1050); box.remove();
 }
 let newGot = new Set(); // 방금 얻은 내 카드(uid): 다음 행동까지 손패에서 빛남
+/** 아직 보여 주지 않은 새 손패(uid). 들어 있는 동안 render가 자리만 비워 두고 숨김. g: 어느 판의 것인지 */
+let comeSet = new Set();
+const handIds = () => new Set(S.players[ME].hand.map(u => u.uid));
+/** 행동 직후 render 전에 부름: 새로 들어온 카드를 연출 전까지 숨김. had: 행동 전 손패 uid */
+const holdHand = had => { comeSet = new Set([...handIds()].filter(id => !had.has(id))); comeSet.g = gen; };
+const isHeld = uid => comeSet.g === gen && comeSet.has(uid);
+const showHeld = uid => { comeSet.delete(uid); const e = document.querySelector(`#hand .card[data-uid="${uid}"]`); if (e) e.style.visibility = ''; return e; };
 /** 손패에 새로 들어온 내 카드를 보여 줌. had: 행동 전 손패 uid */
 async function drawnFx(had, label = '새로 얻은 카드') {
   const got = S.players[ME].hand.filter(u => !had.has(u.uid)); if (!got.length) return;
   const el = u => document.querySelector(`#hand .card[data-uid="${u.uid}"]`);
-  got.forEach(u => { newGot.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
-  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
+  if (comeSet.g !== gen) { comeSet = new Set(); comeSet.g = gen; }
+  got.forEach(u => { newGot.add(u.uid); comeSet.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
+  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = showHeld(got[i].uid); if (e) landFx(e); } });
+  got.forEach(u => showHeld(u.uid));
 }
 /** 카드를 보고 1장 고르기(곽가: 덱 위 3장, 사마의: 상대 손패 3장). 이미 본 뒤라 취소는 없고, 고른 카드를 바꿀 수는 있다. 고른 uid를 돌려준다(도중에 나가면 null) */
 async function leaderPick(p) {

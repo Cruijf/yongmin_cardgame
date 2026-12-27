@@ -1637,7 +1637,7 @@ function render() {
   for (const u of handList()) {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl >= 0 ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
-    k.dataset.uid = u.uid; if (dl < 0) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
+    k.dataset.uid = u.uid; if (dl < 0 || isHeld(u.uid)) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { hzShow(k, u.card); }); k.addEventListener('mouseleave', hzHide); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
@@ -1855,14 +1855,16 @@ async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
-  const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
+  const g = gen, had = handIds(), rl = (S.relicLog || []).length; newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.off(); TIP.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.off(); TIP.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); holdHand(had); render();
+  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && RELICS[x.id].also); // 백우선이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
-  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
+  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else if (!relDraw) await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
-  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; }
+  if (relDraw) { await drawnFx(had); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   TIP.after(ME, mv); await after(before);
 }
 async function after(before) {
@@ -1881,13 +1883,13 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); holdHand(had); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (mv.type === 'wait' && !pend) toast('상대 차례 넘김');
-    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); }
+    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); if (g0 !== gen) return; await drawnFx(new Set([...handIds()].filter(id => !isHeld(id)))); } // 상대 때문에 새로 받은 카드(교체 등)도 연출 뒤에
     if (g0 !== gen) return; TIP.after(AI, mv);
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }

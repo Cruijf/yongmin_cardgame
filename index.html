@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="cd1f64c8c4">
+<meta name="jjg-ver" content="80a55d967b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9321,7 +9321,7 @@ function render() {
   for (const u of handList()) {
     const dl = dealSet.get(u.uid);
     const k = cardEl(u, (sel && sel.uid === u.uid ? 'sel' : '') + (mode === 'mull' && mullSel.includes(u.uid) ? ' mul' : '') + (!myTurn && mode !== 'mull' ? ' dis' : '') + (dl >= 0 ? ' deal' : '') + (newGot.has(u.uid) ? ' newin' : ''));
-    k.dataset.uid = u.uid; if (dl < 0) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
+    k.dataset.uid = u.uid; if (dl < 0 || isHeld(u.uid)) k.style.visibility = 'hidden'; if (dl >= 0) { k.style.animationDelay = dl + 'ms'; k.addEventListener('animationstart', ev => { if (ev.animationName === 'dealinS') setTimeout(() => sLand(k, u.card), 790); else if (ev.animationName === 'dealin2') setTimeout(() => { landFx(k); if (u.card.tier === 'A') aName(k, u.card); }, 570); }); k.addEventListener('animationend', ev => { if (ev.animationName === 'dealin2' || ev.animationName === 'dealinS') dealSet.delete(u.uid); }); }
     k.onclick = () => clickHand(u); k.addEventListener('mouseenter', () => { hzShow(k, u.card); }); k.addEventListener('mouseleave', hzHide); k.addEventListener('mouseenter', () => { if (!sel && hoverU?.uid !== u.uid) { hoverU = u; applyHints(); } }); k.addEventListener('mouseleave', () => { if (hoverU?.uid === u.uid) { hoverU = null; applyHints(); } }); H.appendChild(k);
   }
   H.style.overflow = dealSet.size ? 'visible' : '';
@@ -9539,14 +9539,16 @@ async function doMove(mv) {
   if (busy || S.turn !== ME || S.phase !== 'play') return;
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
-  const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
+  const g = gen, had = handIds(), rl = (S.relicLog || []).length; newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.off(); TIP.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.off(); TIP.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); holdHand(had); render();
+  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && RELICS[x.id].also); // 백우선이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
-  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
+  if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else if (!relDraw) await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
-  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; }
+  if (relDraw) { await drawnFx(had); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   TIP.after(ME, mv); await after(before);
 }
 async function after(before) {
@@ -9565,13 +9567,13 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); holdHand(had); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (mv.type === 'wait' && !pend) toast('상대 차례 넘김');
-    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); }
+    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); if (g0 !== gen) return; await drawnFx(new Set([...handIds()].filter(id => !isHeld(id)))); } // 상대 때문에 새로 받은 카드(교체 등)도 연출 뒤에
     if (g0 !== gen) return; TIP.after(AI, mv);
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
@@ -10016,7 +10018,7 @@ const RELFX = (() => {
           SFX.play('hit'); SFX.play('smack'); stamp(b.x, b.y - b.h * .1, String(Math.min(d, x.n)), 'dn'); const e = elOf(uid); if (!calm()) e?.animate([{ translate: '0 0' }, { translate: '9px 0' }, { translate: '-7px 0' }, { translate: '3px 0' }, { translate: '0 0' }], 260); kit(T => { T.ring(b.x, b.y, b.h * 1.6, RED[0], .3); T.shards(b.x, b.y, -1.57, 20, 620, RED); T.quake(7); T.buzz(22); }); if (now) done.add(uid); } await tick(420); if (g !== gen) return done; } return done; }
       fxSkip = false; cur = (S.relicLog || []).length;
       for (const x of L) { if (shown.has(x)) continue; more = true; if (x.id !== 'mokwoo' && !x.to) await toTotal(x.id, x.n);
-        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, x.id === 'hwata' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
+        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); (x.to || []).forEach(showHeld); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, x.id === 'hwata' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
         if (g !== gen) return done; }
       const o = was || state(), n = was = state(); // 늘 적용되는 보물이 새로 켜짐
       if (n.oksae > o.oksae) { more = true; await toTotal('oksae', n.oksae - o.oksae); if (g !== gen) return done; }
@@ -10443,12 +10445,21 @@ async function shuffleFx(p) {
   await tick(1050); box.remove();
 }
 let newGot = new Set(); // 방금 얻은 내 카드(uid): 다음 행동까지 손패에서 빛남
+/** 아직 보여 주지 않은 새 손패(uid). 들어 있는 동안 render가 자리만 비워 두고 숨김. g: 어느 판의 것인지 */
+let comeSet = new Set();
+const handIds = () => new Set(S.players[ME].hand.map(u => u.uid));
+/** 행동 직후 render 전에 부름: 새로 들어온 카드를 연출 전까지 숨김. had: 행동 전 손패 uid */
+const holdHand = had => { comeSet = new Set([...handIds()].filter(id => !had.has(id))); comeSet.g = gen; };
+const isHeld = uid => comeSet.g === gen && comeSet.has(uid);
+const showHeld = uid => { comeSet.delete(uid); const e = document.querySelector(`#hand .card[data-uid="${uid}"]`); if (e) e.style.visibility = ''; return e; };
 /** 손패에 새로 들어온 내 카드를 보여 줌. had: 행동 전 손패 uid */
 async function drawnFx(had, label = '새로 얻은 카드') {
   const got = S.players[ME].hand.filter(u => !had.has(u.uid)); if (!got.length) return;
   const el = u => document.querySelector(`#hand .card[data-uid="${u.uid}"]`);
-  got.forEach(u => { newGot.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
-  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
+  if (comeSet.g !== gen) { comeSet = new Set(); comeSet.g = gen; }
+  got.forEach(u => { newGot.add(u.uid); comeSet.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
+  await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = showHeld(got[i].uid); if (e) landFx(e); } });
+  got.forEach(u => showHeld(u.uid));
 }
 /** 카드를 보고 1장 고르기(곽가: 덱 위 3장, 사마의: 상대 손패 3장). 이미 본 뒤라 취소는 없고, 고른 카드를 바꿀 수는 있다. 고른 uid를 돌려준다(도중에 나가면 null) */
 async function leaderPick(p) {
