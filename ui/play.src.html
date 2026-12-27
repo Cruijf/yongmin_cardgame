@@ -1731,7 +1731,7 @@ function applyHints() {
   if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 장수는 안전해요</span>`; return; }
   const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
   if (R.beastAdd) chips.push(`<span class="sy bd">남만 연합: 야수 ${R.beastAdd}마리 출현 (합 +${R.beastPow})</span>`);
-  { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name)) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
+  { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name) && !P0.once?.[cb.id]) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
   const bk = z => bondNeed(S.players[ME].relics, z);
   for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 인연 ${b.z.name} ${Math.min(b.have, bk(b.z))}/${bk(b.z)}${b.have >= bk(b.z) ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
   const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
@@ -2123,7 +2123,7 @@ function dgFormations(body) {
 function dgCombos(body) {
   const hide = n => { const c = CARDS.find(x => x.name === n); return c && !dexMet(c); };
   const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? dexCard(c).outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.map(n => hide(n) ? '?' : n).join(' · ')}</p><p>${who.reduce((t, n) => hide(n) ? t.replaceAll(n, '?') : t, desc)}</p></div></div>`;
-  body.innerHTML = `<div class="pg"><h3>인연</h3><p>인연이 있는 장수들이 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 번 발동' : '유지')).join('')}</div>
+  body.innerHTML = `<div class="pg"><h3>인연</h3><p>인연이 있는 장수들이 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 판에 한 번' : '유지')).join('')}</div>
   <h3>동료 인연</h3><p>정해진 인원이 모이면 그 장수들의 전력이 올라요. 오나라 장수는 1씩 더 올라요.</p><div class="cbl">${BONDS.map(z => row(z.name, z.who, `${z.who.length > z.k ? `${z.k}명 이상 모이면` : '모두 모이면'} 각자 +${z.bonus}`, '유지')).join('')}</div>
   <h3>남만 연합</h3><div class="cbl">${row('야수 소환', NAMAN, '맹획·축융·타사대왕·올돌골 중 2명이면 코끼리, 3명이면 호랑이도, 4명이면 독사까지 나타나요(전력 +2). 진형 칸은 쓰지 않아요.', '군웅')}</div></div>`;
 }

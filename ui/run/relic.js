@@ -17,7 +17,7 @@ const RELFX = (() => {
     if (!b) { b = document.createElement('div'); b.id = 'relb'; $('app').append(b); }
     const key = ks.join(); if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = ks.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join(''); }
     was ||= state(); const P = S.players[ME], now = state();
-    for (const k of ks) { const e = slot(k), X = RELICS[k]; e.classList.toggle('lit', size(now[k]) > 0); e.classList.toggle('spent', !!X.round && (P.rel?.[k] || 0) >= X.round); }
+    for (const k of ks) { const e = slot(k); e.classList.toggle('lit', size(now[k]) > 0); e.classList.toggle('spent', relicSpent(P, k)); }
     place(b, ks.length);
   }
   function place(b, n) {
