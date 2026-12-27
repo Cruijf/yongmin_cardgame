@@ -36,3 +36,7 @@ test('안내: 공격으로 쓰러졌을 때만 파괴를 알리고, 여포 능�
   const s2 = structuredClone(s), prev = tipSnap(s), mv = { type: 'skill', uid: 911, target: 901 }; apply(s, 1, mv); assert.equal(s.players[0].board.front.length, 0); assert.equal(nextTip(T, new Set(), 'after', { s, prev, p: 1, mv }).id, 'lost');
   s2.players[1].leader = { ...J('leaders.json').find(l => l.id === 'qun_lubu'), used: false }; const pv = tipSnap(s2), lv = { type: 'leader', arg: 'front' }; apply(s2, 1, lv); assert.equal(s2.players[0].board.front.length, 0); assert.equal(nextTip(T, new Set(), 'after', { s: s2, prev: pv, p: 1, mv: lv }), null);
 });
+test('인연 발동 안내: 지도자를 더해 켜진 인연에도 뜬다', () => {
+  const s = { round: 1, bonds: J('bonds.json'), history: [], players: [0, 1].map(idx => ({ idx, hand: [], leader: idx ? null : J('leaders.json').find(l => l.id === 'wei_caocao'), board: { front: [], ranged: [], tactic: [] } })) };
+  const F = s.players[0].board.front; F.push(unit('조인', 901, 'front', 0)); const a = tipSnap(s).bonds; F.push(unit('조홍', 902, 'front', 1)); assert.deepEqual([a, tipSnap(s).bonds], [[], ['조씨·하후씨']]);
+});
