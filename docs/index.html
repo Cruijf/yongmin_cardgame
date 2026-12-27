@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="b9116dea5e">
+<meta name="jjg-ver" content="0c5d47e24a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9096,7 +9096,7 @@ function cellEl(p, r, c, hl, tag) {
     const foe = p === AI ? { foe: true } : {}; // 용병은 상대 빈칸에도
     const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; const isPv = pv && pv.type === 'play' && pv.uid === sel.uid && pv.row === r && pv.col === c && !!pv.foe === (p === AI);
     if (isPv) { t.classList.add('pvt'); const hu = S.players[ME].hand.find(x => x.uid === sel.uid), g = cardEl(hu, 'pvghost', null, null, { v: pvInfo.ghost }); Object.assign(g.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0' }); t.textContent = ''; t.appendChild(g); }
-    const g = !isPv && cellGains()?.get(p === AI ? 'f' + key : key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
+    const g = !isPv && cellGains()?.get((p === AI ? 'f' : '') + key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c, ...foe })); d.appendChild(t);
   }
   if (S.grid) WXV.deco(d, d.querySelector('.card[data-uid]'), p, r, c, u); // 날씨를 받는 칸·카드 표시
