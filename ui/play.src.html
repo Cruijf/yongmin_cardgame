@@ -1408,8 +1408,15 @@ function skillBtn(p, u) {
   if (my) b.onclick = e => { if (skSel?.lead) return; e.stopPropagation(); if (can) clickSkill(u, st); };
   return b;
 }
+/** 내 수를 복제 상태에 미리 둬 본다. { C: 둔 뒤의 필드, end: 이 수로 라운드가 끝나면 그 결과 }. 둘 수 없으면 null.
+ *  라운드가 끝나는 수는 카드가 물러가기 전 모습을 돌려준다(물러간 카드를 파괴로 세지 않게) */
+function trySim(mv, C = structuredClone(S)) {
+  let last = null; HOOK.end = s => { last = structuredClone(s); };
+  try { apply(C, ME, mv); } catch (e) { return null; } finally { HOOK.end = null; }
+  return { C: last || C, end: last ? C.history[C.history.length - 1] : null };
+}
 /** 이 수들 가운데 하나를 두면 파괴되는 적 장수 uid */
-const killsOf = mvs => { const out = new Set(), foe = units(S.players[AI]).map(u => u.uid); for (const mv of mvs) { const C = structuredClone(S); try { apply(C, ME, mv); } catch (e) { continue; } if (C.round !== S.round || C.phase !== 'play') continue; const now = new Set(C.players.flatMap(P => units(P)).map(u => u.uid)); foe.forEach(id => { if (!now.has(id)) out.add(id); }); } return out; };
+const killsOf = mvs => { const out = new Set(), foe = units(S.players[AI]).map(u => u.uid); for (const mv of mvs) { const C = trySim(mv)?.C; if (!C) continue; const now = new Set(C.players.flatMap(P => units(P)).map(u => u.uid)); foe.forEach(id => { if (!now.has(id)) out.add(id); }); } return out; };
 function clickSkill(u, st) {
   if (skSel?.uid === u.uid || pv?.type === 'skill' && pv.uid === u.uid) { skSel = null; return setPv(null); }
   pv = null; pvInfo = null; sel = null; skSel = null; peek(u.card);
@@ -1426,8 +1433,7 @@ function cellGains() {
   if (gainC.k === k) return gainC.m;
   const m = new Map(), s0 = [score(S, ME), score(S, AI)];
   for (const r of sel.rows) for (const c of emptyCols(S.players[ME], r)) {
-    const C = structuredClone(S); try { apply(C, ME, { type: 'play', uid: sel.uid, row: r, col: c }); } catch (e) { continue; }
-    if (C.round !== S.round || C.phase !== 'play') continue;
+    const C = trySim({ type: 'play', uid: sel.uid, row: r, col: c })?.C; if (!C) continue;
     m.set(ROWS.indexOf(r) * 3 + c, { d: score(C, ME) - s0[0], o: score(C, AI) - s0[1] });
   }
   const best = Math.max(...[...m.values()].map(v => v.d - v.o)), n = [...m.values()].filter(v => v.d - v.o === best).length;
@@ -1659,11 +1665,12 @@ function render() {
   else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.targets ? '상대 장수를' : skSel.side === ME ? '내 줄을' : '상대 줄을'} 고르세요</span><button onclick="pvCancel()">취소</button>`;
   else if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
-    const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
-    pb.innerHTML = `<span class="pt">${i.lead ? S.players[ME].leader.name : '미리보기'}</span>` + (i.lead ? (skSel?.wx ? wxPick(i.mv.arg) : '') + `<span class="pc ldn${i.lead.bad ? ' dn' : ''}">${i.lead.t}</span>` : '') + (i.ended ? `<span class="pc">${i.lead ? '이 능력으로' : '이 카드로'} 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
+    const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`,
+      ko = (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '');
+    pb.innerHTML = `<span class="pt">${i.lead ? S.players[ME].leader.name : '미리보기'}</span>` + (i.lead ? (skSel?.wx ? wxPick(i.mv.arg) : '') + `<span class="pc ldn${i.lead.bad ? ' dn' : ''}">${i.lead.t}</span>` : '') + (i.ended ? `<span class="pc">${i.lead ? '이 능력으로' : '이 카드로'} 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` + ko :
       i.rand ? '' : ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
-      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.seal ? '<span class="pc up">지도자 봉쇄</span>' : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
+      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + ko + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.seal ? '<span class="pc up">지도자 봉쇄</span>' : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
       (i.lead ? [] : i.wx).map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
       `<span class="pvb"><button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button></span>`;
   }
@@ -1776,18 +1783,18 @@ function leadNote(b, a, mv) {
 }
 /** 유비: 부활할 수 있는 장수마다 써 보고 내 합계가 얼마나 느는지 범위로 알려 준다(누가 나올지는 알려 주지 않음) */
 function riseNote() {
-  const all = canRise(S, ME), was = score(S, ME), up = all.map(u => { const C = structuredClone(S), Q = C.players[ME]; Q.grave = Q.grave.filter(x => x.uid === u.uid); apply(C, ME, { type: 'leader', arg: null }); return score(C, ME) - was; });
+  const all = canRise(S, ME), was = score(S, ME), up = all.map(u => { const C = structuredClone(S), Q = C.players[ME]; Q.grave = Q.grave.filter(x => x.uid === u.uid); return score(trySim({ type: 'leader', arg: null }, C).C, ME) - was; });
   const lo = Math.min(...up), hi = Math.max(...up), sg = n => (n >= 0 ? '+' : '') + n;
   return { t: all.length === 1 ? `${josa(all[0].card.name, '이', '가')} 부활해요 (내 합 ${sg(lo)})` : `버린 장수 ${all.length}명 중 1명이 무작위로 부활해요 (내 합 ${lo === hi ? sg(lo) : `${sg(lo)}~${sg(hi)}`})` };
 }
 function setPv(mv) {
   if (!mv || TUT.on && !TUT.ok(mv, document.body.classList.contains('fldrag'))) { pv = null; pvInfo = null; return render(); }
   if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, lead: riseNote(), rand: true }; SFX.play('aim'); return render(); }
-  const C = structuredClone(S); let ok = true; try { apply(C, ME, mv.look ? { ...mv, arg: leaderState(S, ME).picks[0] } : mv); } catch (e) { ok = false; } // look: 무엇을 고를지는 확정한 뒤에 정하므로 손패 수 변화만 미리 보여 줌
-  if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
-  const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
+  const T = trySim(mv.look ? { ...mv, arg: leaderState(S, ME).picks[0] } : mv); // look: 무엇을 고를지는 확정한 뒤에 정하므로 손패 수 변화만 미리 보여 줌
+  if (!T) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
+  const C = T.C, ended = !!T.end, b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
   for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
-  const ended = C.round !== S.round || C.phase !== 'play', info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
+  const info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv };
   if (!ended) { const was = new Map(units(S.players[AI]).map(u => [u.uid, u.power])), low = units(C.players[AI]).map(u => [u, u.power - (was.get(u.uid) ?? u.power)]).filter(([u, d]) => d < 0 && !chg.has(u.uid)); if (low.length) info.late = [low[0][0].card.name + (low.length > 1 ? ` 외 ${low.length - 1}명` : ''), Math.min(...low.map(x => x[1]))]; } // 날씨로 이미 1이라 보이는 전력은 그대로인 피해
   if (!ended) {
     info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
@@ -1796,7 +1803,7 @@ function setPv(mv) {
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
     info.ohand = C.players[AI].hand.length - S.players[AI].hand.length; info.seal = !!C.players[AI].leader?.sealed && !S.players[AI].leader?.sealed;
     info.wx = ['front', 'ranged', 'tactic'].filter(r => C.weather[r] !== S.weather[r]).map(r => [r, C.weather[r]]);
-  } else { const h = C.history[C.history.length - 1]; info.winner = h?.winner; info.scores = h?.scores; }
+  } else { info.winner = T.end.winner; info.scores = T.end.scores; }
   if (mv.type === 'leader') info.lead = leadNote(S, C, mv);
   pv = mv; pvInfo = info; render();
 }
