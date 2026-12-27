@@ -1,5 +1,5 @@
 /* 장수팩 오픈(ui/fx/pack.js) */
-.pko{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#17100a}
+.pko{position:fixed;inset:0;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#17100a}
 .pko .bg{position:absolute;inset:-12px;background:var(--pkm) center bottom/cover no-repeat}
 .pko.god .bg{background-image:var(--pkg)}
 @media(orientation:landscape){.pko .bg{background-image:var(--pkl)}}
@@ -18,7 +18,7 @@ body.pkon #feel{z-index:45}
 @keyframes pkoh{from{opacity:.55}to{opacity:1}}
 .pko .ray{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(#ffd24a77 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 12%,#0000 68%);mask:radial-gradient(circle,#000 12%,#0000 68%);opacity:0;pointer-events:none}
 .pko .nm{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-size:16px;line-height:1.25;color:#fff4cf;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 3px #000;pointer-events:none}
-.pko .nm{color:#9cf04a}
+.pko .nm b{display:block;font-weight:400;line-height:1;padding:4px 7px 3px;color:#fff4c0;background:#1a0c04;border:2px solid #f0c850;text-shadow:none}
 .pko .pk{position:absolute;left:0;top:0;container-type:inline-size;cursor:grab}
 .pko .pk .bd,.pko .pk .sl{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
 .pko .pk .bd{clip-path:var(--zz)}

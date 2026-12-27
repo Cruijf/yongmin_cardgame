@@ -11,7 +11,7 @@ const HSPR = {
   man: ['..11...', '.1111..', '..11...', '.1111.2', '1.11.12', '..11..2', '.1..1.2', '.1..1..'],
   ship: ['.......1........', '......1122......', '......112222....', '......1122222...', '......1122222...', '......112222....', '......1122......', '.......1........', '11.....1.....111', '.11111111111111.', '..111111111111..', '...1111111111...']
 };
-/** 한 명을 보여 줌. o: {short 짧은 판(장면 없이 바로 카드), tag 카드 아래에 붙일 말, land({x, y, w}) 끝날 때 카드가 있던 자리(가운데·폭)를 알려 줌} → 끝나면 resolve */
+/** 한 명을 보여 줌. o: {short 짧은 판(장면 없이 바로 카드), skip 앞 장면을 눌러서 넘길 수 있음, tag 카드 아래에 붙일 말, land({x, y, w}) 끝날 때 카드가 있던 자리(가운데·폭)를 알려 줌} → 끝나면 resolve */
 function heroShow(card, o = {}) {
   const img = new Image(); img.src = IMG[card.id];
   return img.decode().catch(() => { }).then(() => new Promise(done => {
@@ -106,8 +106,9 @@ function heroShow(card, o = {}) {
     const sc = mkScene[KIND](), fin = after[KIND]();
     let t = 0, prev = performance.now(), rv = -1, dead = false; if (o.short) rv = 0;
     const turn = () => { if (innerWidth !== VW) close(); };
+    const SEEN = HIT + .45 + (o.short ? .1 : .45 + sname.length * .07); // 카드·스킬 이름·'새 장수!'가 모두 나온 뒤부터 눌러서 닫을 수 있음(카드를 뒤집으려고 연달아 누른 것이 장면을 건너뛰지 않게)
     const END = HIT + (o.short ? 1.1 : 1.6 + sname.length * .07), close = () => { if (dead) return; dead = true; removeEventListener('resize', turn); o.land?.({ x: VW / 2, y: cY, w: cW }); document.body.classList.remove('hron'); box.animate([{ opacity: 1 }, { opacity: 0 }], 140).finished.catch(() => { }).then(() => { box.remove(); done(); }); };
-    box.onpointerdown = e => { e.stopPropagation(); if (rv < 0) { if (t > .7) rv = t; } /* 카드를 뒤집으려고 연달아 누른 것이 장면을 건너뛰지 않게 */ else if (t - rv > .7) close(); }; addEventListener('resize', turn); // 도중에 화면을 돌리면 바로 카드로. 높이만 바뀌는 것(폰 주소창)은 무시
+    box.onpointerdown = e => { e.stopPropagation(); if (rv < 0) { if (o.skip && t > .7) rv = t; } else if (t - rv > SEEN) close(); }; addEventListener('resize', turn); // 도중에 화면을 돌리면 바로 카드로. 높이만 바뀌는 것(폰 주소창)은 무시
     const frame = now => { if (!box.isConnected) return removeEventListener('resize', turn); if (dead) return; const dt = Math.min(.05, (now - prev) / 1000); prev = now; if (froze > 0) froze -= dt; else t += dt; g.setTransform(1, 0, 0, 1, 0, 0);
       if (rv < 0 && t >= sc.R) rv = t; if (rv < 0) sc.pre(t);
       if (rv >= 0) { const u = t - rv; once('in', () => { HC.classList.add('on'); HC.style.setProperty('--l', `rgb(${{ fire: '255,140,50', charge: '255,200,110', strike: '190,220,240', scheme: '130,170,255', guard: '210,230,240' }[KIND]})`); if (!calm) HC.animate([{ transform: IN2[KIND] }, { transform: 'scale(.94)' }], { duration: HIT * 1000 + 10, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => HC.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], 200)).catch(() => { }); }); g = gb; fin.back(u, t); g = gf; gf.clearRect(0, 0, W, H); fin.front(u, t); g = gb; names(u); if (u > END) return close(); }
