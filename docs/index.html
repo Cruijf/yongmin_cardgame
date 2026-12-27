@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="85f6977282">
+<meta name="jjg-ver" content="54ee195460">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -8740,7 +8740,7 @@ function infoOpen(html) {
   w.querySelector('.pkc').innerHTML = `<div class="big${$('pkImg').classList.contains('wcard') ? ' wcard' : ''}" style='background-image:${$('pkImg').style.backgroundImage}'>${$('pkImg').innerHTML}</div>${html}`; w.querySelector('.pkc').scrollTop = 0; w.classList.add('on'); infoOn = true;
 }
 function infoClose() { if (!infoOn) return; infoOn = false; $('pkw').classList.remove('on'); $('tip').style.display = 'none'; SFX.play('click'); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') infoClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') layerClose(); });
 function peek(c, full) {
   if (full && infoBig()) { peek(c); clearTimeout(pkT); if (!pinnedCard()) $('peek').classList.remove('show'); return infoOpen(c.type === 'weather' ? $('pkTxt').innerHTML : PKALL); }
   const pk = $('peek'), pc = pinnedCard(); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pinShown = !!pc; if (!(pc && !full)) pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 5000);
@@ -9575,7 +9575,7 @@ async function comboFxUI(b4, p) {
   const a = comboOn(), logN = (S.comboLog || []).length; const fresh = [];
   const seen = new Set(), add = (q, id) => { if (!seen.has(q + id)) { seen.add(q + id); fresh.push([q, COMBOS.find(x => x.id === id)]); } };
   for (const l of (S.comboLog || []).slice(b4.n)) add(l.p, l.id);
-  for (const q of [0, 1]) for (const id of a[q]) if (!b4[q].has(id)) add(q, id);
+  for (const q of [0, 1]) for (const id of a[q]) if (!b4[q].has(id) && !COMBOS.find(x => x.id === id).onComplete) add(q, id); // 한 판에 한 번 발동하는 조합은 실제로 발동한 기록(comboLog)으로만 알림
   if (!fresh.length) return;
   fxSkip = false; SFX.play('combo');
   for (const [q, cb] of fresh) {
@@ -11622,12 +11622,18 @@ function navBar(cur) {
   const nw = SV && Object.keys(SV.fresh || {}).length;
   return `<nav class="btab">${[['home', '로비'], ['play', '시나리오'], ['deck', '보관함'], ['pack', '장수팩'], ['dogam', '도감']].map(([k, t]) => `<button class="${k === cur ? 'on' : ''}" onclick="${k === 'home' ? 'lobby()' : `lobbyGo('${k}')`}">${pxIcon(k)}<span>${t}</span>${k === 'deck' && nw ? '<i class="ndot"></i>' : ''}</button>`).join('')}</nav>`;
 }
+const dgOver = () => matchMedia('(max-width:820px)').matches; // 도감 상세가 목록을 덮는 화면(넓은 화면은 목록 옆에 늘 보임)
+function layerClose() { // 화면 위에 덮인 상세 창이 있으면 그것만 닫고 true
+  const s = $('dksh'), d = $('dgr'); if (infoOn) { infoClose(); return true; } if (s) { s.remove(); return true; }
+  if (d && d.classList.contains('show') && dgOver()) { d.classList.remove('show'); return true; } return false;
+}
+function scrBack() { if (!layerClose()) lobby(); }
 function scr(title, tabs, cur, onTab) {
   BGM.scene('menu');
   document.querySelectorAll('.sc').forEach(e => e.remove());
   const d = document.createElement('div'); d.className = 'sc';
   const nv = NAVT[title];
-  d.innerHTML = `<header><button class="bk" onclick="lobby()" title="로비로" aria-label="로비로">‹</button><h2>${title}</h2><div class="mhud3"></div><div class="tabs">${tabs.map((t, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}">${t}</button>`).join('')}</div></header><div class="body"></div>${nv ? navBar(nv) : ''}`;
+  d.innerHTML = `<header><button class="bk" onclick="scrBack()" title="뒤로" aria-label="뒤로">‹</button><h2>${title}</h2><div class="mhud3"></div><div class="tabs">${tabs.map((t, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}">${t}</button>`).join('')}</div></header><div class="body"></div>${nv ? navBar(nv) : ''}`;
   if (nv) d.classList.add('hasnav');
   d.querySelectorAll('.tabs button').forEach(b => b.onclick = () => onTab(+b.dataset.i));
   document.body.appendChild(d); hudMerit(); return d.querySelector('.body');
@@ -11649,13 +11655,13 @@ function dgCards(body) {
     const list = CARDS.filter(c => (dgF === 'all' || c.faction === dgF) && (dgT === 'all' || c.tier === dgT)).sort(SORTF[cdSort]);
     for (const [i, c] of list.entries()) { g.insertAdjacentHTML('beforeend', sortHead(list, i)); const k = cardEl(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
   };
-  draw(); if (dgCur) dgDetail(dgCur);
+  draw(); if (dgCur && !dgOver()) dgDetail(dgCur);
 }
 function dgDetail(c) {
   const r = $('dgr'), chips = chipsOf(c);
-  r.classList.add('show');
-  r.innerHTML = `<button class="bk" style="display:none">닫기</button><div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
-    chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('') + `<button class="bk" style="margin-top:8px;font:700 12px sans-serif;padding:5px 12px;border-radius:8px;border:1.5px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer" onclick="$('dgr').classList.remove('show')">닫기</button>`;
+  r.classList.add('show'); r.scrollTop = 0;
+  r.innerHTML = `<div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
+    chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('');
 }
 function shapeHTML(f) { return [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''); }
 function wheelSVG() {
