@@ -635,7 +635,8 @@
   },
   "bond": [
    "강표 호신",
-   "원수에서 전우로"
+   "원수에서 전우로",
+   "강하의 선봉"
   ],
   "years": [
    200,
@@ -753,7 +754,7 @@
   "name": "화웅",
   "faction": "qun",
   "tier": "S",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -981,9 +982,9 @@
   "name": "왕평",
   "faction": "shu",
   "tier": "A",
-  "troop": 4,
+  "troop": 3,
   "row": [
-   "ranged"
+   "front"
   ],
   "power": 6,
   "immune": false,
@@ -1154,9 +1155,9 @@
   "name": "강유",
   "faction": "shu",
   "tier": "S",
-  "troop": 4,
+  "troop": 5,
   "row": [
-   "tactic"
+   "front"
   ],
   "power": 8,
   "immune": true,
@@ -1194,7 +1195,6 @@
    "삼고초려",
    "와룡봉추",
    "스승과 제자",
-   "적벽 동맹",
    "촉한의 재상"
   ],
   "years": [
@@ -1276,7 +1276,8 @@
   },
   "bond": [
    "조조의 모사",
-   "사마씨의 야망"
+   "사마씨의 야망",
+   "태자의 벗"
   ],
   "years": [
    215,
@@ -1539,7 +1540,7 @@
   "name": "서황",
   "faction": "wei",
   "tier": "A",
-  "troop": 5,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -1603,7 +1604,8 @@
   },
   "bond": [
    "오호대장군",
-   "장판의 장수"
+   "장판의 장수",
+   "유비의 호위"
   ],
   "years": [
    200,
@@ -2126,9 +2128,7 @@
    "key": "vanguard",
    "val": 3
   },
-  "bond": [
-   "서량의 마씨"
-  ],
+  "bond": [],
   "years": [
    184,
    212
@@ -2311,7 +2311,7 @@
   "name": "이각",
   "faction": "qun",
   "tier": "B",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2335,7 +2335,7 @@
   "name": "곽사",
   "faction": "qun",
   "tier": "B",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2760,7 +2760,7 @@
   "name": "올돌골",
   "faction": "qun",
   "tier": "B",
-  "troop": 5,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2948,9 +2948,9 @@
   "name": "황권",
   "faction": "shu",
   "tier": "A",
-  "troop": 4,
+  "troop": 3,
   "row": [
-   "ranged"
+   "front"
   ],
   "power": 6,
   "immune": false,
@@ -3221,6 +3221,108 @@
    192
   ],
   "sk": "igan",
+  "kw": []
+ },
+ {
+  "id": "wei_162",
+  "name": "조비",
+  "faction": "wei",
+  "tier": "A",
+  "troop": 6,
+  "row": [
+   "ranged"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "morale",
+   "val": 0.3
+  },
+  "bond": [
+   "조씨·하후씨",
+   "태자의 벗"
+  ],
+  "years": [
+   211,
+   226
+  ],
+  "kw": [
+   "pagi"
+  ]
+ },
+ {
+  "id": "shu_163",
+  "name": "진도",
+  "faction": "shu",
+  "tier": "A",
+  "troop": 2,
+  "row": [
+   "front"
+  ],
+  "power": 6,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "유비의 호위"
+  ],
+  "years": [
+   194,
+   230
+  ],
+  "kw": [
+   "manseong"
+  ]
+ },
+ {
+  "id": "wu_164",
+  "name": "진무",
+  "faction": "wu",
+  "tier": "A",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 8,
+  "immune": false,
+  "ability": {
+   "key": "vanguard",
+   "val": 2.5
+  },
+  "bond": [
+   "강표 호신"
+  ],
+  "years": [
+   196,
+   215
+  ],
+  "kw": []
+ },
+ {
+  "id": "wu_165",
+  "name": "동습",
+  "faction": "wu",
+  "tier": "B",
+  "troop": 5,
+  "row": [
+   "front"
+  ],
+  "power": 5,
+  "immune": false,
+  "ability": {
+   "key": "ironwall",
+   "val": 0.2
+  },
+  "bond": [
+   "강표 호신",
+   "강하의 선봉"
+  ],
+  "years": [
+   195,
+   217
+  ],
   "kw": []
  }
 ]
