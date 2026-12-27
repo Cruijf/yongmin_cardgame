@@ -24,7 +24,9 @@ const runAiLv = () => runNow(RUN.db.run)?.ai || 0;
 
 const runFood = n => `<span class="rfood" title="군량 ${n}/${RUND.cfg.food}">${'🍚'.repeat(n)}<i>${'🍚'.repeat(Math.max(0, RUND.cfg.food - n))}</i></span>`;
 const runLen = () => runRoute(RUND).length;
-function runLobbyTx() { if (!SV) return '덱을 모아 세 나라 정벌'; const d = runLoad(), n = Object.values(d.wins).reduce((a, x) => a + x, 0); return d.run ? `${FAC[d.run.f]} ${d.run.wins}/${runLen()} 진행 중` : n ? `천하통일 ${n}회` : '덱을 모아 세 나라 정벌'; }
+const runEarly = () => scProg('wei').cleared < 3; // 위 3까지는 시나리오를 먼저 권함(잠그지는 않음)
+const labOpen = () => !!SV && (!runEarly() || !!runLoad().run || Object.keys(runLoad().wins).length > 0); // 난이도 시험 모드 버튼: 처음 하는 사람에게는 숨김
+function runLobbyTx() { if (!SV) return '덱을 모아 세 나라 정벌'; const d = runLoad(), n = Object.values(d.wins).reduce((a, x) => a + x, 0); return d.run ? `${FAC[d.run.f]} ${d.run.wins}/${runLen()} 진행 중` : n ? `천하통일 ${n}회` : runEarly() ? '위 3단계를 깬 뒤 추천' : '덱을 모아 세 나라 정벌'; }
 const mini = c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name} · 전력 ${c.power}"></span>`;
 const runTag = (c, t) => `<span class="rup">${mini(c)}<em>${t}</em></span>`;
 const runMini = c => { const u = runUp(RUN.db.run, c.id); return u || c.alien ? `<span class="rup">${mini(c)}${u ? `<i>+${u}</i>` : ''}${c.alien ? '<em>투항</em>' : ''}</span>` : mini(c); }; // 단련한 장수는 +표시
@@ -37,8 +39,14 @@ function runScr(bg = 'lobby', kind = 'etc') { // bg: 가로 화면에 깔 배경
 function runHome() { // 저장 상태에 맞는 화면으로
   if (!svLoad()) return starterPick();
   runLeave(); closeOv(); const R = runLoad().run;
-  if (!R) return runNew();
+  if (!R) { runNew(); return runHello(); }
   RUNVIEW[runNow(R).t]();
+}
+function runHello() { // 처음 들어왔을 때 한 번: 그림으로 보는 연승 모드
+  const K = 'jjg_runhi'; try { if (localStorage.getItem(K) || Object.keys(runLoad().wins).length) return; localStorage.setItem(K, '1'); } catch (e) { return; }
+  const e = runEarly(), st = (i, t) => `<section>${pxIcon(i)}<b>${t}</b></section>`;
+  overlay(`<div class="rhi"><h2>연승 모드</h2><div>${st('swords', '이기고')}<u>▶</u>${st('card', '장수를 모아')}<u>▶</u>${st('crown', '세 나라 정벌')}</div><p>${pxIcon('warn')} 지면 처음부터</p>${e ? '<p class="rc">위 시나리오 3단계까지 먼저 해 보길 추천해요</p>' : ''}</div><button class="cta" id="rhgo">${e ? '시나리오 먼저' : '시작하기'}</button>${e ? '<button onclick="closeOv()">바로 도전</button>' : ''}`);
+  $('ov').classList.add('ovx'); $('ov').style.zIndex = 40; $('rhgo').onclick = () => { SFX.play('click'); if (e) { lobby(); lobbyGo('go'); } else closeOv(); };
 }
 function runPickState() { // 나라·지도자 고르기 화면의 현재 선택
   const f = RUN.f, N = RUND.cfg.nations[f], ls = LEADERS.filter(l => l.faction === f && !l.scenarioOnly).sort((a, b) => (b.id === N.lord) - (a.id === N.lord));

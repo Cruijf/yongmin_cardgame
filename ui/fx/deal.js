@@ -1,7 +1,7 @@
 // ── 카드 지급 ── 뒷면으로 흩어진 카드를 쓸어 모아 → 두 번 섞고 → 상대와 나에게 번갈아 한 장씩. 매 판 나오고, 끝나면 아무것도 남지 않음
 // 넘기기: 한 번 누르면 안내만 뜨고, 이어서 한 번 더 눌러야 넘어감(실수로 사라지지 않게)
 /** 손패를 나눠 줌. 나누는 동안 내 손패 카드는 dealSet 값 -1(자리만 차지하고 안 보임) */
-async function dealShow(g) {
+async function dealShow(g, quick) { // quick: 섞는 장면 없이 나눠 주기만(튜토리얼)
   const N = 26, z = POR.matches ? 74 : 92, h = z * 1.4, W = innerWidth, H = innerHeight, cx = W / 2, cy = H * (POR.matches ? .4 : .42), rnd = (a, b) => a + Math.random() * (b - a);
   const mine = handList(), foeN = S.players[AI].hand.length, box = document.createElement('div'); box.className = 'dlx'; box.innerHTML = '<i class="dlv"></i>'; let skip = false, wake = null, armed = 0;
   mine.forEach(u => dealSet.set(u.uid, -1)); render(); $('ophand').classList.add('dlh'); document.body.appendChild(box);
@@ -16,6 +16,7 @@ async function dealShow(g) {
   const pile = i => ({ x: cx - i * .3, y: cy - i * .55, r: 0 });
   const cs = Array.from({ length: N }, (_, i) => { const e = document.createElement('i'); e.className = 'dlc'; e.style.width = z + 'px'; box.appendChild(e); const a = i / N * 6.283 * 2.62 + rnd(-.3, .3), d = Math.sqrt((i + .6) / N); return { e, x: cx + Math.cos(a) * d * W * .43, y: cy + Math.sin(a) * d * H * .33, r: rnd(-170, 170) }; });
   try {
+    if (quick) { cs.forEach((c, i) => { Object.assign(c, pile(i)); go(c, pile(i), 1); }); await nap(150); } else {
     // 1. 흩뿌려진 카드
     cs.forEach((c, i) => { const o = { x: c.x, y: c.y, r: c.r }; Object.assign(c, { x: cx + (c.x - cx) * .2, y: -h, r: c.r - 220, s: 1.3 }); go(c, o, 460, i * 17, 'cubic-bezier(.15,.8,.3,1)'); }); SFX.play('whoosh'); for (let i = 0; i < 6 && live(); i++) { await nap(95); if (live()) SFX.play('land'); } await nap(480); if (!live()) return;
     // 2. 쓸어 모으기: 빙 돌며 가운데로
@@ -27,6 +28,7 @@ async function dealShow(g) {
       const nx = []; for (let j = 0; j < N / 2; j++) nx.push(cs[j], cs[j + N / 2]);
       nx.forEach((c, i) => { const d = i % 2 ? 1 : -1; setTimeout(() => { c.e.style.zIndex = i; }, (i * 21 + 60) * q); go(c, pile(i), 190 * q, i * 21 * q, 'ease-in', { x: cx + d * z * .5, y: cy - h * .3 - i * .55, r: d * 7 }); });
       for (let i = 0; i < N / 2 && live(); i++) { SFX.play('riffle', i); await nap(42 * q); } cs.splice(0, N, ...nx); await nap(170 * q); if (!live()) return; thump(k ? 1.5 : .8); await nap(k ? 260 : 110);
+    }
     }
     // 4. 나누기: 상대 → 나 → 상대 …
     box.classList.add('go'); const fo = POR.matches ? null : [...$('ophand').children], ft = i => rcOf(fo?.[i] || opHandEl()); let top = N - 1; const take = () => { let c = cs[top--]; if (c) return c; const e = document.createElement('i'); e.className = 'dlc'; e.style.width = z + 'px'; box.appendChild(e); return { e, ...pile(0) }; };

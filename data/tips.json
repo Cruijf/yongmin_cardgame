@@ -1,0 +1,14 @@
+[
+ { "id": "mull", "when": "mull", "scn": "wei_01", "at": "mull", "say": "약한 카드는 *2장까지* 바꿔요" },
+ { "id": "pass", "when": "turn", "scn": "wei_01", "at": "pass", "say": "적이 따라오기 어려워요. *패스!*" },
+ { "id": "passWin", "when": "turn", "scn": "wei_01", "at": "pass", "say": "적이 멈췄어요. 지금 *패스하면 승리!*" },
+ { "id": "edge", "when": "turn", "scn": "wei_01", "at": "score", "say": "선공 *+3*, 적 사기 *{n}*" },
+ { "id": "round2", "when": "turn", "scn": "wei_01", "at": "hand", "say": "새 라운드! 이기면 *1장*, 지면 *2장* 받아요" },
+ { "id": "leader", "when": "turn", "scn": "wei_01", "at": "leader", "say": "*능력*은 한 판에 한 번! 1장 버리고 *2장* 뽑아요" },
+ { "id": "foeLeader", "when": "after", "scn": "wei_01", "at": "foeLeader", "say": "적 지도자의 능력! 적도 *한 번*뿐이에요" },
+ { "id": "lost", "when": "after", "at": "board", "say": "공격이 *전력 이상이면* 쓰러져요" },
+ { "id": "bondOn", "when": "after", "at": "board", "say": "♥ *인연* 발동!" },
+ { "id": "ctrWin", "when": "after", "at": "foeBoard", "say": "*상성 승리!* 적 진형이 깨졌어요" },
+ { "id": "ctrLose", "when": "after", "at": "board", "say": "*상성 패배!* 내 진형이 깨졌어요" },
+ { "id": "merc", "when": "turn", "at": "card", "say": "*용병*은 적 칸에 놓으면 *2장* 뽑아요" }
+]
