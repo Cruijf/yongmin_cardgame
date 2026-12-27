@@ -5,7 +5,7 @@
 const ATK_SK = ['huaxiong', 'arrow', 'night', 'duel', 'fireriver', 'ambush', 'goyuk', 'fireloop', 'taiping', 'pogjeong'];
 export const RELICS = {
   jeokto: { name: '적토마', text: '기병을 놓으면 맞은편 적 1명 전력 -5', when: 'play', troop: 1, do: 'strike', n: 5, like: c => c.troop === 1 },
-  jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (원래 연노병만 +1)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
+  jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (S급은 오르지 않아요)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
   byeongbu: { name: '병부', text: '같은 줄에 병사가 2명 이상이면 각각 전력 +2', when: 'always', min: 2, n: 2, like: c => !!c.soldier },
   eonwol: { name: '청룡언월도', text: '내 행동으로 적 장수를 파괴하면 이번 라운드 합계 +6', when: 'kill', do: 'bonus', n: 6, like: c => c.tier === 'S' ? ATK_SK.includes(c.sk) : c.tier === 'A' && ['vanguard', 'firestrike', 'breakthrough'].includes(c.ability?.key) },
   baekuseon: { name: '백우선', text: '내가 날씨를 부르면 이번 라운드 합계 +1, 카드 1장을 뽑아요', when: 'weather', do: 'bonus', n: 1, also: 1, like: c => ['fireloop', 'taiping'].includes(c.sk) },

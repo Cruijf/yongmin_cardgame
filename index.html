@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="08166b5b55">
+<meta name="jjg-ver" content="72d18d8642">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1718,7 +1718,7 @@ const TUNE = {
 const ATK_SK = ['huaxiong', 'arrow', 'night', 'duel', 'fireriver', 'ambush', 'goyuk', 'fireloop', 'taiping', 'pogjeong'];
 const RELICS = {
   jeokto: { name: '적토마', text: '기병을 놓으면 맞은편 적 1명 전력 -5', when: 'play', troop: 1, do: 'strike', n: 5, like: c => c.troop === 1 },
-  jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (원래 연노병만 +1)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
+  jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (S급은 오르지 않아요)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
   byeongbu: { name: '병부', text: '같은 줄에 병사가 2명 이상이면 각각 전력 +2', when: 'always', min: 2, n: 2, like: c => !!c.soldier },
   eonwol: { name: '청룡언월도', text: '내 행동으로 적 장수를 파괴하면 이번 라운드 합계 +6', when: 'kill', do: 'bonus', n: 6, like: c => c.tier === 'S' ? ATK_SK.includes(c.sk) : c.tier === 'A' && ['vanguard', 'firestrike', 'breakthrough'].includes(c.ability?.key) },
   baekuseon: { name: '백우선', text: '내가 날씨를 부르면 이번 라운드 합계 +1, 카드 1장을 뽑아요', when: 'weather', do: 'bonus', n: 1, also: 1, like: c => ['fireloop', 'taiping'].includes(c.sk) },
@@ -9809,7 +9809,7 @@ const RELFX = (() => {
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
   const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });
-    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && [4, 6].includes(u.card.troop)); return a.length > 1 ? a.filter(u => u.card.troop === 4).map(u => u.uid) : []; }) : [] }; };
+    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && [4, 6].includes(u.card.troop)); return a.length > 1 ? a.filter(u => u.card.troop === 4 && !u.card.immune).map(u => u.uid) : []; }) : [] }; };
   /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
