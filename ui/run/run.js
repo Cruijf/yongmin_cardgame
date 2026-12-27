@@ -113,7 +113,7 @@ function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집
 // 영입 후보의 효과 설명: 고유 스킬 → 능력 순, 없으면 병종 설명
 const runSkills = c => { const sk = c.sk ? [[SKN(c.sk), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()]] : [], ch = chipsOf(c), ab = ch.filter(x => x.sec === '능력').map(x => [x.tt, x.ds]); return sk.length + ab.length ? [...sk, ...ab] : ch.filter(x => x.sec === '병종').slice(0, 1).map(x => [x.tt, x.ds]); };
 function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), deck = runDeck(R, RUND);
+  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), deck = runDeck(R, RUND); dexNote({ cards: [...st.offers, st.foe].filter(Boolean) });
   el.innerHTML = `<div class="rtop"><span>장수를 영입할까요?</span>${runFood(R.food)}</div><div class="rw"></div>
   <div class="rpk"${runArt() ? '' : ' style="display:contents"'}><div class="rwi" id="rwi"></div><div class="rbt${runArt() ? '' : ' rstick'}"><button class="rgo" disabled>영입하기</button><button class="rgo rno">영입하지 않기</button></div></div>${runInfo(R)}`;
   const box = el.querySelector('.rw'), info = el.querySelector('.rwi'), go = el.querySelector('.rpk .rgo:not(.rno)'); let cur = null;

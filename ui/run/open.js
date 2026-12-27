@@ -31,7 +31,7 @@ function runOpen(el, f, key, ws, go, done) {
   const any = e => { if (e.target.closest('header,.btab,#ov')) return; e.stopPropagation(); e.preventDefault(); if (!ready) { skip(); return; } if (e.target.closest('.rgo')) { fast = true; go.disabled = true; cs.forEach(next); } else next(cs.find(o => o.w.contains(e.target))); };
   el.addEventListener('click', any, true);
   // 팩: 떨어져 꽂히고, 부풀고, 터지며 카드가 제자리로 날아감
-  const m = mid(box), pw = Math.min(150, innerHeight * .3 / 1.79), cx = m.x, cy = cs.reduce((a, o) => a + mid(o.k).y, 0) / cs.length, pk = document.createElement('div'); let gone = false;
+  const m = mid(box), pw = Math.min(150, innerHeight * .3 / 1.79), cx = m.x, cy = cs.reduce((a, o) => a + mid(o.k).y, 0) / cs.length + (innerWidth < 821 ? 22 : 0), pk = document.createElement('div'); let gone = false;
   pk.className = 'ropk'; pk.style.cssText = `width:${pw}px;height:${pw * 1.79}px;margin:${-pw * .895}px 0 0 ${-pw / 2}px;background-image:url(${BG['pack_' + f] || ''})`; pk.innerHTML = packLabel(f); document.body.append(pk); cs.forEach(o => { o.k.style.visibility = 'hidden'; });
   const at = (y, s = '1', r = 0) => ({ transform: `translate(${cx}px,${y}px) rotate(${r}deg) scale(${s})` }), go2 = (kf, ms, ease = 'linear') => gone ? null : pk.animate(kf, { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => { });
   const skip = () => { if (gone) return; gone = true; pk.getAnimations().forEach(a => a.finish()); };
