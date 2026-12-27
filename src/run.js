@@ -72,10 +72,6 @@ export const RUN_SITES = {
     act(R, D, id) { (R.up ||= {})[id] = Math.min(D.cfg.sites.drill.max, runUp(R, id) + D.cfg.sites.drill.power); },
   },
   hire: { can: () => true, act: (R, D) => [{ t: 'recruit', rate: D.cfg.sites.hire.rate, free: true }] }, // 영입: 후보 중 1명(고르지 않은 장수는 적에게 가지 않음)
-  relic: { // 보물: 무작위 1개. 막마다 한 번(R.dug = 마지막으로 얻은 막)
-    can: R => R.dug !== R.acts.length && (R.relics || []).length < RUN_RELICS_MAX,
-    act(R, D) { R.dug = R.acts.length; return [{ t: 'relic', n: D.cfg.sites.relic.n, camp: true }]; },
-  },
   // 아래 둘은 옛 저장에만 남아 있을 수 있음
   inn: { can: () => true, act: (R, D) => [{ t: 'recruit', rate: D.cfg.sites.inn.rate, visit: 'inn' }] }, // 객잔: 무작위 장수 1명이 찾아옴
   depot: { can: (R, D) => R.food < D.cfg.food, act(R, D) { R.food = Math.min(D.cfg.food, R.food + D.cfg.sites.depot.food); } }, // 군량고
@@ -139,11 +135,11 @@ export const RUN_STEPS = {
   },
   // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름
   relic: {
-    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, def.n || D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.camp ? { camp: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
+    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },
-  // 야영지(road)·보스 앞 강화(camp). 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름. keep이면 섞지 않고 늘 모두 보여 줌(지금 못 쓰는 곳도)
+  // 야영지(road, 보스 앞은 camp). 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름. keep이면 섞지 않고 늘 모두 보여 줌(지금 못 쓰는 곳도)
   fork: {
     make(R, D, def) {
       const F = D.cfg.forks[def.at], options = F.keep ? F.from.some(k => RUN_SITES[k].can(R, D)) ? [...F.from] : [] : runMix(F.from.filter(k => RUN_SITES[k].can(R, D)), runRoll(R)).slice(0, F.n);

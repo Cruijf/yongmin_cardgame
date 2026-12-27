@@ -79,7 +79,7 @@ const RELFX = (() => {
 let relSeen = ''; // 상자 장면은 같은 후보에서 한 번만
 function runRelic() {
   const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null, busy = false;
-  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : st.camp ? '야영지에서 보물을 찾았어요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
+  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : st.boss ? '보스가 남긴 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
   <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
   <div class="rbt"><button class="rgo" disabled>가지기</button></div><div class="meta">이번 정벌이 끝날 때까지 함께해요</div>${runInfo(R, false)}`;
   const go = el.querySelector('.rgo'), bs = [...el.querySelectorAll('.rrels button')], mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };

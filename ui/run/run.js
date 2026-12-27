@@ -137,15 +137,14 @@ const RUNSITE = {
   barracks: { ic: '⛺', name: '버리기', text: () => '병사 1장을 덱에서 버려요', ask: '버릴 병사를 고르세요', ok: '버리기' },
   drill: { ic: '⚔', name: '강화', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '강화할 장수를 고르세요', ok: '강화' },
   hire: { ic: '🚩', name: '영입', text: () => `장수 ${RUND.cfg.offers}명 중 1명을 골라요` },
-  relic: { ic: '🎁', name: '보물', text: () => RUN_SITES.relic.can(RUN.db.run) ? '무작위 보물 1개를 얻어요' : (RUN.db.run.relics || []).length < RUN_RELICS_MAX ? '막마다 한 번만 얻어요' : '보물을 모두 모았어요' },
   inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
   depot: { ic: '🍚', name: '휴식', text: () => RUN_SITES.depot.can(RUN.db.run, RUND) ? `군량 ${RUND.cfg.sites.depot.food}개를 채워요` : '군량이 가득해요' },
 };
-function runFork() { // 야영지: 하나만 고르거나 지나감. 보스 앞은 강화뿐이라 바로 장수를 고름
+function runFork() { // 야영지: 하나만 고르거나 지나감. 고를 것이 하나뿐이면 바로 카드를 고름
   const only = runNow(RUN.db.run).options; if (only.length === 1 && RUN_SITES[only[0]].cards) return runForkCard(only[0]);
   const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R);
   el.innerHTML = `<div class="rtop"><span>야영지</span>${runFood(R.food)}</div>${runCamp(R)}
-  <div class="rsites">${st.options.map(k => `<button data-k="${k}"${RUN_SITES[k].can(R, RUND) ? '' : ' disabled'}><i>${k === 'relic' ? `<span class="rchest" style="background-image:url(${RELIMG.chest})"></span>` : runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
+  <div class="rsites">${st.options.map(k => `<button data-k="${k}"${RUN_SITES[k].can(R, RUND) ? '' : ' disabled'}><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
   <div class="meta">${R.queue.find(q => q.t === 'fight' || q.t === 'choose')?.boss ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '하나만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
   runFire(el);
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
