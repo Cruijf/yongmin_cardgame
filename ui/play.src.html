@@ -1392,7 +1392,7 @@ function cellEl(p, r, c, hl, tag) {
     const foe = p === AI ? { foe: true } : {}; // 용병은 상대 빈칸에도
     const t = document.createElement('div'); t.className = 'tile'; t.textContent = '＋'; const isPv = pv && pv.type === 'play' && pv.uid === sel.uid && pv.row === r && pv.col === c && !!pv.foe === (p === AI);
     if (isPv) { t.classList.add('pvt'); const hu = S.players[ME].hand.find(x => x.uid === sel.uid), g = cardEl(hu, 'pvghost', null, null, { v: pvInfo.ghost }); Object.assign(g.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', margin: '0' }); t.textContent = ''; t.appendChild(g); }
-    const g = !isPv && cellGains()?.get(p === AI ? 'f' + key : key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
+    const g = !isPv && cellGains()?.get((p === AI ? 'f' : '') + key); if (g) { t.classList.add('gn'); if (g.best) t.classList.add('best'); t.innerHTML = `<b>${g.d >= 0 ? '+' : ''}${g.d}</b>${g.o ? `<small>상대 ${g.o > 0 ? '+' : ''}${g.o}</small>` : ''}`; t.title = '여기에 내면 내 합계 변화'; }
     t.onclick = () => (isPv ? pvConfirm() : setPv({ type: 'play', uid: sel.uid, row: r, col: c, ...foe })); d.appendChild(t);
   }
   if (S.grid) WXV.deco(d, d.querySelector('.card[data-uid]'), p, r, c, u); // 날씨를 받는 칸·카드 표시
