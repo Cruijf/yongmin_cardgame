@@ -494,7 +494,11 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'dokssa': if (O.hand.length) O.grave.push(...O.hand.splice(Math.floor(rng(s.seed + u.uid)() * O.hand.length), 1)); break;
     case 'fireloop': applyWeather(s, p, 'fire'); break;
     case 'goyuk': wear(s, u, TUNE.sk.goyuk); dmg(O, hurts(O, 'any'), 1); break;
-    case 'bijang': if (behind) u.power += 3; break;
+    case 'bijang': { // 여포 '무쌍 일기토': 화면에 보이는 전력이 낮은 쪽이 파괴(S급도). 같으면 둘 다 남는다. s.duel은 연출용 결과(win: 1 여포 승, -1 패, 0 비김)
+      const t = pick(units(O), 'max'); if (!t) break;
+      const a = seenPow(s, u), b = seenPow(s, t); s.duel = { uid: u.uid, foe: t.uid, pow: [a, b], win: Math.sign(a - b) };
+      if (a !== b) kill(...(a > b ? [O, t] : [P, u])); break;
+    }
     case 'pogjeong': for (const [Q, L] of [[P, normals(P, 'any').filter(x => x !== u)], [O, foes(O, 'any')]]) { const t = pickBy(s, L, 'min'); if (t) kill(Q, t); } break; // 상대는 앞 장수가 지키지 않는 장수만
     case 'igan': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (s.grid) { const e = emptyCols(P, t.row); if (!e.length) break; O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; t.col = e[0]; P.board[t.row].push(t); } else { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } } break; }
     case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), TUNE.sk.huaxiong); break;
@@ -568,7 +572,7 @@ export function skillState(s, p, u) {
     igan: () => (any.length ? tg(any.filter(x => emptyCols(P, x.row).length), '적을 데려올 빈칸이 없어요') : aim('any')), duel: () => aim('any'), huaxiong: () => hitAt('front'),
     arrow: () => (any.length ? tg(any.filter(x => seenPow(s, x) <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => { const a = [...hurts(O, 'ranged'), ...hurts(O, 'tactic')]; return tg(a, O.board.ranged.length + O.board.tactic.length ? '노릴 수 있는 적은 앞 장수가 지키고 있어요' : '상대 중열과 후열에 적이 없어요'); },
     fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? hitAt('any') : no('상대 전력 합이 15 이상이어야 해요')),
-    bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => (behind ? ok(pain, hid('any', true)) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(pain, hid('any', true)),
+    bijang: () => tg(units(O), '상대 필드에 적이 없어요'), night: () => (behind ? ok(pain, hid('any', true)) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(pain, hid('any', true)),
     first: () => ok(units(P).length <= units(O).length, '내 필드 장수가 상대보다 많지 않을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= TUNE.sk.yinping.n, '상대 중열이 2장 이하일 때 쓸 수 있어요'),
     dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used || P.deck.length, '상대 지도자가 이미 능력을 썼고 덱도 비었어요'),
     pogjeong: () => ok(any.length, hid('any')),

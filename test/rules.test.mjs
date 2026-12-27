@@ -163,3 +163,17 @@ test('손권: 적 AI는 첫 차례에 능력을 쓰고, 마지막 라운드에�
   t.go(0, { type: 'leader', arg: null }); const d = t.s.players[0].deck.length; t.go(1, { type: 'pass' }); t.go(0, { type: 'pass' }); assert.equal(t.s.round, 2); assert.equal(d - t.s.players[0].deck.length, 1); // 손패가 10장이라 라운드 지급은 없고 손권의 1장만
   const e = table('wu', 'wei', 'wu_sunquan'); e.s.turn = 0; e.s.players.forEach(P => { P.lives = 1; }); assert.ok(leaderState(e.s, 0).why); assert.ok(!legalMoves(e.s, 0).some(m => m.type === 'leader'));
 });
+test('여포 무쌍 일기토: 보이는 전력이 낮은 쪽이 파괴, S급과 지켜진 뒷줄도, 같으면 둘 다 남음', () => {
+  const V = card('여포'), go = (v, c = {}, prep) => { const t = table('qun', 'wei'), u = t.put(0, V, 'front', 0); t.put(1, plain({ power: 30 }), 'front', 0); const e = t.put(1, plain({ power: v, ...c }), 'ranged', 0); prep?.(t, u, e); t.skill(u, e); return [t.on(u), t.on(e), t.s.duel.win, u.power, t]; };
+  const p = go(1)[4].s.duel.pow[0]; // 여포의 보이는 전력
+  assert.deepEqual(go(p - 1, { tier: 'S', immune: true }).slice(0, 4), [true, false, 1, V.power]); // 점수가 앞서거나 뒤져도, 앞 장수가 지켜도 쓸 수 있고 이긴 쪽 전력은 그대로
+  assert.deepEqual(go(p + 1).slice(0, 3), [false, true, -1]); assert.deepEqual(go(p).slice(0, 3), [true, true, 0]);
+  assert.deepEqual(go(p + 9, {}, t => { t.s.weather[1].ranged = 'fog'; }).slice(0, 3), [true, false, 1]); // 날씨로 약해진 전력으로 비교
+  const t = go(p)[4], u = Object.values(t.s.players[0].board).flat()[0]; assert.equal(skillState(t.s, 0, u).state, 'used');
+});
+test('여포 무쌍 일기토: 적 AI는 지거나 비기는 상대에게 걸지 않음', () => {
+  for (const ai of [chooseMove, chooseMoveDeep, chooseMoveLoose]) for (let i = 0; i < 8; i++) {
+    const t = table('qun', 'wei'), u = t.put(0, card('여포'), 'front', 0); t.put(1, plain({ power: 17 }), 'front', 0); const e = i % 2 ? t.put(1, plain({ power: 9, tier: 'S', immune: true }), 'ranged', 0) : null; t.s.players[0].hand = []; t.s.turn = 0; t.s.players[0].leader = null;
+    const m = ai(t.s, 0); if (m.type === 'skill') assert.equal(m.target, e?.uid); else assert.ok(!e || ai === chooseMoveLoose, ai.name); assert.ok(e || m.type !== 'skill'); assert.ok(u);
+  }
+});

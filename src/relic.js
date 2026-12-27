@@ -4,7 +4,7 @@
 //   조건: troop 이 병종일 때만, kw 이 능력을 가진 장수일 때만, corps 군단이 켜졌을 때만, behind 지난 라운드를 졌을 때만, round 라운드당 한도(한 행동에는 언제나 1번), once 한 판에 한 번
 //   fac: 나라 보물(그 나라로 1막·2막 보스를 이겼을 때만 나옴), no: 이 지도자에게는 나오지 않음
 //   투항 장수·포로·용병은 병종·인연처럼 모든 보물에서 세지 않는다
-const ATK_SK = ['huaxiong', 'arrow', 'night', 'duel', 'fireriver', 'ambush', 'goyuk', 'fireloop', 'taiping', 'pogjeong'];
+const ATK_SK = ['huaxiong', 'arrow', 'night', 'duel', 'fireriver', 'ambush', 'goyuk', 'fireloop', 'taiping', 'pogjeong', 'bijang'];
 const DMG_SK = ['huaxiong', 'night', 'fireriver', 'ambush', 'goyuk'];
 export const RELICS = {
   jeokto: { name: '적토마', text: '기병을 놓으면 맞은편 적 1명 전력 -4', when: 'play', troop: 1, do: 'strike', n: 4, like: c => c.troop === 1 },

@@ -472,7 +472,7 @@ test('발동: B급·병사와 병종 등장 공격은 없고, S급 일반 능력
 });
 test('발동: 조건이 안 맞으면 이유를 알려주고, 손패가 없어도 발동할 장수가 있으면 자동 패스하지 않음', () => {
   const h = hero('qun', 'bijang'), s = fixG('qun', 'wei', [h], [van('wei', 3, 3), van('wei'), van('wei')]); const u = pg(s, 0, h, 'front', 0); assert.equal(s.players[0].passed, false);
-  apply(s, 1, { type: 'play', uid: s.players[1].hand[0].uid, row: 'front', col: 0 }); u.fresh = false; const st = skillState(s, 0, u); assert.equal(st.state, 'cond'); assert.ok(st.why);
+  apply(s, 1, { type: 'pass' }); u.fresh = false; const st = skillState(s, 0, u); assert.equal(st.state, 'cond'); assert.ok(st.why);
 });
 test('발동: 고를 적이 없으면 비었는지·영웅인지·앞 장수가 지키는지 구별해 알려줌', () => {
   const why = (sk, foes) => {
