@@ -12,7 +12,7 @@ const TIP = (() => {
   function place() {
     if (!el) return; const sp = spots(cur), W = innerWidth, H = innerHeight, b = el.querySelector('.tpb'), m = 5;
     el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r ? '' : 'none'; if (r) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; });
-    b.style.maxWidth = Math.min(W - 24, 420) + 'px'; const w = b.offsetWidth, h = b.offsetHeight, r = sp[sp.length - 1] || { x: W / 2, y: H * .4, w: 0, h: 0 }, big = r.h > H * .28, cx = r.x + r.w / 2;
+    b.style.maxWidth = Math.min(W - 24, 420) + 'px'; const w = b.offsetWidth, h = b.offsetHeight, r = sp[sp.length - 1] || { x: W / 2, y: H * .4, w: 0, h: 0 }, big = /board/i.test(cur.at), cx = r.x + r.w / 2;
     // 위 → 아래 → 넓은 곳은 가장자리에 걸침. 화면 밖으로는 나가지 않음
     const up = r.y - h - 16, dn = r.y + r.h + 16, y = big ? (cur.at === 'foeBoard' ? r.y + r.h - h / 2 : r.y - h / 2) : up > 48 ? up : dn; b.style.left = Math.max(12, Math.min(W - w - 12, cx - w / 2)) + 'px'; b.style.top = Math.max(48, Math.min(H - h - 12, y)) + 'px';
     b.style.setProperty('--ax', Math.max(16, Math.min(w - 16, cx - parseFloat(b.style.left))) + 'px'); b.classList.toggle('dn', !big && up <= 48); b.classList.toggle('no', big);
