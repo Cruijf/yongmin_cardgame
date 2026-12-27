@@ -22,8 +22,8 @@ const RELFX = (() => {
     place(b, ks.length);
   }
   function place(b, n) {
-    const rc = $('rcol'), css = o => { b.style.cssText = ''; for (const k in o) b.style.setProperty(k, o[k]); };
-    if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: '12px' }); }
+    const rc = $('rcol'), bd = $('stk')?.getBoundingClientRect(), css = o => { b.style.cssText = ''; for (const k in o) b.style.setProperty(k, o[k]); };
+    if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: (bd && bd.left < L - 14 ? bd.bottom + 6 : 12) + 'px' }); } // bd: 천명·군량 표시가 길면 그 아래로
     else if (POR.matches) { const q = ($('p' + ME).closest('.gside') || $('p' + ME)).getBoundingClientRect(), h = 42, top = Math.max(48, Math.min(q.top + 2, q.bottom - n * h)); css({ '--z': '30px', left: Math.max(2, (q.left - 38) / 2) + 'px', top: top + 'px' }); }
     else css({ '--z': '18px', 'grid-template-columns': `repeat(${n},auto)`, left: '8px', top: $('hand').getBoundingClientRect().top - 27 + 'px' });
   }
