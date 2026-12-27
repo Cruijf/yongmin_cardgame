@@ -1923,7 +1923,7 @@ async function comboFxUI(b4, p) {
   const a = comboOn(), logN = (S.comboLog || []).length; const fresh = [];
   const seen = new Set(), add = (q, id) => { if (!seen.has(q + id)) { seen.add(q + id); fresh.push([q, COMBOS.find(x => x.id === id)]); } };
   for (const l of (S.comboLog || []).slice(b4.n)) add(l.p, l.id);
-  for (const q of [0, 1]) for (const id of a[q]) if (!b4[q].has(id)) add(q, id);
+  for (const q of [0, 1]) for (const id of a[q]) if (!b4[q].has(id) && !COMBOS.find(x => x.id === id).onComplete) add(q, id); // 한 판에 한 번 발동하는 조합은 실제로 발동한 기록(comboLog)으로만 알림
   if (!fresh.length) return;
   fxSkip = false; SFX.play('combo');
   for (const [q, cb] of fresh) {
