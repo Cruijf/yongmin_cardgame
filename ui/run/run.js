@@ -117,21 +117,21 @@ function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택,
   el.innerHTML = `<div class="rtop"><span>장수를 영입할까요?</span>${runFood(R.food)}</div><div class="rw"></div>
   <div class="rpk"${runArt() ? '' : ' style="display:contents"'}><div class="rwi" id="rwi"></div><div class="rbt${runArt() ? '' : ' rstick'}"><button class="rgo" disabled>영입하기</button><button class="rgo rno">영입하지 않기</button></div></div>${runInfo(R)}`;
   const box = el.querySelector('.rw'), info = el.querySelector('.rwi'), go = el.querySelector('.rpk .rgo:not(.rno)'); let cur = null;
-  const done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
+  let shut = false; const done = async id => { if (shut) return; shut = true; SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); if (id && id !== st.foe && CID[id].tier === 'S' && FEEL.level && !CALM.matches) { await heroShow(CID[id], { short: true, skip: true, tag: '합류!' }); packClose(); if (!el.isConnected) return; } runHome(); };
   const show = c => { // 고른(또는 마우스를 올린) 장수의 효과와 인연. 없으면 안내
     if (!c) { info.innerHTML = `<p>장수를 누르면 효과를 볼 수 있어요 (지금 덱 ${R.deck.length}장)</p>${st.free ? '' : '<p>고르지 않은 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요</p>'}`; return; }
     if (c.id === st.foe) { info.innerHTML = `<p><b>${c.name}</b>투항한 적장이라 기본 전력으로만 싸워요. 결속·인연에는 들지 않아요</p>`; return; }
     info.innerHTML = runSkills(c).map(([n, d]) => `<p><b>${n}</b>${d}</p>`).join('') + runBonds(R, RUND, c, BONDS, COMBOS).slice(0, 2).map(z => `<p class="rwb"><b>♥ ${z.name}</b>${z.who.map(n => `<i class="${z.has.includes(n) ? 'on' : ''}">${n}</i>`).join('')}</p>`).join('');
   };
-  [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
+  const ws = []; [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
     const foe = c.id === st.foe, w = document.createElement('div'); w.className = 'rwc' + (foe ? ' foe' : ''); const k = cardEl({ card: foe ? { ...c, alien: true } : c, power: c.power }, ''); k.classList.add('rwk');
     const cs = foe ? '<i class="k">기본 전력만</i><i class="k">결속·인연 제외</i>' : chipsOf(c).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('');
     const bd = foe ? '' : runBonds(R, RUND, c, BONDS, COMBOS).slice(0, 2).map(z => `<div class="rwn${z.n >= z.need ? ' full' : ''}">♥ ${z.name} <b>${z.n}/${z.need}</b></div>`).join('');
     w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwx"><div class="rwp">전력 ${c.power} <small>${c.tier}급</small></div><div class="rwk2">${cs}</div>${bd}${foe ? '' : runRelicFit(R, c).slice(0, 2).map(k => `<div class="rwn full">${RELICS[k].name}</div>`).join('')}</div>`);
-    w.onpointerenter = e => { if (e.pointerType === 'mouse') show(c); }; w.onpointerleave = e => { if (e.pointerType === 'mouse') show(cur); };
-    w.onclick = () => { SFX.play('click'); box.querySelector('.on')?.classList.remove('on'); w.classList.add('on'); cur = c; go.disabled = false; show(c); }; box.append(w);
+    w.onpointerenter = e => { if (e.pointerType === 'mouse' && !box.matches('.packed')) show(c); }; w.onpointerleave = e => { if (e.pointerType === 'mouse' && !box.matches('.packed')) show(cur); };
+    w.onclick = () => { SFX.play('click'); box.querySelector('.on')?.classList.remove('on'); w.classList.add('on'); cur = c; go.disabled = false; show(c); }; box.append(w); if (!foe) ws.push({ w, c });
   });
-  show(null); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rno').onclick = () => done(null);
+  if (ws.length) info.innerHTML = '<p>카드를 눌러 뒤집어요</p>'; runOpen(el, R.f, [R.seed, R.log.length, st.offers].join(), ws, go, () => show(null)); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rno').onclick = () => done(null);
 }
 const RUNSITE = {
   barracks: { ic: '⛺', name: '버리기', text: () => RUN_SITES.barracks.can(RUN.db.run, RUND) ? '병사나 장수 1장을 덱에서 빼요' : `덱이 ${RUND.cfg.minDeck}장이면 더 뺄 수 없어요`, ask: '버릴 카드를 고르세요', ok: '버리기' },
