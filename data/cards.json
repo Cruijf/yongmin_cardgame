@@ -3315,8 +3315,8 @@
   "power": 5,
   "immune": false,
   "ability": {
-   "key": "breakthrough",
-   "val": 1
+   "key": "ironwall",
+   "val": 0.2
   },
   "bond": [
    "강표 호신",
