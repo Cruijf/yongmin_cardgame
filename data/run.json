@@ -11,28 +11,28 @@
   "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": -2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
   "acts": [
     [
-      {"t": "fight", "cap": 24, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 28, "hc": -1, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 23, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 27, "hc": -1, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
-        {"t": "fight", "cap": 31, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
-        {"t": "fight", "elite": true, "cap": 35, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
-      {"t": "fight", "cap": 31, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}, {"t": "relic", "boss": true}]}
+        {"t": "fight", "cap": 29, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 33, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
+      {"t": "fight", "cap": 29, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}, {"t": "relic", "boss": true}]}
     ],
     [
-      {"t": "fight", "cap": 39, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 44, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 35, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 39, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
-        {"t": "fight", "cap": 48, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
-        {"t": "fight", "elite": true, "cap": 53, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
-      {"t": "fight", "cap": 43, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}, {"t": "relic", "boss": true}]}
+        {"t": "fight", "cap": 42, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 46, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
+      {"t": "fight", "cap": 39, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": [{"t": "recruit", "rate": "boss"}, {"t": "relic", "boss": true}]}
     ],
     [
-      {"t": "fight", "cap": 54, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 58, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 47, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
+      {"t": "fight", "cap": 51, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
-        {"t": "fight", "cap": 61, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
-        {"t": "fight", "elite": true, "cap": 66, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
-      {"t": "fight", "cap": 53, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": []}
+        {"t": "fight", "cap": 54, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "camp"}]},
+        {"t": "fight", "elite": true, "cap": 58, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
+      {"t": "fight", "cap": 47, "hc": 0, "boss": true, "pay": {"merit": 20, "tickets": 1}, "win": []}
     ]
   ]
 }
