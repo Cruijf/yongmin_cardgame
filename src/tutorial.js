@@ -18,8 +18,8 @@ const same = (s, p, want, mv) => {
   const P = s.players[p], u = [...P.hand, ...Object.values(P.board).flat()].find(x => x.uid === mv.uid);
   return u?.card.name === want.name && (mv.type !== 'play' || want.row === mv.row && (want.col == null || want.col === mv.col));
 };
-/** 지금 단계(step)에서 받아 줄 내 수인지. do가 null인 단계는 자유 */
-export const tutOk = (s, step, mv) => !step?.do || same(s, 0, step.do, mv);
+/** 지금 단계(step)에서 받아 줄 내 수인지. do가 null인 단계는 자유, ui 단계(화면 둘러보기)는 아무 수도 받지 않음 */
+export const tutOk = (s, step, mv) => !step?.ui && (!step?.do || same(s, 0, step.do, mv));
 /** 단계가 시키는 내 수(강조 표시용). 자유 단계는 null */
 export const tutMove = (s, step) => (step?.do ? legalMoves(s, 0).find(m => same(s, 0, step.do, m)) || null : null);
 /** 적의 i번째 수(0부터). 준비된 수가 끝났거나 둘 수 없으면 null → 부르는 쪽에서 패스시킨다 */

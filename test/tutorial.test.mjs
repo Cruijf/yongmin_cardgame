@@ -12,6 +12,7 @@ function run(last, seen = () => {}) {
   const foe = () => { while (s.phase === 'play' && s.turn === 1) { const m = tutFoe(T, s, fi++); apply(s, 1, m || { type: 'pass' }); } };
   for (const st of T.steps) {
     assert.equal(s.turn, 0); assert.equal(s.round, st.round, st.id);
+    if (st.ui) { assert.ok(!legalMoves(s, 0).some(x => tutOk(s, st, x)), st.id + ': 둘러보는 동안은 둘 수 없음'); continue; }
     if (!st.do) { while (s.phase === 'play' && s.turn === 0) { apply(s, 0, last(s)); foe(); } break; }
     const m = tutMove(s, st); assert.ok(m, st.id + ': 둘 수 있는 수');
     assert.deepEqual(legalMoves(s, 0).filter(x => tutOk(s, st, x)), [m], st.id + ': 허용되는 수는 하나');

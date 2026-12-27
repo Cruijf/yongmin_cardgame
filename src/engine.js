@@ -49,7 +49,7 @@ export function newGame({ decks, factions = [null, null], leaders = [null, null]
   if (lanes || grid) players.forEach(P => fairHand(P, r)); // 초반 불운 완화: 강한 카드 최소 보장
   s.terrain = lanes ? rollTerrain(s.seed, 1) : null;
   s.first = s.turn; s.handicap = handicap; s.boss = boss; s.scn = scn;
-  if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외)
+  if (scn?.off?.length) { const off = Object.fromEntries(scn.off.map(k => [k, 1])); players.forEach(P => { P.off = off; }); if (off.bond) s.bonds = []; if (off.ctr) s.fmatch = false; } // 순차 해금: fm 진형·결속, ctr 진형 상성, bond 인연, wx 날씨(덱에서 제외), corps 위 군단(연습 전투)
   if (scn?.foeOff?.length) players[1].off = { ...players[1].off, ...Object.fromEntries(scn.foeOff.map(k => [k, 1])) }; // 적만 못 쓰는 규칙(첫 전투: 나는 진형을 쓰고 적은 못 씀)
   if (scn) scnInit(s, r);
   if (firstEdge > 0 && r() < firstEdge) { const P = players[s.first], k = P.deck.reduce((bi, u, i) => (u.card.type !== 'weather' && u.power < P.deck[bi].power ? i : bi), 0); P.hand.push(...P.deck.splice(k, 1)); } // 선공 보정: 확률적으로 가장 약한 카드 1장을 추가 지급(선공이 불리해서)
@@ -99,7 +99,7 @@ export function mulligan(s, p, uid) {
   return s;
 }
 
-const units = P => ROWS.flatMap(r => P.board[r]);
+export const units = P => ROWS.flatMap(r => P.board[r]);
 // card.alien: 연승 모드에서 투항한 적장·보스가 고용한 용병(처음부터 포로 취급)
 // 포로·용병: 원래 주인이 아닌 쪽 필드에 있는 유닛은 시너지(결속·진영·진형·오라)를 주지도 받지도 못함
 const isAlien = (P, x) => !!x.card.alien || x.home != null && P.idx != null && x.home !== P.idx;
@@ -181,7 +181,7 @@ export function unitPower(s, p, u, why = null) {
   v += cheer + snow; const v0 = v;
   const O = s.players[1 - p], T = u.card.troop;
   v += troopGain(s, p, u);
-  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += TUNE.wei.corps + (relicOf(P, 'guseok')?.n || 0); // 위 군단
+  if (P.faction === 'wei' && !P.off?.corps && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += TUNE.wei.corps + (relicOf(P, 'guseok')?.n || 0); // 위 군단
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy + (relicOf(P, 'nuseon')?.n || 0); // 오 수전
   if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav + (relicOf(P, 'anjang')?.n || 0); // 군웅 경기병
