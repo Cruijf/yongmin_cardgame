@@ -2,19 +2,17 @@
 // - S 1장 이상 포함: S가 높은 확률(54%~), S·A가 많을수록 올라감
 // - A 포함(S 없음): A 이상이 높은 확률, S는 희박(1~5%)
 // - B만: S는 아주아주 희박(0.3~0.5%)
-export const COMBO_MIN = 3, COMBO_MAX = 5, COMBO_BOOST = { cost: 50 };
+export const COMBO_MIN = 3, COMBO_MAX = 5;
 const r4 = x => Math.round(x * 10000) / 10000;
 
-// tiers: 재료 등급 배열(['S','B','B'] 등). boost: 공훈 부스트(B 결과 확률의 절반을 A로 옮김)
-export function comboOdds(tiers, boost = false) {
+// tiers: 재료 등급 배열(['S','B','B'] 등).
+export function comboOdds(tiers) {
   const n = tiers.length; if (n < COMBO_MIN || n > COMBO_MAX) return null;
   const nS = tiers.filter(t => t === 'S').length, nA = tiers.filter(t => t === 'A').length, nB = n - nS - nA;
   let S, A;
   if (nS) { S = Math.min(.95, .50 + .15 * (nS - 1) + .05 * nA + .02 * nB); A = (1 - S) * .9; }
   else if (nA) { S = .01 * nA + .002 * nB; A = Math.min(.97 - S, .50 + .12 * nA + .03 * nB); }
   else { S = .003 + .001 * (n - 3); A = .12 + .06 * (n - 3); }
-  let B = 1 - S - A;
-  if (boost) { A += B / 2; B /= 2; }
   return { S: r4(S), A: r4(A), B: r4(1 - r4(S) - r4(A)) };
 }
 

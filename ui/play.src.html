@@ -498,17 +498,18 @@ html,body{background:
 
 .dbt button:disabled{opacity:.4;cursor:default}.dbt button.pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800;border-color:#f0d890}
 .cmslots{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.cms{width:52px;aspect-ratio:.71;border:2px dashed #a8803e;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.6;cursor:pointer}.cms.opt{opacity:.3}.cms.on{border-style:solid;opacity:1;padding:0}.cms.tS{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}.cms.tA{border-color:#dfe6f0}.cms.tB{border-color:#c88a52}.cms .card{width:100%;height:100%;border-radius:6px;background-size:cover}
+@media(orientation:portrait){.ov.cmov{--rz:min(42vw,27dvh)}}@media(max-height:480px){.ov.cmov{--rz:min(36dvh,20vw);gap:8px}.cmov .cmbtn{min-height:0}.cmov .cmtx:empty{display:none}}@media(min-width:1200px){.cmov .cmtx{font-size:28px}.cmov .cmodd{width:460px;height:52px}.cmov .cmodd b{font-size:18px}.cmov .cmodd span{font-size:15px}}
 @media(min-width:821px){#cmr .dbt{flex-wrap:wrap}#cmgo{flex:1 0 100%}}#cmr .dbt button{white-space:nowrap}
-.cmrate{text-align:center;font:800 15px sans-serif}.cmb{font-size:12px;display:flex;gap:6px;align-items:center;justify-content:center}.cmb small{opacity:.7}
+.cmrate{text-align:center;font:800 15px sans-serif}
 .cmodd{display:flex;gap:3px;width:min(92%,360px);margin:0 auto;height:40px}.cmodd div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;min-width:44px;font:800 11px sans-serif;color:#1a1000;transition:.3s}.cmodd b{font-size:13px}.cmodd .tS{background:linear-gradient(#fff3b0,#e8b030)}.cmodd .tA{background:linear-gradient(#fff,#a8b4c4)}.cmodd .tB{background:linear-gradient(#e8b088,#9a5a2a)}.cmodd .hit{outline:3px solid #fff;box-shadow:0 0 16px #fff;transform:scale(1.08)}.cmodd div:not(.hit){opacity:.85}
-.cmoddw{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cmoddw small{opacity:.75}
+.cmoddw{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.cmoddw small{opacity:.75}
 .cmtbl{background:#2a1c0e;border:2px solid #a8803e;border-radius:12px;padding:14px 18px;max-width:420px;max-height:88vh;overflow:auto;color:#fff2c8}.cmtbl h3{margin:0 0 8px;text-align:center}.cmtbl table{width:100%;border-collapse:collapse;font:700 13px sans-serif}.cmtbl td,.cmtbl th{padding:4px 6px;text-align:center;border-bottom:1px solid #a8803e55}.cmtbl td.tS{color:#ffd84a}.cmtbl i{display:inline-block;width:16px;font-style:normal;font-weight:900}.cmtbl i.tS{color:#ffd84a}.cmtbl i.tA{color:#dfe6f0}.cmtbl i.tB{color:#c88a52}.cmtbl p{font-size:11.5px;opacity:.85;line-height:1.5}
-.cmov{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000d;z-index:60;overflow:hidden}
-.cmst{position:relative;width:min(94vw,560px);height:190px;display:flex;align-items:center;justify-content:center}.cmmat{display:flex;gap:10px}.cmmat span{width:86px;aspect-ratio:.71;background-size:cover;border-radius:6px;border:2px solid}.cmmat .tS{border-color:#ffd84a;box-shadow:0 0 14px #ffd84a}.cmmat .tA{border-color:#dfe6f0}.cmmat .tB{border-color:#c88a52}
+.cmov{--rz:min(32dvh,20vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000d;z-index:60;overflow:hidden}
+.cmst{position:relative;width:min(96vw,calc(var(--rz)*6));height:calc(var(--rz)*1.41 + 44px);flex:none;display:flex;align-items:center;justify-content:center}.cmmat{display:flex;gap:10px}.cmmat span{width:min(calc(var(--rz)*.72),17vw);aspect-ratio:.71;background-size:cover;border-radius:6px;border:2px solid}.cmmat .tS{border-color:#ffd84a;box-shadow:0 0 14px #ffd84a}.cmmat .tA{border-color:#dfe6f0}.cmmat .tB{border-color:#c88a52}
 .cmcore{position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(#fff,#ffd84a 40%,transparent 70%)}.cmcore.on{animation:cmcore .7s ease-out forwards}@keyframes cmcore{50%{transform:translate(-50%,-50%) scale(14);opacity:1}to{transform:translate(-50%,-50%) scale(20);opacity:0}}
-.cmreel{position:relative;width:100%;height:150px;overflow:hidden;border-radius:10px;background:#0009;border:2px solid #a8803e;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-.cmstrip{position:absolute;left:0;top:13px;display:flex;will-change:transform}.cmstrip span{flex:none;width:88px;margin:0 4px;aspect-ratio:.71;background-size:cover;border-radius:6px;border:3px solid;position:relative}.cmstrip .tS{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}.cmstrip .tA{border-color:#dfe6f0}.cmstrip .tB{border-color:#c88a52}
-.cmwin{position:absolute;left:50%;top:6px;bottom:6px;width:96px;transform:translateX(-50%);border:4px solid #fff;border-radius:10px;box-shadow:0 0 18px #fff8,inset 0 0 12px #fff6;transition:border-color .08s;pointer-events:none}
+.cmreel{position:relative;width:100%;height:calc(var(--rz)*1.41 + 30px);overflow:hidden;border-radius:10px;background:#0009;border:2px solid #a8803e;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.cmstrip{position:absolute;left:0;top:13px;display:flex;will-change:transform}.cmstrip span{flex:none;width:var(--rz);margin:0 calc(var(--rz)*.045);aspect-ratio:.71;background-size:cover;border-radius:6px;border:3px solid;position:relative}.cmstrip .tS{border-color:#ffd84a;box-shadow:0 0 10px #ffd84a}.cmstrip .tA{border-color:#dfe6f0}.cmstrip .tB{border-color:#c88a52}
+.cmwin{position:absolute;left:50%;top:6px;bottom:6px;width:calc(var(--rz) + 12px);transform:translateX(-50%);border:4px solid #fff;border-radius:10px;box-shadow:0 0 18px #fff8,inset 0 0 12px #fff6;transition:border-color .08s;pointer-events:none}
 .cmreel.hot .cmwin{animation:cmhot .25s infinite alternate}@keyframes cmhot{to{box-shadow:0 0 34px #ffd84a,inset 0 0 20px #ffd84a}}
 .cmreel.land .cmwin{animation:cmland .5s}@keyframes cmland{40%{transform:translateX(-50%) scale(1.18)}}.cmreel.land.tS{box-shadow:0 0 60px #ffd84a}.cmreel.land.tA{box-shadow:0 0 34px #dfe6f0}
 .cmov.gold{background:radial-gradient(#ffd84a55,#000e 65%)}.cmov.gold::before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(#ffd84a22 0 8deg,transparent 8deg 20deg);animation:cmrays 6s linear infinite;pointer-events:none}@keyframes cmrays{to{transform:rotate(360deg)}}
@@ -516,7 +517,7 @@ html,body{background:
 .cmtx{font:800 20px sans-serif;color:#fff2c8;text-align:center;min-height:28px}.cmtx em{margin-left:8px}.cmtier{padding:2px 10px;border-radius:8px;color:#1a1000}.cmtier.tS{background:linear-gradient(#fff3b0,#e8b030);box-shadow:0 0 14px #ffd84a}.cmtier.tA{background:linear-gradient(#fff,#a8b4c4)}.cmtier.tB{background:linear-gradient(#e8b088,#9a5a2a)}
 .cmbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:44px}.cmbtn button{font:800 15px sans-serif;padding:9px 20px;border-radius:12px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}.cmbtn .pri{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}
 .fxlab{max-width:460px;margin:10px auto;display:flex;flex-direction:column;gap:12px;padding:0 12px}.fxlab h3{text-align:center;margin:4px 0}.fxr{display:flex;flex-direction:column;gap:6px}.fxr b{font-size:13px;opacity:.85}.fxr div{display:flex;flex-wrap:wrap;gap:6px}.fxr button{flex:1;min-width:64px;font:800 14px sans-serif;padding:10px 8px;border-radius:10px;border:2px solid #a8803e;background:#3a2812;color:#fff2c8;cursor:pointer}.fxr button.on{background:linear-gradient(#e8a830,#b8741a);color:#2a1800}.fxodd{display:flex;flex-direction:column;align-items:center;gap:4px}.fxodd small{opacity:.75}
-.cmk{width:min(46vw,170px);height:auto;aspect-ratio:.71;animation:stkin .6s}.cmk.tS{box-shadow:0 0 50px #ffd84a}.cmk.tA{box-shadow:0 0 30px #dfe6f0}.cmk.tB{box-shadow:0 0 14px #c88a52}
+.cmk{width:min(56vw,calc(var(--rz)*1.02));height:auto;aspect-ratio:.71;animation:stkin .6s}.cmk.tS{box-shadow:0 0 50px #ffd84a}.cmk.tA{box-shadow:0 0 30px #dfe6f0}.cmk.tB{box-shadow:0 0 14px #c88a52}
 .cmov.tense::after{content:'';position:absolute;inset:0;background:radial-gradient(transparent 30%,#000e 80%);pointer-events:none;animation:cmfade .9s both}.cmov .cmreel{transition:transform 2.4s cubic-bezier(.2,.8,.3,1)}.cmov.tense .cmreel{transform:scale(1.12)}@keyframes cmfade{from{opacity:0}}
 .cmov.silver{background:radial-gradient(#dfe6f033,#000e 65%)}.cmov.silver::before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(#dfe6f01c 0 6deg,transparent 6deg 22deg);animation:cmrays 9s linear infinite;pointer-events:none}
 .cmflash{position:absolute;inset:0;pointer-events:none;z-index:4;animation:cmflash .8s ease-out forwards}.cmflash.tS{background:#fff}.cmflash.tA{background:#eef3fa}.cmflash.tB{background:#c88a5288}@keyframes cmflash{from{opacity:.95}to{opacity:0}}
@@ -2323,13 +2324,13 @@ function buyPack(f, pay) { // pay: 'merit'면 팩권이 있어도 공훈으로, 
 
 // ── 장수 조합(마구마구식): 잔여 장수 카드 3~5장 → 재료 등급 구성에 따라 결과 등급 S/A/B 확률 결정(src/combine.js) ──
 const TCOL = { S: '#ffd84a', A: '#dfe6f0', B: '#c88a52' }, TNM = { S: 'S급', A: 'A급', B: 'B급' };
-let cmF = 'all', cmPick = [], cmBoost = false;
+let cmF = 'all', cmPick = [];
 const pctS = x => { const v = x * 100; return (v < 1 && v > 0 ? v.toFixed(1) : v < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v)) + '%'; };
 const oddsBar = (o, hit) => `<div class="cmodd">${['S', 'A', 'B'].map(t => `<div class="t${t}${hit === t ? ' hit' : ''}" style="flex:${Math.max(o[t], .06)}"><b>${t}</b><span>${pctS(o[t])}</span></div>`).join('')}</div>`;
 function comboTablePop() {
   const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.onclick = e => e.target === o && closeOv();
   o.innerHTML = `<div class="cmtbl"><h3>조합 확률표</h3><table><tr><th>재료</th><th>S급</th><th>A급</th><th>B급</th></tr>${comboTable().map(r => `<tr><td>${r.mats.split('').map(t => `<i class="t${t}">${t}</i>`).join('')}</td><td class="tS">${pctS(r.S)}</td><td>${pctS(r.A)}</td><td>${pctS(r.B)}</td></tr>`).join('')}</table>
-    <p>S 1장 포함: S 50% + S 1장당 15%p, A 1장당 5%p, B 1장당 2%p (최대 95%)<br>A 포함(S 없음): S는 A 1장당 1%p · B 1장당 0.2%p로 희박<br>B만: S 0.3%(5장이면 0.5%)<br>공훈 ${COMBO_BOOST.cost}: B 결과 확률의 절반을 A로 옮겨요</p><div class="cmbtn"><button class="pri" onclick="closeOv()">닫기</button></div></div>`;
+    <p>S 1장 포함: S 50% + S 1장당 15%p, A 1장당 5%p, B 1장당 2%p (최대 95%)<br>A 포함(S 없음): S는 A 1장당 1%p · B 1장당 0.2%p로 희박<br>B만: S 0.3%(5장이면 0.5%)</p><div class="cmbtn"><button class="pri" onclick="closeOv()">닫기</button></div></div>`;
   document.body.appendChild(o);
 }
 function combineHome() {
@@ -2350,14 +2351,12 @@ function combineHome() {
       w.oncontextmenu = e => { e.preventDefault(); const i = cmPick.lastIndexOf(c.id); if (i >= 0) { cmPick.splice(i, 1); draw(); } };
       g.append(w);
     }
-    const n = cmPick.length, ready = n >= COMBO_MIN, mats = cmPick.map(id => CID[id]), o = ready ? comboOdds(mats.map(c => c.tier), cmBoost) : null;
+    const n = cmPick.length, ready = n >= COMBO_MIN, mats = cmPick.map(id => CID[id]), o = ready ? comboOdds(mats.map(c => c.tier)) : null;
     $('cmr').innerHTML = `<h3>재료 ${n}/${COMBO_MAX} <small>(최소 ${COMBO_MIN}장)</small></h3><div class="cmslots">${Array.from({ length: COMBO_MAX }, (_, i) => cmPick[i] ? `<div class="cms on t${CID[cmPick[i]].tier}" data-i="${i}"><div class="card" style="background-image:${imgOf(CID[cmPick[i]])}"></div></div>` : `<div class="cms${i >= COMBO_MIN ? ' opt' : ''}"><span>+</span></div>`).join('')}</div>
       ${o ? `<div class="cmrate">결과 등급 확률</div>${oddsBar(o)}<div class="dnote">${FAC[majorFaction(mats)]} 장수가 나와요 (재료에 가장 많은 진영)</div>` : `<div class="cmrate">장수 카드를 ${COMBO_MIN}장 이상 넣어요</div>`}
-      <label class="cmb"><input type="checkbox" ${cmBoost ? 'checked' : ''} id="cmbs"> 공훈 ${COMBO_BOOST.cost}: B 확률 절반을 A로 <small>(보유 ${SV.merit})</small></label>
       <div class="dbt"><button class="pri" id="cmgo" ${ready ? '' : 'disabled'}>조합 시작</button><button id="cmfl">자동 채우기</button><button id="cmx">비우기</button><button id="cmtb">확률표</button></div>
       <div class="dnote">S급 재료 1장 + 2장 이상이면 S급 확률이 높아요. 카드를 우클릭(길게)하거나 슬롯을 누르면 빼요.</div>`;
     $('cmr').querySelectorAll('.cms.on').forEach(e => e.onclick = () => { cmPick.splice(+e.dataset.i, 1); draw(); });
-    $('cmbs').onchange = e => { cmBoost = e.target.checked && SV.merit >= COMBO_BOOST.cost; if (e.target.checked && !cmBoost) toast('공훈이 모자라요'); draw(); };
     $('cmx').onclick = () => { cmPick = []; draw(); };
     $('cmfl').onclick = () => {
       if (cmPick.length >= COMBO_MIN) return deny('이미 재료가 들어 있어요. 비우고 다시 눌러 주세요'); const add = comboFill(ALLC, cmPick, id => spare(id) - cnt(id)); if (!add.length) return deny('채울 A급·B급 잔여 카드가 없어요');
@@ -2373,12 +2372,11 @@ function cmBurst(host, tier, n) { // 등급별 파티클
     p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px'); p.style.animationDelay = Math.random() * .15 + 's'; host.append(p); setTimeout(() => p.remove(), 1600); }
 }
 async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier, mode, cut} (저장 안 함)
-  const ids = cmPick.slice(), mats = ids.map(id => CID[id]), boosted = cmBoost;
-  if (boosted) { if (SV.merit < COMBO_BOOST.cost) return deny('공훈이 모자라요'); SV.merit -= COMBO_BOOST.cost; }
-  const odds = comboOdds(mats.map(c => c.tier), boosted), tier = lab?.tier || rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
+  const ids = cmPick.slice(), mats = ids.map(id => CID[id]);
+  const odds = comboOdds(mats.map(c => c.tier)), tier = lab?.tier || rollTier(odds), prize = pickResult(CARDS, mats, tier, SV.own);
   ids.forEach(id => { SV.own[id]--; });
   const nw = !SV.own[prize.id]; SV.own[prize.id] = (SV.own[prize.id] || 0) + 1; if (nw) (SV.fresh ||= {})[prize.id] = 1;
-  cmPick = []; cmBoost = false; svSave();
+  cmPick = []; svSave();
   const o = document.createElement('div'); o.className = 'ov cmov'; o.id = 'ov';
   o.innerHTML = `<div class="cmst"><div class="cmmat">${mats.map(c => `<span class="t${c.tier}" style="background-image:${imgOf(c)}"></span>`).join('')}</div><div class="cmcore"></div></div><div class="cmtx"></div>${oddsBar(odds)}<div class="cmbtn"></div>`;
   document.body.appendChild(o);
@@ -2435,7 +2433,7 @@ async function comboSpin(lab = null) { // lab: 연출 확인 페이지용 {tier,
   else { o.classList.add('gold'); cmBurst(o, 'S', 80); stamp('S급!!'); SFX.play('boom'); SFX.play('victory'); shake(14, 520); setTimeout(() => cmBurst(o, 'S', 50), 400); await sleep(1700); if (!lab || lab.cut) await heroShow(prize, { tag: nw ? '새 장수!' : '잔여 카드 +1' }); }
   const k = cardEl(prize, ''); k.onmouseenter = null; k.classList.add('cmk', 't' + tier); const kw = document.createElement('div'); kw.className = 'cmkw'; kw.innerHTML = `<i class="cmpil t${tier}"></i>`; kw.append(k); st.replaceWith(kw);
   tx.innerHTML = `<span class="cmtier t${tier}">${TNM[tier]}</span> <b>${prize.name}</b> ${nw ? '<em class="nw">새 장수!</em>' : '잔여 카드 +1'}`;
-  o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률${boosted ? ' (공훈 부스트)' : ''}</small>${oddsBar(odds, tier)}</div>`;
+  o.querySelector('.cmodd').outerHTML = `<div class="cmoddw"><small>이번 조합 확률</small>${oddsBar(odds, tier)}</div>`;
   o.onclick = null;
   bt.innerHTML = `<button class="pri" id="cmre">다시 조합</button><button id="cmdk">덱 편성</button><button id="cmcl">닫기</button>`;
   if (lab) { bt.innerHTML = `<button class="pri" id="cmre">다시 보기</button><button id="cmcl">설정으로</button>`; $('cmre').onclick = () => { closeOv(); fxLabRun(); }; $('cmcl').onclick = () => { closeOv(); fxLab(); }; return; }
@@ -2586,7 +2584,7 @@ function fxLab() {
 }
 function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
-  cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
+  comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
 if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (LAB) LAB.start(); else { lobby(); if (!SV && !TUT.done) OFF.first(() => { }); } // 처음 켜도 로비부터. 튜토리얼은 로비의 버튼으로 시작
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
