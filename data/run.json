@@ -4,7 +4,7 @@
   "endMerit": 5,
   "offers": 3,
   "rates": {"normal": {"S": 0.05, "A": 0.45}, "elite": {"S": 0.2, "A": 0.45}, "boss": {"S": 1, "A": 0}, "fame": {"S": 0.3, "A": 0.7}},
-  "asc": [{"cap": 1, "text": "모든 적의 덱 비용 +1"}, {"bossUp": true, "text": "보스의 규칙이 더 강해져요"}, {"cap": 1, "text": "모든 적의 덱 비용 +1 더"}],
+  "asc": [{"cap": 1, "text": "모든 적이 조금 더 좋은 장수를 써요"}, {"bossUp": true, "text": "보스의 규칙이 더 강해져요"}, {"cap": 1, "text": "모든 적의 장수가 한층 더 좋아져요"}],
   "minDeck": 12, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
   "sites": {"barracks": {}, "drill": {"power": 3, "max": 6}, "hire": {"rate": "normal"}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
   "forks": {"road": {"keep": true, "from": ["hire", "barracks", "drill"]}, "camp": {"keep": true, "from": ["hire", "barracks", "drill"]}},
