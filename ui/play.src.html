@@ -1857,21 +1857,22 @@ async function doMove(mv) {
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.off(); TIP.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
   if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
-  await after(before);
+  TIP.after(ME, mv); await after(before);
 }
 async function after(before) {
   const g = gen; try { await after0(before); } finally { busy = false; render(); }
+  if (g === gen && S.turn === ME && S.phase === 'play') TIP.turn();
   if (g === gen && RUN.on) runSaveFight(); // 내 차례가 올 때마다 전투를 저장
 }
 async function after0(before) {
   const g0 = gen; let foe = false;
-  if (pend) await roundEnd();
+  if (pend) { TIP.off(); await roundEnd(); }
   if (g0 !== gen || S.phase === 'over') return;
   if (TUT.on) { await TUT.after(); if (g0 !== gen) return; }
   while (S.turn === AI && S.phase === 'play') {
@@ -1880,13 +1881,13 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); BST.hold(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
     if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); }
-    if (g0 !== gen) return;
+    if (g0 !== gen) return; TIP.after(AI, mv);
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
   if (TUT.on) { await TUT.late(); if (g0 !== gen) return; }
@@ -1991,7 +1992,7 @@ $('bLeader').onclick = () => {
   skSel = { lead: true, side: L.arg === 'oprow' ? AI : ME, hits: st.hits, kills: killsOf(Object.keys(st.hits).map(arg => ({ type: 'leader', arg }))) }; render();
 };
 async function mullDo() {
-  if (mode !== 'mull' || !mullReady || busy || !mullSel.length) return; busy = true; const g = gen, ids = [...mullSel]; mullSel = []; mullReady = false; $('mull').classList.remove('show'); SFX.play('swap');
+  if (mode !== 'mull' || !mullReady || busy || !mullSel.length) return; busy = true; const g = gen, ids = [...mullSel]; mullSel = []; mullReady = false; TIP.off(); $('mull').classList.remove('show'); SFX.play('swap');
   for (const el of ids.map(id => document.querySelector(`#hand .card[data-uid="${id}"]`)).filter(Boolean)) el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-150px) rotate(14deg) scale(.7)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
   await sleep(500); if (g !== gen) return; // 바꾸는 도중 나가서 새 판을 시작했으면 멈춤
   for (const id of ids) {
@@ -2002,7 +2003,7 @@ async function mullDo() {
   render(); await sleep(1300 + ids.length * 280); if (g !== gen) return; dealSet.clear(); mullFinish();
 }
 function mullGo() { if (mode === 'mull' && mullReady && !busy) mullFinish(); } // '시작' 버튼: 교체 창이 열려 있을 때만
-function mullFinish() { mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); SFX.play('gong'); render(); bossFx().then(() => after(S.round)); }
+function mullFinish() { TIP.off(); mode = 'play'; busy = false; $('mull').classList.remove('show'); toast(S.turn === ME ? '내가 선공' : 'AI 선공'); SFX.play('gong'); render(); bossFx().then(() => after(S.round)); }
 function menu() {
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
   overlay(`<h1>짭국지 카드전</h1><div>내 덱으로 대전해요. 상대는 내 덱과 비슷한 수준이에요. 이기면 공훈 ${MERIT.quick}</div>
@@ -2014,13 +2015,13 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; pend = null; infoClose(); TUT.stop(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; infoClose(); TUT.stop(); TIP.off(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
   <div class="mhud"></div><div class="mn">${!SV && !TUT.done ? `<button class="pri" onclick="TUT.start()">튜토리얼 시작</button><button onclick="lobbyGo('go')">바로 시작하기</button>` : `${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">${SV ? '출전하기' : '초기팩 받기'}</button>`}
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
-  ${SV ? `<button class="pclab" onclick="lobbyGo('lab')">난이도 시험 모드</button><button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
+  ${SV ? `${labOpen() ? `<button class="pclab" onclick="lobbyGo('lab')">난이도 시험 모드</button>` : ''}<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
   document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); OFF.lobby(); hudMerit();
 }
@@ -2204,10 +2205,9 @@ function hudMerit() { if (SV) document.querySelectorAll('.mhud,.mhud2,.mhud3').f
 function starterPick() {
   document.querySelectorAll('.sc').forEach(e => e.remove());
   const face = { wei: 'wei_037', shu: 'shu_039', wu: 'wu_011', qun: 'qun_126' };
-  overlay(`<h1>초기팩 받기</h1><div>위나라 시나리오부터 시작해요. 위 장수들과 무료 병사가 보관함에 들어와요.</div>
-  <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b><small>${PASSIVE[f]}</small></div>`).join('')}</div>
-  <ol class="steps"><li><b>1</b>초기팩을 열어 위 장수와 무료 병사를 받아요</li><li><b>2</b>첫 전투 '복양 전투'에 나가요</li><li><b>3</b>위를 다 깨면 촉 → 오 → 군웅이 열려요</li></ol>
-  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><button onclick="closeOv()">로비로</button><div class="meta">팩을 열면 바로 첫 전투에 나갈 수 있어요</div>`);
+  overlay(`<h1>초기팩 받기</h1>
+  <div class="facs" style="grid-template-columns:1fr">${['wei'].map(f => `<div class="fac" onclick="starterOpen('${f}')"><div class="card" style="background-image:url(${IMG[face[f]]})"></div><b>${FAC[f]}</b></div>`).join('')}</div>
+  <button class="cta" onclick="starterOpen('wei')">초기팩 열기</button><button onclick="closeOv()">로비로</button>`);
   $('ov').style.zIndex = 40; // 로비(z 30) 위에 보이게
 }
 async function starterOpen(f, again) {
@@ -2221,12 +2221,14 @@ async function starterOpen(f, again) {
     SFX.play('boom'); big.remove();
     const g = document.createElement('div'); g.className = 'stkg'; st.appendChild(g);
     show.forEach((c, i) => { const k = cardEl(c, ''); k.onmouseenter = null; k.style.animationDelay = i * 90 + 'ms'; k.classList.add('stkc'); if (c.soldier) k.insertAdjacentHTML('beforeend', '<i class="inf">∞</i>'); g.appendChild(k); setTimeout(() => SFX.play(c.tier === 'S' ? 'victory' : 'deal'), i * 90 + 200); });
+    g.insertAdjacentHTML('beforebegin', `<div class="stkt">장수 <b>${kit.length}</b>명 + 병사 <b>∞</b></div>`);
     await sleep(show.length * 90 + 600);
-    st.insertAdjacentHTML('beforeend', `<div class="stkt">장수 ${kit.length}명 + 무료 병사 6종(무제한)이 보관함에 들어왔어요!<br><small>덱 24장 중 빈칸은 병사가 자동으로 채워요. 공훈을 모아 장수팩을 열고 병사를 장수로 바꿔 보세요.</small></div><div class="pkbt"><button class="pri" onclick="lobby();lobbyGo('go')">첫 전투로</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
+    st.insertAdjacentHTML('beforeend', `<div class="pkbt"><button class="pri" onclick="lobby();lobbyGo('go')">첫 전투로</button><button onclick="deckEdit('${f}')">덱 보러 가기</button><button onclick="lobby()">로비로</button></div>`);
   };
 }
 
 /*TUT_JS*/
+/*TIP_JS*/
 /*DECKUI_JS*/
 /*DECKLAB_JS*/
 /*LAB_JS*/
@@ -2467,16 +2469,14 @@ function scnHome(f) {
 }
 function scnBrief(id) {
   const sc = SCN.find(s => s.id === id), pg = scProg(sc.nation), first = pg.cleared < sc.step, r = sc.rules;
-  const deck = scnAllyDeck(sc, scData()).filter(c => c.type !== 'weather'), heroes = deck.filter(c => !c.soldier);
-  const ml = LEADERS.find(l => l.id === sc.leader), el = LEADERS.find(l => l.id === sc.enemy.leader), elc = scLeaderCard(sc.enemy.leader);
+  const el = LEADERS.find(l => l.id === sc.enemy.leader), elc = scLeaderCard(sc.enemy.leader);
   const foes = sc.enemy.cards.filter(n => n !== el.name).map(n => CARDS.find(c => c.name === n)).filter(Boolean);
-  const win = r.win === 'hold' ? `🛡 방어전: 지는 라운드도 점수차 ${r.margin} 이하로 버티면 클리어. 이기면 역사 뒤집기 공훈 +${REVERSE_BONUS}` : r.lives ? `${r.lives[1]}라운드를 먼저 이기면 승리` : '2라운드를 먼저 이기면 승리';
+  const win = r.win === 'hold' ? `🛡 방어전: 지는 라운드도 점수차 ${r.margin} 이하로 버티면 클리어. 이기면 역사 뒤집기 공훈 +${REVERSE_BONUS}` : r.lives ? `${r.lives[1]}라운드를 먼저 이기면 승리` : ''; // 보통 규칙은 적지 않음
   const rw = first ? `🎖 ${sc.reward.merit}${sc.reward.tickets ? ` · 🎫 ${sc.reward.tickets}` : ''}${sc.reward.leader ? ` · 지도자 ${LEADERS.find(l => l.id === sc.reward.leader).name} 해금` : ''}${sc.reward.card ? ` · ${sc.reward.card} 카드` : ''}` : `🎖 ${REPLAY_MERIT} (다시 클리어)`;
   const boss = sc.enemy.boss ? BOSS_RULES[sc.enemy.boss] : null;
-  overlay(`<div class="sbr"><i class="pface ${faceCls(elc?.id)}"></i><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs">${sc.story.map(t => `<p>${t}</p>`).join('')}</div>
+  overlay(`<div class="sbr"><i class="pface ${faceCls(elc?.id)}"></i><div class="sbh"><i class="fc f-${sc.nation}">${FAC[sc.nation]}</i> <small>${sc.step}단계 · ${yrs(sc)}${SCKIND[sc.kind] ? ' · ' + SCKIND[sc.kind] : ''}</small></div><h2>${sc.title}</h2><div class="sbs"><p>${sc.story[sc.story.length - 1]}</p></div>
   <div class="nxt${boss ? ' boss' : ''}"><div class="nh"><i class="fc f-${sc.enemy.faction}">${FAC[sc.enemy.faction]}</i> <b>적 지도자 ${el.name}</b> <small>${el.text}</small></div>${boss ? `<div class="nr"><b>👑 ${boss.name}</b> ${boss.text}</div>` : ''}<div class="nc">${elc ? `<span class="card" style="background-image:${imgOf(elc)}"></span>` : ''}${foes.map(c => `<span class="card" style="background-image:${imgOf(c)}" title="${c.name}"></span>`).join('')}<small>적 장수 ${foes.length}명 + 병사</small></div></div>
-  ${r.learn ? `<div class="sbn lrn"><b>📘 새 규칙 · ${r.learn[0]}</b><br>${r.learn[1]}</div>` : ''}${r.note ? `<div class="sbn">📜 ${r.note}</div>` : ''}<div class="sbn">${win}</div>
-  <div class="sbn">내 지도자 <b>${ml.name}</b> · 장수 ${heroes.length}명 + 병사 ${deck.length - heroes.length}장 <small>그 시대 장수만 나가요</small></div>
+  ${r.learn ? `<div class="sbn lrn"><b>${pxIcon('book')} 새 규칙 · ${r.learn[0]}</b><br>${r.learn[1]}</div>` : ''}${r.note || win ? `<div class="sbn">${[r.note, win].filter(Boolean).join('<br>')}</div>` : ''}
   <div class="sbn rw">보상 ${rw}</div><div class="sbb"><button class="bp" onclick="scnStart('${sc.id}')">출전</button><button onclick="closeOv()">닫기</button></div></div>`);
   $('ov').style.zIndex = 40; // 시나리오 화면(z 31) 위에
 }
@@ -2516,12 +2516,15 @@ function scnEnd(w) {
   const ex = []; if (rw?.leader) ex.push(`지도자 <b>${LEADERS.find(l => l.id === rw.leader).name}</b> 해금!`); if (rw?.card) ex.push(`<b>${rw.card}</b> 카드 획득!`); if (rw?.reverse) ex.push(`역사 뒤집기 공훈 +${REVERSE_BONUS}`); if (cm) ex.push('한 라운드를 이겨서 위로 공훈을 받았어요');
   if (ex.length) o.querySelector('.erw')?.insertAdjacentHTML('beforeend', ex.map(x => `<b>${x}</b>`).join(''));
   const nx = res.clear && sc.next ? sc.next : null, last = res.clear && !sc.next;
+  const can = SV.merit >= PACK_PRICE || SV.tickets > 0, pk = res.clear && can && sc.step === 3 && sc.nation === 'wei' && !Object.keys(SV.pity).length; // 위 3을 깨고 아직 팩을 연 적이 없으면 장수팩으로 안내
+  if (rw?.merit || cm) o.querySelector('.erw')?.insertAdjacentHTML('afterend', `<div class="epk${can ? ' can' : ''}"><i></i><span><u style="width:${Math.min(100, SV.merit / PACK_PRICE * 100)}%"></u></span><b>${can ? '장수팩 열 수 있어요!' : `${SV.merit}/${PACK_PRICE}`}</b></div>`);
+  if (pk) o.querySelector('.ebt').innerHTML = `<button class="bp" onclick="lobby();lobbyGo('pack')">장수팩 열기</button><button onclick="scnBrief('${nx}')">다음 전투</button><button onclick="lobby()">로비로</button>`; else
   o.querySelector('.ebt').innerHTML = `${nx ? `<button class="bp" onclick="scnBrief('${nx}')">다음 전투</button>` : res.clear ? '' : `<button class="bp" onclick="scnStart('${sc.id}')">다시 도전</button>`}<button onclick="SCO=null;scnHome('${sc.nation}')">${last ? `${FAC[sc.nation]} 완주! 목록으로` : '시나리오 목록'}</button><button onclick="lobby()">로비로</button>`;
 }
 let myF = null;
 // 게임 시작 연출: 적 지도자 → 내 지도자 → VS (화면을 누르면 다음 장면으로)
 async function vsIntro() {
-  const short = introShort(), [w1, w2, w3, du] = short ? [160, 160, 620, 380] : [1500, 1500, 1400, 1100]; introOn = true; $('mull').classList.remove('show'); // 이전 판의 교체 창이 남아 터치를 가로채지 않게
+  const short = introShort(), [w1, w2, w3, du] = short ? [160, 160, 620, 380] : [1500, 1500, 1400, 1100]; introOn = true; TIP.off(); $('mull').classList.remove('show'); // 이전 판의 교체 창이 남아 터치를 가로채지 않게
   const mk = (p, cl) => { const L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); return `<div class="vsc ${cl} nf-${S.players[p].faction}"><div class="lc ${p === ME ? 'fclw' : 'fclm'} ${faceCls(c?.id)}${c && c.tier === 'S' ? ' tS' : ''}" style="background-image:${c ? imgOf(c) : 'none'}"></div><div class="lt"><i>${p === ME ? '내 지도자' : '적 지도자'} · ${FAC[S.players[p].faction]}</i><b>${L.name}</b><span>${L.text}</span></div></div>`; };
   fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'vsx'; d.innerHTML = mk(AI, 'ai') + '<div class="vsv">VS</div>' + mk(ME, 'me') + '<span class="vsk">눌러서 넘기기</span>'; document.body.appendChild(d);
@@ -2540,7 +2543,7 @@ async function vsIntro() {
 }
 async function dealHand(g, ready) { // 카드를 모아 섞고 나눠 준 뒤(ui/fx/deal.js) 교체 창을 엶. 지도자 장면을 넘겼어도 지급은 그대로 보여 줌
   fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return;
-  dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); ready();
+  dealSet.clear(); mullReady = true; try { localStorage.setItem(INTROKEY, '1'); } catch (e) {} render(); ready(); TIP.mull();
 }
 async function start(f) {
   gen++; if (f) myF = f; if (!myF) return menu();

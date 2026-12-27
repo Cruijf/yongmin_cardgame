@@ -146,9 +146,16 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     if (d.wx && sel?.rows?.length === 1) { d.ok = y < $('hand').getBoundingClientRect().top - 10; return; }
     const k = near(x, y - d.up); d.ok = k != null; if (k === d.k) return; d.k = k; if (k == null) { if (pv) setPv(null); } else setPv({ type: 'play', uid: d.uid, row: ROWS[(k % 9) / 3 | 0], col: k % 3, ...(k > 8 ? { foe: true } : {}) });
   }
+  /** 놓을 수 없는 칸에 끌어 놓았을 때: 이유를 짧게 */
+  function wrong(d) {
+    if (d.wx) return; const x = d.m.to.x, y = d.m.to.y, c = [...document.querySelectorAll('#grid .cell')].find(e => { const r = e.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; }); if (!c) return;
+    if (TUT.on) return TUT.miss(); const u = S.players[ME].hand.find(q => q.uid === d.uid); if (!u || c.querySelector('.tile')) return;
+    const rs = [].concat(u.card.row); deny(c.classList.contains('ai') ? '내 칸에 놓아요' : !rs.includes(ROWS[+c.dataset.k / 3 | 0]) ? `${rs.map(r => ROWKO[r]).join('·')}에 놓아요` : '이미 자리가 찼어요');
+  }
   function end(ok) {
     const d = drag, m = d.m; drag = null; document.body.classList.remove('fldrag');
     if (ok && d.ok && pv && pv.uid === d.uid && !busy) { hid.delete(d.uid); from.set(d.uid, { x: m.x, y: m.y, w: m.w, s: m.s, r: m.r, ty: m.ty }); drop(m); if (d.wx) burst(m.x, m.y, 26, 420, 60); return pvConfirm(); }
+    if (ok && !busy) wrong(d);
     if (!(ok && Math.hypot(m.to.x - d.x0, m.to.y + d.up - d.y0) < 30)) { sel = null; pv = null; pvInfo = null; } if (!busy) render(); // 거의 안 움직였으면 누른 것으로 보고 고른 채로 둠
     SFX.play('unpick'); const e = handEl(d.uid); if (!e) { drop(m); show(d.uid); return; } const r = mid(e.getBoundingClientRect()); m.held = false; m.to = { x: r.x, y: r.y, w: e.offsetWidth, s: 1, lift: 0 }; m.end = .3; wake();
   }
@@ -173,7 +180,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     const ls = e.cells.map(([r, c]) => { const u = P.board[ROWS[r]].find(x => x.col === c), el = u && elOf(u.uid); return { r, c, u, el, v: u && !isAlien(P, u) ? unitPower(S, e.q, u) : 0 }; }).filter(x => x.el); if (!ls.length) { hold[e.q] = null; return true; }
     let open = false, go = null; const quick = () => { if (open) { fxSkip = true; go?.(); } }; fx.addEventListener('click', quick); // 합계가 나올 때까지는 눌러도 넘어가지 않음(실수로 건너뛰지 않게)
      fx.classList.add('on', 'dim');
-    const pace = mine ? 1 : .75, wait = ms => fxSkip ? Promise.resolve() : sleep(ms * pace), okay = () => g === gen, k = K(), gc = GC[bondTier(n)];
+    const pace = (mine ? 1 : .75) * (TUT.on ? .7 : 1), wait = ms => fxSkip ? Promise.resolve() : sleep(ms * pace), okay = () => g === gen, k = K(), gc = GC[bondTier(n)];
     const line = x => POR.matches ? (mine ? x.r : 2 - x.r) : mine ? x.c : x.c, pos = x => POR.matches ? x.c : mine ? x.r : 2 - x.r, rows = [0, 1, 2].map(i => ls.filter(x => line(x) === i).sort((a, b) => pos(a) - pos(b))).filter(a => a.length);
     const w0 = ls[0].el.offsetWidth || 80, mx = Math.max(...rows.map(a => a.length)), z = Math.min(1.75, innerWidth * .8 / (mx * w0), innerHeight * .5 / (rows.length * w0 * 1.4)), CW = w0 * z, CH = CW * 1.4, cx = innerWidth / 2, cy = innerHeight * .42;
     rows.forEach((a, i) => a.forEach((x, j) => { const b = mid(x.el.getBoundingClientRect()); x.home = b; x.m = mk(x.u.uid, x.el, b, { gc, to: { x: cx + (j - (a.length - 1) / 2) * CW, y: cy + (i - (rows.length - 1) / 2) * CH, w: CW, lift: .5, gold: .25 } }); hide(x.u.uid, 'b'); }));

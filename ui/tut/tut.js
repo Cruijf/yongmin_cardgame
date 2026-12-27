@@ -6,9 +6,10 @@ const TUT = (() => {
   let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null;
   const step = () => TUTD.steps[i], tx = t => t.replace(/\*(.+?)\*/g, '<b>$1</b>'), face = () => `<i class="pface ${faceCls('wei_037')}"></i>`;
   const cd = (n, c = '') => { const x = [...CARDS, ...SOLDIERS.filter(s => s.faction === 'wei'), ...WEATHER].find(q => q.name === n); return `<i class="tc ${c}" style="background-image:${x && imgOf(x) || 'none'}"></i>`; };
-  const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : `<i class="tc em${q === k ? ' nx' : ''}"></i>`).join('');
+  const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : cd(n, q === k ? 'gh nx' : 'gh')).join('');
   /** 단계마다 붙는 작은 그림. d: 두고 난 뒤 */
   const PIC = {
+    intro: () => '<em class="me">7</em><u>&gt;</u><em>3</em><u>▶</u><i class="tw"></i><i class="tw"></i>',
     place: d => (d ? '<em class="me">7</em><u>&gt;</u><em>0</em>' : `${cd('장료')}<u>▶</u><em class="me">7</em>`), turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
     skill: d => `${cd('장료')}<u>▶</u><em class="up">${d ? '+2' : '발동'}</em>`, pass: d => (d ? '<i class="tw"></i><i class="tw no"></i>' : `<i class="tc bk"></i><i class="tc bk"></i><i class="tc bk"></i><u>▶</u><em class="rd">2</em>`),
     form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
@@ -21,7 +22,7 @@ const TUT = (() => {
   const dragging = () => document.body.classList.contains('fldrag'), foeRow = r => { const L = [...document.querySelectorAll('#grid .cell.ai')].filter(e => (+e.dataset.k / 3 | 0) === ROWS.indexOf(r)).map(rect).filter(Boolean); if (!L.length) return null; const x = Math.min(...L.map(q => q.x)), y = Math.min(...L.map(q => q.y)); return { x, y, w: Math.max(...L.map(q => q.x + q.w)) - x, h: Math.max(...L.map(q => q.y + q.h)) - y }; };
   /** 지금 밝힐 곳들. 마지막 것이 눌러야 할 곳 */
   const spots = () => {
-    const d = step().do; if (!d) return []; const P = S.players[ME];
+    const d = step().do; if (!d) return [rect($('bPass'))]; const P = S.players[ME];
     if (d.type === 'pass') return [rect($('bPass'))];
     const ok = rect($('pvbar').querySelector('.pvb button'));
     if (d.type === 'skill') { const u = units(P).find(x => x.card.name === d.name), c = u && elOf(u.uid); return pvInfo ? [rect(c), ok] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean).slice(-2); }
@@ -34,7 +35,7 @@ const TUT = (() => {
     if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
     const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
     const s = step(), sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
-    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); place(sp);
+    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); if (!s.do) el.querySelector('.tfin').style.display = 'none'; place(sp);
   }
   function light(sp, mv, dg) { // 두 점수는 늘 밝게
     const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp, ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
@@ -53,12 +54,13 @@ const TUT = (() => {
     await new Promise(r => { const t = setTimeout(r, 5200); skipSay = () => { clearTimeout(t); r(); }; const t0 = performance.now(); el.onclick = () => { if (performance.now() - t0 > 350) skipSay(); }; }); skipSay = null; said = 0; last = ''; if (g !== gen || !el) return; el.onclick = null; el.classList.remove('done'); el.classList.add('hide'); };
   let noAt = 0, fin = false;
   const stop = () => { on = false; said = 0; clearInterval(tick); skipSay?.(); el?.remove(); el = null; document.body.classList.remove('tuton'); };
-  const KEY = 'jjg_tut', finish = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} fin = true; }; // 초기팩보다 먼저 하므로 저장(SV)과 따로 기억
+  const KEY = 'jjg_tut', finish = () => { try { localStorage.setItem(KEY, '1'); localStorage.setItem(INTROKEY, '1'); } catch (e) {} fin = true; }; // 초기팩보다 먼저 하므로 저장(SV)과 따로 기억
   return {
     get on() { return on; }, get done() { try { return fin || !!localStorage.getItem(KEY); } catch (e) { return fin; } }, sync: draw, stop,
     /** 둘 수 있는 수인지. 아니면 짧게 막음 */
-    ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny('밝은 곳을 눌러 보세요'); } return false; },
+    ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny(document.body.classList.contains('fldrag') ? '밝은 칸에 놓아요' : '밝은 곳을 눌러 보세요'); } return false; },
     hand: u => { const d = step().do; if (!d || d.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
+    miss() { if (on && step().do) { noAt = performance.now(); deny('밝은 칸에 놓아요'); } }, // 다른 칸에 끌어 놓았을 때
     took() { prev = { s: step(), k: i }; if (i < TUTD.steps.length - 1) i++; last = ''; draw(); },
     async after() { if (prev && prev.s.id !== 'pass' && prev.s.do) { const p = prev; prev = null; await say(p.s, p.k); } }, // 적이 두기 전
     async late() { if (prev?.s.id === 'pass') { const p = prev; prev = null; await say(p.s, p.k); } }, // 패스는 라운드가 끝난 뒤
@@ -66,7 +68,7 @@ const TUT = (() => {
     async start() {
       stop(); runLeave(); SCO = null; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove()); $('scb')?.remove(); SFX.play('click');
       const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; render(); await vsIntro(); if (g !== gen) return;
-      fxSkip = false; if (!CALM.matches) await dealShow(g); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
+      fxSkip = false; if (!CALM.matches) await dealShow(g, true); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); await say({ id: 'intro', learn: TUTD.intro.learn, done: TUTD.intro.say }, -1); if (g !== gen) return; render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
     skip() { overlay('<h2>튜토리얼을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
     end() { // 이겼을 때: 배운 것 세 가지와 다음 할 일(처음이면 초기팩)
