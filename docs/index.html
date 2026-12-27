@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="0c5d47e24a">
+<meta name="jjg-ver" content="c706f326df">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -2193,7 +2193,7 @@ function relicOn(s, p, when, u = null) {
   for (const id of P.relics || []) {
     const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.kw && !hasKw(u, X.kw) || X.corps && !corpsOn(P) || X.behind && s.history.at(-1)?.winner === p || X.round && (P.rel[id] || 0) >= X.round) continue;
     if (when !== 'round') { if (HIT.rel[p + id]) continue; HIT.rel[p + id] = true; }
-    const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) continue;
+    const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) { if (when !== 'round') HIT.rel[p + id] = false; continue; } // 할 일이 없었으면 같은 행동에서 다시 기회를 준다
     P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round: s.round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
   }
 }

@@ -402,7 +402,7 @@ function relicOn(s, p, when, u = null) {
   for (const id of P.relics || []) {
     const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.kw && !hasKw(u, X.kw) || X.corps && !corpsOn(P) || X.behind && s.history.at(-1)?.winner === p || X.round && (P.rel[id] || 0) >= X.round) continue;
     if (when !== 'round') { if (HIT.rel[p + id]) continue; HIT.rel[p + id] = true; }
-    const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) continue;
+    const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) { if (when !== 'round') HIT.rel[p + id] = false; continue; } // 할 일이 없었으면 같은 행동에서 다시 기회를 준다
     P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round: s.round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
   }
 }
