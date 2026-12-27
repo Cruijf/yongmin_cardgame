@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="48b13ace6b">
+<meta name="jjg-ver" content="ffe04e0f32">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9298,7 +9298,7 @@ function renderGrid() {
   else if (!POR.matches && $('rcol') && !$('rcol').contains(pM)) layoutDesk();
   el.innerHTML = ''; WXV.begin();
   thrM = S.grid ? oppThreats() : new Map(); bdM = [0, 1].map(() => new Map()); const hl = bdM, tag = [new Map(), new Map()];
-  if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const cs = h.inst[0].cells, on = h.bonded, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
+  if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const on = h.bonded, cs = on ? S.players[p].bond.cells : h.inst[0].cells, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
   const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
   const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
