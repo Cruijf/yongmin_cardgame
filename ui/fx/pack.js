@@ -47,13 +47,13 @@ async function packShow(f, R, onPick) {
   if (!live()) return;
 
   // ── 카드 ──
-  const FY = SN ? .37 : .43, base = Math.min(W * .58, 270, H * .45 / 1.4), ch = base * 1.4;
+  const FY = SN ? (tall ? .35 : .37) : .43, base = Math.min(W * .58, 270, H * .45 / 1.4), ch = base * 1.4;
   const cards = R.cards.map((c, i) => { const el = mk('pc'), o = obj(el, base, ch); el.innerHTML = `${i === SN ? '<i class="halo"></i><i class="ray"></i>' : ''}<div><i class="bk"></i><div class="fr"></div><i class="wh"></i></div>`; const f = cardEl({ card: c, power: c.power }, ''); f.style.setProperty('--cw', base + 'px'); f.onmouseenter = f.onmouseleave = f.onclick = null; el.querySelector('.fr').append(f); el.style.visibility = 'hidden'; return Object.assign(o, { c, i, in: el.children[el.children.length - 1], wh: el.querySelector('.wh'), up: false }); });
   const hid = cards[SN], halo = hid?.el.querySelector('.halo'), ray = hid?.el.querySelector('.ray'), z = (o, v) => { o.el.style.zIndex = v; }; let nth = 0;
-  const label = (o, below = true) => { o.nm?.remove(); if (!R.res[o.i]) return; const e = mk('nm'); e.textContent = '새 장수!'; e.style.zIndex = 30; e.style.fontSize = (o.w * o.s < 100 ? 14 : 18) + 'px'; o.nm = e; const y = o.y + ch * o.s / 2 + 6; e.style.transform = `translate(${o.x}px,${y}px) translate(-50%,0)`; e.animate([{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: 160, easing: 'ease-in' }); };
+  const label = (o, below = true) => { o.nm?.remove(); if (!R.res[o.i]) return; const e = mk('nm'); e.innerHTML = '<b>새 장수!</b>'; e.style.zIndex = 30; e.style.fontSize = (o.w * o.s < 110 ? 14 : 18) + 'px'; o.nm = e; const y = o.y + ch * o.s / 2 + 6; e.style.transform = `translate(${o.x}px,${y}px) translate(-50%,0)`; e.animate([{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: 160, easing: 'ease-in' }); };
   const jolt = (o, n) => cards.forEach(q => { if (q === o || !q.home) return; const dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy) || 1, a = n * K() * Math.min(1.4, 180 / l); q.el.animate([{ translate: '0 0' }, { translate: `${dx / l * a}px ${dy / l * a}px`, offset: .2 }, { translate: `${-dx / l * a * .3}px ${-dy / l * a * .3}px`, offset: .55 }, { translate: '0 0' }], { duration: 340, easing: 'ease-out' }); });
   // S급 등장(hero.js)이 화면을 덮은 동안 앞면으로 바꾸고, 끝나면 그 카드가 있던 자리에서 이어 받아 내리꽂음. 한 팩에서 두 번째부터 나온 이미 있는 S급만 짧은 판
-  let heroes = 0; const cut = o => heroShow(o.c, { short: heroes++ > 0 && !R.res[o.i], tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
+  let heroes = 0; const cut = o => heroShow(o.c, { skip: heroes > 0, short: heroes++ > 0 && !R.res[o.i], tag: R.res[o.i] ? '새 장수!' : '잔여 카드 +1', land: q => { if (!live()) return; o.from = { x: o.x, y: o.y, r: o.r }; o.el.classList.add('up'); z(o, 26); o.an?.cancel(); o.set({ x: (q.x - V.x) / V.k, y: (q.y - V.y) / V.k, s: q.w / V.k / base, r: 0 }); } });
   /** 뒤집어 내리꽂기. s0: 제자리 크기 */
   const flip = async (o, s0, heavy = 1) => {
     const t = o.c.tier, cs = TC[t], w = base * s0, k = nth++, gold = t === 'S', { x: x0, y: y0, r: r0 } = o.from || o; o.up = true; z(o, 20);
@@ -79,7 +79,7 @@ async function packShow(f, R, onPick) {
   };
   const all = document.createElement('button'); all.className = 'all'; all.textContent = '모두 열기'; let auto = false;
 
-  const cy = H * FY, sw = Math.min((W - 60) / 4, 104, H * .17 / 1.4), ss = sw / base, sy = H - sw * .7 - 132, sx = i => W / 2 + (i - (SN - 1) / 2) * (sw + 10);
+  const cy = H * FY, low = H - (tall ? 138 : 98) - (parseFloat(getComputedStyle(box).paddingBottom) || 0), /* 아래 칸의 밑선: '새 장수!'가 버튼(폰은 두 줄)과 폰 아래 여백에 가리지 않게 */ sw = Math.min((W - 60) / 4, 104, H * .17 / 1.4, Math.max(40, (low - cy - ch / 2 - 36) / 1.4)), ss = sw / base, sy = low - sw * .7, sx = i => W / 2 + (i - (SN - 1) / 2) * Math.max(sw + 10, 76);
   await P.go({ x: W / 2, y: H * .86, s: .92 }, 240); z(P, 12); if (!live()) return; const m = mouth(); SFX.play('rise', .8); P.el.animate([{ translate: '-3px 0' }, { translate: '3px 0' }], { duration: 55, iterations: 14, direction: 'alternate' });
   cards.forEach(o => { o.set({ x: W / 2, y: m.y + ch * .36, s: .78, r: 0 }); o.el.style.visibility = ''; z(o, 9 - o.i); }); await Promise.all(cards.map(o => o.go({ y: m.y - ch * .12 }, 760, 'cubic-bezier(.3,0,.7,1)'))); if (!live()) return; // 묶음이 천천히 솟음
   SFX.play('whoosh'); T.shards(m.x, m.y, -1.57, 40, 1000, TC.S); T.buzz(20); P.go({ y: H + ph }, 340, IN).then(() => P.el.remove()); const at = i => ({ x: W / 2 + i * 3, y: cy + i * 5, r: 0 }); await Promise.all(cards.map(o => o.go({ ...at(o.i), y: cy - 60, s: 1.12 }, 220))); if (!live()) return; await Promise.all(cards.map(o => o.go({ ...at(o.i), s: 1 }, 90, IN))); if (!live()) return;
