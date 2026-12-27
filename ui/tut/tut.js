@@ -15,7 +15,7 @@ const TUT = (() => {
     form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
     smash: d => (d ? `<i class="tc br"></i><u class="xx">✕</u><i class="tc br"></i>` : `<i class="tc wv"></i><u>▶</u><i class="tc en"></i><i class="tc en"></i><i class="tc en"></i>`), free: () => '<i class="tw"></i><i class="tw nx"></i>'
   };
-  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
+  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
   const box = (s, text, d, more = '') => { const b = el.querySelector('.tbox'); b.innerHTML = `${face()}<div class="tt"><small>${s.learn}</small><p>${tx(text)}</p></div><div class="tp">${PIC[s.id](d)}</div><div class="tf"><span>${TUTD.steps.map((_, k) => `<i class="${k < i || d && k === i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</span>${more || '<button onclick="TUT.skip()">건너뛰기</button>'}</div>`; return b; };
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
@@ -26,7 +26,8 @@ const TUT = (() => {
     if (said) return; const s = step(), n = units(S.players[AI]).length; said = 1; SFX.play('pick'); el.classList.add('done', 'look'); el.classList.remove('hide', 'free'); const b = el.querySelector('.tbox');
     b.innerHTML = `${cd(s.do.name, 'lkc')}<div class="lkt"><h3>${s.look.name}</h3><p>${tx(s.look.say)}</p><div class="tp">${units(S.players[AI]).slice(0, 4).map(u => `<i class="tc" style="background-image:${imgOf(u.card)}"></i>`).join('')}<u>▶</u><em class="up">+${Math.min(4, n)}</em></div></div><div class="tf"><em>카드를 ${matchMedia('(hover:hover)').matches ? '가리키면' : '길게 누르면'} 언제든 볼 수 있어요</em><button>알겠어요</button></div>`;
     light([]); const w = Math.min(innerWidth - 24, 440); b.style.width = w + 'px'; b.style.left = (innerWidth - w) / 2 + 'px'; b.style.top = Math.max(50, (innerHeight - b.offsetHeight) * .4) + 'px'; b.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], 200);
-    const t0 = performance.now(); await new Promise(r => { skipSay = r; el.onclick = () => { if (performance.now() - t0 > 350) r(); }; }); skipSay = null; said = 0; last = ''; if (!el) return; seenSk = true; el.onclick = null; el.classList.remove('done', 'look'); SFX.play('click'); draw();
+    // 길게 눌러 연 손을 뗄 때는 닫히지 않게, 새로 누를 때만 닫음
+    const t0 = performance.now(); await new Promise(r => { let arm = false; skipSay = r; el.onpointerdown = () => { arm = true; }; el.onclick = e => { if ((arm || !e.detail) && performance.now() - t0 > 350) r(); }; }); skipSay = null; if (el) el.onpointerdown = null; said = 0; last = ''; if (!el) return; seenSk = true; el.onclick = null; el.classList.remove('done', 'look'); SFX.play('click'); draw();
   }
   document.addEventListener('click', e => { if (on && !said && !busy && mode === 'play' && S.turn === ME && step().look && !seenSk && skEl()?.parentElement.contains(e.target)) { e.stopPropagation(); e.preventDefault(); look(); } }, true);
   /** 지금 밝힐 곳들. 마지막 것이 눌러야 할 곳 */
@@ -34,7 +35,7 @@ const TUT = (() => {
     const d = step().do; if (!d) return [rect($('bPass'))]; const P = S.players[ME];
     if (d.type === 'pass') return [rect($('bPass'))];
     const ok = rect($('pvbar').querySelector('.pvb button'));
-    if (d.type === 'skill') { const c = skEl(); return pvInfo ? [rect(c), ok] : needLook() ? [rect(c)] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean); }
+    if (d.type === 'skill') { const c = skEl(); return pvInfo ? [rect(c), rect(c?.parentElement.querySelector('.actb')), ok].filter(Boolean) : needLook() ? [rect(c)] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean); }
     const u = P.hand.find(x => x.card.name === d.name), h = u && rect(document.querySelector(`#hand .card[data-uid="${u.uid}"]`)), c = d.col != null ? rect(cellOf(d)) : null;
     if (pvInfo && !dragging()) return [c || h, ok]; // 눌러서 놓는 중: 임시로 놓인 칸과 확정
     const to = c || foeRow(d.row); if (dragging()) return [to]; if (sel?.uid === u?.uid && c) return [h, c];
@@ -47,10 +48,15 @@ const TUT = (() => {
     box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : s.look && seenSk ? s.then : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); if (!s.do) el.querySelector('.tfin').style.display = 'none'; place(sp);
   }
   function light(sp, mv, dg) { // 두 점수는 늘 밝게. 테두리는 지금 누를 곳 하나에만(끌기는 집을 카드)
-    const m = 3, W = innerWidth, H = innerHeight, on1 = mv ? 0 : sp.length - 1; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp.filter((r, k) => !sp.some((q, j) => j !== k && q.x <= r.x + 1 && q.y <= r.y + 1 && q.x + q.w >= r.x + r.w - 1 && q.y + q.h * 1.06 >= r.y + r.h)), ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
-    el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r && k === on1 ? '' : 'none'; if (r && k === on1) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === on1); });
+    // 누를 곳은 빛 효과까지 넉넉히(PAD), 나머지는 3px. 밝은 칸끼리 겹쳐도 다시 어두워지지 않게, 어느 칸에도 안 드는 조각만 어둡게 칠한다
+    const m = 3, W = innerWidth, H = innerHeight, on1 = mv ? 0 : sp.length - 1, PAD = 16;
+    const holes = [...sp.map((r, k) => [r, k === on1 ? PAD : 8]), ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean).map(r => [r, m])].map(([r, q]) => [Math.floor(r.x - q), Math.floor(r.y - q), Math.ceil(r.x + r.w + q), Math.ceil(r.y + r.h + q)]);
+    const cut = (a, z) => [...new Set([0, z, ...holes.flatMap(h => [h[a], h[a + 2]]).map(v => Math.max(0, Math.min(z, v)))])].sort((p, q) => p - q), xs = cut(0, W), ys = cut(1, H); let path = '';
+    for (let y = 0; y < ys.length - 1; y++) for (let x = 0, x0 = -1; x < xs.length; x++) { const dark = x < xs.length - 1 && !holes.some(h => xs[x] >= h[0] && xs[x] < h[2] && ys[y] >= h[1] && ys[y] < h[3]); if (dark && x0 < 0) x0 = xs[x]; if (!dark && x0 >= 0) { path += `M${x0} ${ys[y]}H${xs[x]}V${ys[y + 1]}H${x0}Z`; x0 = -1; } }
+    el.querySelector('.tdim').style.clipPath = `path("${path || 'M0 0Z'}")`;
+    const e = el.querySelector('.tring'), a = sp[on1], q = a?.h < 44 ? 7 : m; e.style.cssText = a ? `left:${a.x - q}px;top:${a.y - q}px;width:${a.w + 2 * q}px;height:${a.h + 2 * q}px` : 'display:none'; e.classList.toggle('go', !!a);
     // 작은 버튼은 글자를 가리지 않게 손가락이 아래에서 가리킴
-    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.h < 44 ? r.y + r.h - 2 : r.y + r.h * .62) + 'px'; }
+    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.h < 44 ? r.x + r.w / 2 - 12 : r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.h < 44 ? r.y + r.h + 17 : r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
   function place(sp) {
