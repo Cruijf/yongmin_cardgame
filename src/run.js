@@ -85,7 +85,7 @@ export const RUN_STEPS = {
   fight: {
     make(R, D, def) {
       const r = runRoll(R), f = R.acts[def.act], N = D.cfg.nations[f], ls = runLeaders(D, f), L = def.boss ? runLeader(D, N.lord) : ls[Math.floor(r() * ls.length)];
-      return { t: 'fight', f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, def.cap + runAsc(D, R.asc).cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc: def.hc || 0, ai: def.ai || 0, boss: def.boss ? N.boss : null, elite: !!def.elite, seed: Math.floor(r() * 1e9) };
+      return { t: 'fight', f, leader: L.id, deck: autoDeck(D.cards, D.soldiers, f, def.cap + (D.cfg.nations[R.f].foe || 0) + runAsc(D, R.asc).cap, { exclude: L.name, jitter: 3, rnd: r }).map(c => c.id), hc: def.hc || 0, ai: def.ai || 0, boss: def.boss ? N.boss : null, elite: !!def.elite, seed: Math.floor(r() * 1e9) };
     },
     act(R, D, st, { w, feats = [] }) {
       if (![0, 1, -1].includes(w)) throw new Error('전투 결과가 이상함');
