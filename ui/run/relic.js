@@ -10,7 +10,7 @@ const RELFX = (() => {
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
   const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });
-    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? row(u => u.card.troop === 4, 2) : [] }; };
+    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && [4, 6].includes(u.card.troop)); return a.length > 1 ? a.filter(u => u.card.troop === 4).map(u => u.uid) : []; }) : [] }; };
   /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }

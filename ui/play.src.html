@@ -1076,7 +1076,7 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   if (c.ability && ABKO[c.ability.key] && (act?.ab || !ACT_AB.includes(c.ability.key))) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d, act: act?.ab }); }
   for (const k of c.kw || []) if (KWKO[k] && (act?.kws.includes(k) || !ACT_KW.includes(k))) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', mk: KWMARK[k], html: n, tt: n, ds: d, act: act?.kws.includes(k) }); }
   for (const cb of COMBOS) if (cb.who.includes(c.name)) o.push({ sec: '콤보', cls: 'k-bond', html: '♥ ' + cb.name, tt: '인연 · ' + cb.name, ds: `${cb.who.join('·')} — ${cb.desc}` });
-  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '인연', cls: 'k-bond', html: '♥ ' + n, tt: '인연 · ' + n, ds: `${z.who.join('·')} 중 ${z.k}명이 내 필드에 있으면 이 카드 +${z.bonus}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
+  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '인연', cls: 'k-bond', html: '♥ ' + n, tt: '인연 · ' + n, ds: `${z.who.join('·')} 중 ${bondNeed(RUN.db?.run && (RUN.on || document.querySelector('.rsc')) ? RUN.db.run.relics : null, z)}명이 내 필드에 있으면 이 카드 +${z.bonus}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
   return o;
 }
@@ -1229,7 +1229,7 @@ function shot(a, b, kind) { // 원거리 투사체
   document.body.appendChild(d); SFX.play(kind === 'fire' ? 'fireball' : 'bow');
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
-const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= z.k)?.name; };
+const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= bondNeed(S.players[q].relics, z))?.name; };
 // ── 결속 연출: 구성 카드를 가운데로 합쳐 확대 → 배율 → 결정이 자라 굳음 → 제자리. 깨질 때는 유리처럼 금이 가고 조각나 흩어짐 ──
 const bondTier = n => (n >= 8 ? 'bt8' : n >= 4 ? 'bt5' : 'bt3');
 const POLY = (n => { // 유리 조각 다각형: 살짝 어긋난 중심에서 테두리로 뻗은 부채꼴을 안쪽 삼각형·바깥 조각으로 나눔
@@ -1733,7 +1733,8 @@ function applyHints() {
   const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
   if (R.beastAdd) chips.push(`<span class="sy bd">남만 연합: 야수 ${R.beastAdd}마리 출현 (합 +${R.beastPow})</span>`);
   { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name)) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
-  for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 인연 ${b.z.name} ${Math.min(b.have, b.z.k)}/${b.z.k}${b.have >= b.z.k ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
+  const bk = z => bondNeed(S.players[ME].relics, z);
+  for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 인연 ${b.z.name} ${Math.min(b.have, bk(b.z))}/${bk(b.z)}${b.have >= bk(b.z) ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
   const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
   if (hn.length) chips.push(`<span class="sy bd">손패 ${josa(hn.slice(0, 3).join('·') + (hn.length > 3 ? ' 외' : ''), '과', '와')} 시너지</span>`);
   if (R.weak && !R.hand.size) chips.push(`<span class="sy">같은 줄에 내면 서로 +1 (${R.weak}장)</span>`);

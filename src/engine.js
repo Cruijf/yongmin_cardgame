@@ -101,9 +101,11 @@ function reshuffle(P, i, r) {
   P.deck.push(...shuffle(back, r)); return true;
 }
 const SUN = ['손견', '손책', '손권'];
+/** 동료 인연에 필요한 인원(전국옥새가 있으면 2명) */
+export const bondNeed = (relics, z) => (relics?.includes('oksae') ? Math.min(z.k, RELICS.oksae.need) : z.k);
 const bondBonus = (s, P, u) => {
   let b = 0;
-  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && mates(P).filter(x => z.who.includes(x.card.name)).length >= z.k) b += z.bonus + (P.faction === 'wu' ? TUNE.wu.bond : 0); // 오: 결속 보너스 +1
+  for (const z of s.bonds) if (u.card.bond && u.card.bond.includes(z.name) && mates(P).filter(x => z.who.includes(x.card.name)).length >= bondNeed(P.relics, z)) b += z.bonus + (P.faction === 'wu' ? TUNE.wu.bond : 0); // 오: 결속 보너스 +1
   if (P.faction === 'wu' && SUN.includes(u.card.name)) b += mates(P).filter(x => x !== u && SUN.includes(x.card.name)).length; // 손씨 혈연: 손견·손책·손권 서로 +1씩
   return b;
 };
@@ -133,7 +135,7 @@ export function troopGain(s, p, u) {
   if (T === 3) return Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(isInf).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (!s.grid) return 0;
   if (T === 2) return u.row === 'front' ? TUNE.halberd.front : 0;
-  if (T === 4) { const k = relicOf(P, 'jegal')?.k || 1; return k * Math.min(TUNE.repeater.max, TUNE.repeater.per * row.filter(x => x.card.troop === 4).length); }
+  if (T === 4) { const X = relicOf(P, 'jegal'); return (X?.k || 1) * Math.min(TUNE.repeater.max, TUNE.repeater.per * row.filter(x => x.card.troop === 4 || X?.bow && x.card.troop === 6).length); }
   if (T === 6) { const k = ROWS.indexOf(u.row); return k > 0 && P.board[ROWS[k - 1]].some(x => x.col === u.col && !isAlien(P, x)) ? TUNE.bow.cover : 0; }
   return 0;
 }
@@ -166,7 +168,7 @@ export function unitPower(s, p, u, why = null) {
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy; // 오 수전
   if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav; // 군웅 경기병
-  const tally = relicOf(P, 'byeongbu'), rel = tally && u.card.soldier && row.filter(x => x.card.soldier).length >= tally.min ? tally.n : 0; // 병부: 같은 줄 병사 3명
+  const tally = relicOf(P, 'byeongbu'), rel = tally && u.card.soldier && row.filter(x => x.card.soldier).length >= tally.min ? tally.n : 0; // 병부: 같은 줄 병사 min명 이상
   if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; why.relic = (why.relic || 0) + rel; }
   v += rel;
   return Math.max(1, v);
@@ -351,10 +353,10 @@ const relicOf = (P, id) => (P.relics?.includes(id) ? RELICS[id] : null);
 /** 필드를 보고 늘 더해지는 합계(전국옥새: 켜진 인연 하나마다) */
 export function relicGain(s, p) {
   const P = s.players[p], X = relicOf(P, 'oksae'); if (!X) return 0;
-  return X.n * (s.bonds.filter(z => mates(P).filter(u => u.card.bond?.includes(z.name) && z.who.includes(u.card.name)).length >= z.k).length + combosOf(P).filter(x => x.on).length);
+  return X.n * (s.bonds.filter(z => mates(P).filter(u => u.card.bond?.includes(z.name) && z.who.includes(u.card.name)).length >= bondNeed(P.relics, z)).length + combosOf(P).filter(x => x.on).length);
 }
 const RELIC_DO = { // 효과. 실제로 바뀐 것이 있으면 기록에 남길 내용을 돌려준다
-  bonus(s, p, X) { addBonus(s, p, X.n, '보물'); return { n: X.n }; },
+  bonus(s, p, X) { addBonus(s, p, X.n, '보물'); if (X.also) draw(s.players[p], X.also); return { n: X.n }; },
   strike(s, p, X, u) { const O = s.players[1 - p], t = hurts(O, 'any').find(x => x.col === u.col); if (!t || t.power <= 1 && t.card.immune) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 맞은편(같은 세로줄 맨 앞) 적
   back(s, p, X, u) { const P = s.players[p]; if (u.owner !== p || (u.home ?? p) !== p) return null; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; delete u.col; u.used = u.fresh = false; P.hand.push(u); return { to: [u.uid] }; },
   draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },

@@ -8,7 +8,7 @@
 //   make(R, D, def) → 저장할 step,  act(R, D, step, 입력) → { done, pay?, push?: [def], next?: [완성된 step] },  fix(R, D, step) → 고친 step 또는 null
 // 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
 import { autoDeck, soldierFill, weatherOf } from './deck.js';
-import { rng } from './engine.js';
+import { rng, bondNeed } from './engine.js';
 import { RELICS } from './relic.js';
 export const RUN_V = 2, RUN_NATIONS = ['wei', 'shu', 'wu', 'qun'], RUN_HIST = 30;
 
@@ -187,8 +187,7 @@ export function runQuit(R, D) { if (R.end) throw new Error('이미 끝난 런');
 /** 전투 step → newGame 설정. 같은 step이면 항상 같은 패(seed 저장)라서 나갔다 들어와도 패가 바뀌지 않는다 */
 export function runSetup(R, D, bonds) {
   const st = runNow(R); if (st?.t !== 'fight') throw new Error('전투 차례가 아님');
-  const relics = R.relics || [], wx = 1 + relics.reduce((a, k) => a + (RELICS[k].cards || 0), 0); // 백우선: 날씨 카드 추가
-  return { relics: [relics, []], decks: [[...runDeck(R, D), ...weatherOf(D.weather, R.f).slice(0, wx)], [...runFoeDeck(R, st, D), ...weatherOf(D.weather, st.f)]], factions: [R.f, st.f], leaders: [runLeader(D, R.leader), runLeader(D, st.leader)], bonds, seed: st.seed,
+  return { relics: [R.relics || [], []], decks: [[...runDeck(R, D), weatherOf(D.weather, R.f)[0]], [...runFoeDeck(R, st, D), ...weatherOf(D.weather, st.f)]], factions: [R.f, st.f], leaders: [runLeader(D, R.leader), runLeader(D, st.leader)], bonds, seed: st.seed,
     grid: true, handicap: [0, st.hc], boss: st.boss ? { p: 1, rule: st.boss, ...(runAsc(D, R.asc).bossUp ? { up: true } : {}) } : null };
 }
 
@@ -226,7 +225,7 @@ export function runFix(R, D) {
 export function runBonds(R, D, c, bonds, combos) {
   const own = new Set(runDeck(R, D).filter(x => !x.alien).map(x => x.name)).add(c.name), ln = runLeader(D, R.leader).name;
   const can = n => own.has(n) || (n !== ln && D.cards.some(x => x.name === n && x.faction === R.f));
-  return [...bonds.filter(z => (c.bond || []).includes(z.name)).map(z => ({ name: z.name, who: z.who, need: z.k })), ...combos.filter(z => z.who.includes(c.name)).map(z => ({ name: z.name, who: z.who, need: z.need, req: z.req }))]
+  return [...bonds.filter(z => (c.bond || []).includes(z.name)).map(z => ({ name: z.name, who: z.who, need: bondNeed(R.relics, z) })), ...combos.filter(z => z.who.includes(c.name)).map(z => ({ name: z.name, who: z.who, need: z.need, req: z.req }))]
     .filter(z => z.who.filter(can).length >= z.need && (!z.req || can(z.req)))
     .map(z => { const has = z.who.filter(n => own.has(n)); return { ...z, has, n: Math.min(has.length, !z.req || own.has(z.req) ? z.need : z.need - 1) }; })
     .sort((a, b) => b.n / b.need - a.n / a.need || a.need - b.need);
