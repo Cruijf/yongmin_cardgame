@@ -1830,7 +1830,7 @@ let castDone = null; // 방금 스킬·날씨 연출(CASTFX)로 이미 보여 �
 let pend = null, castRun = null; // castRun: 방금 발동에서 실제로 쓰인 부분 {sk, ab, kws}(조건이 안 맞은 능력은 빠짐)
 function applyMain(p, mv) {
   castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null; if (castRun) castRun.seal = !!S.players[1 - p].leader && !S.players[1 - p].leader.used; // 순욱: 봉쇄했는지, 이미 써서 1장 뽑았는지
-  const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
+  DUEL.keep(mv); const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
   dexSee(last || real);
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
