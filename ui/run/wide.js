@@ -13,7 +13,7 @@ const runTroops = (cards, n) => `<div class="rtroop">${cards.map(c => `<span cla
 
 function runNewW() { // 출정 준비: 깃발로 나라, 초상으로 지도자를 고른다
   const { f: f0, ls, cur, N, wins, asc } = runPickState(), el = runScr(f0, 'new'), lk = l => !runOwnLeader(l);
-  el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}</button>`).join('')}</div>
+  el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}${RUN.db.top?.[f] ? `<small class="ra">천명 ${RUN.db.top[f]}</small>` : ''}</button>`).join('')}</div>
   <div class="rhero">${runBust(cur.id, 'big')}</div>
   <div class="rplate"><h1>${cur.name}</h1><p>${cur.text}</p>${runAscBox(f0, asc)}</div>
   <div class="rhud">
@@ -33,7 +33,7 @@ function runFoeW(R, x) { // 지휘대 왼쪽: 다음 상대
 }
 function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, 놓친 인재
   const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power);
-  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}${runRelicBox(R)}
+  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}${runRelicBox(R)}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}
     ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 A급 이상 장수가 찾아와요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${F.paid ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${F.paid ? '달성!' : '장수 방문'}</small></span></div>` : ''}</div>`;
 }
 const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };

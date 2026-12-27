@@ -1672,7 +1672,7 @@ function render() {
   if (mode === 'mull' && mullReady) { const c = document.querySelectorAll('#grid .cell.me'), m = $('mull').style; if (POR.matches && c.length) { const a = c[0].getBoundingClientRect(), b = c[c.length - 1].getBoundingClientRect(); m.left = (a.left + b.right) / 2 + 'px'; m.top = (a.top + b.bottom) / 2 + 'px'; } else m.left = m.top = ''; } // 세로: 내 점수·능력 버튼을 가리지 않게 내 칸 위에
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
   beastCheck(); applyHints();
-  FEEL.sync(); TUT.sync();
+  FEEL.sync(); TUT.sync(); RELFX.bar();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
@@ -1859,12 +1859,12 @@ async function doMove(mv) {
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
-  if (S.round === before) { await playSeq(b4, mv, ME); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -1882,12 +1882,12 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
-    if (S.round === r0) await playSeq(b4, mv, AI);
+    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await RELFX.run(b4); }
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
@@ -1905,7 +1905,7 @@ async function roundEnd() {
   await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
-  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
+  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return; await RELFX.run(); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="77b5d63092">
+<meta name="jjg-ver" content="1f0a6953a9">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -355,12 +355,6 @@ html,body{background:
 .rwc.on .rwk{outline:3px solid var(--gold);outline-offset:3px}.rwn{font:700 13px sans-serif;color:#ffc2cc;text-align:center;margin-top:4px;white-space:nowrap}.rwn b{color:#fff}.rwn.full,.rwn.full b{color:var(--gold)}
 .rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
 .rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}
-
-/* 보물·천명(기본 모양) */
-.rrels{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}.rrels button{width:200px;min-height:150px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#241a12;color:#f4e4c0;border:3px solid #6b4a28;border-radius:6px;cursor:pointer}.rrels button.on{border-color:#ffd24a;box-shadow:0 0 0 2px #ffd24a66}.rrels b{font-size:19px}.rrels small{font-size:15px;line-height:1.45}
-.rlic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:#5a3418;border:2px solid #c9973f;color:#ffe6a0;font-style:normal;font-weight:700}.rrel{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.rrel span{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#f4e4c0}.rrel .rlic{width:24px;height:24px;font-size:13px;border-width:1px}
-.rasc{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}.rasc button{width:44px;height:44px;font-size:24px;background:#241a12;color:#ffe6a0;border:2px solid #c9973f;border-radius:4px;cursor:pointer}.rasc button:disabled{opacity:.35;cursor:default}.rasc span{min-width:150px;text-align:center}.rasc b{display:block;font-size:20px;color:#ffd98a}.rasc small{font-size:13px;color:#f4e4c0}
-@media(max-width:820px) and (orientation:portrait){.rrels{flex-direction:column;align-items:stretch;padding:0 14px}.rrels button{width:auto;min-height:0;display:grid;grid-template-columns:40px 1fr;text-align:left;justify-items:start;column-gap:12px;row-gap:2px}.rrels .rlic{grid-row:1/3}}
 /* 연승 모드 그림 화면: 재질과 가로 배치. 세로 배치는 tall.css가 덮어씀 */
 .rbg{display:none}
 @media(min-width:821px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
@@ -505,6 +499,45 @@ html,body{background:
 .rcampf{width:330px;height:114px;margin:0 auto -4px}.rcampf::before{width:560px;height:340px}.rsc.r-fork .rsites button{height:142px;gap:5px}.rsc.r-fork .rsites i{font-size:46px}.rsc.r-fork .rsites b{font-size:24px!important}
 .rvc{width:112px}.r-visit .rlink{align-self:center}
 }
+/* 연승 보물·천명 */
+.rlic{display:block;flex:none;width:var(--z,32px);height:var(--z,32px);background:center/100% 100% no-repeat;image-rendering:pixelated}
+#relb{position:fixed;z-index:30;display:grid;gap:4px;touch-action:manipulation}#relb:has(+*){pointer-events:auto}
+#relb button,.rrel button{padding:2px;margin:0;border:2px solid #6b4a28;background:#1a0f08e6;box-shadow:0 0 0 1px #0d0603;cursor:pointer;line-height:0;border-radius:0}
+#relb .lit{border-color:#e8b040}#relb .fire{border-color:#fff0b0;background:#7a4a12;z-index:2}#relb .spent .rlic{opacity:.4;filter:grayscale(1)}
+#relb button::after{content:"";position:absolute;inset:-4px}#relb button{position:relative}
+.rrel{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:14px;vertical-align:middle}.rrel button{--z:32px}
+#reltip{position:fixed;z-index:200;max-width:min(260px,72vw);padding:9px 13px 10px;background:#1a0c04;border:2px solid #f0c850;color:#fff4c0;pointer-events:none;text-shadow:none}#reltip b{font-weight:400;font-size:17px;color:#ffd24a}#reltip p{margin:5px 0 0;font-size:14px;line-height:1.45;word-break:keep-all}
+.reln,.relv,.reld,.relg{position:fixed;pointer-events:none;z-index:62}
+.reln{padding:4px 8px 3px;font-weight:400;font-size:14px;line-height:1;white-space:nowrap;color:#fff4c0;background:#1a0c04;border:2px solid #f0c850}
+.relv{font-weight:700;font-size:42px;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);color:#ffe27a;text-shadow:2px 0 #2a0e04,-2px 0 #2a0e04,0 2px #2a0e04,0 -2px #2a0e04,2px 2px #2a0e04,-2px 2px #2a0e04,0 4px #2a0e04}.relv.dn{color:#ff7a5a}
+.reld{left:0;top:0;background:#ffe27a;box-shadow:0 0 0 2px #c0601c}
+.relg{left:0;top:0;background:center/100% 100% no-repeat;image-rendering:pixelated}
+/* 고르기 */
+.rrels{--z:96px;display:flex;gap:26px;justify-content:center;margin:6px 0;transition:opacity .2s}
+.rrels button{width:236px;padding:20px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#f4e4c0;background:radial-gradient(ellipse at 50% 30%,#4a3218,#1c120a 72%);border:2px solid #8a6334;border-radius:0;box-shadow:0 0 0 3px #150c06,0 10px 24px #000a;cursor:pointer}
+.rrels b{font-weight:400;font-size:22px;line-height:1.1;color:#fff1cf}.rrels small{font-size:15px;line-height:1.5;word-break:keep-all}
+.rrels .on{border-color:#ffd24a;box-shadow:0 0 0 3px #150c06,0 0 0 5px #ffd24a,0 10px 24px #000a;background:radial-gradient(ellipse at 50% 30%,#8a5a1c,#2a1a0c 74%)}
+.rrels.wait button{visibility:hidden}.rrels.gone button:not(.on){opacity:.15}
+.rsc.r-relic .scm{position:relative;justify-content:center;gap:12px;padding:0 28px 238px;overflow:visible}
+@media(min-width:821px) and (min-height:801px){.rrels{--z:128px}.rrels button{width:270px}}
+@media(min-width:821px) and (max-height:800px){.rrels{--z:64px}.rrels button{padding:12px 14px;gap:7px}.rrels b{font-size:20px}.rrels small{font-size:14px;line-height:1.4}.rsc.r-relic .scm{gap:8px}.rsc.r-relic .rgo{padding:10px 28px}}
+.rrel+*{clear:both}
+/* 천명 */
+.rasc{display:grid;grid-template-columns:44px auto 44px;align-items:center;justify-content:center;gap:4px 10px;margin:18px 0 0}
+.rasc [data-d]{width:44px;height:44px;padding:0;font-size:20px;color:#ffe6a0;background:#1a0f08d9;border:2px solid #8a6334;border-radius:0;cursor:pointer}.rasc [data-d]:disabled{opacity:.3;cursor:default}
+.rast{min-width:84px;padding:9px 12px 8px;color:#ffe9c4;background:#a8281c;border:3px solid #ffd9a0;outline:3px solid #a8281c;border-radius:0;transform:rotate(-4deg);cursor:pointer;line-height:1}.rast small{display:block;font-size:14px}.rast b{display:block;margin-top:5px;font-weight:400;font-size:32px}
+.rast.no{background:#4a3a28;outline-color:#4a3a28;border-color:#a8906a}.rast.no b{font-size:20px;margin:8px 0 5px}
+.rast.hit{animation:rasth .2s ease-in}@keyframes rasth{from{transform:rotate(-14deg) scale(1.9);opacity:0}}
+.rsc .rplate .rasc p,.rasc p{grid-column:1/-1;margin:8px 0 0;padding:0;font-size:15px;line-height:1.4;text-align:center;color:#ffe6c0;background:none;border:0;box-shadow:none;text-shadow:0 1px 3px #000,0 0 6px #000;word-break:keep-all}
+.rasl{list-style:none;margin:14px 0;padding:0;text-align:left;display:grid;gap:8px}.rasl li{display:flex;align-items:center;gap:12px;padding:9px 12px;font-size:16px;color:#d8c59b;background:#1a0f08;border:2px solid #6b4a28}.rasl b{flex:none;width:30px;height:30px;display:grid;place-items:center;font-weight:400;font-size:19px;background:#4a3a28;color:#ffe9c4}.rasl .on{color:#fff1cf;border-color:#c0402c}.rasl .on b{background:#a8281c}.rasl .lk{opacity:.45}
+.rast.open{display:inline-block;margin-top:14px;cursor:default;animation:rasth .22s .5s ease-in both}
+@media(max-width:820px) and (orientation:portrait){
+.rrels{--z:64px;flex-direction:column;align-items:stretch;gap:10px;padding:0 14px}.rrels button{width:auto;padding:12px 14px;display:grid;grid-template-columns:64px 1fr;column-gap:16px;row-gap:4px;text-align:left;justify-items:start;align-content:center}.rrels .rlic{grid-row:1/3}.rrels b{align-self:end;font-size:20px}.rrels small{font-size:14.5px;line-height:1.4}
+.rsc.r-relic .scm{justify-content:flex-start;gap:10px;padding:0;width:100%;min-width:0;max-width:100vw;box-sizing:border-box}.r-relic .scm>*{min-width:0;max-width:100%}.r-relic .rtop span{font-size:23px;white-space:nowrap}
+.rrel{flex-wrap:nowrap;gap:3px;margin-left:8px}.rrel button{--z:26px;padding:0;border-width:1px;position:relative}.rrel button::after{content:"";position:absolute;inset:-8px -1px}.rhud h4:has(.rrel){white-space:nowrap}
+.rasc{grid-template-columns:40px auto 40px;gap:4px 6px;margin-top:12px}.rasc [data-d]{width:40px}.rast{min-width:66px;padding:7px 6px 6px}.rast b{font-size:25px}.rast small{font-size:12px}.rast.no b{font-size:16px}.rasc p{font-size:13px}
+.rsc.r-new .rplate{margin-top:118px}}
+@media(max-width:820px) and (orientation:portrait) and (max-height:700px){.rsc.r-new .rplate{margin-top:96px}.r-new .rplate p{padding:7px 8px}.rasc{margin-top:8px}.rsc .rplate .rasc p{font-size:12.5px;margin:6px -12px 0;letter-spacing:-.3px}}
 
 .scm{flex:1;overflow:auto;padding:10px 14px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}.scn-h{font:800 16px sans-serif;color:#f0dca0}.scn-h b{color:var(--gold)}
 .scroad{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 0;max-width:1100px}.slink{display:block;width:18px;height:4px;background:#a8803e88;border-radius:2px}
@@ -9180,7 +9213,7 @@ function render() {
   if (mode === 'mull' && mullReady) { const c = document.querySelectorAll('#grid .cell.me'), m = $('mull').style; if (POR.matches && c.length) { const a = c[0].getBoundingClientRect(), b = c[c.length - 1].getBoundingClientRect(); m.left = (a.left + b.right) / 2 + 'px'; m.top = (a.top + b.bottom) / 2 + 'px'; } else m.left = m.top = ''; } // 세로: 내 점수·능력 버튼을 가리지 않게 내 칸 위에
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
   beastCheck(); applyHints();
-  FEEL.sync(); TUT.sync();
+  FEEL.sync(); TUT.sync(); RELFX.bar();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──
@@ -9367,12 +9400,12 @@ async function doMove(mv) {
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
-  if (S.round === before) { await playSeq(b4, mv, ME); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -9390,12 +9423,12 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); applyMain(AI, mv); sfxMove(mv, AI); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
-    if (S.round === r0) await playSeq(b4, mv, AI);
+    if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await RELFX.run(b4); }
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
@@ -9413,7 +9446,7 @@ async function roundEnd() {
   await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
-  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return;
+  render(); if (S.phase !== 'over') BGM.scene('battle'); await roundDealFx(h.winner); await sleep(300); if (g !== gen) return; await RELFX.run(); if (g !== gen) return;
   if (S.phase === 'reward') { await rewardPick(); render(); }
   if (S.phase === 'over') {
     const w = S.winner, t = w === ME ? '승리!' : w === AI ? '패배…' : '무승부';
@@ -9562,9 +9595,9 @@ function runFeatBox(R) { // 이번 막의 전공과 보스에게 간 인재
   ${R.lost.length && !boss ? `<div class="rsec"><h4>놓친 인재 <small>이번 막 보스의 용병으로 나와요</small></h4><div class="rcards">${R.lost.map(id => runTag(CID[id], '용병')).join('')}</div></div>` : ''}`;
 }
 function runFoeBox(R) { const x = runNext(R); return !x ? '' : x.t === 'choose' ? `<div class="rsec"><h4>다음 상대 <small>둘 중 하나를 고르게 돼요</small></h4>${x.options.map(runFoeCard).join('')}</div>` : `<div class="rsec">${runFoeCard(x)}</div>`; }
-function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small></h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
+function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small>${runRelicBox(R)}</h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
 /** 고르기 화면 아래에 붙는 정보: 다음 상대·전공·내 덱 (가로 화면은 지휘대 한 줄) */
-const runInfo = (R, foe = true) => runArt() ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runRelicBox(R)}${runDeckBox(R)}`;
+const runInfo = (R, foe = true) => runArt() ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runDeckBox(R)}`;
 const runLand = R => R.acts[runRoute(RUND)[Math.min(runPos(R), runLen() - 1)].act] || 'lobby'; // 지금 정벌 중인 나라
 function runMap() {
   if (runArt()) return runMapW();
@@ -9592,23 +9625,6 @@ function runChoose() { // 일반전과 정예전 중에 고르기
   <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}">${runArt() ? `<i style="${runBg(x.elite ? 'boss' : x.f)}"></i>${runBust(x.leader)}` : ''}<h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
   <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rgo').forEach(b => b.onclick = () => { SFX.play('click'); runDo(R, { t: 'choose', k: +b.dataset.k }, RUND); runSave(); runBattle(); });
-}
-/** 천명 고르기 상자. 첫 완주 전에는 숨김 */
-function runAscBox(f, n) {
-  const max = runAscMax(RUN.db, f, RUND); if (!max) return '';
-  return `<div class="rasc"><button data-d="-1"${n ? '' : ' disabled'} aria-label="천명 낮추기">‹</button><span><b>천명 ${n}</b><small>${n ? RUND.cfg.asc[n - 1].text : '기본 난이도'}</small></span><button data-d="1"${n < max ? '' : ' disabled'} aria-label="천명 높이기">›</button></div>`;
-}
-function runAscTap(el) { el.querySelectorAll('.rasc button').forEach(b => b.onclick = () => { SFX.play('click'); RUN.asc[RUN.f] = runPickState().asc + +b.dataset.d; runNew(); }); }
-const runRelicIc = k => `<i class="rlic" data-relic="${k}">${RELICS[k].name[0]}</i>`; // 그림이 들어올 자리
-const runRelicBox = R => (R.relics || []).length ? `<div class="rrel">${R.relics.map(k => `<span title="${RELICS[k].text}">${runRelicIc(k)}${RELICS[k].name}</span>`).join('')}</div>` : '';
-function runRelic() { // 보물 3개 중 1개: 누르면 선택, 버튼으로 확정
-  const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null;
-  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
-  <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
-  <div class="meta">보물은 이번 정벌이 끝날 때까지 함께해요</div><div class="rbt"><button class="rgo" disabled>가지기</button></div>${runInfo(R, false)}`;
-  const go = el.querySelector('.rgo');
-  el.querySelectorAll('.rrels button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rrels .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.k; go.disabled = false; });
-  go.onclick = () => { if (!cur) return; SFX.play('coin'); runDo(R, { t: 'relic', id: cur }, RUND); runSave(); toast(`${RELICS[cur].name} 획득`); runHome(); };
 }
 function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집힌 카드가 드러나고, 맞이하거나 돌려보냄
   const el = runScr(runLand(RUN.db.run), 'visit'), R = RUN.db.run, st = runNow(R), c = CID[st.offers[0]], fame = st.visit === 'fame';
@@ -9694,8 +9710,8 @@ function runSaveFight() { // 내 차례가 온 시점의 전투를 저장
 function runEnd(w) {
   const db = RUN.db, R = db.run, st = runNow(R), F = R.feats, was = [...F.done], paid = F.paid, p = runDo(R, { t: 'fight', w: w === ME ? 0 : w === AI ? 1 : -1, feats: runFeatsOf(S) }, RUND);
   const got = F.done.filter(k => !was.includes(k)).map(k => RUN_FEATS[k].name), ft = got.length ? `<br><small>전공 달성: ${got.join(', ')}${F.paid && !paid && !R.end ? '<br>명성을 들은 장수가 찾아와요' : ''}</small>` : ''; runLeave(); db.fight = null;
-  if (R.end) runArchive(db, R, Date.now()); runSave(); runPay(p);
-  const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
+  const am = runAscMax(db, R.f, RUND); if (R.end) runArchive(db, R, Date.now()); const an = runAscMax(db, R.f, RUND); runSave(); runPay(p);
+  const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!${an > am ? `<br><span class="rast open"><small>새 천명</small><b>${an}</b></span>` : ''}` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
     : w === ME ? `${st.boss ? `${FAC[st.f]} 정벌 완료!<br>` : ''}${R.wins}/${runLen()} ${food}${ft}` : `${food}<br><small>${w === AI ? '군량 1개를 잃었어요.' : '군량은 그대로예요.'} 같은 상대와 다시 싸워요</small>`;
   endScreen(w, { html: `<div class="rfin">${html}</div>`, bt: `<button class="bp" onclick="runHome()">${R.end ? '새 런' : w === ME ? '다음으로' : '다시 도전'}</button><button onclick="lobby()">로비로</button>`, rw: p });
 }
@@ -9715,7 +9731,7 @@ const runTroops = (cards, n) => `<div class="rtroop">${cards.map(c => `<span cla
 
 function runNewW() { // 출정 준비: 깃발로 나라, 초상으로 지도자를 고른다
   const { f: f0, ls, cur, N, wins, asc } = runPickState(), el = runScr(f0, 'new'), lk = l => !runOwnLeader(l);
-  el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}</button>`).join('')}</div>
+  el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}${RUN.db.top?.[f] ? `<small class="ra">천명 ${RUN.db.top[f]}</small>` : ''}</button>`).join('')}</div>
   <div class="rhero">${runBust(cur.id, 'big')}</div>
   <div class="rplate"><h1>${cur.name}</h1><p>${cur.text}</p>${runAscBox(f0, asc)}</div>
   <div class="rhud">
@@ -9735,7 +9751,7 @@ function runFoeW(R, x) { // 지휘대 왼쪽: 다음 상대
 }
 function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, 놓친 인재
   const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power);
-  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}${runRelicBox(R)}
+  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}${runRelicBox(R)}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}
     ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 A급 이상 장수가 찾아와요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${F.paid ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${F.paid ? '달성!' : '장수 방문'}</small></span></div>` : ''}</div>`;
 }
 const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };
@@ -9778,6 +9794,117 @@ function runFire(el) {
   const draw = () => { for (let i = 0; i < f.length; i++) { const p = pal[Math.min(6, Math.ceil(f[i] / 6))]; im.data[i * 4 + 3] = p && f[i] > 3 ? 255 : 0; if (p) im.data.set(p, i * 4); } g.putImageData(im, 0, 0); };
   for (let i = 0; i < 50; i++) step(); draw(); if (still) return;
   const id = setInterval(() => { if (!c.isConnected) return clearInterval(id); step(); draw(); }, 90);
+}
+// ── 연승 보물 화면 ── 전투 중 보물 줄과 발동 연출, 보물 고르는 화면, 천명 도장. 규칙은 src/relic.js·engine.js(발동은 S.relicLog에 적힌 순서대로 보여 줌)
+const RELIMG = {"baekuseon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADDklEQVR42u1XP2gTYRT/3ZGhQykinYJk6ySEQzIUxVCEbiE4SDns4pAhpBmOEqSDg4vQIUMGe3TIIELlOIJIyJYlXLFkOCQEnLpI0Vt0zNChNA7pu35/r5dIO/kgQ74v3/d77/d+730vwH9LYdnlpSl9kn6zyN2ZNOBW2ble6Lam0eTcEIGtsgN0W1MAYPdvMnNej52mF4Nml5emTtMDOWiVHVhlZy42zJuid5oetzYIhrETTtPDIBj+U3pNVa7TMlGzC/DdOny3rmUptQa4iK5ySSA1u8AdOo0u0A9G3Bo5sVV7rxSmThcmKzSi0yo7EKkHgF57DwDQD0acU7QOAO/eVDkmSCM6drVVMAiG2CiuL5xbUR9xJQlVFGuABVPlVWe99h5KlX0uNZQ28Q5VQFIV+G49pnSzaMH1wlttcqZKSKXKPnrtPaxl5Qy5XiiJkjXaoyDozo3iOloNWxKjuWgL1dEvrovClERI4iDBUATEApZfpHaoZhck8NPoAmvZDPpMaSpFqBNdzS7EOmAvVvUFHbjrhRgEQ2WrNnVgHAspLDfpaMFFzbCd0mSjV4GVKvvITTpSNVC0rhdKYk0CZ9MNACZbmyyYrvxYZwhAFCOB5yYdqRoAYNRtxdWQUUVMEbpX3fho5RKAjyPfB1aA7cvkSugLKTmNLrhmNOpenzfYJ1dF1xP/NZ4+fhR/Pz75BgDYvtziQIgVFTClyPVCtBo29zgZ7MRD6SBHCLzxcHao+d2TnBAbkA5YzD2lIaOqY6KerRECF/VwxvQJHTA5pxpeMhQ5bbKldOT7WnDWiRnY9Vpf2Ou1O9oekokm50arYfODJ+X/Q4BjQKkBANh920GSfgB5zXfrcL0wFqKhm/9+fKzj4DCPneoYX18VpYt+735GNDk3qKE4TQ+bRSuxWdFbwT5Khmq2f55fRTGfQzA+w8FhfjZQDO9J4KqzqkmKTKwApQMsONmX8R/uoqS5P+l1VZ0z0oDP80djXjMI/NfJMwDATnV8Z+ASA58erM6Uev9uwLUiJEde/rx9J/4Ck7P6E8wbP5UAAAAASUVORK5CYII=","byeongbu":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACI0lEQVR42u1WMUvDQBT+EjJkCLg4pXXrUEpwcCpFsIhg3RwcxLGzP6BDxw79Ac4ZRZzcbCGUDkGcnEqnbKmdHBQ6dDsX33E975JragXBD0Le8e7uvffde+8O+McW4Hsu8z2Xmcy1ftowAExbBwCA2uAFADBfLK1CG62j9z2XjatlNq6WGTHwftFg7xeNFTZymfE9lw16gZZClZ6My9SLY5LltbbOkbBT+eat77ks7FQyAxDpni+W1nyxtGhd2Kmg3gxW5msdiOKUOyFGEsVp4Rxp9xM8jyfZSWgSpbghANyWd3E1e8tMNgqAWKi1HjBfLC0ny4BMF0GOAgBen45RaoyY6ITvuXxM/3Y/YaHJEeiMq3RH9/soNUYriUdM6noC6SwV/fVmgJ3gEh+TO66TxzomZEdpTrufgBJyOjjnR2Crzr7WekCpfMk3kseigShOUW8GSlmcQxGHncqK446uBEWap4PzjbtkvRlg+sUIsaF1wITirBxZZz9L1SJNyzCKU3S7ZwCAXu8xVyYnlAyIHUus8zxnxKhMZBm2qrnQp8Lpdc+Yct1csc3bKuXr7I7/ZQxvulw+OdzjhlTy8KbLZeP3gNgyt4EoTnFyuMfzwNHdZu1+wh3Z5ALKg21yrW4TziaLiUpdoumOQCxDu+izTOzv8ide1SqncxmgCyOr6z2PJ7iNk9y1ed3QKdKGi7TctZPwt2BtkgO6Sslb+1sV9o+/gU8WAligqW+gHQAAAABJRU5ErkJggg==","chest":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABQUlEQVR42mNgGAUjHTBiE5Ti4fhPC8ueffnBSNABUjwc/+cFqDBo6MkxyHtAxHYuO8egIWREtEU3Lj1icC+Tg+tleCLCwMDAwJC04Q6GI1jQLS/QE4EbIu8hh2IopaBAT4RhwqU3/5EdwYJN4aV7HxgYGBgY3BnkMMSIBcTqZRroRDjqgAF3AEYiPPLoE5xdikOcGECs3sEXAsSAjdtssIr7ex0hvyiW4uH4//SYEwODXBpRGnd2ZKDm+yjiS0ppq33wEhEzBB7NGrgo2LnsHFZf4RJPmgIp4eblCGCow6UXrwMuHWJBswi7HLI4Lv3IaqYt+Ua7XADzPdVygZ4SdgOxiaNbjksvSQ5Arrlw1WjuDHJYUz0uvVQvB7ozLg2topgkB9jI8WFViEt8eNWG6MFMjygYbZAw0qNDQkwHZeQCAJ3VenjE994/AAAAAElFTkSuQmCC","chest_open":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWElEQVR42mNgGGDAiC4gxcPxn5YWPvvygxGnA6R4OP4/PeZEUx9LW+1DcQQLugJ/ryMMdz79oonlKnxsGGJMA50GRh0w6gCMXJAVw8XAwMBFMwuTpvyibkH09FoRg7RWH3UKImyOwWXB02tFEAafGYT+dAqnOmmtPgyLCToAZjnckk+nSA9vJH24HMFE0HKo71BAxwWcduZ+EsKtj1AIwOIfxXJq1gPQKEIOCUaMikgujXwbHs0iuUJiIcsQuTSiLSOpHNi57ByKpHuUEQ7xWQw7l51jSJrygYGBgYFhXo4Ag3uUEYo6XHrxOuDSIRY0i7DLIYvj0o+sZtqSb7QriuflCFC3KNZTwm4gNnF0y3HpJckBl+59QAQjgxxOcVgcE6OXJAcQA7ozLtGuNjzy6BOcXYpDnBhQSq4DbOT4sCrEJT68GiTowUyPKBhtEzLSs1+Iq1k2sgEAt0GK9jsY4L4AAAAASUVORK5CYII=","eonwol":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42rWXvWvbQBjGHwkNgnprKMF1MxiCAzGth5aaUlqTqe2SJTgheCgZMhYvCaVDh6yGEkL/gAxGhA7Fm+PFqMFkaTAieGghgwmpCEEOHlzwZHUoJ6STTqePywsG6Tjp97yfZ0kQaNmMavP2mJOp5L6XRMJ3mjp3X6NW8YiRRHlN4PXV54H7fo/+Otd7+008e1pCo1ZJFwHa6yA4DQbgwFNFwA1/+7KIwv17THC7N8DPMwMAoO/XPbWgpE0BDWeBCZwuQjmtgDD44c1BKDyxAF7FE/jy5Svfc3SrymnDH+T94c0B3j/44BTc53oN3aGF7tDCTlP3zAsFgq3dGwCAJ/dkjcwBdypkEVDa+ziWSIA5mUqNWgXt3sADX/++DQCe8NNTkC5E4SkgcNboFRIBXyua1cB1UgfmZCoFwVMJIGkomFUgv4uCWYVRHvsK8E5qgPT0n9MVIL/rWa/n97jDJ/Vx7MBDrKP1sfV1zBUgrAh/VM/x+ttjdLQ+AESCJ4pANqPai1/WMB5aMDZkn9fE1JaCzSuLK0JOCh8Z13j4osuEl4oL0HJz3L9pclL47OSXD662FJQv8igVFwAgkggpKZyE1v1yLTfngIkZg0sAYKZDjlrxevnWB+cNGVpM7BQQz0tHM3S0vg/OMuI1fR1LAB12XluZk6m0eWVFBocKCMt5HHOLYBWjfBdwdyR4ptCV/H/E3uJRK7nnQWJIhwSG2z5/5/yefHpjH3+ct6N854V9KWUzqq0v5Wz3faSzYGRcY+tknNhz1nOsdYWeZrMU8ICusCMdx+7wiIDHsX/FyKEZaDzPLQAAAABJRU5ErkJggg==","hwata":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACWElEQVR42r1XMUgbURj+XgiS4QbHEAN2aMphQTKIlFBCkBKkWToEEYcSnAqCiJODFAmhOIVSEDpJ6FAcXCMSikjQICIlCJWjOhjQkCHjDcHlOtiXvnt57+7d9c4PDu7u/fzf9//3f+/uCHwiocUs9rprDoifPESFiE1OiUvZuC2u1uz5EkLcyFPVIq7X99E1ByShxSyemEet2fMkIupULb/GktOKKehaKRtHrdmzVEVE+GoTWsxin28hP41UtQievGsOCHuwgkrZ+MiMuAqgSFWLoEJS1SLqjUvb+um718JEvAhVRNgE1+v7tqrpOSWWkYtEqHYhIrrJVs13IGgQkbdp9SwK+WnUG5egXXLCfWsOADCROZJ2akRAQotZje15PEvPoHBlSJPXp3Tf1d62LwAA+Y3DoYioKGgHwMqY5phEFd8P2sPzpbdp532Axc6DiaeATcDFz5tQybZ3T9Q68KPt7uc36bhrbGUxiZw+ztwZx+bendoj+PplTZr4w+pn19h+69Etk++30Pm2ZROVKRvuArwMmyiWjjBL7joDMrzMPgAAfjXHlGM7hz6GUAYVYj62v9v/PwGiifUSW1lOYnI2N7zunB//Wyz3IdwJPy08D8RuOT36SK7nAONYKCJTNtA1ByRwG1YWk0oiWx91ZMqGFbgNqf0A2Kr3PAN+bagx7ZbNwFm7h1d/Oxi4DVnYBo8BJZd+kIis5ZVchjNuZkKxoWwQ2dZTF4RiQ2pFN/KRfWDuhRbo61fUic29Oxz9NuVfREGCf/UqfxU/JYjTH29Y8PsnHQr+ADneIfvZjpvFAAAAAElFTkSuQmCC","jegal":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABs0lEQVR42u1XPUjDQBT+WjJ06OYSSoaOGcRBSgkuOknH4iI4BJHOxTGTg1Nm5yLFrUvpLA51kRCKBAnB0YZQMtRFHNzq0F65/PZy1bRD35RL3nvfd99797gAG7YCvaiUS7M8QCffP4UAAQJ8f3OSy66vbodLIkKlXJo5jUNYtgv5SMmFgNP4gmW7uPCmMwEALNsFAFgvRi4ESgs8AChuRROSHrg8lXIB7T56yx6InIK3UYc5kd3UAAD7A5055qDWCpwCIeywV5GZEj3Xm2jJ1wCATlPDsTlI9H196iZ+ixD4nLyvBFc0H1iAA5gTUYcwdDFzOQRWR0XzM/mwkimmJSMJw+CGLgYAwms6RtF8nD9UsytAEpJELDuifcgGDF3E2DGyK5CUmNVYYwSeuoffp6mkaD566hpNmLSTer0WWJvmKDZ2VfOmliAMwmOrcqQqcHfmod2Xls9ZjI4bO2uUgAC3+1KARJzkNDgrYeZBRKth6PHNx6OWkEVWWo25+dzAXATCRBQT3MCJBNKmVtSqHDEckzDO6PmeNuv/pQQA0FM//v5KtruW767lW3Etz/vndOP2Cx2Aza9CTdCWAAAAAElFTkSuQmCC","jeokto":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACxUlEQVR42sVXv4viQBh9BovgWYSwsBAWEYu7NojFslxxbClXSBBcrK22THF/hn/B1qIQliuO47ZZ5BDZYpG0NiKyG+5gCSlEUpkr3BmTcSaJMXAfBExM5nvzvvf9GCCDaWU5wP8yrSwHw49awAORBZiUdZG+pkbe1cpy0Jblo0EUWeezmzPUh2+Ji3ztfgEGY5iOGzhrv5CV0QgAZ+0X6sO3YHZzFvvR+Pc2woTpuEFbljMBkPLQRV9T6e9jw3AA4J0F7svnrSrOW1UAwI/BOPLfra7hSi2dFgKRCInTsOkVBQBw8VnfP5zYAIArlFJro8g6ZePPcw4A9sqDXlHw8u70U7+KC+gURB9IBUIiyidXGudhEGF7mdiUEb2iHKQqzwrh9BPFnbWRuYjcdywdc3OJ66f988fLGgVpOi5ETEhh4fHE9/f7MpWY7JWHx8saXv/8AgAKhmglMQuctV/gZQDLwMhcCBe1Vx7mrVvKAAlHXCi4lTBN/OOYIHWBamJiC0UpHeOcjT2J/6htCwVKQHQsncuExBNhXNx59HdmA3QsXQjig+Fhbi6hGNsDEJIoA5LEFwYyqnfxMJihY+n0YkEsGy6qz6o4DXlFiA0HK0Cy+NTd7CqgWoJibOHdSzsQtW8UoGJsKYBwahZJBgCgbTirEKfuBrgjXckG0EXH0ikoVPbsEVEeNCNRQRLtnuycB4YVqL3ycP20iHxb5GXBKWkYtofBDIqB3e45rVs4D+ThvNmTI45Nx43vhnFpeCygZk/Gzzsflu+jf69i6m7I5EQZICKU4hpRHmY6LtUI6xwAimQOTCtGXhvm7T7cY0zHDdipKxKC8AMRI0ldrdnbDaVh5zyHiSNZWkEqxjZyz3OcaSZMqgHLhgulEU0tkbVlGRYQpGYgjSCrz2qsBnJngKRknk4TT0ZxB4+8LdWZ7pTjeNJY/g9yTZDvL8uwJwAAAABJRU5ErkJggg==","mokwoo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACvklEQVR42u1XMWhaURS9XxwcJIRQKEhoxCFIAyKSIUgHh5ChFOpQMoRSioQiwSmDg2QMDiFkEpEOIiVkKB1+oXQQhz+IOITPRxQklPIbgmiQIvIHh8LrkL6X9997/+mvtnToBfH9e5/3nnvPffd9Af4LJQG/DwX8PuTWtrDg1rCNrGGbCySzOfmaNa53UeDpZ71ZgthW2qbrWRPlt7Kftifg96F+u4L67QrSwqsIWQZCloH67Qqqn6eRFl5F9fO0o18Pq7gyL2EergemAQPTmHm/B5dnPbgprdCVeSnU680SPAxGOdsXo2l7fl96LUzMIwqIqyDq/PXgJsfnwDSg++IIwh+O+SY7egY/jj/JK8BWoXa6D8VMlHxk2YuEzV5WBe4U1E73AQAgunVf1mG9AA+eZIhtkfNAYbMqZqK24LQYTcPR5kbiLyuERo9T8LXQ9V+Zvl5Rlnco776LmajQDgBQbZiwEw9yTt3oPU7IcAPOKs/3VlzpbQBw+eeRjxffXennugtu+mMAAHgcWiFrWtzoFboJk7FlYUARn06cVhum4+/x/oOCwZ8CAABVHwnXs3JNB88eJqWgOAp61kShBwxdDYy82jA5ZyLnWncM2V/fifCSdL+HvbNVfQS7t17YvfWCqo9IJWRZ0CC17pgDg8HPdB1j2bsZQs+aKBjUTjxIuMTAWJpy5RbkUxGbLp+KQK7cmn4Z0VXAwWUZs3acea7cgk4tAWuha+jUEiQ4WxnpMZwWnJXsYRKyNs39GP/89pXNcnKmLv6d8ORMtWXYqSXI+umbd2TNNqS0B9wKdp5PRWBjW4NvXx/BxrZGekIUfG4AuEFlDcc2pqqPbBRPBYAnJD0DkrFl8lJCn5Jqw+QyTYSXyBFlgy+Mgp41UQ4KBkcHDYYev3+kB1g66G4XZS58JXPzV8vJoZu9/4T8BLWArhCRl2guAAAAAElFTkSuQmCC","oksae":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR42t1WPUhCURg9hoKDtNT0jIiGCHJ4hBFIODSFLg4R0VJjk0NDQwkR2OLQIA2tLRHi4FLg4hAiRBIStjRERD0abAkHoeE21Gfv5973rr7XDx0Q9D7vd77f8z5AACUUZOw6wdh1gimhIEMP6OXugKO18U30DTd3eZHQx6voAcAv68xTbb77PRyrMHgEn10kWrvjM0fxVJtHUotx75wqNcPvcKwCsqG1Oz5pB5RQkAXSKbzlS4ZztZgBACxF57gOrGo5JLUYGotZwznZ4jlhm4FAOmU4m4pHDOSrWg4AcKR8NVuhXsXNedNwT0QuNwUCchGWonOYikf67wFzzQPpVNdgYzErLEOhXrX85+a8aSmjORM+p7RT9ASqL5HYnZtLwSuH3+ydki8xipw7jvFJAEBS8lxP7JgBu2z0Uldz9HZN6JedAH2TERJDKgDg7KVh6QVzHyn5ElcLpKdALzJbYwtdYiKnM54g9TwF+ujvl18/avupfk6jSBkgJ8ZOBm1LIVRCkl0SmZ39QwDA5d4hZrbXueT6Z7sb6xZ1lFJCIleLGSnhkUWhXuU6YdEBr4mdnBj4KXLqH7WYMaitZQxptPrFWvkArecWAOBi+tb6xlSAsJ0OrJUPPIt49mriwwlaze5yKB9f9bcRucJdzsVS6kEW3G3F3wy/6AXiKab/cAZ+3QGLEh6PDEONjLoy2mg+CJ+tPLbEG5GMgf9dAt5W7DVEq9mv4R2TWxgw+KNRtwAAAABJRU5ErkJggg=="};
+const runRelicIc = k => `<i class="rlic" data-relic="${k}" style="background-image:url(${RELIMG[k]})"></i>`;
+/** 가진 보물: 그림만 늘어놓고, 누르면(PC는 올리면) 이름과 효과 */
+const runRelicBox = R => (R.relics || []).length ? `<span class="rrel">${R.relics.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join('')}</span>` : '';
+
+const RELFX = (() => {
+  const shown = new WeakSet(); let g0 = -1, cur = 0, rects = null, was = null; // cur: 이미 보여 준 발동 기록 수
+  const mine = () => S?.players?.[ME]?.relics || [], calm = () => CALM.matches, mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+  const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
+  // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
+  const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });
+    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? row(u => u.card.troop === 4, 2) : [] }; };
+  /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
+  function bar() {
+    const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
+    if (g0 !== gen) { g0 = gen; cur = (S.relicLog || []).length; was = null; }
+    if (!b) { b = document.createElement('div'); b.id = 'relb'; $('app').append(b); }
+    const key = ks.join(); if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = ks.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join(''); }
+    was ||= state(); const P = S.players[ME];
+    for (const k of ks) { const e = slot(k), X = RELICS[k]; e.classList.toggle('lit', k === 'oksae' ? relicGain(S, ME) > 0 : !!(was[k]?.length)); e.classList.toggle('spent', !!X.round && (P.rel?.[k] || 0) >= X.round); }
+    place(b, ks.length);
+  }
+  function place(b, n) {
+    const rc = $('rcol'), css = o => { b.style.cssText = ''; for (const k in o) b.style.setProperty(k, o[k]); };
+    if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: '12px' }); }
+    else if (POR.matches) { const q = ($('p' + ME).closest('.gside') || $('p' + ME)).getBoundingClientRect(), h = 42, top = Math.max(48, Math.min(q.top + 2, q.bottom - n * h)); css({ '--z': '30px', left: Math.max(2, (q.left - 38) / 2) + 'px', top: top + 'px' }); }
+    else css({ '--z': '18px', 'grid-template-columns': `repeat(${n},auto)`, left: '8px', top: $('hand').getBoundingClientRect().top - 27 + 'px' });
+  }
+  addEventListener('resize', () => requestAnimationFrame(() => { if ($('relb') && S) place($('relb'), mine().length); }));
+
+  // ── 설명 ── 누르면 뜨고 다른 곳을 누르면 닫힘
+  let tip = null; const hide = () => { tip?.remove(); tip = null; };
+  function show(e) {
+    const k = e.dataset.rel; if (tip?.dataset.k === k) return; hide(); tip = document.createElement('div'); tip.id = 'reltip'; tip.dataset.k = k; tip.innerHTML = `<b>${RELICS[k].name}</b><p>${RELICS[k].text}</p>`; document.body.append(tip);
+    const r = e.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, x = POR.matches && e.closest('#relb') ? r.right + 8 : r.left + r.width / 2 - w / 2, y = POR.matches && e.closest('#relb') ? r.top : r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+  }
+  addEventListener('click', e => { const b = e.target.closest?.('[data-rel]'); if (!b) return hide(); e.stopPropagation(); if (tip?.dataset.k === b.dataset.rel && !matchMedia('(hover:hover)').matches) hide(); else show(b); }, true);
+  addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest?.('[data-rel]'); if (b) show(b); else if (tip) hide(); });
+
+  // ── 발동 ── 화면을 어둡게 하지 않음: 그림이 튀어 오르고, 도트 빛이 대상으로 날아가 숫자가 찍힘
+  const hop = (k, tagged = true) => { const e = slot(k); if (!e) return null; const i = e.firstElementChild;
+    e.classList.add('fire'); setTimeout(() => e.classList.remove('fire'), 700); if (!calm()) i.animate([{ transform: 'none' }, { transform: 'scale(.8)', offset: .15 }, { transform: 'translateY(-22%) scale(1.45)', offset: .45 }, { transform: 'scale(.94)', offset: .8 }, { transform: 'none' }], 420);
+    if (tagged) { const m = mid(e), t = document.createElement('b'); t.className = 'reln'; t.textContent = RELICS[k].name; document.body.append(t); const w = t.offsetWidth; t.style.left = (POR.matches ? m.x + m.w / 2 + 6 : Math.max(6, Math.min(innerWidth - w - 6, m.x - w / 2))) + 'px'; t.style.top = (POR.matches ? m.y - 13 : m.y + m.h / 2 + 3) + 'px'; setTimeout(() => t.remove(), 1000); }
+    return mid(e); };
+  const fly = (a, b) => new Promise(done => { // 도트 빛 꼬리
+    if (!a || !b || calm()) return done(); const N = 7, dx = b.x - a.x, dy = b.y - a.y, bend = Math.min(90, Math.hypot(dx, dy) * .22, Math.min(a.y, b.y) * .5);
+    for (let i = 0; i < N; i++) { const d = document.createElement('i'); d.className = 'reld'; d.style.width = d.style.height = 14 - i * 1.5 + 'px'; document.body.append(d);
+      const K = [0, .25, .5, .75, 1].map(u => ({ transform: `translate(${a.x + dx * u}px,${a.y + dy * u - Math.sin(u * Math.PI) * bend}px) translate(-50%,-50%)` })); const an = d.animate(K, { duration: 300, delay: i * 22, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'both' }); an.onfinish = () => { d.remove(); if (!i) done(); }; } });
+  const kit = f => { if (FEEL.on && FEEL.kit.boot()) f(FEEL.kit); }, GOLD = [[1, .82, .29], [1, .95, .7], [1, .55, .16]], RED = [[1, .42, .26], [1, .78, .4], [.85, .16, .1]];
+  const stamp = (x, y, t, c) => { const d = document.createElement('b'); d.className = 'relv ' + c; d.textContent = t; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.append(d); if (!calm()) d.animate([{ transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%)' }], 190); setTimeout(() => d.remove(), 950); };
+  let nth = 0;
+  const toTotal = async (k, n) => { const a = hop(k), e = FEEL.kit.totEl(ME); SFX.play('point', Math.min(10, 2 + nth * 2)); nth++; await tick(140); if (!e) return; const b = mid(e); await fly(a, b); SFX.play('coin'); stamp(b.x + b.w * .2, b.y - b.h * .8, '+' + n, 'up'); if (!calm()) e.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], 260); kit(T => { T.ring(b.x, b.y, 150, GOLD[0], .35); T.burst(b.x, b.y, 18, 340, 60, 14, GOLD); T.buzz(16); }); await tick(430); };
+  const spotOf = uid => { const e = elOf(uid) || document.querySelector(`#hand .card[data-uid="${uid}"]`); return e ? mid(e) : rects?.get(uid) || null; };
+  return {
+    bar, hide,
+    /** 행동 직전: 이 행동으로 사라질 카드의 자리도 기억 */
+    pre() { nth = 0; rects = null; if (mine().length) { rects = new Map(); document.querySelectorAll('#board .card[data-uid]').forEach(e => rects.set(+e.dataset.uid, mid(e))); } },
+    /** 새로 적힌 발동을 차례로 보여 줌. hit: 전력을 깎는 발동만(카드 자신의 연출보다 먼저) → 이미 보여 준 카드 uid 모음 */
+    async run(b4, hit = false) {
+      if (!mine().length || !S) return null; const g = gen, L = (S.relicLog || []).slice(cur).filter(x => x.p === ME && x.round === S.round), done = new Set(); let more = false;
+      if (hit) { if (!L.some(x => x.n < 0)) return null; for (const x of L.filter(x => x.n < 0)) { shown.add(x); await tick(260); if (g !== gen) return done;
+        const a = hop(x.id); SFX.play('point', 3); await tick(140); for (const uid of x.to || []) { const b = spotOf(uid); if (!b) continue; await fly(a, b); if (g !== gen) return done; const now = snap().get(uid), was = b4?.get(uid), d = now && was ? now.v - was.v : x.n;
+          SFX.play('hit'); SFX.play('smack'); stamp(b.x, b.y - b.h * .1, String(Math.min(d, x.n)), 'dn'); const e = elOf(uid); if (!calm()) e?.animate([{ translate: '0 0' }, { translate: '9px 0' }, { translate: '-7px 0' }, { translate: '3px 0' }, { translate: '0 0' }], 260); kit(T => { T.ring(b.x, b.y, b.h * 1.6, RED[0], .3); T.shards(b.x, b.y, -1.57, 20, 620, RED); T.quake(7); T.buzz(22); }); if (now) done.add(uid); } await tick(420); if (g !== gen) return done; } return done; }
+      fxSkip = false; cur = (S.relicLog || []).length;
+      for (const x of L) { if (shown.has(x)) continue; more = true; if (x.id !== 'mokwoo' && !x.to) await toTotal(x.id, x.n);
+        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, x.id === 'hwata' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
+        if (g !== gen) return done; }
+      const o = was || state(), n = was = state(); // 늘 적용되는 보물이 새로 켜짐
+      if (n.oksae > o.oksae) { more = true; await toTotal('oksae', n.oksae - o.oksae); if (g !== gen) return done; }
+      for (const k of ['byeongbu', 'jegal']) if (n[k].length > o[k].length) { more = true; const a = hop(k); SFX.play('point', Math.min(10, 2 + nth++ * 2)); await tick(140); await Promise.all(n[k].map(u => { const b = spotOf(u); return b && fly(a, b).then(() => { const e = elOf(u); if (!calm()) e?.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 240); kit(T => T.burst(b.x, b.y + b.h * .3, 9, 260, 60, 20, GOLD)); }); })); SFX.play('buff'); await tick(420); if (g !== gen) return done; }
+      if (more) bar(); return done;
+    }
+  };
+})();
+
+// ── 보물 고르기 ── 상자가 열리고 세 개가 튀어나와 자리에 놓임. 고르면 내 부대로 날아감. 누르면 바로 넘어감
+let relSeen = ''; // 상자 장면은 같은 후보에서 한 번만
+function runRelic() {
+  const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null, busy = false;
+  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
+  <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
+  <div class="rbt"><button class="rgo" disabled>가지기</button></div><div class="meta">이번 정벌이 끝날 때까지 함께해요</div>${runInfo(R, false)}`;
+  const go = el.querySelector('.rgo'), bs = [...el.querySelectorAll('.rrels button')], mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
+  const ghost = (k, w) => { const i = document.createElement('i'); i.className = 'relg'; i.style.cssText = `width:${w}px;height:${w}px;margin:${-w / 2}px;background-image:url(${RELIMG[k]})`; document.body.append(i); return i; };
+  bs.forEach(b => b.onclick = () => { if (busy) return; SFX.play('pick'); el.querySelector('.rrels .on')?.classList.remove('on'); b.classList.add('on'); if (!CALM.matches) b.firstElementChild.animate([{ transform: 'none' }, { transform: 'translateY(-14%) scale(1.18)' }, { transform: 'none' }], 260); cur = b.dataset.k; go.disabled = false; });
+  go.onclick = async () => { if (!cur || busy) return; busy = true; go.disabled = true; const b = el.querySelector('.rrels .on'), ic = b.firstElementChild, to = el.querySelector('.rhud h4, .rsec h4'), a = mid(ic); runDo(R, { t: 'relic', id: cur }, RUND); runSave(); SFX.play('whoosh');
+    if (to && !CALM.matches) { el.querySelector('.rrels').classList.add('gone'); const t = mid(to), y = Math.min(t.y, innerHeight - 40), i = ghost(cur, a.w); ic.style.visibility = 'hidden'; await i.animate([{ transform: `translate(${a.x}px,${a.y}px)` }, { transform: `translate(${a.x}px,${a.y - 40}px) scale(1.25)`, offset: .45, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${t.x}px,${y}px) scale(.35)` }], { duration: 560, fill: 'forwards' }).finished.catch(() => { }); i.remove(); if (!el.isConnected) return; if (FEEL.on && FEEL.kit.boot()) { FEEL.kit.ring(t.x, y, 180, [1, .82, .29], .35); FEEL.kit.burst(t.x, y, 24, 420, 80, 16, [[1, .82, .29], [1, .95, .7]]); } }
+    SFX.play('smack'); SFX.play('coin'); if (!el.isConnected) return; toast(`${RELICS[cur].name} 획득`); await sleep(CALM.matches ? 0 : 260); if (el.isConnected) runHome(); };
+  const key = R.seed + ':' + (R.relics || []).length + st.offers; if (relSeen === key || CALM.matches || FEEL.level === 0) { relSeen = key; return; } relSeen = key;
+  (async () => { // 상자
+    const wrap = el.querySelector('.rrels'); wrap.classList.add('wait'); busy = true; const c = mid(wrap), w = innerWidth < 821 ? 128 : innerHeight < 800 ? 128 : 192, cx = c.x, cy = c.y + (innerWidth < 821 ? 0 : 20), box = ghost('chest', w), gs = []; let fast = false; const skip = () => { fast = true; [box, ...gs].forEach(e => e.getAnimations().forEach(a => a.finish())); }, w8 = ms => fast ? null : sleep(ms), end = () => { removeEventListener('pointerdown', skip, true); box.remove(); gs.forEach(e => e.remove()); wrap.classList.remove('wait'); busy = false; }; addEventListener('pointerdown', skip, true);
+    const at = (y, s = 1, r = 0) => `translate(${cx}px,${y}px) rotate(${r}deg) scale(${s})`, an = (k, d, e = 'linear') => box.animate(k.map(t => ({ transform: t })), { duration: fast ? 1 : d, easing: e, fill: 'forwards' }).finished.catch(() => { });
+    await an([at(-w), at(cy)], 260, 'cubic-bezier(.6,0,.9,.6)'); if (!el.isConnected) return end(); SFX.play('thud'); await an([at(cy, 1), at(cy + 6, .94), at(cy, 1)], 130); await w8(120); SFX.play('riffle', 3); await an([at(cy), at(cy, 1.03, -4), at(cy, 1.05, 4), at(cy, 1.07, -5), at(cy, 1.09, 5), at(cy, 1.1)], 380); if (!el.isConnected) return end();
+    box.style.backgroundImage = `url(${RELIMG.chest_open})`; SFX.play('boom'); SFX.play('heroS'); if (FEEL.on && FEEL.kit.boot()) { const T = FEEL.kit, C = [[1, .82, .29], [1, .95, .7], [1, .55, .16]]; T.ring(cx, cy, w * 3, C[1], .4); T.glow(cx, cy, w * 2.6, [.9, .7, .3], .35, .5); T.burst(cx, cy - w * .2, 60, 620, 180, 30, C); T.buzz([20, 20, 40]); }
+    an([at(cy, 1.1), at(cy, 1.24), at(cy, 1.12)], 180); await w8(160);
+    await Promise.all(st.offers.map((k, i) => { const t = mid(bs[i].firstElementChild), g = ghost(k, t.w); gs.push(g); return (async () => { g.style.opacity = 0; await w8(i * 130); g.style.opacity = 1; if (!el.isConnected) return; SFX.play('point', 2 + i * 2); await g.animate([{ transform: `translate(${cx}px,${cy - w * .2}px) scale(.3)` }, { transform: `translate(${(cx + t.x) / 2}px,${Math.min(cy, t.y) - 90}px) scale(1.2)`, offset: .5 }, { transform: `translate(${t.x}px,${t.y}px)` }], { duration: fast ? 1 : 380, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { }); SFX.play('smack'); })(); }));
+    end(); })();
+}
+
+// ── 천명 ── 붉은 도장과 좌우 화살표. 도장을 누르면 쌓인 규칙 전부. 첫 완주 전에는 숨김
+let ascWas = null; // 방금 바꾼 단계면 도장이 찍히는 움직임
+function runAscBox(f, n) {
+  const max = runAscMax(RUN.db, f, RUND); if (!max) return ''; const hit = ascWas !== null && ascWas !== n; ascWas = n;
+  return `<div class="rasc"><button data-d="-1"${n ? '' : ' disabled'} aria-label="천명 낮추기">◀</button><button class="rast${n ? '' : ' no'}${hit ? ' hit' : ''}" aria-label="천명 ${n}단계 규칙 보기"><small>천명</small><b>${n || '없음'}</b></button><button data-d="1"${n < max ? '' : ' disabled'} aria-label="천명 높이기">▶</button><p>${n ? RUND.cfg.asc[n - 1].text : '기본 난이도'}</p></div>`;
+}
+function runAscTap(el) {
+  el.querySelectorAll('.rasc [data-d]').forEach(b => b.onclick = () => { const n = runPickState().asc; SFX.play(+b.dataset.d > 0 ? 'smack' : 'click'); ascWas = n; RUN.asc[RUN.f] = n + +b.dataset.d; runNew(); });
+  const s = el.querySelector('.rast'); if (s) s.onclick = () => { const n = runPickState().asc, max = runAscMax(RUN.db, RUN.f, RUND); SFX.play('click'); overlay(`<h2>천명</h2><ol class="rasl">${RUND.cfg.asc.map((x, i) => `<li class="${i < n ? 'on' : i < max ? '' : 'lk'}"><b>${i + 1}</b>${i < max ? x.text : '앞 단계를 완주하면 열려요'}</li>`).join('')}</ol><div class="sbb"><button onclick="closeOv()">닫기</button></div>`); };
 }
 
 function rewardPick() {

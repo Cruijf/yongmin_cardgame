@@ -69,9 +69,9 @@ function runFeatBox(R) { // 이번 막의 전공과 보스에게 간 인재
   ${R.lost.length && !boss ? `<div class="rsec"><h4>놓친 인재 <small>이번 막 보스의 용병으로 나와요</small></h4><div class="rcards">${R.lost.map(id => runTag(CID[id], '용병')).join('')}</div></div>` : ''}`;
 }
 function runFoeBox(R) { const x = runNext(R); return !x ? '' : x.t === 'choose' ? `<div class="rsec"><h4>다음 상대 <small>둘 중 하나를 고르게 돼요</small></h4>${x.options.map(runFoeCard).join('')}</div>` : `<div class="rsec">${runFoeCard(x)}</div>`; }
-function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small></h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
+function runDeckBox(R) { const d = runDeck(R, RUND), hs = d.filter(c => !c.soldier).sort((a, b) => b.power - a.power), n = d.length - hs.length; return `<div class="rsec"><h4>내 덱 <small>${d.length}장</small>${runRelicBox(R)}</h4><div class="rcards">${hs.map(runMini).join('')}${n ? `<span class="rsol">+ 병사 ${n}장</span>` : ''}</div></div>`; }
 /** 고르기 화면 아래에 붙는 정보: 다음 상대·전공·내 덱 (가로 화면은 지휘대 한 줄) */
-const runInfo = (R, foe = true) => runArt() ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runRelicBox(R)}${runDeckBox(R)}`;
+const runInfo = (R, foe = true) => runArt() ? runHudW(R, foe) : `${foe ? runFoeBox(R) : ''}${runNow(R).t === 'nation' ? '' : runFeatBox(R)}${runDeckBox(R)}`;
 const runLand = R => R.acts[runRoute(RUND)[Math.min(runPos(R), runLen() - 1)].act] || 'lobby'; // 지금 정벌 중인 나라
 function runMap() {
   if (runArt()) return runMapW();
@@ -99,23 +99,6 @@ function runChoose() { // 일반전과 정예전 중에 고르기
   <div class="rduel">${st.options.map((x, k) => { const d = runDef(RUND, { n: st.n, k }), rt = d.win.find(w => w.t === 'recruit'); return `<div class="${x.elite ? 'el' : ''}">${runArt() ? `<i style="${runBg(x.elite ? 'boss' : x.f)}"></i>${runBust(x.leader)}` : ''}<h4>${x.elite ? '정예전' : '일반전'}</h4>${runFoeCard(x)}<p>공훈 ${d.pay.merit}${rt ? ` · S급이 나올 확률 ${S1(RUND.cfg.rates[rt.rate].S)}%` : ''}${rt?.defect ? '<br>적장 1명이 투항 후보로 나와요' : ''}</p><button class="rgo" data-k="${k}">${x.elite ? '정예전 도전' : '일반전 선택'}</button></div>`; }).join('')}</div>
   <div class="meta">한번 고르면 이길 때까지 바꿀 수 없어요</div>${runInfo(R, false)}`;
   el.querySelectorAll('.rgo').forEach(b => b.onclick = () => { SFX.play('click'); runDo(R, { t: 'choose', k: +b.dataset.k }, RUND); runSave(); runBattle(); });
-}
-/** 천명 고르기 상자. 첫 완주 전에는 숨김 */
-function runAscBox(f, n) {
-  const max = runAscMax(RUN.db, f, RUND); if (!max) return '';
-  return `<div class="rasc"><button data-d="-1"${n ? '' : ' disabled'} aria-label="천명 낮추기">‹</button><span><b>천명 ${n}</b><small>${n ? RUND.cfg.asc[n - 1].text : '기본 난이도'}</small></span><button data-d="1"${n < max ? '' : ' disabled'} aria-label="천명 높이기">›</button></div>`;
-}
-function runAscTap(el) { el.querySelectorAll('.rasc button').forEach(b => b.onclick = () => { SFX.play('click'); RUN.asc[RUN.f] = runPickState().asc + +b.dataset.d; runNew(); }); }
-const runRelicIc = k => `<i class="rlic" data-relic="${k}">${RELICS[k].name[0]}</i>`; // 그림이 들어올 자리
-const runRelicBox = R => (R.relics || []).length ? `<div class="rrel">${R.relics.map(k => `<span title="${RELICS[k].text}">${runRelicIc(k)}${RELICS[k].name}</span>`).join('')}</div>` : '';
-function runRelic() { // 보물 3개 중 1개: 누르면 선택, 버튼으로 확정
-  const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null;
-  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
-  <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
-  <div class="meta">보물은 이번 정벌이 끝날 때까지 함께해요</div><div class="rbt"><button class="rgo" disabled>가지기</button></div>${runInfo(R, false)}`;
-  const go = el.querySelector('.rgo');
-  el.querySelectorAll('.rrels button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rrels .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.k; go.disabled = false; });
-  go.onclick = () => { if (!cur) return; SFX.play('coin'); runDo(R, { t: 'relic', id: cur }, RUND); runSave(); toast(`${RELICS[cur].name} 획득`); runHome(); };
 }
 function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집힌 카드가 드러나고, 맞이하거나 돌려보냄
   const el = runScr(runLand(RUN.db.run), 'visit'), R = RUN.db.run, st = runNow(R), c = CID[st.offers[0]], fame = st.visit === 'fame';
@@ -201,8 +184,8 @@ function runSaveFight() { // 내 차례가 온 시점의 전투를 저장
 function runEnd(w) {
   const db = RUN.db, R = db.run, st = runNow(R), F = R.feats, was = [...F.done], paid = F.paid, p = runDo(R, { t: 'fight', w: w === ME ? 0 : w === AI ? 1 : -1, feats: runFeatsOf(S) }, RUND);
   const got = F.done.filter(k => !was.includes(k)).map(k => RUN_FEATS[k].name), ft = got.length ? `<br><small>전공 달성: ${got.join(', ')}${F.paid && !paid && !R.end ? '<br>명성을 들은 장수가 찾아와요' : ''}</small>` : ''; runLeave(); db.fight = null;
-  if (R.end) runArchive(db, R, Date.now()); runSave(); runPay(p);
-  const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
+  const am = runAscMax(db, R.f, RUND); if (R.end) runArchive(db, R, Date.now()); const an = runAscMax(db, R.f, RUND); runSave(); runPay(p);
+  const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!${an > am ? `<br><span class="rast open"><small>새 천명</small><b>${an}</b></span>` : ''}` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
     : w === ME ? `${st.boss ? `${FAC[st.f]} 정벌 완료!<br>` : ''}${R.wins}/${runLen()} ${food}${ft}` : `${food}<br><small>${w === AI ? '군량 1개를 잃었어요.' : '군량은 그대로예요.'} 같은 상대와 다시 싸워요</small>`;
   endScreen(w, { html: `<div class="rfin">${html}</div>`, bt: `<button class="bp" onclick="runHome()">${R.end ? '새 런' : w === ME ? '다음으로' : '다시 도전'}</button><button onclick="lobby()">로비로</button>`, rw: p });
 }
