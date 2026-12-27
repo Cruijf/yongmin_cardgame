@@ -95,6 +95,10 @@ test('6기병: 아무 칸에나 6명, 7명 이상이면 강한 6명만, 빈칸�
   const z = table('wei', 'shu'); line(z, 0, 3, [[0, 0], [0, 1], [1, 0], [1, 1]]); assert.ok(formationsOf(z.s.players[0]).find(x => x.f.id === 'six1').blocked);
   const a = table('wei', 'shu'); line(a, 0, 1, at.slice(1)); line(a, 0, 1, [at[0]], { alien: true }); assert.equal(formationsOf(a.s.players[0]).find(x => x.f.id === 'six1').have, 5); assert.notEqual(a.s.players[0].bond?.id, 'six1');
 });
+test('6기병: 7명 이상이면 내부 값이 아니라 화면에 보이는 전력으로 강한 6명을 고른다', () => {
+  const t = table('wei', 'shu'), wet = line(t, 0, 1, [[0, 0]], { power: 15 })[0]; line(t, 0, 1, [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]]);
+  t.cast(1, 'flood'); assert.equal(t.pw(wet), 1); const b = bondScore(t.s, 0); assert.ok(!b.cells.some(([r, c]) => r === 0 && c === 0)); assert.equal(b.sum, 30);
+});
 test('병종 특수 진형은 작은 진형보다 먼저, 한 명이 쓰러지면 깨지고 그 라운드에는 돌아오지 않음', () => {
   const t = table('qun', 'wei'), us = line(t, 0, 5, two(0)), P = t.s.players[0]; assert.ok(formationsOf(P).find(x => x.f.id === 'bangjin').sub);
   P.board.ranged = P.board.ranged.filter(u => u !== us[5]); syncBonds(t.s); assert.equal(P.broken.six5, 'lost'); assert.equal(P.bond.id, 'bangjin');

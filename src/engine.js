@@ -289,7 +289,7 @@ export const bondMult = need => TUNE.bond[need] || 10;
 const subset = (a, b) => a.every(([r, c]) => b.some(([y, x]) => y === r && x === c));
 /** 진형 현황. inst: 지금 갖춘 진형 하나만 [{cells, v}] (깨진 결속이어도 모양이 남아 있으면 유지), sub: 모양은 갖췄지만 더 큰 진형에 밀림,
  *  broken: 이번 라운드에 결속이 깨짐('counter' 상성 / 'lost' 카드가 쓰러짐), bonded: 결속 중, blocked: 다른 병종이 자리를 막음, have/need: 진행도 */
-export const formationsOf = (P) => {
+export const formationsOf = (P, pw = u => u.power) => { // pw: 자리를 가리지 않는 진형에서 강한 순을 정할 전력(결속할 때는 화면에 보이는 전력)
   if (P.off?.fm) return []; // 시나리오 초반: 아직 배우지 않은 규칙
   const m = matrixOf(P), brk = P.broken || {};
   const all = FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => {
@@ -297,7 +297,7 @@ export const formationsOf = (P) => {
     if (f.any) { // 자리를 가리지 않는 진형: 조건에 맞는 장수가 need명 이상이면 전력이 높은 need명으로 이룬다
       const v = f.vars[0], on = v.filter(([r, c, k]) => m[r][c] && SLOT[k](m[r][c])), free = v.filter(([r, c]) => !P.board[ROWS[r]].some(u => u.col === c)).length;
       return { f, have: Math.min(on.length, f.need), need: f.need, blocked: on.length + free < f.need, broken: brk[f.id] || null, bonded: P.bond?.id === f.id, mult: bondMult(f.need),
-        full: on.length < f.need ? null : on.sort((a, b) => m[b[0]][b[1]].power - m[a[0]][a[1]].power).slice(0, f.need) };
+        full: on.length < f.need ? null : on.sort((a, b) => pw(m[b[0]][b[1]]) - pw(m[a[0]][a[1]])).slice(0, f.need) };
     }
     for (const v of f.vars) {
       let h = 0, bad = false; for (const [r, c, k] of v) { const u = m[r][c]; if (u) { if (SLOT[k](u)) h++; else bad = true; } }
@@ -313,7 +313,7 @@ export const formationsOf = (P) => {
   const on = live.sort(rank)[0] || done.sort(rank)[0] || null;
   return all.map(({ full, ...x }) => ({ ...x, inst: x.f === on?.f ? [{ cells: full.map(([r, c]) => [r, c]), v: x.mult }] : [], sub: !!full && x.f !== on?.f }));
 };
-export const heldOf = P => formationsOf(P).find(x => x.inst.length) || null;
+export const heldOf = (P, pw) => formationsOf(P, pw).find(x => x.inst.length) || null;
 // 진형 상성: 5형 순환, 바로 다음 하나만 이긴다. 이기는 형을 상대가 갖추면 결속이 깨진다.
 export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', hagik: 'hak', eonwol: 'hak', gangdong: 'hak', eorin: 'eor', chuhaeng: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', palmun: 'won', jangsa: 'jang', bongsi: 'jang',
   six5: 'bang', six3: 'bang', six2: 'bang', six1: 'jang', six6: 'eor', six4: 'eor' }; // 병종 특수 진형: 보병(방진형) > 기병(장사진형) > 궁노(어린진형)
@@ -337,7 +337,7 @@ export function syncBonds(s) {
       if (P.bond) { const x = L.find(y => y.f.id === P.bond.id); if (!x.inst.length && !x.sub) { P.broken[P.bond.id] = 'lost'; P.bond = null; again = true; } }
     }
     if (again) continue;
-    const held = s.players.map(heldOf);
+    const held = s.players.map((P, i) => heldOf(P, u => unitPower(s, i, u)));
     s.players.forEach((P, i) => {
       const h = held[i], foe = held[1 - i]; if (!h || h.broken) { if (h) P.bond = null; return; }
       if (foe && s.fmatch !== false && FBEATS[FTYPE[foe.f.id]].includes(FTYPE[h.f.id])) { P.broken[h.f.id] = 'counter'; P.bond = null; again = true; return; }
