@@ -95,7 +95,7 @@ test('지도자 제갈량·동탁: 상대 장수 1명을 골라 치고, 전력�
       assert.deepEqual(leaderState(g.s, 0).targets, [S.uid, b.uid, c.uid]); assert.deepEqual(args(g.s), [S.uid, b.uid, c.uid]); // 강한 순. 앞 장수가 지키는 뒷줄은 못 고름
       for (const x of [back.uid, 'front', null, undefined]) assert.throws(() => apply(g.s, 0, { type: 'leader', arg: x })); assert.equal(g.s.players[0].leader.used, false);
       g.go(b); assert.equal(b.power, 9 - n); assert.equal(S.power, 14); assert.equal(c.power, 6); assert.ok(g.s.players[0].leader.used); }
-    for (const [pw, S, dead] of [[n - 1, false, true], [n, false, false], [n - 1, true, killS], [n, true, false]]) { const g = mk(id, f), x = g.put('front', 0, pw, S); g.go(x); assert.equal(g.on(x), !dead, `${id} ${pw} ${S}`); if (dead) assert.ok(g.s.players[1].grave.includes(x)); else assert.equal(x.power, 1); }
+    for (const [pw, S, dead] of [[n, false, true], [n + 1, false, false], [n, true, killS], [n + 1, true, false]]) { const g = mk(id, f), x = g.put('front', 0, pw, S); g.go(x); assert.equal(g.on(x), !dead, `${id} ${pw} ${S}`); if (dead) assert.ok(g.s.players[1].grave.includes(x)); else assert.equal(x.power, 1); }
     { const g = mk(id, f); g.put('front', 0, 1, true); assert.equal(!!leaderState(g.s, 0).why, !killS); } // 1까지 깎인 S급은 제갈량만 고를 수 있음
   }
 });
@@ -121,7 +121,7 @@ test('지도자 유비: 버린 더미에서 등급과 상관없이 무작위 부
   }
   assert.equal(got.size, 3);
 });
-test('파괴: 공격 수치가 보이는 전력보다 클 때만, 영웅·지켜진 뒷줄 제외, 한 번에 1명', () => {
+test('파괴: 피해가 보이는 전력 이상이면 파괴, 영웅은 제외', () => {
   const base = cards.find(c => c.tier === 'B' && c.troop === 6 && c.faction === 'qun');
   const game = (leader = null, me = 'qun', foe = 'wei') => {
     const s = newGame({ decks: [cards.filter(c => c.faction === me), cards.filter(c => c.faction === foe)], factions: [me, foe], leaders: [leader && leaders.find(l => l.id === leader), null], bonds: [], seed: 5, grid: true }); s.turn = 0; let n = 900;
@@ -130,17 +130,28 @@ test('파괴: 공격 수치가 보이는 전력보다 클 때만, 영웅·지켜
     return { s, put, cast, on: u => s.players[1].board[u.row].includes(u) };
   };
   const van = { tier: 'A', ability: { key: 'vanguard', val: 3 } };
-  for (const [pw, dead] of [[2, true], [3, false], [6, false]]) { // 같으면 파괴되지 않고 1이 남음
+  for (const [pw, dead] of [[2, true], [3, true], [4, false], [6, false]]) { // 같아도 파괴
     const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, pw); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid });
-    assert.equal(g.on(t), !dead); if (dead) assert.ok(g.s.players[1].grave.includes(t)); else assert.equal(t.power, Math.max(1, pw - 3));
+    assert.equal(g.on(t), !dead); if (dead) assert.ok(g.s.players[1].grave.includes(t)); else assert.equal(t.power, pw - 3);
   }
-  { const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, 2); g.put(1, 'front', 1, 4, { ability: { key: 'morale', val: 1 } }); assert.equal(unitPower(g.s, 1, t), 3); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid }); assert.ok(g.on(t)); } // 응원으로 보이는 전력이 3이면 버팀
+  { const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, 3); g.put(1, 'front', 1, 4, { ability: { key: 'morale', val: 1 } }); assert.equal(unitPower(g.s, 1, t), 4); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid }); assert.ok(g.on(t)); assert.equal(unitPower(g.s, 1, t), 1); } // 응원으로 보이는 전력이 4면 버팀
   { const g = game(), x = g.put(1, 'front', 0, 3), y = g.put(1, 'front', 1, 4), z = g.put(1, 'front', 2, 5); g.cast('flood'); assert.deepEqual([x, y, z].map(g.on), [false, true, true]); assert.equal(unitPower(g.s, 1, y), 1); // 날씨: 가장 약한 1명만
     const a = g.put(0, 'front', 0, 5, van); g.s.turn = 0; apply(g.s, 0, { type: 'skill', uid: a.uid, target: z.uid }); assert.ok(!g.on(z)); } // 날씨로 약해진 장수는 선제공격에 쓰러짐
   { const g = game(), x = g.put(1, 'front', 0, 5), h = g.put(1, 'front', 1, 2, { immune: true, tier: 'S' }), w = g.put(1, 'front', 2, 2, { ability: { key: 'ironwall', val: 0 } }); g.cast('flood'); assert.ok([x, h, w].every(g.on)); } // 5는 버티고, 영웅·날씨 면역은 무사
   { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 2), r2 = g.put(1, 'ranged', 1, 3); g.cast('fog'); assert.ok(g.on(f) && g.on(r) && !g.on(r2)); } // 앞 장수가 지키는 중열은 남고, 드러난 쪽이 쓰러짐
   { const g = game('shu_zhuge', 'shu'), x = g.put(1, 'front', 0, 1); apply(g.s, 0, { type: 'leader', arg: x.uid }); assert.ok(!g.on(x)); } // 1까지 깎인 장수도 제갈량이 쓰러뜨림
-  { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 1); }
+  { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 0); } // 한꺼번에 맞으면 모두 판정
+  { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1, { ability: { key: 'morale', val: 1 } }), y = g.put(1, 'front', 1, 2); assert.equal(unitPower(g.s, 1, y), 3); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.deepEqual([x, y].map(g.on), [false, true]); assert.equal(unitPower(g.s, 1, y), 1); } // 맞기 전 전력으로 판정: 옆 장수가 먼저 쓰러져 응원이 사라져도 함께 쓰러지지 않음
+  { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 3); g.cast('rain'); assert.ok(g.on(f) && !g.on(r)); assert.equal(f.power, 5); } // 폭우는 적힌 숫자대로
+});
+test('피해: 인연·응원 보너스가 있어도 보이는 전력에서 적힌 숫자만큼 깎이고, 보너스가 사라져도 1 밑으로 남지 않음', () => {
+  const base = cards.find(c => c.tier === 'B' && c.troop === 6 && c.faction === 'qun');
+  const mk = (pw, o = {}) => { const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'wei')], factions: ['qun', 'wei'], leaders: [leaders.find(l => l.id === 'qun_dongzhuo'), null], bonds: [{ name: 'Z', who: ['A', 'B'], k: 2, bonus: 5 }], seed: 5, grid: true }); s.turn = 0; let n = 900;
+    const put = (row, col, power, name, x = {}) => { const u = { uid: n++, card: { ...base, name, faction: 'x', kw: [], bond: ['Z'], ability: null, immune: false, power, ...x }, power, row, col, owner: 1, home: 1, fresh: false, used: false }; s.players[1].board[row].push(u); return u; };
+    const a = put('front', 0, pw, 'A', o), b = put('front', 1, 9, 'B'); return { s, a, b, v: () => unitPower(s, 1, a), hit: () => apply(s, 0, { type: 'leader', arg: a.uid }), on: () => s.players[1].board.front.includes(a) }; };
+  for (const pw of [1, 2, 6]) { const g = mk(pw), v = g.v(); assert.equal(v, pw + 5); g.hit(); assert.equal(g.v(), v - 4); }
+  { const g = mk(1); g.hit(); assert.equal(g.a.power, -3); g.s.players[1].board.front = [g.a]; assert.equal(g.v(), 1); g.s.turn = 0; apply(g.s, 0, { type: 'pass' }); assert.equal(g.a.power, 1); } // 인연이 깨지면 1에서 다시 시작
+  { const g = mk(1, { immune: true, tier: 'S' }); g.a.power = -2; assert.equal(g.v(), 3); g.hit(); assert.ok(g.on()); assert.equal(g.v(), 1); } // S급은 1이 남음
 });
 test('영웅: 공격 피해와 날씨 피해는 받지만 파괴·탈취되지 않음', () => {
   const mkS = (sk, troop = 6) => {
@@ -432,7 +443,7 @@ test('발동: 배치할 때는 아무 일도 없고, 다음 내 차례부터 대
   assert.deepEqual(skillState(s, 0, u).targets.sort(), [foe[0].uid, foe[1].uid].sort());
   assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid }));
   assert.equal(legalMoves(s, 0).filter(m => m.type === 'skill').length, 2);
-  apply(s, 0, { type: 'skill', uid: u.uid, target: foe[1].uid }); assert.equal(foe[1].power, 1); assert.equal(foe[0].power, 9); assert.equal(s.turn, 1);
+  apply(s, 0, { type: 'skill', uid: u.uid, target: foe[1].uid }); assert.ok(s.players[1].grave.includes(foe[1])); assert.equal(foe[0].power, 9); assert.equal(s.turn, 1);
   apply(s, 1, { type: 'play', uid: foe[2].uid, row: 'front', col: 2 }); assert.equal(skillState(s, 0, u).state, 'used'); assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid, target: foe[0].uid }));
 });
 test('발동: 상대가 패스한 뒤 놓은 장수는 바로 이어지는 내 차례에 발동할 수 있음', () => {
