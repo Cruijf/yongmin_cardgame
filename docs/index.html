@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="591efe3fe3">
+<meta name="jjg-ver" content="b9116dea5e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1749,10 +1749,13 @@ const TUNE = {
 };
 
 // 보물(연승 모드): 이번 런 동안 가는 효과. 여기는 정의만 있고 발동은 engine.js의 relicOn 한 곳에서 처리한다.
-//   when 때: play 장수 배치 | weather 날씨 부름 | kill 적 파괴 | lost 내 장수 파괴됨 | round 라운드 시작 | always 늘(전력·합계 계산에 바로 들어감)
-//   do 효과: bonus 합계 +n(also: 카드도 뽑음) | strike 맞은편 적 -n | back 손패로 | draw n장(손패가 max장 이하일 때),  troop 이 병종일 때만,  round 라운드당 한도(한 행동에는 언제나 1번)
-//   like: 어울리는 장수 고르기(영입 화면 표시와 봇의 판단용)
+//   when 때: play 장수 배치 | weather 날씨 부름 | kill 적 파괴 | lost 내 장수 파괴됨 | hurt 적의 공격을 받음 | skill 내 공격 스킬이 피해를 줌 | pass 패스 | leader 지도자 능력 사용 | round 라운드 시작 | always 늘(전력·합계 계산에 바로 들어감)
+//   do 효과: bonus 합계 +n(also: 카드도 뽑음, hand: 남은 손패 1장마다 n·최대 max) | strike 맞은편 적 -n | chain 쓰러진 적의 옆칸 적 -n | sharp 그 스킬의 피해 +n | back 손패로 | draw n장(손패가 max장 이하일 때) | mate 인연 동료를 덱에서 | again 지도자 능력을 한 번 더
+//   조건: troop 이 병종일 때만, kw 이 능력을 가진 장수일 때만, corps 군단이 켜졌을 때만, behind 지난 라운드를 졌을 때만, round 라운드당 한도(한 행동에는 언제나 1번)
+//   fac: 나라 보물(그 나라로 1막·2막 보스를 이겼을 때만 나옴), no: 이 지도자에게는 나오지 않음
+//   투항 장수·포로·용병은 병종·인연처럼 모든 보물에서 세지 않는다
 const ATK_SK = ['huaxiong', 'arrow', 'night', 'duel', 'fireriver', 'ambush', 'goyuk', 'fireloop', 'taiping', 'pogjeong'];
+const DMG_SK = ['huaxiong', 'night', 'fireriver', 'ambush', 'goyuk'];
 const RELICS = {
   jeokto: { name: '적토마', text: '기병을 놓으면 맞은편 적 1명 전력 -5', when: 'play', troop: 1, do: 'strike', n: 5, like: c => c.troop === 1 },
   jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (S급은 오르지 않아요)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
@@ -1761,8 +1764,30 @@ const RELICS = {
   baekuseon: { name: '백우선', text: '내가 날씨를 부르면 이번 라운드 합계 +1, 카드 1장을 뽑아요', when: 'weather', do: 'bonus', n: 1, also: 1, like: c => ['fireloop', 'taiping'].includes(c.sk) },
   oksae: { name: '전국옥새', text: '동료 인연이 2명만 모여도 켜지고, 켜진 인연 하나마다 합계 +3', when: 'always', n: 3, need: 2, like: c => !!c.bond?.length },
   hwata: { name: '화타의 약상자', text: '라운드마다 처음 파괴된 내 장수가 손패로 돌아와요', when: 'lost', do: 'back', round: 1, like: () => false },
+  uicheon: { name: '의천검', text: '내 필드의 검병 1명마다 합계 +2', when: 'always', n: 2, like: c => c.troop === 3 },
+  jangpal: { name: '장팔사모', text: '전열의 창병·극병 전력 +2', when: 'always', n: 2, like: c => c.troop === 5 || c.troop === 2 },
+  manseok: { name: '만석궁', text: '후열 3칸이 모두 궁병·연노병이면 합계 +8', when: 'always', n: 8, like: c => (c.troop === 4 || c.troop === 6) && (!c.row || c.row.some(r => r !== 'front')) },
+  bangcheon: { name: '방천화극', text: '내 필드에 S급이 1명뿐이면 그 장수 전력 +6', when: 'always', n: 6, like: () => false },
+  byeongbeop: { name: '병법서', text: '4칸 이상 진형이 켜져 있으면 합계 +6', when: 'always', n: 6, need: 4, like: () => false },
+  dongjak: { name: '동작대 기와', text: '라운드를 이기지 못하면 다음 라운드 합계 +5', when: 'round', behind: true, do: 'bonus', n: 5, like: () => false },
+  chilseong: { name: '칠성보도', text: '라운드마다 첫 공격 스킬의 피해 +2', when: 'skill', round: 1, do: 'sharp', n: 2, like: c => c.tier === 'S' ? DMG_SK.includes(c.sk) : c.tier === 'A' && ['vanguard', 'firestrike'].includes(c.ability?.key) },
+  swaesaseul: { name: '연환 쇠사슬', text: '적을 파괴하면 옆칸의 가장 강한 적 1명 전력 -3', when: 'kill', do: 'chain', n: 3, like: c => RELICS.eonwol.like(c) },
+  chaejjik: { name: '고육 채찍', text: '적의 공격을 받을 때마다 합계 +2', when: 'hurt', do: 'bonus', n: 2, like: () => false },
+  dunjeon: { name: '둔전 장부', text: '패스할 때 남은 손패 1장마다 합계 +1 (최대 +5)', when: 'pass', do: 'bonus', n: 1, hand: true, max: 5, like: () => false },
+  suljan: { name: '도원의 술잔', text: '라운드마다 처음 놓은 인연 장수의 동료 1장을 덱에서 가져와요', when: 'play', round: 1, do: 'mate', like: c => !!c.bond?.length },
+  geumnang: { name: '금낭', text: '지도자 능력을 한 판에 2번 쓸 수 있어요', when: 'leader', do: 'again', no: ['wu_sunquan'], like: () => false },
+  guseok: { name: '구석', text: '군단 전력 +3이 +4로', fac: 'wei', when: 'always', n: 1, like: () => false },
+  maengdeok: { name: '맹덕신서', text: '라운드마다 처음 군단을 켜면 1장을 뽑아요', fac: 'wei', when: 'play', corps: true, round: 1, do: 'draw', n: 1, like: () => false },
+  chulsa: { name: '출사표', text: '인덕이 손패 5장 이하에도 켜져요 (원래 3장)', fac: 'shu', when: 'always', deok: 5, like: () => false },
+  ssanggo: { name: '쌍고검', text: '의형제 능력을 가진 장수를 놓을 때마다 합계 +4', fac: 'shu', when: 'play', kw: 'uihyeongje', do: 'bonus', n: 4, like: c => !!c.kw?.includes('uihyeongje') },
+  nuseon: { name: '누선', text: '수전 전력 +1이 +3으로', fac: 'wu', when: 'always', n: 2, like: () => false },
+  gojeong: { name: '고정도', text: '인연이 켜진 장수 전력 +1', fac: 'wu', when: 'always', n: 1, like: c => !!c.bond?.length },
+  anjang: { name: '서량 안장', text: '경기병 전력 +2가 +3으로', fac: 'qun', when: 'always', n: 1, like: c => c.troop === 1 },
+  kkitbal: { name: '할거의 깃발', text: '라운드가 끝나도 남는 장수가 1명에서 2명으로', fac: 'qun', when: 'always', stay: 2, like: () => false },
   mokwoo: { name: '목우유마', text: '라운드를 시작할 때 손패가 3장 이하면 1장을 더 뽑아요', when: 'round', do: 'draw', n: 1, max: 3, like: () => false },
 };
+/** 나라 f·지도자 leader가 얻을 수 있는 보물 id. nation: true 나라 보물만, false 일반 보물만 */
+const relicPool = (f, leader, nation) => Object.keys(RELICS).filter(k => { const X = RELICS[k]; return (nation ? X.fac === f : !X.fac) && !X.no?.includes(leader); });
 
 // 규칙 엔진: UI 없는 순수 로직. 덱·지도자·생명은 외부 입력(런 모드 대비). 상태는 JSON 직렬화 가능.
 
@@ -1796,7 +1821,7 @@ function newGame({ decks, factions = [null, null], leaders = [null, null], bonds
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
-    return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false } : null, deck, hand: deck.splice(0, HAND), grave: [],
+    return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false, ...(relics?.[i]?.includes('geumnang') ? { extra: 1 } : {}) } : null, deck, hand: deck.splice(0, HAND), grave: [],
       idx: i, board: { front: [], ranged: [], tactic: [] }, lives: Array.isArray(lives) ? lives[i] : lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid, ...(relics?.[i]?.length ? { relics: [...relics[i]], rel: {} } : {}) };
   });
   const s = { reward: !!reward, pool, auto, offers: [null, null], lanes: lanes ? LANES : 0, grid: !!grid, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
@@ -1914,7 +1939,8 @@ function unitPower(s, p, u, why = null) {
   const en = s.lanes ? units(s.players[1 - p]).filter(x => x.lane === u.lane) : [], T0 = u.card.troop;
   const cUp = en.some(x => beats(T0, x.card.troop)) ? 2 : 0, cDn = !u.card.immune && en.some(x => beats(x.card.troop, T0)) ? 2 : 0; // 전선 상성
   const rx = reactOf(s, p, u)?.n || 0, combo = comboAura(P, u);
-  const aura = cUp - cDn + rx + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
+  const gift = relicPow(s, P, u);
+  const aura = gift + cUp - cDn + rx + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + combo // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
     + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? TUNE.sk.twin.pair : u.card.sk === 'twin' ? TUNE.sk.twin.solo : 0) // 안량·문추 쌍웅
@@ -1922,7 +1948,7 @@ function unitPower(s, p, u, why = null) {
     + (u.card.sk === 'baima' ? Math.min(TUNE.sk.baima.max, TUNE.sk.baima.per * mates(P).filter(x => x.card.troop === 1).length) : 0) // 공손찬 백마의종
     + (u.card.sk === 'xianzhen' ? (mates(P).some(x => x.card.name === '여포') ? TUNE.sk.xianzhen.lubu : TUNE.sk.xianzhen.solo) : 0) // 고순 함진영
     + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
-  if (why) { why.rx += rx; why.sk += aura - rx - combo; }
+  if (why) { why.rx += rx; why.sk += aura - rx - combo - gift; why.relic = (why.relic || 0) + gift; }
   if (weatherHits(s, P, u)) return wxDown(u, u.power + bond + aura);
   if (u.card.immune) return Math.max(1, u.power + bond + aura);
   let v = u.power + bond + aura;
@@ -1930,10 +1956,10 @@ function unitPower(s, p, u, why = null) {
   v += cheer + snow; const v0 = v;
   const O = s.players[1 - p], T = u.card.troop;
   v += troopGain(s, p, u);
-  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += TUNE.wei.corps; // 위 군단
+  if (P.faction === 'wei' && u.card.faction === 'wei' && row.filter(x => x.card.faction === 'wei').length >= 3) v += TUNE.wei.corps + (relicOf(P, 'guseok')?.n || 0); // 위 군단
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
-  if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy; // 오 수전
-  if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav; // 군웅 경기병
+  if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy + (relicOf(P, 'nuseon')?.n || 0); // 오 수전
+  if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav + (relicOf(P, 'anjang')?.n || 0); // 군웅 경기병
   const tally = relicOf(P, 'byeongbu'), rel = tally && u.card.soldier && row.filter(x => x.card.soldier).length >= tally.min ? tally.n : 0; // 병부: 같은 줄 병사 min명 이상
   if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; why.relic = (why.relic || 0) + rel; }
   v += rel;
@@ -2105,17 +2131,21 @@ const seenPow = (s, u) => unitPower(s, s.players[0].board[u.row]?.includes(u) ? 
 const byShown = (s, arr) => arr.map(u => [u, seenPow(s, u)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); // 강한 순
 const pickBy = (s, arr, how) => { let o, b; for (const u of arr) { const v = seenPow(s, u); if (!o || (how === 'max' ? v > b : v < b)) { o = u; b = v; } } return o; };
 const kill = (P, u) => {
+  if (!P.board[u.row]?.includes(u)) return; // 이어진 효과로 먼저 쓰러짐
   P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u);
   if (HIT?.s.players[P.idx] !== P) return; const q = 1 - P.idx; // 보물: 상대의 행동으로 쓰러진 때만
-  if (HIT.p === q) { relicOn(HIT.s, P.idx, 'lost', u); relicOn(HIT.s, q, 'kill', u); }
+  if (HIT.p === q) { if (!HIT.wx) relicOn(HIT.s, P.idx, 'hurt', u); relicOn(HIT.s, P.idx, 'lost', u); relicOn(HIT.s, q, 'kill', u); }
 };
 // ── 피해: 화면에 보이는 전력에서 적힌 숫자만큼 정확히 깎는다. 피해가 전력 이상이면 파괴(진형 모드). 영웅(S급)만 파괴되지 않고 1이 남는다 ──
 let HIT = null; // 지금 처리 중인 행동 {s, p, rel: 이번 행동에 발동한 보물}. apply가 시작할 때마다 새로 만든다
 const dmg = (P, us, n, byFire, hero) => { // us: 한 명 또는 한꺼번에 맞는 여러 명(모두 맞기 전 전력으로 판정). hero: 영웅도 파괴(제갈량 지도자)
   const s = HIT.s, L = [us].flat().filter(u => u && !(byFire && P.faction === 'wu' && u.row !== 'front'));
+  if (L.length && HIT.skill && P.idx !== HIT.p) { HIT.plus = 0; relicOn(s, HIT.p, 'skill'); n += HIT.plus; HIT.skill = false; } // 칠성보도
   const dead = L.filter(u => s.grid && TUNE.smash.on && (!u.card.immune || hero) && n >= seenPow(s, u));
   for (const u of L) if (!dead.includes(u)) wear(s, u, n);
+  const doom = HIT.doom; HIT.doom = dead; // 이미 쓰러지는 중인 장수는 이어진 효과가 고르지 않는다
   for (const u of dead) kill(P, u);
+  HIT.doom = doom; if (L.length && P.idx !== HIT.p) relicOn(s, P.idx, 'hurt');
 };
 /** 날씨를 빼고 1 밑으로도 내려가는 실제 전력. 보너스로 버티는 장수는 u.power가 0 이하일 수 있다 */
 function rawPower(s, u) { const w = s.weather[u.row]; s.weather[u.row] = null; u.power += 99; const v = seenPow(s, u) - 99; u.power -= 99; s.weather[u.row] = w; return v; }
@@ -2125,22 +2155,43 @@ const floorPow = s => { for (const P of s.players) for (const u of units(P)) if 
 
 // ── 보물(연승 모드). 정의는 src/relic.js, 가진 보물은 P.relics(이름표만), 이번 라운드 발동 횟수는 P.rel ──
 const relicOf = (P, id) => (P.relics?.includes(id) ? RELICS[id] : null);
-/** 필드를 보고 늘 더해지는 합계(전국옥새: 켜진 인연 하나마다) */
-function relicGain(s, p) {
-  const P = s.players[p], X = relicOf(P, 'oksae'); if (!X) return 0;
-  return X.n * (s.bonds.filter(z => mates(P).filter(u => u.card.bond?.includes(z.name) && z.who.includes(u.card.name)).length >= bondNeed(P.relics, z)).length + combosOf(P).filter(x => x.on).length);
+const bondOn = (s, P, z) => mates(P).filter(u => u.card.bond?.includes(z.name) && z.who.includes(u.card.name)).length >= bondNeed(P.relics, z);
+const RELIC_SUM = { // 필드를 보고 늘 더해지는 합계
+  oksae: (s, P, X) => X.n * (s.bonds.filter(z => bondOn(s, P, z)).length + combosOf(P).filter(x => x.on).length), // 켜진 인연 하나마다
+  uicheon: (s, P, X) => X.n * mates(P).filter(u => u.card.troop === 3).length,
+  manseok: (s, P, X) => { const a = P.board.tactic.filter(u => !isAlien(P, u) && (u.card.troop === 4 || u.card.troop === 6)); return a.length >= 3 ? X.n : 0; },
+  byeongbeop: (s, P, X) => (P.bond && P.bond.cells.length >= X.need ? X.n : 0),
+};
+const RELIC_POW = { // 장수 한 명의 전력에 늘 더해지는 값(영웅 포함)
+  jangpal: (s, P, u, X) => (u.row === 'front' && (u.card.troop === 5 || u.card.troop === 2) ? X.n : 0),
+  bangcheon: (s, P, u, X) => (u.card.tier === 'S' && mates(P).filter(x => x.card.tier === 'S').length === 1 ? X.n : 0),
+  gojeong: (s, P, u, X) => (s.bonds.some(z => u.card.bond?.includes(z.name) && bondOn(s, P, z)) || combosOf(P).some(x => x.on && x.c.who.includes(u.card.name)) ? X.n : 0),
+};
+const relicPow = (s, P, u) => { let n = 0; for (const id of P.relics || []) n += RELIC_POW[id]?.(s, P, u, RELICS[id]) || 0; return n; };
+/** 늘 적용되는 보물이 지금 더하는 합계. id를 주면 그 보물만 */
+const relicGain = (s, p, id = null) => (s.players[p].relics || []).reduce((n, k) => n + (id && k !== id ? 0 : RELIC_SUM[k]?.(s, s.players[p], RELICS[k]) || 0), 0);
+/** 늘 적용되는 보물 id 덕분에 지금 전력이 오른 장수 uid[](화면 표시용): 보물을 뺐을 때와 비교 */
+function relicUnits(s, p, id) {
+  const P = s.players[p], R0 = P.relics; if (RELICS[id].when !== 'always' || RELIC_SUM[id] || !R0?.includes(id)) return [];
+  const U = mates(P), now = U.map(u => unitPower(s, p, u)); P.relics = R0.filter(k => k !== id); const was = U.map(u => unitPower(s, p, u)); P.relics = R0; return U.filter((u, i) => now[i] > was[i]).map(u => u.uid);
 }
+const corpsOn = P => P.faction === 'wei' && ROWS.some(r => P.board[r].filter(x => !isAlien(P, x) && x.card.faction === 'wei').length >= 3); // 위 군단이 켜진 줄이 있는지
+const STEP = { front: 0, ranged: 1, tactic: 2 };
 const RELIC_DO = { // 효과. 실제로 바뀐 것이 있으면 기록에 남길 내용을 돌려준다
-  bonus(s, p, X) { addBonus(s, p, X.n, '보물'); if (X.also) draw(s.players[p], X.also); return { n: X.n }; },
+  bonus(s, p, X) { const P = s.players[p], n = X.hand ? Math.min(X.max, X.n * P.hand.length) : X.n; if (!n) return null; addBonus(s, p, n, '보물'); if (X.also) draw(P, X.also); return { n }; },
+  sharp(s, p, X) { HIT.plus = X.n; return { n: X.n }; },
+  chain(s, p, X, u) { const O = s.players[1 - p], t = pickBy(s, hurts(O, 'any').filter(x => !HIT.doom?.includes(x) && Math.abs(x.col - u.col) + Math.abs(STEP[x.row] - STEP[u.row]) === 1 && (seenPow(s, x) > 1 || !x.card.immune)), 'max'); if (!t) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 상하좌우 옆칸
+  mate(s, p, X, u) { const P = s.players[p], i = P.deck.findIndex(d => d.card.name !== u.card.name && d.card.bond?.some(b => u.card.bond?.includes(b))); if (i < 0) return null; const [d] = P.deck.splice(i, 1); P.hand.push(d); return { n: 1, to: [d.uid] }; },
+  again(s, p) { const L = s.players[p].leader; if (!L.extra) return null; L.extra--; L.used = false; return { n: 1 }; },
   strike(s, p, X, u) { const O = s.players[1 - p], t = hurts(O, 'any').find(x => x.col === u.col); if (!t || seenPow(s, t) <= 1 && t.card.immune) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 맞은편(같은 세로줄 맨 앞) 적
   back(s, p, X, u) { const P = s.players[p]; if (u.owner !== p || (u.home ?? p) !== p) return null; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; delete u.col; u.used = u.fresh = false; P.hand.push(u); return { to: [u.uid] }; },
-  draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },
+  draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (X.max != null && P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },
 };
-/** 보물이 발동하는 유일한 입구. when: play(장수 배치) weather(날씨 부름) kill(적 파괴) lost(내 장수가 파괴됨) round(라운드 시작). 한 행동에 보물마다 한 번, 발동하면 s.relicLog에 { round, p, id, n 바뀐 수치, to:[대상 uid] }를 발동한 순서대로 남긴다 */
+/** 보물이 발동하는 유일한 입구. when은 src/relic.js 참고. 한 행동에 보물마다 한 번, 발동하면 s.relicLog에 { round, p, id, n 바뀐 수치, to:[대상 uid] }를 발동한 순서대로 남긴다 */
 function relicOn(s, p, when, u = null) {
   const P = s.players[p];
   for (const id of P.relics || []) {
-    const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.round && (P.rel[id] || 0) >= X.round) continue;
+    const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.kw && !hasKw(u, X.kw) || X.corps && !corpsOn(P) || X.behind && s.history.at(-1)?.winner === p || X.round && (P.rel[id] || 0) >= X.round) continue;
     if (when !== 'round') { if (HIT.rel[p + id]) continue; HIT.rel[p + id] = true; }
     const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) continue;
     P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round: s.round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
@@ -2155,7 +2206,7 @@ function applyWeather(s, p, kind) {
   else if (kind === 'rain') { const O = s.players[1 - p]; dmg(O, byShown(s, O.gridMode && TUNE.hero.atk ? units(O) : normals(O, 'any')).slice(0, 2), 4); } // 폭우: 상대 최강 2장 -4
   else { // 줄 날씨: 전력을 1로 낮추고, 원래 전력이 TUNE.smash.wx 이하이던 가장 약한 1명은 파괴(영웅·앞 장수가 지키는 뒷줄 제외)
     const r = WEATHER_ROW[kind], O = s.players[1 - p], was = O.board[r].map(u => [u, unitPower(s, 1 - p, u)]).sort((a, b) => a[1] - b[1]); s.weather[r] = kind; s.wsrc[r] = p;
-    for (const [u, v] of was) if (s.grid && TUNE.smash.on && v <= TUNE.smash.wx && !u.card.immune && weatherHits(s, O, u) && exposed(O, u)) { kill(O, u); break; }
+    for (const [u, v] of was) if (s.grid && TUNE.smash.on && v <= TUNE.smash.wx && !u.card.immune && weatherHits(s, O, u) && exposed(O, u)) { HIT.wx = true; kill(O, u); HIT.wx = false; break; }
   }
 }
 
@@ -2278,7 +2329,7 @@ function useSkill(s, p, uid, target) {
   const P = s.players[p], u = mates(P).find(x => x.uid === uid), st = u && skillState(s, p, u);
   if (st?.state !== 'ready') throw new Error(st?.why || '발동할 수 없음');
   if (st.targets && !st.targets.includes(target)) throw new Error('대상을 골라야 함');
-  u.used = true; runEffects(s, p, u, st.targets ? target : null, st.run);
+  u.used = true; HIT.skill = true; runEffects(s, p, u, st.targets ? target : null, st.run); HIT.skill = false;
 }
 
 
@@ -2375,10 +2426,10 @@ function apply(s, p, mv) {
   HIT = { s, p, rel: {} };
   if (mv.type === 'wait' && !legalMoves(s, p).some(m => m.type === 'wait')) throw new Error('넘길 수 없음');
   s.waits = mv.type === 'wait' ? (s.waits || 0) + 1 : 0;
-  if (mv.type === 'pass') P.passed = true;
+  if (mv.type === 'pass') { P.passed = true; relicOn(s, p, 'pass'); }
   else if (mv.type === 'wait'); // 차례만 넘김
   else if (mv.type === 'skill') useSkill(s, p, mv.uid, mv.target);
-  else if (mv.type === 'leader') useLeader(s, p, mv.arg);
+  else if (mv.type === 'leader') { useLeader(s, p, mv.arg); P.leader.times = (P.leader.times || 0) + 1; relicOn(s, p, 'leader'); }
   else {
     const i = P.hand.findIndex(u => u.uid === mv.uid); if (i < 0) throw new Error('손패에 없음');
     const u = P.hand[i];
@@ -2443,7 +2494,7 @@ function endRound(s) {
   const r = rng(s.seed + s.round * 977);
   s.players.forEach((P, i) => {
     const stays = new Set(), own = units(P).filter(u => u.owner === i);
-    if (P.faction === 'qun') { const pick = own[Math.floor(r() * 99) % Math.max(1, own.length)]; const m = own.find(u => u.card.sk === 'mangwik'); if (m || pick) stays.add(m || pick); } // 할거(맹획은 반드시 잔류)
+    if (P.faction === 'qun') { const pick = own[Math.floor(r() * 99) % Math.max(1, own.length)]; const m = own.find(u => u.card.sk === 'mangwik'); if (m || pick) { stays.add(m || pick); const more = own.filter(u => !stays.has(u)); if (relicOf(P, 'kkitbal') && more.length) stays.add(more[Math.floor(r() * 99) % more.length]); } } // 할거(맹획은 반드시 잔류)
     if (w !== i && mates(P).some(u => u.card.sk === 'changban')) { const best = [...units(P)].sort((a, b) => unitPower(s, i, b) - unitPower(s, i, a))[0]; if (best) stays.add(best); } // 조운 장판파
     for (const u of own) if (hasKw(u, 'manseong') && !isAlien(P, u)) { stays.add(u); if (u.power < u.card.power + GROW_CAP.manseong) u.power += 2; } // 대기만성: 잔류하며 +2
     for (const row of ROWS) for (const u of P.board[row]) {
@@ -2461,7 +2512,7 @@ function endRound(s) {
   const dead = s.players.map(P => P.lives <= 0);
   if (dead[0] || dead[1]) { s.phase = 'over'; s.winner = dead[0] && dead[1] ? -1 : dead[0] ? 1 : 0; return s; }
   const had = s.players.map(P => new Set(P.hand.map(u => u.uid))), shuf = [false, false];
-  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= TUNE.shu.deokK) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
+  if (w >= 0 && s.players[w].faction === 'shu' && s.players[w].hand.length <= (relicOf(s.players[w], 'chulsa')?.deok || TUNE.shu.deokK)) draw(s.players[w]); // 인덕(손패 6장 이하일 때)
   s.players.forEach(P => { if (P.sunquan) draw(P); if (P.faction === 'qun') draw(P); }); // 군웅 징발: 라운드마다 1장 추가 드로우
   if (s.lanes || s.grid) s.players.forEach((P, i) => { // 라운드 지급: 진 쪽이 한 장 더. 덱이 비면 사용한 더미를 섞어 다시 덱으로
     for (let k = w === i ? TUNE.redraw.win : TUNE.redraw.lose; k > 0 && P.hand.length < TUNE.redraw.max; k--) { if (!P.deck.length) shuf[i] = reshuffle(P, i, r) || shuf[i]; draw(P); }
@@ -2913,7 +2964,7 @@ const RUN_FEATS = {
   bond: { name: '대형 진형', text: '4칸 이상 결속으로 라운드를 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.bond?.[0] >= 4) },
   beat: { name: '파진', text: '상성으로 상대 결속을 깨고 승리', ok: s => s.history.some(h => h.beat?.[0]) },
   big: { name: '압도', text: '한 라운드를 15점 이상 차이로 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.scores[0] - h.scores[1] >= 15) },
-  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used || !!s.players[0].leader.sealed },
+  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used && !s.players[0].leader?.times || !!s.players[0].leader.sealed && !s.players[0].leader.times },
 };
 const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k => RUN_FEATS[k].ok(s)) : [];
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
@@ -2991,9 +3042,9 @@ const RUN_STEPS = {
     },
     fix(R, D, st) { const offers = (st.offers || []).filter(id => runCard(D, id) && !R.deck.includes(id)); const { foe, ...x } = st, f = foe && runCard(D, foe) && !R.deck.includes(foe) ? { foe } : {}; return offers.length || f.foe ? { ...x, offers, ...f } : null; },
   },
-  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름
+  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름. 나라 보물은 보스를 이긴 뒤에만, 일반 보물보다 먼저
   relic: {
-    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
+    make(R, D, def) { const roll = runRoll(R), free = nation => runMix(relicPool(R.f, R.leader, nation).filter(k => !(R.relics || []).includes(k)), roll), o = (R.relics || []).length < RUN_RELICS_MAX ? [...(def.boss ? free(true) : []), ...free(false)].slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },
@@ -3107,6 +3158,25 @@ function runArchive(store, R, when) {
   if (R.end === 'clear') { store.wins[R.f] = (store.wins[R.f] || 0) + 1; (store.top ||= {})[R.f] = Math.max(store.top[R.f] ?? 0, R.asc || 0); }
   store.hist.push({ at: when, f: R.f, leader: R.leader, end: R.end, wins: R.wins, losses: R.losses, deck: R.deck, up: R.up, relics: R.relics || [], asc: R.asc || 0, log: R.log });
   store.hist = store.hist.slice(-RUN_HIST); store.run = null; store.fight = null; return store;
+}
+
+// 도감 기록: 만난 장수(내 카드로 가졌거나 적으로 만남)와 얻은 보물. 저장 이름은 jjg_dex(ui/play.src.html의 DEX)
+const dexBlank = () => ({ v: 1, c: {}, r: {} }); // c: {장수 카드 id: 1}, r: {보물 id: 1}
+function dexParse(text) { try { const o = JSON.parse(text); return o?.v === 1 && o.c && o.r ? { v: 1, c: { ...o.c }, r: { ...o.r } } : dexBlank(); } catch { return dexBlank(); } }
+/** 기록 추가. 새로 적힌 것이 있으면 true */
+function dexAdd(dex, { cards = [], relics = [] }) {
+  let n = 0; for (const [k, ids] of [['c', cards], ['r', relics]]) for (const id of ids) if (id && !dex[k][id]) { dex[k][id] = 1; n++; } return n > 0;
+}
+/** 기록이 생기기 전의 저장에서 되살림(여러 번 불러도 같음). save: 보관함, runs: 연승 저장, D: { cards, leaders, scenarios, nations } */
+function dexRestore(dex, save, runs, D) {
+  const ids = new Set(D.cards.map(c => c.id)), byName = n => D.cards.find(c => c.name === n)?.id, face = id => { const l = D.leaders.find(x => x.id === id); return l && (D.cards.find(c => c.name === l.name && c.faction === l.faction)?.id || byName(l.name)); };
+  const cards = [...Object.keys(save?.own || {}), ...Object.keys(save?.leaders || {}).map(face)], relics = [];
+  for (const s of D.scenarios) if ((save?.scn?.[s.nation]?.cleared || 0) >= s.step) cards.push(face(s.leader), face(s.enemy.leader), ...[...(s.ally.must || []), ...(s.ally.support || []), ...s.enemy.cards].map(byName));
+  for (const R of [...(runs?.hist || []), runs?.run].filter(Boolean)) {
+    relics.push(...(R.relics || [])); cards.push(face(R.leader), ...(R.deck || []));
+    for (const l of R.log || []) { if (l.id && l.t === 'recruit') cards.push(l.id); if (l.t === 'relic') relics.push(l.id); if (l.t === 'fight' && l.boss) cards.push(face(D.nations[l.f]?.lord)); }
+  }
+  return dexAdd(dex, { cards: cards.filter(id => ids.has(id)), relics });
 }
 
 // 튜토리얼(연습 전투): 정해진 손패·적의 수로 도는 한 판. 내용은 data/tutorial.json, 규칙은 엔진 그대로 쓴다
@@ -9465,6 +9535,7 @@ function applyMain(p, mv) {
   castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null; if (castRun) castRun.seal = !!S.players[1 - p].leader && !S.players[1 - p].leader.used; // 순욱: 봉쇄했는지, 이미 써서 1장 뽑았는지
   const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
+  dexSee(last || real);
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
 }
 async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, 불사는 손패로, 남는 카드는 빛나며 자리를 지켜요
@@ -9496,13 +9567,13 @@ async function doMove(mv) {
   const g = gen, had = handIds(), rl = (S.relicLog || []).length; newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); holdHand(had); render();
-  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && RELICS[x.id].also); // 백우선이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
+  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && (RELICS[x.id].also || x.to && !(x.n < 0))); // 보물이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else if (!relDraw) await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
   if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; }
-  if (relDraw) { await drawnFx(had); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (relDraw) { await drawnFx(new Set([...handIds()].filter(id => !isHeld(id)))); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -9642,7 +9713,7 @@ function runLoad() {
   }
   return store;
 }
-function runSave() { try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
+function runSave() { if (RUN.db.run) dexNote({ cards: RUN.db.run.deck.filter(id => !CID[id]?.soldier), relics: RUN.db.run.relics }); try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
 function runPay(p) { SV.merit += p.merit; SV.tickets += p.tickets; svSave(); return p; }
 function runLeave() { RUN.on = false; $('stk')?.remove(); }
 const runAiLv = () => runNow(RUN.db.run)?.ai || 0;
@@ -9897,7 +9968,7 @@ function runFire(el) {
   const id = setInterval(() => { if (!c.isConnected) return clearInterval(id); step(); draw(); }, 90);
 }
 // ── 연승 보물 화면 ── 전투 중 보물 줄과 발동 연출, 보물 고르는 화면, 천명 도장. 규칙은 src/relic.js·engine.js(발동은 S.relicLog에 적힌 순서대로 보여 줌)
-const RELIMG = {"baekuseon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADDklEQVR42u1XP2gTYRT/3ZGhQykinYJk6ySEQzIUxVCEbiE4SDns4pAhpBmOEqSDg4vQIUMGe3TIIELlOIJIyJYlXLFkOCQEnLpI0Vt0zNChNA7pu35/r5dIO/kgQ74v3/d77/d+730vwH9LYdnlpSl9kn6zyN2ZNOBW2ble6Lam0eTcEIGtsgN0W1MAYPdvMnNej52mF4Nml5emTtMDOWiVHVhlZy42zJuid5oetzYIhrETTtPDIBj+U3pNVa7TMlGzC/DdOny3rmUptQa4iK5ySSA1u8AdOo0u0A9G3Bo5sVV7rxSmThcmKzSi0yo7EKkHgF57DwDQD0acU7QOAO/eVDkmSCM6drVVMAiG2CiuL5xbUR9xJQlVFGuABVPlVWe99h5KlX0uNZQ28Q5VQFIV+G49pnSzaMH1wlttcqZKSKXKPnrtPaxl5Qy5XiiJkjXaoyDozo3iOloNWxKjuWgL1dEvrovClERI4iDBUATEApZfpHaoZhck8NPoAmvZDPpMaSpFqBNdzS7EOmAvVvUFHbjrhRgEQ2WrNnVgHAspLDfpaMFFzbCd0mSjV4GVKvvITTpSNVC0rhdKYk0CZ9MNACZbmyyYrvxYZwhAFCOB5yYdqRoAYNRtxdWQUUVMEbpX3fho5RKAjyPfB1aA7cvkSugLKTmNLrhmNOpenzfYJ1dF1xP/NZ4+fhR/Pz75BgDYvtziQIgVFTClyPVCtBo29zgZ7MRD6SBHCLzxcHao+d2TnBAbkA5YzD2lIaOqY6KerRECF/VwxvQJHTA5pxpeMhQ5bbKldOT7WnDWiRnY9Vpf2Ou1O9oekokm50arYfODJ+X/Q4BjQKkBANh920GSfgB5zXfrcL0wFqKhm/9+fKzj4DCPneoYX18VpYt+735GNDk3qKE4TQ+bRSuxWdFbwT5Khmq2f55fRTGfQzA+w8FhfjZQDO9J4KqzqkmKTKwApQMsONmX8R/uoqS5P+l1VZ0z0oDP80djXjMI/NfJMwDATnV8Z+ASA58erM6Uev9uwLUiJEde/rx9J/4Ck7P6E8wbP5UAAAAASUVORK5CYII=","byeongbu":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACI0lEQVR42u1WMUvDQBT+EjJkCLg4pXXrUEpwcCpFsIhg3RwcxLGzP6BDxw79Ac4ZRZzcbCGUDkGcnEqnbKmdHBQ6dDsX33E975JragXBD0Le8e7uvffde+8O+McW4Hsu8z2Xmcy1ftowAExbBwCA2uAFADBfLK1CG62j9z2XjatlNq6WGTHwftFg7xeNFTZymfE9lw16gZZClZ6My9SLY5LltbbOkbBT+eat77ks7FQyAxDpni+W1nyxtGhd2Kmg3gxW5msdiOKUOyFGEsVp4Rxp9xM8jyfZSWgSpbghANyWd3E1e8tMNgqAWKi1HjBfLC0ny4BMF0GOAgBen45RaoyY6ITvuXxM/3Y/YaHJEeiMq3RH9/soNUYriUdM6noC6SwV/fVmgJ3gEh+TO66TxzomZEdpTrufgBJyOjjnR2Crzr7WekCpfMk3kseigShOUW8GSlmcQxGHncqK446uBEWap4PzjbtkvRlg+sUIsaF1wITirBxZZz9L1SJNyzCKU3S7ZwCAXu8xVyYnlAyIHUus8zxnxKhMZBm2qrnQp8Lpdc+Yct1csc3bKuXr7I7/ZQxvulw+OdzjhlTy8KbLZeP3gNgyt4EoTnFyuMfzwNHdZu1+wh3Z5ALKg21yrW4TziaLiUpdoumOQCxDu+izTOzv8ide1SqncxmgCyOr6z2PJ7iNk9y1ed3QKdKGi7TctZPwt2BtkgO6Sslb+1sV9o+/gU8WAligqW+gHQAAAABJRU5ErkJggg==","chest":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABQUlEQVR42mNgGAUjHTBiE5Ti4fhPC8ueffnBSNABUjwc/+cFqDBo6MkxyHtAxHYuO8egIWREtEU3Lj1icC+Tg+tleCLCwMDAwJC04Q6GI1jQLS/QE4EbIu8hh2IopaBAT4RhwqU3/5EdwYJN4aV7HxgYGBgY3BnkMMSIBcTqZRroRDjqgAF3AEYiPPLoE5xdikOcGECs3sEXAsSAjdtssIr7ex0hvyiW4uH4//SYEwODXBpRGnd2ZKDm+yjiS0ppq33wEhEzBB7NGrgo2LnsHFZf4RJPmgIp4eblCGCow6UXrwMuHWJBswi7HLI4Lv3IaqYt+Ua7XADzPdVygZ4SdgOxiaNbjksvSQ5Arrlw1WjuDHJYUz0uvVQvB7ozLg2topgkB9jI8WFViEt8eNWG6MFMjygYbZAw0qNDQkwHZeQCAJ3VenjE994/AAAAAElFTkSuQmCC","chest_open":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWElEQVR42mNgGGDAiC4gxcPxn5YWPvvygxGnA6R4OP4/PeZEUx9LW+1DcQQLugJ/ryMMdz79oonlKnxsGGJMA50GRh0w6gCMXJAVw8XAwMBFMwuTpvyibkH09FoRg7RWH3UKImyOwWXB02tFEAafGYT+dAqnOmmtPgyLCToAZjnckk+nSA9vJH24HMFE0HKo71BAxwWcduZ+EsKtj1AIwOIfxXJq1gPQKEIOCUaMikgujXwbHs0iuUJiIcsQuTSiLSOpHNi57ByKpHuUEQ7xWQw7l51jSJrygYGBgYFhXo4Ag3uUEYo6XHrxOuDSIRY0i7DLIYvj0o+sZtqSb7QriuflCFC3KNZTwm4gNnF0y3HpJckBl+59QAQjgxxOcVgcE6OXJAcQA7ozLtGuNjzy6BOcXYpDnBhQSq4DbOT4sCrEJT68GiTowUyPKBhtEzLSs1+Iq1k2sgEAt0GK9jsY4L4AAAAASUVORK5CYII=","eonwol":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42rWXvWvbQBjGHwkNgnprKMF1MxiCAzGth5aaUlqTqe2SJTgheCgZMhYvCaVDh6yGEkL/gAxGhA7Fm+PFqMFkaTAieGghgwmpCEEOHlzwZHUoJ6STTqePywsG6Tjp97yfZ0kQaNmMavP2mJOp5L6XRMJ3mjp3X6NW8YiRRHlN4PXV54H7fo/+Otd7+008e1pCo1ZJFwHa6yA4DQbgwFNFwA1/+7KIwv17THC7N8DPMwMAoO/XPbWgpE0BDWeBCZwuQjmtgDD44c1BKDyxAF7FE/jy5Svfc3SrymnDH+T94c0B3j/44BTc53oN3aGF7tDCTlP3zAsFgq3dGwCAJ/dkjcwBdypkEVDa+ziWSIA5mUqNWgXt3sADX/++DQCe8NNTkC5E4SkgcNboFRIBXyua1cB1UgfmZCoFwVMJIGkomFUgv4uCWYVRHvsK8E5qgPT0n9MVIL/rWa/n97jDJ/Vx7MBDrKP1sfV1zBUgrAh/VM/x+ttjdLQ+AESCJ4pANqPai1/WMB5aMDZkn9fE1JaCzSuLK0JOCh8Z13j4osuEl4oL0HJz3L9pclL47OSXD662FJQv8igVFwAgkggpKZyE1v1yLTfngIkZg0sAYKZDjlrxevnWB+cNGVpM7BQQz0tHM3S0vg/OMuI1fR1LAB12XluZk6m0eWVFBocKCMt5HHOLYBWjfBdwdyR4ptCV/H/E3uJRK7nnQWJIhwSG2z5/5/yefHpjH3+ct6N854V9KWUzqq0v5Wz3faSzYGRcY+tknNhz1nOsdYWeZrMU8ICusCMdx+7wiIDHsX/FyKEZaDzPLQAAAABJRU5ErkJggg==","hwata":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACWElEQVR42r1XMUgbURj+XgiS4QbHEAN2aMphQTKIlFBCkBKkWToEEYcSnAqCiJODFAmhOIVSEDpJ6FAcXCMSikjQICIlCJWjOhjQkCHjDcHlOtiXvnt57+7d9c4PDu7u/fzf9//3f+/uCHwiocUs9rprDoifPESFiE1OiUvZuC2u1uz5EkLcyFPVIq7X99E1ByShxSyemEet2fMkIupULb/GktOKKehaKRtHrdmzVEVE+GoTWsxin28hP41UtQievGsOCHuwgkrZ+MiMuAqgSFWLoEJS1SLqjUvb+um718JEvAhVRNgE1+v7tqrpOSWWkYtEqHYhIrrJVs13IGgQkbdp9SwK+WnUG5egXXLCfWsOADCROZJ2akRAQotZje15PEvPoHBlSJPXp3Tf1d62LwAA+Y3DoYioKGgHwMqY5phEFd8P2sPzpbdp532Axc6DiaeATcDFz5tQybZ3T9Q68KPt7uc36bhrbGUxiZw+ztwZx+bendoj+PplTZr4w+pn19h+69Etk++30Pm2ZROVKRvuArwMmyiWjjBL7joDMrzMPgAAfjXHlGM7hz6GUAYVYj62v9v/PwGiifUSW1lOYnI2N7zunB//Wyz3IdwJPy08D8RuOT36SK7nAONYKCJTNtA1ByRwG1YWk0oiWx91ZMqGFbgNqf0A2Kr3PAN+bagx7ZbNwFm7h1d/Oxi4DVnYBo8BJZd+kIis5ZVchjNuZkKxoWwQ2dZTF4RiQ2pFN/KRfWDuhRbo61fUic29Oxz9NuVfREGCf/UqfxU/JYjTH29Y8PsnHQr+ADneIfvZjpvFAAAAAElFTkSuQmCC","jegal":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABs0lEQVR42u1XPUjDQBT+WjJ06OYSSoaOGcRBSgkuOknH4iI4BJHOxTGTg1Nm5yLFrUvpLA51kRCKBAnB0YZQMtRFHNzq0F65/PZy1bRD35RL3nvfd99797gAG7YCvaiUS7M8QCffP4UAAQJ8f3OSy66vbodLIkKlXJo5jUNYtgv5SMmFgNP4gmW7uPCmMwEALNsFAFgvRi4ESgs8AChuRROSHrg8lXIB7T56yx6InIK3UYc5kd3UAAD7A5055qDWCpwCIeywV5GZEj3Xm2jJ1wCATlPDsTlI9H196iZ+ixD4nLyvBFc0H1iAA5gTUYcwdDFzOQRWR0XzM/mwkimmJSMJw+CGLgYAwms6RtF8nD9UsytAEpJELDuifcgGDF3E2DGyK5CUmNVYYwSeuoffp6mkaD566hpNmLSTer0WWJvmKDZ2VfOmliAMwmOrcqQqcHfmod2Xls9ZjI4bO2uUgAC3+1KARJzkNDgrYeZBRKth6PHNx6OWkEVWWo25+dzAXATCRBQT3MCJBNKmVtSqHDEckzDO6PmeNuv/pQQA0FM//v5KtruW767lW3Etz/vndOP2Cx2Aza9CTdCWAAAAAElFTkSuQmCC","jeokto":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACxUlEQVR42sVXv4viQBh9BovgWYSwsBAWEYu7NojFslxxbClXSBBcrK22THF/hn/B1qIQliuO47ZZ5BDZYpG0NiKyG+5gCSlEUpkr3BmTcSaJMXAfBExM5nvzvvf9GCCDaWU5wP8yrSwHw49awAORBZiUdZG+pkbe1cpy0Jblo0EUWeezmzPUh2+Ji3ztfgEGY5iOGzhrv5CV0QgAZ+0X6sO3YHZzFvvR+Pc2woTpuEFbljMBkPLQRV9T6e9jw3AA4J0F7svnrSrOW1UAwI/BOPLfra7hSi2dFgKRCInTsOkVBQBw8VnfP5zYAIArlFJro8g6ZePPcw4A9sqDXlHw8u70U7+KC+gURB9IBUIiyidXGudhEGF7mdiUEb2iHKQqzwrh9BPFnbWRuYjcdywdc3OJ66f988fLGgVpOi5ETEhh4fHE9/f7MpWY7JWHx8saXv/8AgAKhmglMQuctV/gZQDLwMhcCBe1Vx7mrVvKAAlHXCi4lTBN/OOYIHWBamJiC0UpHeOcjT2J/6htCwVKQHQsncuExBNhXNx59HdmA3QsXQjig+Fhbi6hGNsDEJIoA5LEFwYyqnfxMJihY+n0YkEsGy6qz6o4DXlFiA0HK0Cy+NTd7CqgWoJibOHdSzsQtW8UoGJsKYBwahZJBgCgbTirEKfuBrgjXckG0EXH0ikoVPbsEVEeNCNRQRLtnuycB4YVqL3ycP20iHxb5GXBKWkYtofBDIqB3e45rVs4D+ThvNmTI45Nx43vhnFpeCygZk/Gzzsflu+jf69i6m7I5EQZICKU4hpRHmY6LtUI6xwAimQOTCtGXhvm7T7cY0zHDdipKxKC8AMRI0ldrdnbDaVh5zyHiSNZWkEqxjZyz3OcaSZMqgHLhgulEU0tkbVlGRYQpGYgjSCrz2qsBnJngKRknk4TT0ZxB4+8LdWZ7pTjeNJY/g9yTZDvL8uwJwAAAABJRU5ErkJggg==","mokwoo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACvklEQVR42u1XMWhaURS9XxwcJIRQKEhoxCFIAyKSIUgHh5ChFOpQMoRSioQiwSmDg2QMDiFkEpEOIiVkKB1+oXQQhz+IOITPRxQklPIbgmiQIvIHh8LrkL6X9997/+mvtnToBfH9e5/3nnvPffd9Af4LJQG/DwX8PuTWtrDg1rCNrGGbCySzOfmaNa53UeDpZ71ZgthW2qbrWRPlt7Kftifg96F+u4L67QrSwqsIWQZCloH67Qqqn6eRFl5F9fO0o18Pq7gyL2EergemAQPTmHm/B5dnPbgprdCVeSnU680SPAxGOdsXo2l7fl96LUzMIwqIqyDq/PXgJsfnwDSg++IIwh+O+SY7egY/jj/JK8BWoXa6D8VMlHxk2YuEzV5WBe4U1E73AQAgunVf1mG9AA+eZIhtkfNAYbMqZqK24LQYTcPR5kbiLyuERo9T8LXQ9V+Zvl5Rlnco776LmajQDgBQbZiwEw9yTt3oPU7IcAPOKs/3VlzpbQBw+eeRjxffXennugtu+mMAAHgcWiFrWtzoFboJk7FlYUARn06cVhum4+/x/oOCwZ8CAABVHwnXs3JNB88eJqWgOAp61kShBwxdDYy82jA5ZyLnWncM2V/fifCSdL+HvbNVfQS7t17YvfWCqo9IJWRZ0CC17pgDg8HPdB1j2bsZQs+aKBjUTjxIuMTAWJpy5RbkUxGbLp+KQK7cmn4Z0VXAwWUZs3acea7cgk4tAWuha+jUEiQ4WxnpMZwWnJXsYRKyNs39GP/89pXNcnKmLv6d8ORMtWXYqSXI+umbd2TNNqS0B9wKdp5PRWBjW4NvXx/BxrZGekIUfG4AuEFlDcc2pqqPbBRPBYAnJD0DkrFl8lJCn5Jqw+QyTYSXyBFlgy+Mgp41UQ4KBkcHDYYev3+kB1g66G4XZS58JXPzV8vJoZu9/4T8BLWArhCRl2guAAAAAElFTkSuQmCC","oksae":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR42t1WPUhCURg9hoKDtNT0jIiGCHJ4hBFIODSFLg4R0VJjk0NDQwkR2OLQIA2tLRHi4FLg4hAiRBIStjRERD0abAkHoeE21Gfv5973rr7XDx0Q9D7vd77f8z5AACUUZOw6wdh1gimhIEMP6OXugKO18U30DTd3eZHQx6voAcAv68xTbb77PRyrMHgEn10kWrvjM0fxVJtHUotx75wqNcPvcKwCsqG1Oz5pB5RQkAXSKbzlS4ZztZgBACxF57gOrGo5JLUYGotZwznZ4jlhm4FAOmU4m4pHDOSrWg4AcKR8NVuhXsXNedNwT0QuNwUCchGWonOYikf67wFzzQPpVNdgYzErLEOhXrX85+a8aSmjORM+p7RT9ASqL5HYnZtLwSuH3+ydki8xipw7jvFJAEBS8lxP7JgBu2z0Uldz9HZN6JedAH2TERJDKgDg7KVh6QVzHyn5ElcLpKdALzJbYwtdYiKnM54g9TwF+ujvl18/avupfk6jSBkgJ8ZOBm1LIVRCkl0SmZ39QwDA5d4hZrbXueT6Z7sb6xZ1lFJCIleLGSnhkUWhXuU6YdEBr4mdnBj4KXLqH7WYMaitZQxptPrFWvkArecWAOBi+tb6xlSAsJ0OrJUPPIt49mriwwlaze5yKB9f9bcRucJdzsVS6kEW3G3F3wy/6AXiKab/cAZ+3QGLEh6PDEONjLoy2mg+CJ+tPLbEG5GMgf9dAt5W7DVEq9mv4R2TWxgw+KNRtwAAAABJRU5ErkJggg=="};
+const RELIMG = new Proxy({"baekuseon":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADDklEQVR42u1XP2gTYRT/3ZGhQykinYJk6ySEQzIUxVCEbiE4SDns4pAhpBmOEqSDg4vQIUMGe3TIIELlOIJIyJYlXLFkOCQEnLpI0Vt0zNChNA7pu35/r5dIO/kgQ74v3/d77/d+730vwH9LYdnlpSl9kn6zyN2ZNOBW2ble6Lam0eTcEIGtsgN0W1MAYPdvMnNej52mF4Nml5emTtMDOWiVHVhlZy42zJuid5oetzYIhrETTtPDIBj+U3pNVa7TMlGzC/DdOny3rmUptQa4iK5ySSA1u8AdOo0u0A9G3Bo5sVV7rxSmThcmKzSi0yo7EKkHgF57DwDQD0acU7QOAO/eVDkmSCM6drVVMAiG2CiuL5xbUR9xJQlVFGuABVPlVWe99h5KlX0uNZQ28Q5VQFIV+G49pnSzaMH1wlttcqZKSKXKPnrtPaxl5Qy5XiiJkjXaoyDozo3iOloNWxKjuWgL1dEvrovClERI4iDBUATEApZfpHaoZhck8NPoAmvZDPpMaSpFqBNdzS7EOmAvVvUFHbjrhRgEQ2WrNnVgHAspLDfpaMFFzbCd0mSjV4GVKvvITTpSNVC0rhdKYk0CZ9MNACZbmyyYrvxYZwhAFCOB5yYdqRoAYNRtxdWQUUVMEbpX3fho5RKAjyPfB1aA7cvkSugLKTmNLrhmNOpenzfYJ1dF1xP/NZ4+fhR/Pz75BgDYvtziQIgVFTClyPVCtBo29zgZ7MRD6SBHCLzxcHao+d2TnBAbkA5YzD2lIaOqY6KerRECF/VwxvQJHTA5pxpeMhQ5bbKldOT7WnDWiRnY9Vpf2Ou1O9oekokm50arYfODJ+X/Q4BjQKkBANh920GSfgB5zXfrcL0wFqKhm/9+fKzj4DCPneoYX18VpYt+735GNDk3qKE4TQ+bRSuxWdFbwT5Khmq2f55fRTGfQzA+w8FhfjZQDO9J4KqzqkmKTKwApQMsONmX8R/uoqS5P+l1VZ0z0oDP80djXjMI/NfJMwDATnV8Z+ASA58erM6Uev9uwLUiJEde/rx9J/4Ck7P6E8wbP5UAAAAASUVORK5CYII=","byeongbu":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACI0lEQVR42u1WMUvDQBT+EjJkCLg4pXXrUEpwcCpFsIhg3RwcxLGzP6BDxw79Ac4ZRZzcbCGUDkGcnEqnbKmdHBQ6dDsX33E975JragXBD0Le8e7uvffde+8O+McW4Hsu8z2Xmcy1ftowAExbBwCA2uAFADBfLK1CG62j9z2XjatlNq6WGTHwftFg7xeNFTZymfE9lw16gZZClZ6My9SLY5LltbbOkbBT+eat77ks7FQyAxDpni+W1nyxtGhd2Kmg3gxW5msdiOKUOyFGEsVp4Rxp9xM8jyfZSWgSpbghANyWd3E1e8tMNgqAWKi1HjBfLC0ny4BMF0GOAgBen45RaoyY6ITvuXxM/3Y/YaHJEeiMq3RH9/soNUYriUdM6noC6SwV/fVmgJ3gEh+TO66TxzomZEdpTrufgBJyOjjnR2Crzr7WekCpfMk3kseigShOUW8GSlmcQxGHncqK446uBEWap4PzjbtkvRlg+sUIsaF1wITirBxZZz9L1SJNyzCKU3S7ZwCAXu8xVyYnlAyIHUus8zxnxKhMZBm2qrnQp8Lpdc+Yct1csc3bKuXr7I7/ZQxvulw+OdzjhlTy8KbLZeP3gNgyt4EoTnFyuMfzwNHdZu1+wh3Z5ALKg21yrW4TziaLiUpdoumOQCxDu+izTOzv8ide1SqncxmgCyOr6z2PJ7iNk9y1ed3QKdKGi7TctZPwt2BtkgO6Sslb+1sV9o+/gU8WAligqW+gHQAAAABJRU5ErkJggg==","chest":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABQUlEQVR42mNgGAUjHTBiE5Ti4fhPC8ueffnBSNABUjwc/+cFqDBo6MkxyHtAxHYuO8egIWREtEU3Lj1icC+Tg+tleCLCwMDAwJC04Q6GI1jQLS/QE4EbIu8hh2IopaBAT4RhwqU3/5EdwYJN4aV7HxgYGBgY3BnkMMSIBcTqZRroRDjqgAF3AEYiPPLoE5xdikOcGECs3sEXAsSAjdtssIr7ex0hvyiW4uH4//SYEwODXBpRGnd2ZKDm+yjiS0ppq33wEhEzBB7NGrgo2LnsHFZf4RJPmgIp4eblCGCow6UXrwMuHWJBswi7HLI4Lv3IaqYt+Ua7XADzPdVygZ4SdgOxiaNbjksvSQ5Arrlw1WjuDHJYUz0uvVQvB7ozLg2topgkB9jI8WFViEt8eNWG6MFMjygYbZAw0qNDQkwHZeQCAJ3VenjE994/AAAAAElFTkSuQmCC","chest_open":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABWElEQVR42mNgGGDAiC4gxcPxn5YWPvvygxGnA6R4OP4/PeZEUx9LW+1DcQQLugJ/ryMMdz79oonlKnxsGGJMA50GRh0w6gCMXJAVw8XAwMBFMwuTpvyibkH09FoRg7RWH3UKImyOwWXB02tFEAafGYT+dAqnOmmtPgyLCToAZjnckk+nSA9vJH24HMFE0HKo71BAxwWcduZ+EsKtj1AIwOIfxXJq1gPQKEIOCUaMikgujXwbHs0iuUJiIcsQuTSiLSOpHNi57ByKpHuUEQ7xWQw7l51jSJrygYGBgYFhXo4Ag3uUEYo6XHrxOuDSIRY0i7DLIYvj0o+sZtqSb7QriuflCFC3KNZTwm4gNnF0y3HpJckBl+59QAQjgxxOcVgcE6OXJAcQA7ozLtGuNjzy6BOcXYpDnBhQSq4DbOT4sCrEJT68GiTowUyPKBhtEzLSs1+Iq1k2sgEAt0GK9jsY4L4AAAAASUVORK5CYII=","eonwol":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR42rWXvWvbQBjGHwkNgnprKMF1MxiCAzGth5aaUlqTqe2SJTgheCgZMhYvCaVDh6yGEkL/gAxGhA7Fm+PFqMFkaTAieGghgwmpCEEOHlzwZHUoJ6STTqePywsG6Tjp97yfZ0kQaNmMavP2mJOp5L6XRMJ3mjp3X6NW8YiRRHlN4PXV54H7fo/+Otd7+008e1pCo1ZJFwHa6yA4DQbgwFNFwA1/+7KIwv17THC7N8DPMwMAoO/XPbWgpE0BDWeBCZwuQjmtgDD44c1BKDyxAF7FE/jy5Svfc3SrymnDH+T94c0B3j/44BTc53oN3aGF7tDCTlP3zAsFgq3dGwCAJ/dkjcwBdypkEVDa+ziWSIA5mUqNWgXt3sADX/++DQCe8NNTkC5E4SkgcNboFRIBXyua1cB1UgfmZCoFwVMJIGkomFUgv4uCWYVRHvsK8E5qgPT0n9MVIL/rWa/n97jDJ/Vx7MBDrKP1sfV1zBUgrAh/VM/x+ttjdLQ+AESCJ4pANqPai1/WMB5aMDZkn9fE1JaCzSuLK0JOCh8Z13j4osuEl4oL0HJz3L9pclL47OSXD662FJQv8igVFwAgkggpKZyE1v1yLTfngIkZg0sAYKZDjlrxevnWB+cNGVpM7BQQz0tHM3S0vg/OMuI1fR1LAB12XluZk6m0eWVFBocKCMt5HHOLYBWjfBdwdyR4ptCV/H/E3uJRK7nnQWJIhwSG2z5/5/yefHpjH3+ct6N854V9KWUzqq0v5Wz3faSzYGRcY+tknNhz1nOsdYWeZrMU8ICusCMdx+7wiIDHsX/FyKEZaDzPLQAAAABJRU5ErkJggg==","hwata":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACWElEQVR42r1XMUgbURj+XgiS4QbHEAN2aMphQTKIlFBCkBKkWToEEYcSnAqCiJODFAmhOIVSEDpJ6FAcXCMSikjQICIlCJWjOhjQkCHjDcHlOtiXvnt57+7d9c4PDu7u/fzf9//3f+/uCHwiocUs9rprDoifPESFiE1OiUvZuC2u1uz5EkLcyFPVIq7X99E1ByShxSyemEet2fMkIupULb/GktOKKehaKRtHrdmzVEVE+GoTWsxin28hP41UtQievGsOCHuwgkrZ+MiMuAqgSFWLoEJS1SLqjUvb+um718JEvAhVRNgE1+v7tqrpOSWWkYtEqHYhIrrJVs13IGgQkbdp9SwK+WnUG5egXXLCfWsOADCROZJ2akRAQotZje15PEvPoHBlSJPXp3Tf1d62LwAA+Y3DoYioKGgHwMqY5phEFd8P2sPzpbdp532Axc6DiaeATcDFz5tQybZ3T9Q68KPt7uc36bhrbGUxiZw+ztwZx+bendoj+PplTZr4w+pn19h+69Etk++30Pm2ZROVKRvuArwMmyiWjjBL7joDMrzMPgAAfjXHlGM7hz6GUAYVYj62v9v/PwGiifUSW1lOYnI2N7zunB//Wyz3IdwJPy08D8RuOT36SK7nAONYKCJTNtA1ByRwG1YWk0oiWx91ZMqGFbgNqf0A2Kr3PAN+bagx7ZbNwFm7h1d/Oxi4DVnYBo8BJZd+kIis5ZVchjNuZkKxoWwQ2dZTF4RiQ2pFN/KRfWDuhRbo61fUic29Oxz9NuVfREGCf/UqfxU/JYjTH29Y8PsnHQr+ADneIfvZjpvFAAAAAElFTkSuQmCC","jegal":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABs0lEQVR42u1XPUjDQBT+WjJ06OYSSoaOGcRBSgkuOknH4iI4BJHOxTGTg1Nm5yLFrUvpLA51kRCKBAnB0YZQMtRFHNzq0F65/PZy1bRD35RL3nvfd99797gAG7YCvaiUS7M8QCffP4UAAQJ8f3OSy66vbodLIkKlXJo5jUNYtgv5SMmFgNP4gmW7uPCmMwEALNsFAFgvRi4ESgs8AChuRROSHrg8lXIB7T56yx6InIK3UYc5kd3UAAD7A5055qDWCpwCIeywV5GZEj3Xm2jJ1wCATlPDsTlI9H196iZ+ixD4nLyvBFc0H1iAA5gTUYcwdDFzOQRWR0XzM/mwkimmJSMJw+CGLgYAwms6RtF8nD9UsytAEpJELDuifcgGDF3E2DGyK5CUmNVYYwSeuoffp6mkaD566hpNmLSTer0WWJvmKDZ2VfOmliAMwmOrcqQqcHfmod2Xls9ZjI4bO2uUgAC3+1KARJzkNDgrYeZBRKth6PHNx6OWkEVWWo25+dzAXATCRBQT3MCJBNKmVtSqHDEckzDO6PmeNuv/pQQA0FM//v5KtruW767lW3Etz/vndOP2Cx2Aza9CTdCWAAAAAElFTkSuQmCC","jeokto":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACxUlEQVR42sVXv4viQBh9BovgWYSwsBAWEYu7NojFslxxbClXSBBcrK22THF/hn/B1qIQliuO47ZZ5BDZYpG0NiKyG+5gCSlEUpkr3BmTcSaJMXAfBExM5nvzvvf9GCCDaWU5wP8yrSwHw49awAORBZiUdZG+pkbe1cpy0Jblo0EUWeezmzPUh2+Ji3ztfgEGY5iOGzhrv5CV0QgAZ+0X6sO3YHZzFvvR+Pc2woTpuEFbljMBkPLQRV9T6e9jw3AA4J0F7svnrSrOW1UAwI/BOPLfra7hSi2dFgKRCInTsOkVBQBw8VnfP5zYAIArlFJro8g6ZePPcw4A9sqDXlHw8u70U7+KC+gURB9IBUIiyidXGudhEGF7mdiUEb2iHKQqzwrh9BPFnbWRuYjcdywdc3OJ66f988fLGgVpOi5ETEhh4fHE9/f7MpWY7JWHx8saXv/8AgAKhmglMQuctV/gZQDLwMhcCBe1Vx7mrVvKAAlHXCi4lTBN/OOYIHWBamJiC0UpHeOcjT2J/6htCwVKQHQsncuExBNhXNx59HdmA3QsXQjig+Fhbi6hGNsDEJIoA5LEFwYyqnfxMJihY+n0YkEsGy6qz6o4DXlFiA0HK0Cy+NTd7CqgWoJibOHdSzsQtW8UoGJsKYBwahZJBgCgbTirEKfuBrgjXckG0EXH0ikoVPbsEVEeNCNRQRLtnuycB4YVqL3ycP20iHxb5GXBKWkYtofBDIqB3e45rVs4D+ThvNmTI45Nx43vhnFpeCygZk/Gzzsflu+jf69i6m7I5EQZICKU4hpRHmY6LtUI6xwAimQOTCtGXhvm7T7cY0zHDdipKxKC8AMRI0ldrdnbDaVh5zyHiSNZWkEqxjZyz3OcaSZMqgHLhgulEU0tkbVlGRYQpGYgjSCrz2qsBnJngKRknk4TT0ZxB4+8LdWZ7pTjeNJY/g9yTZDvL8uwJwAAAABJRU5ErkJggg==","mokwoo":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACvklEQVR42u1XMWhaURS9XxwcJIRQKEhoxCFIAyKSIUgHh5ChFOpQMoRSioQiwSmDg2QMDiFkEpEOIiVkKB1+oXQQhz+IOITPRxQklPIbgmiQIvIHh8LrkL6X9997/+mvtnToBfH9e5/3nnvPffd9Af4LJQG/DwX8PuTWtrDg1rCNrGGbCySzOfmaNa53UeDpZ71ZgthW2qbrWRPlt7Kftifg96F+u4L67QrSwqsIWQZCloH67Qqqn6eRFl5F9fO0o18Pq7gyL2EergemAQPTmHm/B5dnPbgprdCVeSnU680SPAxGOdsXo2l7fl96LUzMIwqIqyDq/PXgJsfnwDSg++IIwh+O+SY7egY/jj/JK8BWoXa6D8VMlHxk2YuEzV5WBe4U1E73AQAgunVf1mG9AA+eZIhtkfNAYbMqZqK24LQYTcPR5kbiLyuERo9T8LXQ9V+Zvl5Rlnco776LmajQDgBQbZiwEw9yTt3oPU7IcAPOKs/3VlzpbQBw+eeRjxffXennugtu+mMAAHgcWiFrWtzoFboJk7FlYUARn06cVhum4+/x/oOCwZ8CAABVHwnXs3JNB88eJqWgOAp61kShBwxdDYy82jA5ZyLnWncM2V/fifCSdL+HvbNVfQS7t17YvfWCqo9IJWRZ0CC17pgDg8HPdB1j2bsZQs+aKBjUTjxIuMTAWJpy5RbkUxGbLp+KQK7cmn4Z0VXAwWUZs3acea7cgk4tAWuha+jUEiQ4WxnpMZwWnJXsYRKyNs39GP/89pXNcnKmLv6d8ORMtWXYqSXI+umbd2TNNqS0B9wKdp5PRWBjW4NvXx/BxrZGekIUfG4AuEFlDcc2pqqPbBRPBYAnJD0DkrFl8lJCn5Jqw+QyTYSXyBFlgy+Mgp41UQ4KBkcHDYYev3+kB1g66G4XZS58JXPzV8vJoZu9/4T8BLWArhCRl2guAAAAAElFTkSuQmCC","oksae":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR42t1WPUhCURg9hoKDtNT0jIiGCHJ4hBFIODSFLg4R0VJjk0NDQwkR2OLQIA2tLRHi4FLg4hAiRBIStjRERD0abAkHoeE21Gfv5973rr7XDx0Q9D7vd77f8z5AACUUZOw6wdh1gimhIEMP6OXugKO18U30DTd3eZHQx6voAcAv68xTbb77PRyrMHgEn10kWrvjM0fxVJtHUotx75wqNcPvcKwCsqG1Oz5pB5RQkAXSKbzlS4ZztZgBACxF57gOrGo5JLUYGotZwznZ4jlhm4FAOmU4m4pHDOSrWg4AcKR8NVuhXsXNedNwT0QuNwUCchGWonOYikf67wFzzQPpVNdgYzErLEOhXrX85+a8aSmjORM+p7RT9ASqL5HYnZtLwSuH3+ydki8xipw7jvFJAEBS8lxP7JgBu2z0Uldz9HZN6JedAH2TERJDKgDg7KVh6QVzHyn5ElcLpKdALzJbYwtdYiKnM54g9TwF+ujvl18/avupfk6jSBkgJ8ZOBm1LIVRCkl0SmZ39QwDA5d4hZrbXueT6Z7sb6xZ1lFJCIleLGSnhkUWhXuU6YdEBr4mdnBj4KXLqH7WYMaitZQxptPrFWvkArecWAOBi+tb6xlSAsJ0OrJUPPIt49mriwwlaze5yKB9f9bcRucJdzsVS6kEW3G3F3wy/6AXiKab/cAZ+3QGLEh6PDEONjLoy2mg+CJ+tPLbEG5GMgf9dAt5W7DVEq9mv4R2TWxgw+KNRtwAAAABJRU5ErkJggg=="}, { get: (o, k) => o[k] || o.chest }); // 그림이 아직 없는 보물은 상자로
 const runRelicIc = k => `<i class="rlic" data-relic="${k}" style="background-image:url(${RELIMG[k]})"></i>`;
 /** 가진 보물: 그림만 늘어놓고, 누르면(PC는 올리면) 이름과 효과 */
 const runRelicBox = R => (R.relics || []).length ? `<span class="rrel">${R.relics.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join('')}</span>` : '';
@@ -9907,16 +9978,15 @@ const RELFX = (() => {
   const mine = () => S?.phase !== 'over' && S?.players?.[ME]?.relics || [], calm = () => CALM.matches, mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
-  const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });
-    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && [4, 6].includes(u.card.troop)); return a.length > 1 ? a.filter(u => u.card.troop === 4 && !u.card.immune).map(u => u.uid) : []; }) : [] }; };
+  const state = () => Object.fromEntries(mine().filter(k => RELICS[k].when === 'always').map(k => [k, relicGain(S, ME, k) || relicUnits(S, ME, k)])), size = v => (Array.isArray(v) ? v.length : v || 0); // 합계는 숫자, 전력은 오른 장수 uid[]
   /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
     if (g0 !== gen) { g0 = gen; cur = (S.relicLog || []).length; was = null; }
     if (!b) { b = document.createElement('div'); b.id = 'relb'; $('app').append(b); }
     const key = ks.join(); if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = ks.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join(''); }
-    was ||= state(); const P = S.players[ME];
-    for (const k of ks) { const e = slot(k), X = RELICS[k]; e.classList.toggle('lit', k === 'oksae' ? relicGain(S, ME) > 0 : !!(was[k]?.length)); e.classList.toggle('spent', !!X.round && (P.rel?.[k] || 0) >= X.round); }
+    was ||= state(); const P = S.players[ME], now = state();
+    for (const k of ks) { const e = slot(k), X = RELICS[k]; e.classList.toggle('lit', size(now[k]) > 0); e.classList.toggle('spent', !!X.round && (P.rel?.[k] || 0) >= X.round); }
     place(b, ks.length);
   }
   function place(b, n) {
@@ -9962,12 +10032,12 @@ const RELFX = (() => {
         const a = hop(x.id); SFX.play('point', 3); await tick(140); for (const uid of x.to || []) { const b = spotOf(uid); if (!b) continue; await fly(a, b); if (g !== gen) return done; const now = snap().get(uid), was = b4?.get(uid), d = now && was ? now.v - was.v : x.n;
           SFX.play('hit'); SFX.play('smack'); stamp(b.x, b.y - b.h * .1, String(Math.min(d, x.n)), 'dn'); const e = elOf(uid); if (!calm()) e?.animate([{ translate: '0 0' }, { translate: '9px 0' }, { translate: '-7px 0' }, { translate: '3px 0' }, { translate: '0 0' }], 260); kit(T => { T.ring(b.x, b.y, b.h * 1.6, RED[0], .3); T.shards(b.x, b.y, -1.57, 20, 620, RED); T.quake(7); T.buzz(22); }); if (now) done.add(uid); } await tick(420); if (g !== gen) return done; } return done; }
       fxSkip = false; cur = (S.relicLog || []).length;
-      for (const x of L) { if (shown.has(x)) continue; more = true; if (x.id !== 'mokwoo' && !x.to) await toTotal(x.id, x.n);
-        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); (x.to || []).forEach(showHeld); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, x.id === 'hwata' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
+      for (const x of L) { if (shown.has(x)) continue; more = true; const DO = RELICS[x.id].do; if (DO === 'bonus') await toTotal(x.id, x.n); else if (!x.to) { hop(x.id); SFX.play('buff'); await tick(420); }
+        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); (x.to || []).forEach(showHeld); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, DO === 'back' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
         if (g !== gen) return done; }
       const o = was || state(), n = was = state(); // 늘 적용되는 보물이 새로 켜짐
-      if (n.oksae > o.oksae) { more = true; await toTotal('oksae', n.oksae - o.oksae); if (g !== gen) return done; }
-      for (const k of ['byeongbu', 'jegal']) if (n[k].length > o[k].length) { more = true; const a = hop(k); SFX.play('point', Math.min(10, 2 + nth++ * 2)); await tick(140); await Promise.all(n[k].map(u => { const b = spotOf(u); return b && fly(a, b).then(() => { const e = elOf(u); if (!calm()) e?.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 240); kit(T => T.burst(b.x, b.y + b.h * .3, 9, 260, 60, 20, GOLD)); }); })); SFX.play('buff'); await tick(420); if (g !== gen) return done; }
+      for (const k in n) if (!Array.isArray(n[k]) && n[k] > size(o[k])) { more = true; await toTotal(k, n[k] - size(o[k])); if (g !== gen) return done; }
+      for (const k in n) if (Array.isArray(n[k]) && n[k].length > size(o[k])) { more = true; const a = hop(k); SFX.play('point', Math.min(10, 2 + nth++ * 2)); await tick(140); await Promise.all(n[k].map(u => { const b = spotOf(u); return b && fly(a, b).then(() => { const e = elOf(u); if (!calm()) e?.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 240); kit(T => T.burst(b.x, b.y + b.h * .3, 9, 260, 60, 20, GOLD)); }); })); SFX.play('buff'); await tick(420); if (g !== gen) return done; }
       if (more) bar(); return done;
     }
   };
@@ -12133,6 +12203,21 @@ function svLoad() { try { SV = JSON.parse(localStorage.getItem('jjg_save')); } c
 const LEADER_PRICE = 300, BASE_LEADER = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' };
 function baseLeader(f) { (SV.leaders ||= {})[BASE_LEADER[f]] = 1; }
 const ownLeader = l => !SV?.leaders || !!SV.leaders[l.id];
+// 도감 기록(jjg_dex): 만난 장수와 얻은 보물. 도감 화면은 dexMet(카드)·dexGot(보물 id)로 묻는다
+let DEX = null;
+function dexLoad() {
+  if (DEX) return DEX; DEX = dexParse(localStorage.getItem('jjg_dex'));
+  let runs = null; try { runs = JSON.parse(localStorage.getItem('jjg_run')); } catch (e) { }
+  if (dexRestore(DEX, SV, runs, { cards: CARDS, leaders: LEADERS, scenarios: SCN, nations: RUND.cfg.nations })) dexSave(); return DEX;
+}
+function dexSave() { try { localStorage.setItem('jjg_dex', JSON.stringify(DEX)); } catch (e) { } }
+function dexNote(x) { if (dexAdd(dexLoad(), x)) dexSave(); }
+const dexMet = c => !!(SV && c.id in SV.own || dexLoad().c[c.id]), dexGot = id => !!dexLoad().r[id];
+/** 전투에서 본 장수: 내 손패·양쪽 필드·공개된 적 손패·두 지도자 */
+function dexSee(st) {
+  const ids = [...st.players.flatMap(units), ...st.players[ME].hand, ...st.players[AI].hand.filter(u => st.players[ME].revealed.includes(u.uid))].filter(u => !u.card.soldier && CID[u.card.id] && u.card.type !== 'weather').map(u => u.card.id);
+  dexNote({ cards: [...ids, ...st.players.map(P => P.leader && lcardOf(P.leader)).filter(Boolean)] });
+}
 function svSave() { localStorage.setItem('jjg_save', JSON.stringify(SV)); hudMerit(); }
 const owned = f => ALLC.filter(c => !c.soldier && SV.own[c.id] && (!f || c.faction === f));
 const spare = id => Math.max(0, (SV.own[id] || 0) - 1);
@@ -12424,7 +12509,7 @@ const LAB = LABON ? (() => {
     RUND.cfg = CFG0; const r = rng(o.seed * 7919 + 17), R = newRun(o.f, o.l, RUND, o.seed), ln = lead(o.l).name, card = id => CID[id];
     const val = c => { const own = new Set(R.deck.map(id => card(id).name)); return c.power + (c.tier === 'S' ? 2 : 0) + (o.q > 1 ? 1.5 * BONDS.filter(z => z.who.includes(c.name) && z.who.some(n => n !== c.name && own.has(n))).length + 2 * runRelicFit(R, c).length : 0); };
     const best = (a, f) => o.q ? [...a].sort((x, y) => f(y) - f(x))[0] : pick(a, r);
-    R.relics = []; for (let i = 0; i < o.relic; i++) { const a = []; const left = Object.keys(RELICS).filter(k => !R.relics.includes(k)); while (a.length < 3 && left.length) a.push(left.splice(Math.floor(r() * left.length), 1)[0]); if (a.length) R.relics.push(best(a, k => R.deck.filter(id => RELICS[k].like(card(id))).length)); }
+    R.relics = []; for (let i = 0; i < o.relic; i++) { const a = []; const left = relicPool(R.f, R.leader, false).filter(k => !R.relics.includes(k)); if (i % 3 === 2) left.unshift(...relicPool(R.f, R.leader, true).filter(k => !R.relics.includes(k))); while (a.length < 3 && left.length) a.push(left.splice(Math.floor(r() * left.length), 1)[0]); if (a.length) R.relics.push(best(a, k => R.deck.filter(id => RELICS[k].like(card(id))).length)); }
     const hire = s => { const all = CARDS.filter(c => c.faction === o.f && c.name !== ln && !R.deck.includes(c.id)), a = []; for (let i = 0; i < 3; i++) { const t = s ? 'S' : r() < .47 ? 'A' : 'B', p = all.filter(c => !a.includes(c)), q = p.filter(c => c.tier === t); const z = q.length ? q : s ? [] : p.filter(c => c.tier !== 'S'); if (z.length) a.push(pick(z, r)); } if (a.length) R.deck.push(best(a, val).id); };
     for (let i = 0; i < o.s; i++) hire(true); for (let i = 0; i < o.hero; i++) hire(false);
     for (let i = 0; i < o.cut && RUN_SITES.barracks.can(R, RUND); i++) RUN_SITES.barracks.act(R, RUND, RUN_SITES.barracks.cards(R, RUND)[0]);

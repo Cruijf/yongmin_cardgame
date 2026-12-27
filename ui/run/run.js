@@ -17,7 +17,7 @@ function runLoad() {
   }
   return store;
 }
-function runSave() { try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
+function runSave() { if (RUN.db.run) dexNote({ cards: RUN.db.run.deck.filter(id => !CID[id]?.soldier), relics: RUN.db.run.relics }); try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
 function runPay(p) { SV.merit += p.merit; SV.tickets += p.tickets; svSave(); return p; }
 function runLeave() { RUN.on = false; $('stk')?.remove(); }
 const runAiLv = () => runNow(RUN.db.run)?.ai || 0;

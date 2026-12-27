@@ -9,7 +9,7 @@
 // 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
 import { autoDeck, soldierFill, weatherOf } from './deck.js';
 import { rng, bondNeed } from './engine.js';
-import { RELICS } from './relic.js';
+import { RELICS, relicPool } from './relic.js';
 export const RUN_V = 2, RUN_NATIONS = ['wei', 'shu', 'wu', 'qun'], RUN_HIST = 30;
 
 const runRoll = R => rng((R.seed + ++R.k * 7919) >>> 0); // 순번 k를 저장하므로 새로고침해도 같은 결과
@@ -55,7 +55,7 @@ export const RUN_FEATS = {
   bond: { name: '대형 진형', text: '4칸 이상 결속으로 라운드를 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.bond?.[0] >= 4) },
   beat: { name: '파진', text: '상성으로 상대 결속을 깨고 승리', ok: s => s.history.some(h => h.beat?.[0]) },
   big: { name: '압도', text: '한 라운드를 15점 이상 차이로 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.scores[0] - h.scores[1] >= 15) },
-  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used || !!s.players[0].leader.sealed },
+  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used && !s.players[0].leader?.times || !!s.players[0].leader.sealed && !s.players[0].leader.times },
 };
 export const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k => RUN_FEATS[k].ok(s)) : [];
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
@@ -133,9 +133,9 @@ export const RUN_STEPS = {
     },
     fix(R, D, st) { const offers = (st.offers || []).filter(id => runCard(D, id) && !R.deck.includes(id)); const { foe, ...x } = st, f = foe && runCard(D, foe) && !R.deck.includes(foe) ? { foe } : {}; return offers.length || f.foe ? { ...x, offers, ...f } : null; },
   },
-  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름
+  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름. 나라 보물은 보스를 이긴 뒤에만, 일반 보물보다 먼저
   relic: {
-    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
+    make(R, D, def) { const roll = runRoll(R), free = nation => runMix(relicPool(R.f, R.leader, nation).filter(k => !(R.relics || []).includes(k)), roll), o = (R.relics || []).length < RUN_RELICS_MAX ? [...(def.boss ? free(true) : []), ...free(false)].slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },

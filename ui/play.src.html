@@ -1830,6 +1830,7 @@ function applyMain(p, mv) {
   castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null; if (castRun) castRun.seal = !!S.players[1 - p].leader && !S.players[1 - p].leader.used; // 순욱: 봉쇄했는지, 이미 써서 1장 뽑았는지
   const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
+  dexSee(last || real);
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
 }
 async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, 불사는 손패로, 남는 카드는 빛나며 자리를 지켜요
@@ -1861,13 +1862,13 @@ async function doMove(mv) {
   const g = gen, had = handIds(), rl = (S.relicLog || []).length; newGot.clear(); fxSkip = false;
   if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); RELFX.pre(); BST.hold(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); holdHand(had); render();
-  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && RELICS[x.id].also); // 백우선이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
+  const relDraw = (S.relicLog || []).slice(rl).some(x => x.p === ME && (RELICS[x.id].also || x.to && !(x.n < 0))); // 보물이 뽑은 카드: 날씨 → 보물 → 카드 순서로 보여 줌
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else if (!relDraw) await drawnFx(had);
   if (g !== gen) return;
   if (S.round === before) { await comboFxUI(cb4, ME); if (g !== gen) return; }
   if (S.round === before) { const hit = await RELFX.run(b4, true); if (g !== gen) return; if (hit?.size) castDone = new Set([...(castDone || []), ...hit]); await playSeq(b4, mv, ME); if (g !== gen) return; await BST.free(); if (g !== gen) return; await RELFX.run(b4); if (g !== gen) return; }
-  if (relDraw) { await drawnFx(had); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
+  if (relDraw) { await drawnFx(new Set([...handIds()].filter(id => !isHeld(id)))); if (g !== gen) return; } // 연출 도중 나갔으면 라운드 정리도 하지 않음
   await after(before);
 }
 async function after(before) {
@@ -2186,6 +2187,21 @@ function svLoad() { try { SV = JSON.parse(localStorage.getItem('jjg_save')); } c
 const LEADER_PRICE = 300, BASE_LEADER = { wei: 'wei_caocao', shu: 'shu_liubei', wu: 'wu_sunquan', qun: 'qun_dongzhuo' };
 function baseLeader(f) { (SV.leaders ||= {})[BASE_LEADER[f]] = 1; }
 const ownLeader = l => !SV?.leaders || !!SV.leaders[l.id];
+// 도감 기록(jjg_dex): 만난 장수와 얻은 보물. 도감 화면은 dexMet(카드)·dexGot(보물 id)로 묻는다
+let DEX = null;
+function dexLoad() {
+  if (DEX) return DEX; DEX = dexParse(localStorage.getItem('jjg_dex'));
+  let runs = null; try { runs = JSON.parse(localStorage.getItem('jjg_run')); } catch (e) { }
+  if (dexRestore(DEX, SV, runs, { cards: CARDS, leaders: LEADERS, scenarios: SCN, nations: RUND.cfg.nations })) dexSave(); return DEX;
+}
+function dexSave() { try { localStorage.setItem('jjg_dex', JSON.stringify(DEX)); } catch (e) { } }
+function dexNote(x) { if (dexAdd(dexLoad(), x)) dexSave(); }
+const dexMet = c => !!(SV && c.id in SV.own || dexLoad().c[c.id]), dexGot = id => !!dexLoad().r[id];
+/** 전투에서 본 장수: 내 손패·양쪽 필드·공개된 적 손패·두 지도자 */
+function dexSee(st) {
+  const ids = [...st.players.flatMap(units), ...st.players[ME].hand, ...st.players[AI].hand.filter(u => st.players[ME].revealed.includes(u.uid))].filter(u => !u.card.soldier && CID[u.card.id] && u.card.type !== 'weather').map(u => u.card.id);
+  dexNote({ cards: [...ids, ...st.players.map(P => P.leader && lcardOf(P.leader)).filter(Boolean)] });
+}
 function svSave() { localStorage.setItem('jjg_save', JSON.stringify(SV)); hudMerit(); }
 const owned = f => ALLC.filter(c => !c.soldier && SV.own[c.id] && (!f || c.faction === f));
 const spare = id => Math.max(0, (SV.own[id] || 0) - 1);
