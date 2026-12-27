@@ -6,7 +6,7 @@ import { execFileSync } from 'child_process';
 import { createHash } from 'crypto';
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = f => fs.readFileSync(path.join(root, f), 'utf8');
-const engine = ['tune', 'engine', 'deck', 'combine', 'ai', 'scenario', 'run', 'tutorial'].map(m => R(`src/${m}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+const engine = ['tune', 'relic', 'engine', 'deck', 'combine', 'ai', 'scenario', 'run', 'tutorial'].map(m => R(`src/${m}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const J = f => R('data/' + f).trim();
 // 카드 PNG → webp (python PIL)
 const py = `import sys,glob,io,base64,json,os

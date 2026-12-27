@@ -1,5 +1,6 @@
 // 규칙 엔진: UI 없는 순수 로직. 덱·지도자·생명은 외부 입력(런 모드 대비). 상태는 JSON 직렬화 가능.
 import { TUNE } from './tune.js';
+import { RELICS } from './relic.js';
 export const ROWS = ['front', 'ranged', 'tactic'];
 // 삼국 전선 모드(lanes): 전선 3개, 전선당 최대 4장, 병종 상성(창>기병>궁·연노>검·극>창), 후위는 같은 전선 전위가 비어야 공격받음
 export const LANES = 3, LANE_CAP = 4;
@@ -25,12 +26,12 @@ const hasKw = (u, k) => (u.card.kw || []).includes(k);
 export const GROW_CAP = { seongjang: 4, manseong: 6 };
 
 /** setup: { decks:[cards[],cards[]], factions:['shu','wei'], leaders:[leader|null,..], bonds, seed, lives } */
-export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0], boss = null, scn = null }) {
+export function newGame({ decks, factions = [null, null], leaders = [null, null], bonds = [], seed = 1, lives = LIVES, lanes = false, grid = false, reward = false, pool = [[], []], auto = [true, true], firstEdge = 0, handicap = [0, 0], boss = null, scn = null, relics = null }) {
   const r = rng(seed); let n = 0;
   const players = decks.map((d, i) => {
     const deck = shuffle(d.map(c => inst(c, ++n, i)), r);
     return { faction: factions[i], leader: leaders[i] ? { ...leaders[i], used: false } : null, deck, hand: deck.splice(0, HAND), grave: [],
-      idx: i, board: { front: [], ranged: [], tactic: [] }, lives: Array.isArray(lives) ? lives[i] : lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid };
+      idx: i, board: { front: [], ranged: [], tactic: [] }, lives: Array.isArray(lives) ? lives[i] : lives, passed: false, mulligans: MULLIGAN, sunquan: false, revealed: [], laneMode: !!lanes, gridMode: !!grid, ...(relics?.[i]?.length ? { relics: [...relics[i]], rel: {} } : {}) };
   });
   const s = { reward: !!reward, pool, auto, offers: [null, null], lanes: lanes ? LANES : 0, grid: !!grid, players, bonds, round: 1, turn: r() < .5 ? 0 : 1, phase: 'play', winner: null, history: [], uid: n,
     weather: { front: null, ranged: null, tactic: null }, bonus: [0, 0], seed: Math.floor(r() * 2 ** 31) };
@@ -132,7 +133,7 @@ export function troopGain(s, p, u) {
   if (T === 3) return Math.min(TUNE.sword.max, TUNE.sword.per * row.filter(isInf).length); // 검병 방어: 같은 줄 아군 보병 1명당 +1 (최대 +2)
   if (!s.grid) return 0;
   if (T === 2) return u.row === 'front' ? TUNE.halberd.front : 0;
-  if (T === 4) return Math.min(TUNE.repeater.max, TUNE.repeater.per * row.filter(x => x.card.troop === 4).length);
+  if (T === 4) { const k = relicOf(P, 'jegal')?.k || 1; return k * Math.min(TUNE.repeater.max, TUNE.repeater.per * row.filter(x => x.card.troop === 4).length); }
   if (T === 6) { const k = ROWS.indexOf(u.row); return k > 0 && P.board[ROWS[k - 1]].some(x => x.col === u.col && !isAlien(P, x)) ? TUNE.bow.cover : 0; }
   return 0;
 }
@@ -165,7 +166,9 @@ export function unitPower(s, p, u, why = null) {
   if (P.faction === 'shu' && T === 4 && !s.lanes && row.filter(x => x.card.troop === 4).length >= TUNE.shu.jgMin) v += 1; // 촉 제갈연노(전선 모드 제외)
   if (P.faction === 'wu' && u.row === 'tactic' && row.length >= TUNE.wu.navyMin) v += TUNE.wu.navy; // 오 수전
   if (P.faction === 'qun' && T === 1) v += TUNE.qun.cav; // 군웅 경기병
-  if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; }
+  const tally = relicOf(P, 'byeongbu'), rel = tally && u.card.soldier && row.filter(x => x.card.soldier).length >= tally.min ? tally.n : 0; // 병부: 같은 줄 병사 3명
+  if (why) { why.cheer += cheer; why.sk += snow; why.trait += v - v0; why.relic = (why.relic || 0) + rel; }
+  v += rel;
   return Math.max(1, v);
 }
 // ── 남만 연합: 맹획·축융·타사대왕·올돌골 중 2명 이상이 내 필드에 모이면 야수(코끼리·호랑이·독사)가 나타남. 일반 칸을 쓰지 않고 합계에만 더해짐.
@@ -202,27 +205,29 @@ function comboFx(s, p, cb) {
 }
 // ── 연승 모드 보스 규칙: boss={p, rule}. 라운드 시작마다 발동(첫 라운드 포함). 효과는 s.bossLog에 남겨 UI가 알려줌 ──
 export const BOSS_RULES = {
-  cao: { name: '조조의 지략', text: '매 라운드 시작에 손패에서 약한 카드 2장을 덱으로 돌려보내고 새로 뽑아요' },
-  liu: { name: '유비의 인덕', text: '매 라운드 시작에 카드를 1장 더 뽑아요' },
-  sun: { name: '강동의 화계', text: '매 라운드 시작에 내 한 줄에 날씨(화공·수공·안개)가 내려요' },
-  dong: { name: '동탁의 폭정', text: '매 라운드 시작에 내 손패에서 가장 강한 장수 1장이 버려져요' },
+  cao: { name: '조조의 지략', text: '매 라운드 시작에 손패에서 약한 카드 2장을 덱으로 돌려보내고 새로 뽑아요', up: '매 라운드 시작에 손패에서 약한 카드 3장을 덱으로 돌려보내고 새로 뽑아요' },
+  liu: { name: '유비의 인덕', text: '매 라운드 시작에 카드를 1장 더 뽑아요', up: '매 라운드 시작에 카드를 2장 더 뽑아요' },
+  sun: { name: '강동의 화계', text: '매 라운드 시작에 내 한 줄에 날씨(화공·수공·안개)가 내려요', up: '매 라운드 시작에 내 두 줄에 날씨(화공·수공·안개)가 내려요' },
+  dong: { name: '동탁의 폭정', text: '매 라운드 시작에 내 손패에서 가장 강한 장수 1장이 버려져요', up: '매 라운드 시작에 내 손패에서 가장 강한 장수 1장이 버려지고, 동탁은 1장을 뽑아요' },
   yuan: { name: '원소의 대군', text: '매 라운드 시작에 적 합계 +3' },
   zhuge: { name: '제갈량의 신산', text: '매 라운드 시작에 적 합계 +2, 내 손패 2장을 엿봐요' },
   sima: { name: '사마의의 지구전', text: '2라운드부터 매 라운드 시작에 적 합계 +5' },
 };
+/** 보스 규칙 설명. up: 천명으로 강해진 규칙 */
+export const bossText = (rule, up) => (up && BOSS_RULES[rule].up) || BOSS_RULES[rule].text;
 function bossRound(s) {
   const b = s.boss; if (!b) return; const P = s.players[b.p], O = s.players[1 - b.p]; const log = { round: s.round, rule: b.rule, note: '' };
-  if (b.rule === 'liu') draw(P);
+  if (b.rule === 'liu') draw(P, b.up ? 2 : 1);
   if (b.rule === 'yuan') addBonus(s, b.p, 3, '보스');
   if (b.rule === 'zhuge') { addBonus(s, b.p, 2, '보스'); O.hand.filter(u => !P.revealed.includes(u.uid)).slice(0, 2).forEach(u => P.revealed.push(u.uid)); }
   if (b.rule === 'sima' && s.round >= 2) addBonus(s, b.p, 5, '보스');
-  if (b.rule === 'cao') { const un = P.hand.filter(u => u.card.type !== 'weather').sort((x, y) => x.power - y.power).slice(0, 2); for (const t of un) { P.hand.splice(P.hand.indexOf(t), 1); P.deck.push(t); } draw(P, un.length); }
-  if (b.rule === 'dong') { const t = O.hand.filter(u => u.card.type !== 'weather').sort((x, y) => y.power - x.power)[0]; if (t) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); log.note = t.card.name; } }
-  if (b.rule === 'sun') { const kinds = ['fire', 'flood', 'fog'], kind = kinds[Math.floor(rng(s.seed + s.round * 7)() * 3)], r = WEATHER_ROW[kind]; s.weather[r] = kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = b.p; log.note = kind; }
+  if (b.rule === 'cao') { const un = P.hand.filter(u => u.card.type !== 'weather').sort((x, y) => x.power - y.power).slice(0, b.up ? 3 : 2); for (const t of un) { P.hand.splice(P.hand.indexOf(t), 1); P.deck.push(t); } draw(P, un.length); }
+  if (b.rule === 'dong') { const t = O.hand.filter(u => u.card.type !== 'weather').sort((x, y) => y.power - x.power)[0]; if (t) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); log.note = t.card.name; } if (b.up) draw(P); }
+  if (b.rule === 'sun') { const kinds = ['fire', 'flood', 'fog'], k0 = Math.floor(rng(s.seed + s.round * 7)() * 3), got = b.up ? [kinds[k0], kinds[(k0 + 1) % 3]] : [kinds[k0]]; for (const kind of got) { const r = WEATHER_ROW[kind]; s.weather[r] = kind; (s.wsrc ||= { front: null, ranged: null, tactic: null })[r] = b.p; } log.note = got.join(); }
   (s.bossLog ||= []).push(log);
 }
 export const rowScore = (s, p, row) => s.players[p].board[row].reduce((a, u) => a + unitPower(s, p, u), 0);
-export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p] + beastsOf(s.players[p]).reduce((a, b) => a + b.power, 0) + bondGain(s, p);
+export const score = (s, p) => ROWS.reduce((a, r) => a + rowScore(s, p, r), 0) + s.bonus[p] + beastsOf(s.players[p]).reduce((a, b) => a + b.power, 0) + bondGain(s, p) + relicGain(s, p);
 
 // ── 3x3 진형: 필드 칸 (줄 0=전열·1=중열·2=후열) × (칸 0~2). 완성하면 결속(구성 카드 전력 합 × 배율) ──
 // 병종 칸: i=보병(검·극·창) c=기병 a=궁·연노, 대문자=진영 고유 조건
@@ -328,16 +333,45 @@ const normals = (P, row) => (row === 'any' ? units(P) : P.board[row]).filter(u =
 const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const hurts = (Q, row) => (Q.gridMode && TUNE.hero.atk ? (row === 'any' ? units(Q) : Q.board[row]).filter(u => exposed(Q, u)) : foes(Q, row)); // 피해를 줄 수 있는 적(영웅 포함). 파괴·탈취는 foes
 const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
-const kill = (P, u) => { P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u); };
+const kill = (P, u) => {
+  P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u);
+  if (HIT?.s.players[P.idx] !== P) return; const q = 1 - P.idx; // 보물: 상대의 행동으로 쓰러진 때만
+  if (HIT.p === q) { relicOn(HIT.s, P.idx, 'lost', u); relicOn(HIT.s, q, 'kill', u); }
+};
 const dmg = (P, u, n, byFire, hero) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n, undefined, hero)) return; u.power = Math.max(1, u.power - n); }; // hero: 영웅도 파괴(제갈량 지도자)
 // ── 파괴(진형 모드): 공격 수치가 상대의 보이는 전력보다 크면 깎는 대신 쓰러뜨린다. 영웅(S급)과 앞 장수가 지키는 뒷줄은 파괴되지 않는다 ──
-let HIT = null; // 지금 처리 중인 행동 {s, n: 이번 행동으로 파괴한 수}. apply가 시작할 때마다 새로 만든다
+let HIT = null; // 지금 처리 중인 행동 {s, p, n: 이번 행동으로 파괴한 수, rel: 이번 행동에 발동한 보물}. apply가 시작할 때마다 새로 만든다
 function smash(P, u, n, v = unitPower(HIT.s, P.idx, u), hero = false) {
   if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune && !hero || !exposed(P, u)) return false;
   HIT.n++; kill(P, u); return true;
 }
 
+// ── 보물(연승 모드). 정의는 src/relic.js, 가진 보물은 P.relics(이름표만), 이번 라운드 발동 횟수는 P.rel ──
+const relicOf = (P, id) => (P.relics?.includes(id) ? RELICS[id] : null);
+/** 필드를 보고 늘 더해지는 합계(전국옥새: 켜진 인연 하나마다) */
+export function relicGain(s, p) {
+  const P = s.players[p], X = relicOf(P, 'oksae'); if (!X) return 0;
+  return X.n * (s.bonds.filter(z => mates(P).filter(u => u.card.bond?.includes(z.name) && z.who.includes(u.card.name)).length >= z.k).length + combosOf(P).filter(x => x.on).length);
+}
+const RELIC_DO = { // 효과. 실제로 바뀐 것이 있으면 기록에 남길 내용을 돌려준다
+  bonus(s, p, X) { addBonus(s, p, X.n, '보물'); return { n: X.n }; },
+  strike(s, p, X, u) { const O = s.players[1 - p], t = hurts(O, 'any').find(x => x.col === u.col); if (!t || t.power <= 1 && t.card.immune) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 맞은편(같은 세로줄 맨 앞) 적
+  back(s, p, X, u) { const P = s.players[p]; if (u.owner !== p || (u.home ?? p) !== p) return null; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; delete u.col; u.used = u.fresh = false; P.hand.push(u); return { to: [u.uid] }; },
+  draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },
+};
+/** 보물이 발동하는 유일한 입구. when: play(장수 배치) weather(날씨 부름) kill(적 파괴) lost(내 장수가 파괴됨) round(라운드 시작). 한 행동에 보물마다 한 번, 발동하면 s.relicLog에 { round, p, id, n 바뀐 수치, to:[대상 uid] }를 발동한 순서대로 남긴다 */
+function relicOn(s, p, when, u = null, round = s.round) {
+  const P = s.players[p];
+  for (const id of P.relics || []) {
+    const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.round && (P.rel[id] || 0) >= X.round) continue;
+    if (when !== 'round') { if (HIT.rel[p + id]) continue; HIT.rel[p + id] = true; }
+    const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) continue;
+    P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
+  }
+}
+
 function applyWeather(s, p, kind) {
+  if (HIT?.s === s && HIT.p === p) relicOn(s, p, 'weather');
   // 날씨는 상대 쪽에만 큰 피해를 준다(낸 사람 유닛은 면역). 한 장으로 판을 뒤집을 수 있음
   s.wsrc ||= { front: null, ranged: null, tactic: null };
   if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').filter(u => !isAlien(s.players[p], u)).forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
@@ -421,6 +455,7 @@ function onPlay(s, p, u) { // 카드를 낼 때. 진형 모드에서는 능동 �
   if (!s.grid) runEffects(s, p, u);
   if (isAlien(P, u)) return; // 투항한 적장·보스 용병은 조합을 완성시키지 못함
   for (const { c: cb, have } of combosOf(P)) if (cb.onComplete && cb.who.includes(c.name) && have === cb.need) comboFx(s, p, cb); // 조합 완성 효과
+  relicOn(s, p, 'play', u);
 }
 // ── 장수 발동: 배치한 다음 내 차례부터, 라운드마다 한 번. 발동도 한 차례를 쓴다 ──
 const ACT_SK = new Set('inden roar palgin tianxia sinsan dokssa fireloop goyuk bijang pogjeong igan huaxiong chen first yinping arrow night hefei baiyi berserk ward duel prom fireriver supply recall swift fengchu seal ambush taiping'.split(' '));
@@ -558,7 +593,7 @@ function useLeader(s, p, arg) {
 export function apply(s, p, mv) {
   if (s.phase !== 'play' || s.turn !== p) throw new Error('차례가 아님');
   const P = s.players[p], O = s.players[1 - p];
-  HIT = { s, n: 0 };
+  HIT = { s, p, n: 0, rel: {} };
   if (s.grid) for (const u of units(P)) u.fresh = false; // 지난 차례까지 배치한 장수는 이제 발동 가능
   if (mv.type === 'pass') P.passed = true;
   else if (mv.type === 'skill') useSkill(s, p, mv.uid, mv.target);
@@ -636,7 +671,7 @@ function endRound(s) {
     for (const row of ROWS) P.board[row] = P.board[row].filter(u => stays.has(u));
     for (const u of P.grave.filter(x => x.owner === i && hasKw(x, 'bulsa'))) { P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; P.hand.push(u); } // 불사: 묘지에서 손패로 복귀
     for (const u of [...units(P), ...P.hand, ...P.grave]) { if (u.used) u.used = false; if (u.fresh) u.fresh = false; } // 발동은 라운드마다 한 번
-    P.bond = null; P.broken = {}; P.passed = false; P.summon = null;
+    P.bond = null; P.broken = {}; P.passed = false; P.summon = null; if (P.relics) P.rel = {};
   });
   s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; s.bonus = [0, 0]; s.bonusWhy = null; s.skip = [false, false]; syncBonds(s);
   if (s.scn?.hold != null && w === 1 && b - a > s.scn.hold) { s.phase = 'over'; s.winner = 1; s.holdFail = true; return s; } // 방어전: 점수차 한도를 넘기면 즉시 실패
@@ -648,6 +683,7 @@ function endRound(s) {
   if (s.lanes || s.grid) s.players.forEach((P, i) => { // 라운드 지급: 진 쪽이 한 장 더. 덱이 비면 사용한 더미를 섞어 다시 덱으로
     for (let k = w === i ? TUNE.redraw.win : TUNE.redraw.lose; k > 0 && P.hand.length < TUNE.redraw.max; k--) { if (!P.deck.length) shuf[i] = reshuffle(P, i, r) || shuf[i]; draw(P); }
   });
+  s.players.forEach((P, i) => relicOn(s, i, 'round', null, s.round + 1));
   s.dealt = { got: s.players.map((P, i) => P.hand.filter(u => !had[i].has(u.uid)).map(u => u.uid)), shuf }; // 화면 연출용: 이번 라운드 시작에 받은 카드(특성으로 받은 것 포함)
   s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s); scnRound(s);
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);

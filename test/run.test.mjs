@@ -8,7 +8,7 @@ const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.ur
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
 const F = Q.RUN_NATIONS, lord = f => D.cfg.nations[f].lord, LEN = Q.runRoute(D).length, cp = x => JSON.parse(JSON.stringify(x));
 const tier = id => D.cards.find(c => c.id === id).tier;
-const go1 = (R, order = [], k = 0) => { for (;;) { const s = Q.runNow(R); if (s?.t === 'nation') Q.runDo(R, { t: 'nation', f: order.find(f => s.options.includes(f)) || s.options[0] }, D); else if (s?.t === 'choose') Q.runDo(R, { t: 'choose', k }, D); else return R; } }; // 나라·상대 고르기는 정해진 대로
+const go1 = (R, order = [], k = 0) => { for (;;) { const s = Q.runNow(R); if (s?.t === 'nation') Q.runDo(R, { t: 'nation', f: order.find(f => s.options.includes(f)) || s.options[0] }, D); else if (s?.t === 'relic') Q.runDo(R, { t: 'relic', id: s.offers[0] }, D); else if (s?.t === 'choose') Q.runDo(R, { t: 'choose', k }, D); else return R; } }; // 나라·상대 고르기는 정해진 대로
 const mk = (f, seed, order, k) => go1(Q.newRun(f, lord(f), D, seed), order, k);
 const pass = R => { while (Q.runNow(R)?.t === 'fork') Q.runDo(R, { t: 'fork', pick: null }, D); go1(R); };
 const win = R => Q.runDo(R, { t: 'fight', w: 0 }, D), take = (R, i = 0) => { const p = Q.runDo(R, { t: 'recruit', id: i === null ? null : Q.runNow(R).offers[i] }, D); pass(R); return p; }; // 영입 뒤 갈림길은 지나감
@@ -101,7 +101,7 @@ test('v1 저장 이어받기와 끝난 런 기록', () => {
   assert.deepEqual(Q.runQuit(R, D), { merit: 10, tickets: 0 }); const st = Q.runArchive(Q.runBlank(), R, 0); assert.equal(st.run, null); assert.equal(st.hist[0].end, 'quit'); assert.deepEqual(st.wins, {});
 });
 test('나라 고르기: 고른 순서대로 정벌하고 마지막 나라는 자동', () => {
-  const R = Q.newRun('shu', lord('shu'), D, 17); assert.equal(Q.runNow(R).t, 'nation'); assert.equal(Q.runNext(R), null); assert.equal(Q.runPos(R), 0); assert.throws(() => Q.runDo(R, { t: 'nation', f: 'shu' }, D)); assert.equal(R.acts.length, 0);
+  const R = Q.newRun('shu', lord('shu'), D, 17); Q.runDo(R, { t: 'relic', id: Q.runNow(R).offers[0] }, D); assert.equal(Q.runNow(R).t, 'nation'); assert.equal(Q.runNext(R), null); assert.equal(Q.runPos(R), 0); assert.throws(() => Q.runDo(R, { t: 'nation', f: 'shu' }, D)); assert.equal(R.acts.length, 0);
   go1(R, ['qun', 'wei']); for (let i = 0; i < 4; i++) { win(R); if (i < 3) take(R); } Q.runDo(R, { t: 'recruit', id: null }, D);
   assert.deepEqual(Q.runNow(R).options, ['wei', 'wu']); const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; assert.deepEqual(x, cp(R)); go1(x, ['wu']);
   for (let i = 0; i < 4; i++) { assert.equal(Q.runNow(x).f, 'wu'); win(x); take(x); } assert.deepEqual(x.acts, ['qun', 'wu', 'wei']); assert.equal(Q.runNow(x).f, 'wei');
@@ -111,7 +111,7 @@ test('정예전: 고르면 확정, 져도 같은 정예와 다시, 이기면 보
   const c = Q.runNow(R); assert.equal(c.t, 'choose'); assert.equal(Q.runPos(R), 2); assert.deepEqual(c.options.map(o => o.elite), [false, true]); assert.throws(() => Q.runDo(R, { t: 'choose', k: 2 }, D));
   assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R));
   Q.runDo(R, { t: 'choose', k: 1 }, D); const e = cp(Q.runNow(R)); assert.ok(e.elite); assert.equal(Q.runPos(R), 2); Q.runDo(R, { t: 'fight', w: 1 }, D); assert.deepEqual(Q.runNow(R).deck, e.deck);
-  assert.equal(win(R).merit, 30); assert.deepEqual(R.queue.map(s => s.t), ['recruit', 'fork', 'fight']); assert.ok(Q.runFoe(R).boss);
+  assert.equal(win(R).merit, 30); assert.deepEqual(R.queue.map(s => s.t), ['relic', 'recruit', 'fork', 'fight']); assert.ok(Q.runFoe(R).boss);
 });
 test('나라 순서가 미리 정해져 있던 저장: 지금 막은 유지하고 다음 막부터 고름', () => {
   const R = mk('wei', 41, ['wu']); R.acts = ['wu', 'shu', 'qun']; const x = Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run; assert.deepEqual(x.acts, ['wu']); assert.equal(Q.runNow(x).f, 'wu');
@@ -127,10 +127,10 @@ test('놓친 인재: 남은 후보 중 가장 강한 1명이 그 막 보스의 �
   win(R); assert.deepEqual(R.lost, []); assert.ok(Q.runNow(R).free); rec(R, null); assert.deepEqual(R.lost, []); // 보스 보상은 놓쳐도 적에게 가지 않음
 });
 test('적장 투항: 정예전에서만 후보로 나오고, 덱에서는 기본 전력만', () => {
-  const R = toElite(mk('shu', 51)), e = cp(Q.runNow(R)); win(R); const st = Q.runNow(R), id = st.foe; assert.ok(e.deck.includes(id)); assert.equal(card(id).faction, e.f);
+  const R = toElite(mk('shu', 51)), e = cp(Q.runNow(R)); win(R); go1(R); const st = Q.runNow(R), id = st.foe; assert.ok(e.deck.includes(id)); assert.equal(card(id).faction, e.f);
   assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); rec(R, id); while (Q.runNow(R).t === 'fork') fork(R, null); const c = Q.runDeck(R, D).find(x => x.id === id); assert.ok(c.alien); assert.ok(!card(id).alien);
   const s = newGame(Q.runSetup(R, D, bonds)), P = s.players[0], u = { uid: 'x', card: c, power: c.power, row: 'front', col: 1, owner: 0, home: 0 }; P.board.front.push(u); assert.equal(unitPower(s, 0, u), c.power); assert.equal(matrixOf(P)[0][1], null);
-  const N = toElite(mk('shu', 51), 0); win(N); assert.equal(Q.runNow(N).foe, undefined);
+  const N = toElite(mk('shu', 51), 0); win(N); assert.notEqual(Q.runNow(N).t, 'relic'); assert.equal(Q.runNow(N).foe, undefined);
 });
 test('막별 전공: 2개를 이루면 A급 이상 장수가 찾아오고, 야영지는 언제나 한 곳만, 막이 바뀌면 새 목표', () => {
   const R = mk('wu', 52), [a, b] = R.feats.ids; assert.equal(new Set(R.feats.ids).size, 3); const w = feats => Q.runDo(R, { t: 'fight', w: 0, feats }, D);

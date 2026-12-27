@@ -12,15 +12,16 @@ const runLeaderOf = id => LEADERS.find(l => l.id === id);
 const runTroops = (cards, n) => `<div class="rtroop">${cards.map(c => `<span class="rt1">${c}</span>`).join('')}${n ? `<span class="rstack"><b>${n}</b>병사</span>` : ''}</div>`;
 
 function runNewW() { // 출정 준비: 깃발로 나라, 초상으로 지도자를 고른다
-  const { f: f0, ls, cur, N, wins } = runPickState(), el = runScr(f0, 'new'), lk = l => !runOwnLeader(l);
+  const { f: f0, ls, cur, N, wins, asc } = runPickState(), el = runScr(f0, 'new'), lk = l => !runOwnLeader(l);
   el.innerHTML = `<div class="rflags">${RUN_NATIONS.map(f => `<button class="rflag f-${f}${f === f0 ? ' on' : ''}" data-f="${f}" aria-label="${FAC[f]}"><b>${FAC[f]}</b>${wins[f] ? `<small>통일 ${wins[f]}</small>` : ''}</button>`).join('')}</div>
   <div class="rhero">${runBust(cur.id, 'big')}</div>
-  <div class="rplate"><h1>${cur.name}</h1><p>${cur.text}</p></div>
+  <div class="rplate"><h1>${cur.name}</h1><p>${cur.text}</p>${runAscBox(f0, asc)}</div>
   <div class="rhud">
     <div class="rcol"><h4>지도자</h4><div class="rmeds">${ls.map(l => `<button class="${l === cur ? 'on' : ''}${lk(l) ? ' lk' : ''}" data-l="${l.id}" title="${l.text}"><i>${runBust(l.id)}${lk(l) ? runIc('lock') : ''}</i><b>${l.name}</b></button>`).join('')}</div></div>
     <div class="rcol grow"><h4>첫 부대</h4>${runTroops(N.starter.map(n => mini(CARDS.find(c => c.name === n))), RUND.cfg.soldiers)}</div>
     <button class="rsail"><b>출정</b></button>
   </div>`;
+  runAscTap(el);
   el.querySelectorAll('.rflag').forEach(e => e.onclick = () => { SFX.play('click'); RUN.f = e.dataset.f; runNew(); });
   el.querySelectorAll('.rmeds button').forEach(e => e.onclick = () => runPickLeader(e.dataset.l));
   el.querySelector('.rsail').onclick = () => runStart(cur.id);
@@ -28,11 +29,11 @@ function runNewW() { // 출정 준비: 깃발로 나라, 초상으로 지도자�
 
 function runFoeW(R, x) { // 지휘대 왼쪽: 다음 상대
   const pick = x.t === 'choose', e = pick ? x.options[0] : x, L = runLeaderOf(e.leader), B = e.boss ? BOSS_RULES[e.boss] : null, foes = runFoeDeck(R, e, RUND).filter(c => !c.soldier).sort((a, b) => b.power - a.power).slice(0, 6);
-  return `<div class="rfoe${B ? ' boss' : e.elite ? ' elite' : ''}">${runBust(e.leader)}<div><h3>${B ? '<em>보스</em>' : e.elite ? '<em>정예</em>' : ''}${L.name}</h3><p>${pick ? '다음은 일반전과 정예전 중 하나예요' : B ? B.text : L.text}</p><div class="rtroop sm">${foes.length ? foes.map(c => c.alien ? runTag(c, '용병') : mini(c)).join('') : '<span class="rstack"><b>병</b>병사만</span>'}</div></div></div>`;
+  return `<div class="rfoe${B ? ' boss' : e.elite ? ' elite' : ''}">${runBust(e.leader)}<div><h3>${B ? '<em>보스</em>' : e.elite ? '<em>정예</em>' : ''}${L.name}</h3><p>${pick ? '다음은 일반전과 정예전 중 하나예요' : B ? bossText(e.boss, runAsc(RUND, R.asc).bossUp) : L.text}</p><div class="rtroop sm">${foes.length ? foes.map(c => c.alien ? runTag(c, '용병') : mini(c)).join('') : '<span class="rstack"><b>병</b>병사만</span>'}</div></div></div>`;
 }
 function runArmyW(R) { // 지휘대 가운데: 내 부대, 이번 막 전공, 놓친 인재
   const F = runNow(R).t === 'nation' ? null : R.feats, deck = runDeck(R, RUND), hs = deck.filter(c => !c.soldier).sort((a, b) => b.power - a.power);
-  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}
+  return `<div class="rcol grow"><h4>내 부대 <small>${deck.length}장</small>${F && R.lost.length ? `<small class="lost">보스에게 간 장수: ${R.lost.map(id => CID[id].name).join(', ')}</small>` : ''}</h4>${runTroops(hs.map(runMini), deck.length - hs.length)}${runRelicBox(R)}
     ${F ? `<div class="rseals" title="${RUND.cfg.feats.need}개를 이루면 A급 이상 장수가 찾아와요">${F.ids.map(k => `<span class="${F.done.includes(k) ? 'on' : ''}"><b>${RUN_FEATS[k].name}</b><small>${RUN_FEATS[k].text}</small></span>`).join('')}<span class="rw2${F.paid ? ' on' : ''}"><b>${Math.min(F.done.length, RUND.cfg.feats.need)}/${RUND.cfg.feats.need}</b><small>${F.paid ? '달성!' : '장수 방문'}</small></span></div>` : ''}</div>`;
 }
 const runHudW = (R, foe) => { const x = foe && runNext(R); return `<div class="rhud">${x ? runFoeW(R, x) : ''}${runArmyW(R)}<div class="rgoes">${runSacks(R.food)}</div></div>`; };

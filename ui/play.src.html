@@ -1436,18 +1436,18 @@ function cellGains() {
 // ── 점수 구성: 합계를 눌러 양쪽 점수가 어디서 왔는지 보기 ──
 function bkOf(p) {
   const P = S.players[p], W = structuredClone(S); W.weather = { front: null, ranged: null, tactic: null };
-  const o = { base: 0, card: 0, chg: 0, fm: 0, bond: 0, cheer: 0, rx: 0, trait: 0, sk: 0, wx: 0, beast: beastsOf(P).reduce((a, b) => a + b.power, 0), bonus: S.bonus[p], tot: score(S, p) };
+  const o = { base: 0, card: 0, chg: 0, fm: 0, bond: 0, cheer: 0, rx: 0, trait: 0, sk: 0, relic: 0, wx: 0, beast: beastsOf(P).reduce((a, b) => a + b.power, 0), bonus: S.bonus[p], tot: score(S, p) };
   let sum = 0, noWx = 0;
   for (const u of units(P)) {
     sum += unitPower(S, p, u); o.base += u.power; o.card += u.card.power || 0;
     if (!isAlien(P, u)) { o.bond += bondBonus(S, P, u) + comboAura(P, u); }
     const w = W.players[p].board[u.row].find(x => x.uid === u.uid); noWx += w ? unitPower(W, p, w, o) : 0;
   }
-  o.fm = bondGain(S, p); o.wx = sum - noWx; o.sk = noWx - o.base - o.bond - o.cheer - o.rx - o.trait; o.chg = o.base - o.card;
+  o.fm = bondGain(S, p); o.wx = sum - noWx; o.sk = noWx - o.base - o.bond - o.cheer - o.rx - o.trait - o.relic; o.relic += relicGain(S, p); o.chg = o.base - o.card;
   o.why = { ...S.bonusWhy?.[p] }; const r = o.bonus - Object.values(o.why).reduce((a, b) => a + b, 0); if (r) o.why['라운드 보정'] = r; // 이유 기록이 없는 예전 저장
   for (const k in o.why) o['+' + k] = o.why[k]; return o;
 }
-const BKL = [['card', '카드 전력'], ['chg', '강화·피해'], ['fm', '결속 배율'], ['bond', '인연'], ['cheer', '응원'], ['rx', '대응'], ['trait', '병종·진영 특성'], ['sk', '능력'], ['wx', '날씨'], ['beast', '야수']];
+const BKL = [['card', '카드 전력'], ['chg', '강화·피해'], ['fm', '결속 배율'], ['bond', '인연'], ['cheer', '응원'], ['rx', '대응'], ['trait', '병종·진영 특성'], ['sk', '능력'], ['relic', '보물'], ['wx', '날씨'], ['beast', '야수']];
 /** 표시할 점수 항목: 공통 항목 + 이번 라운드 합계 보너스의 이유(선공·사기·보스·군량·지도자) */
 const bkRows = (...bs) => [...BKL, ...[...new Set(bs.flatMap(b => Object.keys(b.why)))].map(k => ['+' + k, k])];
 const sgn = n => (n > 0 ? '+' : '') + n;
@@ -1858,8 +1858,8 @@ async function doMove(mv) {
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
-  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
-  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
+  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { if (RUN.on) runSaveMid(true); const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
+  FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); if (RUN.on) runSaveMid(); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
   if (g !== gen) return;
@@ -1928,7 +1928,7 @@ async function comboFxUI(b4, p) {
 let bossShown = 0;
 async function bossFx() { // 보스 규칙이 이번 라운드에 발동했음을 알림
   const b = S.boss, l = b && (S.bossLog || []).find(x => x.round === S.round); if (!b || !l || bossShown >= S.round) return; bossShown = S.round; busy = true;
-  const R = BOSS_RULES[b.rule], note = b.rule === 'dong' && l.note ? `${l.note} 카드가 버려졌어요` : b.rule === 'sun' ? `${{ fire: '화공: 후열', flood: '수공: 전열', fog: '안개: 중열' }[l.note] || ''} 전력이 1이 돼요` : R.text;
+  const R = BOSS_RULES[b.rule], note = b.rule === 'dong' && l.note ? `${l.note} 카드가 버려졌어요` : b.rule === 'sun' ? `${l.note.split(',').map(k => ({ fire: '화공: 후열', flood: '수공: 전열', fog: '안개: 중열' })[k]).join(', ')} 전력이 1이 돼요` : bossText(b.rule, b.up);
   SFX.play('boss'); const d = document.createElement('div'); d.className = 'passfx cbfx bossfx'; d.innerHTML = `<span>👑</span><b>${R.name}</b><i>보스 효과 · ${S.round}라운드</i><small>${note}</small>`; document.body.appendChild(d); render();
   await sleep(2200); d.classList.add('out'); await sleep(250); d.remove(); busy = false; render();
 }
