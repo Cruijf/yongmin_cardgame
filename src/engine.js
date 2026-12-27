@@ -429,7 +429,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'supply': addBonus(s, p, TUNE.sk.supply, '군량'); break;
     case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
     case 'swift': if (!O.passed) (s.skip ||= [false, false])[1 - p] = true; u.power += TUNE.sk.swift; break;
-    case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
+    case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && !d.card.soldier && isRng(d)); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'seal': if (!O.leader || O.leader.used) draw(P); else O.leader.used = O.leader.sealed = true; break;
     case 'ambush': dmg(O, pick([...hurts(O, 'ranged'), ...hurts(O, 'tactic')], 'max'), TUNE.sk.ambush); break;
     case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }

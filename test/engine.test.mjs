@@ -489,3 +489,10 @@ test('S급 스킬 보완: 인연이 약한 장수의 새 조건과 수치', () =
   { const r = run('seal', [], [['front', 0]]); r.s.players[1].leader = { id: 'shu_liubei', used: true }; const n = r.s.players[0].hand.length, d = r.s.players[0].deck.length; if (d) { r.go(); assert.equal(r.s.players[0].hand.length, n + 1); } else assert.equal(r.st.state, 'cond'); } // 순욱: 지도자가 이미 쓴 뒤에는 1장 뽑기
   const s = fixG('qun', 'shu', [van('qun')], [van('shu')]), g = pl(s, 0, hero('qun', 'xianzhen'), 'front', 0); const v = unitPower(s, 0, g); pl(s, 0, { ...hero('qun', 'bijang'), name: '여포', troop: 1 }, 'front', 1); assert.equal(unitPower(s, 0, g) - v, K.xianzhen.lubu - K.xianzhen.solo); // 고순
 });
+test('봉추(방통): 덱에서 궁병·연노병 장수만 손패로(궁병 보즐도 포함, 병사·보병은 아님)', () => {
+  const sol = J('soldiers.json'), pang = cards.find(c => c.sk === 'fengchu'), s = mk('shu', 'wei'), P = s.players[0], X = P.deck[0], unit = (c, uid) => ({ ...X, uid, card: c, power: c.power });
+  s.turn = 0; const u = unit(pang, 9001); u.row = pang.row[0]; P.hand.push(u);
+  P.deck = [unit(sol.find(c => c.troop === 6), 9002), unit(card('관평'), 9003), unit(card('보즐'), 9004), unit(card('제갈근'), 9005)];
+  apply(s, 0, { type: 'play', uid: 9001, row: u.row });
+  assert.ok(P.hand.some(x => x.uid === 9004)); assert.deepEqual(P.deck.map(x => x.uid), [9002, 9003, 9005]);
+});
