@@ -35,3 +35,12 @@
 .dlc{position:absolute;left:0;top:0;aspect-ratio:5/7;border-radius:5px;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 3px 6px #000a;will-change:transform}
 .dls{position:absolute;left:50%;top:70%;transform:translateX(-50%);z-index:200;padding:7px 12px;font-size:15px;color:#ffe8b0;background:#1a100ae8;box-shadow:0 0 0 2px #a87a3c;white-space:nowrap}
 #ophand.dlh i{visibility:hidden}#ophand.dlh i.on{visibility:visible;animation:dlon .16s ease-out}@keyframes dlon{from{transform:translateY(-8px) scale(1.4)}}
+/* 카드를 보고 1장 고르기(곽가·사마의) */
+.lpick{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;background:#0a0604d9;--pw:min(150px,27vw)}
+.lpick h3{margin:0;font:900 clamp(18px,3vh,26px) var(--f-ui,sans-serif);color:#ffe9a8;text-shadow:0 2px 0 #000;text-align:center;word-break:keep-all}
+.lpr{display:flex;gap:min(18px,3vw)}
+.lpr .card{width:var(--pw);height:calc(var(--pw)*1.4);margin:0;cursor:pointer;opacity:.86;transition:transform .15s}
+.lpr .card.on{opacity:1;transform:translateY(-8px);outline:3px solid #ffd36a;outline-offset:2px;box-shadow:0 0 26px 6px #ffd36a88}
+.lpd{width:min(420px,92vw);height:min(210px,30vh);overflow:auto;background:#140c06f2;border:1.5px solid #8a6a3a;border-radius:8px;padding:10px 12px;color:#e8dcc0;font-size:14px;text-align:left}
+.lpick .skb{min-width:150px;padding:11px 24px;font-size:17px}.lpick .skb:disabled{filter:grayscale(1) brightness(.6)}
+.lpd .pk-list{grid-template-columns:1fr;gap:6px}.lpd :is(.pk-i span,.pk-sk small){font-size:14px!important;line-height:1.4;display:inline;-webkit-line-clamp:unset}

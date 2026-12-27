@@ -1109,15 +1109,20 @@ function peek(c, full) {
 }
 let PKALL = '';
 const ACTI = ' <i class="acti">발동</i>';
+/** 카드 설명 HTML. 옆의 카드 정보 패널은 건드리지 않는다(잠깐 채웠다가 원래대로 되돌림) */
+function cardInfo(c) {
+  if (c.type === 'weather') return `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>`;
+  const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL;
+  $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4]; return html;
+}
 // PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
 function hzShow(el, c) { if (TUT.on) return; // 연습 전투: 큰 카드 창이 밝힌 칸을 가리지 않게
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
   if (el.closest('#hand') && innerHeight <= 800) return; // 낮은 화면: 놓을 칸을 가리지 않게 왼쪽 카드 정보만 씀
-  const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림
-  $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4];
+  const html = cardInfo(c);
   let z = $('hz'); if (!z) { z = document.createElement('div'); z.id = 'hz'; document.body.appendChild(z); }
   const W = Math.min(190, innerHeight * .3), r = el.getBoundingClientRect(), up = el.closest('#hand') ? $('hand').getBoundingClientRect().top - 46 : r.top - 10; // 손패는 들린 카드보다 위로 띄움
-  z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${c.type === 'weather' ? `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>` : html}</div>`;
+  z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${html}</div>`;
   z.style.display = 'flex'; const w = z.offsetWidth, h = z.offsetHeight;
   z.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; z.style.top = (up - h < 8 ? (el.closest('#hand') ? 8 : Math.min(innerHeight - h - 8, r.bottom + 10)) : up - h) + 'px'; // 위에 자리가 없으면 아래에
 }
@@ -1135,7 +1140,7 @@ function peekLeader(p, full) {
   if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
-  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
+  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', look: '카드를 보고 1장을 골라요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
     <div class="pk-row"><em class="pk-lab">방법</em><div class="pk-chs"><i class="pk-c k-row">${ARG[L.arg] || ''}</i></div></div></div>
@@ -1751,9 +1756,9 @@ const wxPick = on => `<span class="pvwx">${['fire', 'flood', 'fog'].map(k => `<b
 function leadNote(b, a, mv) {
   const P = b.players[ME], O = b.players[AI], id = P.leader.as || P.leader.id;
   switch (id) {
-    case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 덱에서 1장을 뽑아요 (덱 ${P.deck.length}장)` } : { t: `덱이 비어서 ${josa(u.card.name, '을', '를')} 버리기만 해요`, bad: true }; }
-    case 'wei_simayi': { const n = O.hand.slice(0, 3).filter(u => !P.revealed.includes(u.uid)).length; return n ? { t: `상대 손패 ${O.hand.length}장 중 ${n}장이 새로 보여요` } : { t: '새로 보이는 상대 손패가 없어요', bad: true }; }
-    case 'wei_guojia': return { t: `덱에서 1장이 손패로 와요 (덱 ${P.deck.length}장)` };
+    case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 덱에서 ${Math.min(2, P.deck.length)}장을 뽑아요 (덱 ${P.deck.length}장)` } : { t: `덱이 비어서 ${josa(u.card.name, '을', '를')} 버리기만 해요`, bad: true }; }
+    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장을 보고 1장을 버리게 해요 · 확정하면 되돌릴 수 없어요` };
+    case 'wei_guojia': return { t: `덱 위 ${Math.min(3, P.deck.length)}장을 보고 1장을 골라 가져와요 · 확정하면 되돌릴 수 없어요` };
     case 'wu_sunquan': return P.lives <= 1 && O.lives <= 1 ? { t: '마지막 라운드라서 더 뽑을 기회가 없어요', bad: true } : { t: '다음 라운드부터 시작할 때마다 1장을 더 뽑아요' };
     case 'qun_yuanshao': return { t: '이번 라운드 동안 내 합계가 5 늘어요' };
     case 'qun_menghuo': return { t: '이번 라운드 동안 코끼리(5)가 함께 싸워요' };
@@ -1776,7 +1781,7 @@ function riseNote() {
 function setPv(mv) {
   if (!mv || TUT.on && !TUT.ok(mv, document.body.classList.contains('fldrag'))) { pv = null; pvInfo = null; return render(); }
   if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, lead: riseNote(), rand: true }; SFX.play('aim'); return render(); }
-  const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
+  const C = structuredClone(S); let ok = true; try { apply(C, ME, mv.look ? { ...mv, arg: leaderState(S, ME).picks[0] } : mv); } catch (e) { ok = false; } // look: 무엇을 고를지는 확정한 뒤에 정하므로 손패 수 변화만 미리 보여 줌
   if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
   for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
@@ -1853,7 +1858,7 @@ async function doMove(mv) {
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
-  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
+  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
@@ -1980,6 +1985,7 @@ $('bLeader').onclick = () => {
   skSel = null; sel = null; pv = null; pvInfo = null;
   if (again) return pvCancel(); // 한 번 더 누르면 취소
   const st = leaderState(S, ME); if (st.why) { render(); return deny(st.why); }
+  if (st.picks && L.arg !== 'hand') return setPv({ type: 'leader', arg: null, look: true });
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; return render(); }
   if (L.arg === 'weather') { skSel = { lead: true, wx: true, hits: {} }; return render(); }

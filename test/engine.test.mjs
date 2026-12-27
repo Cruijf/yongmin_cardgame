@@ -90,6 +90,17 @@ test('지도자 제갈량·동탁: 상대 장수 1명을 골라 치고, 전력�
     { const g = mk(id, f); g.put('front', 0, 1, true); assert.equal(!!leaderState(g.s, 0).why, !killS); } // 1까지 깎인 S급은 제갈량만 고를 수 있음
   }
 });
+test('지도자 조조·사마의·곽가: 카드 1장을 고른다', () => {
+  const mk = (id, seed = 4) => { const s = newGame({ decks: [cards.filter(c => c.faction === 'wei'), cards.filter(c => c.faction === 'shu')], factions: ['wei', 'shu'], leaders: [leaders.find(l => l.id === id), null], bonds, seed, grid: true }); s.turn = 0; return { s, P: s.players[0], O: s.players[1], go: arg => apply(s, 0, { type: 'leader', arg }) }; };
+  const ids = a => a.map(u => u.uid), args = s => legalMoves(s, 0).filter(m => m.type === 'leader').map(m => m.arg);
+  { const { s, P, go } = mk('wei_caocao'), n = P.hand.length, x = P.hand[2], top = ids(P.deck.slice(0, 2)); assert.equal(args(s).length, n); go(x.uid); assert.equal(P.hand.length, n + 1); assert.deepEqual(ids(P.hand.slice(-2)), top); assert.ok(P.grave.includes(x)); }
+  { const { P, go } = mk('wei_caocao'), n = P.hand.length; P.deck = P.deck.slice(0, 1); go(P.hand[0].uid); assert.equal(P.hand.length, n); } // 덱이 1장이면 1장만
+  { const { s, P, O, go } = mk('wei_simayi'), three = ids(O.hand.slice(0, 3)), far = O.hand[3].uid, n = O.hand.length; assert.deepEqual([...args(s)].sort(), [...three].sort()); for (const x of [far, null]) assert.throws(() => go(x)); assert.equal(P.leader.used, false);
+    go(three[1]); assert.equal(O.hand.length, n - 1); assert.ok(ids(O.grave).includes(three[1])); assert.deepEqual(P.revealed, [three[0], three[2]]); }
+  { const { s, P, go } = mk('wei_guojia'), three = ids(P.deck.slice(0, 3)), far = P.deck[3].uid, n = P.hand.length, d = P.deck.length; assert.deepEqual([...args(s)].sort(), [...three].sort()); assert.throws(() => go(far));
+    go(three[2]); assert.equal(P.hand.length, n + 1); assert.equal(P.hand.at(-1).uid, three[2]); assert.equal(P.deck.length, d - 1); assert.equal(P.deck[0].uid, far); assert.deepEqual(ids(P.deck.slice(-2)), three.slice(0, 2)); }
+  { const { s, P, O } = mk('wei_simayi'); O.hand = []; assert.ok(leaderState(s, 0).why); assert.deepEqual(args(s), []); P.leader = { ...leaders.find(l => l.id === 'wei_guojia') }; P.deck = []; assert.ok(leaderState(s, 0).why); }
+});
 test('지도자 유비: 버린 더미에서 등급과 상관없이 무작위 부활, 없으면 쓰이지 않음', () => {
   const got = new Set();
   for (let seed = 1; seed <= 40; seed++) {

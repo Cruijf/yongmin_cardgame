@@ -116,9 +116,23 @@ async function drawnFx(had, label = '새로 얻은 카드') {
   got.forEach(u => { newGot.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
   await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
 }
+/** 카드를 보고 1장 고르기(곽가: 덱 위 3장, 사마의: 상대 손패 3장). 이미 본 뒤라 취소는 없고, 고른 카드를 바꿀 수는 있다. 고른 uid를 돌려준다(도중에 나가면 null) */
+async function leaderPick(p) {
+  const L = S.players[p].leader, foe = (L.as || L.id) === 'wei_simayi', ids = leaderState(S, p).picks, us = (foe ? S.players[1 - p].hand : S.players[p].deck).filter(u => ids.includes(u.uid)), g0 = gen;
+  const d = document.createElement('div'); d.className = 'lpick'; d.setAttribute('role', 'dialog'); d.innerHTML = `<h3>${foe ? '버리게 할 상대 손패를 고르세요' : '손패로 가져올 카드를 고르세요'}</h3><div class="lpr"></div><div class="lpd"></div><button class="skb gold" disabled>${foe ? '버리게 하기' : '가져오기'}</button>`;
+  const row = d.querySelector('.lpr'), info = d.querySelector('.lpd'), ok = d.querySelector('button'); info.textContent = '카드를 누르면 설명이 나와요';
+  document.body.append(d); d.animate([{ opacity: 0 }, { opacity: 1 }], 180); SFX.play('deal');
+  return new Promise(res => {
+    let on = null; const end = v => { clearInterval(t); d.remove(); res(v); }, t = setInterval(() => { if (g0 !== gen) end(null); }, 300);
+    us.forEach((u, i) => { const k = cardEl(u); k.tabIndex = 0; row.append(k); k.animate([{ transform: 'translateY(30px) rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 110, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+      k.onclick = () => { on = u; row.querySelectorAll('.card').forEach(x => x.classList.toggle('on', x === k)); info.innerHTML = cardInfo(u.card); info.scrollTop = 0; ok.disabled = false; SFX.play('pick'); }; });
+    ok.onclick = () => { if (on) end(on.uid); };
+  });
+}
+let leadN = 0; // 조조가 이번에 뽑는 수(덱이 모자라면 줄어듦)
 /** 버릴 카드를 먼저 보여 줌(조조). 적용 전에 호출 */
 async function leaderPre(p, mv) {
-  const L = S.players[p].leader; if ((L.as || L.id) !== 'wei_caocao') return;
+  const L = S.players[p].leader; if ((L.as || L.id) !== 'wei_caocao') return; leadN = Math.min(2, S.players[p].deck.length);
   const u = S.players[p].hand.find(x => x.uid === mv.arg), e = p === ME && document.querySelector(`#hand .card[data-uid="${mv.arg}"]`); if (!u) return;
   const w = showCards([p === ME ? u.card : null], { from: e || opHandEl(), label: p === ME ? '버린 카드' : '상대가 1장을 버려요', red: true, face: p === ME }); if (e) e.style.visibility = 'hidden'; await w;
 }
@@ -126,12 +140,11 @@ async function leaderPre(p, mv) {
 async function leaderFx(p, mv, b4, had) {
   const L = S.players[p].leader, id = L.as || L.id, P = S.players[p], O = S.players[1 - p], mine = p === ME;
   if (mine) await drawnFx(had);
-  else if (id === 'wei_caocao' || id === 'wei_guojia') await showCards([null], { from: deckEl(p), to: opHandEl, label: '상대가 1장을 얻어요' });
+  else if (id === 'wei_caocao' || id === 'wei_guojia') { const n = id === 'wei_guojia' ? 1 : leadN; if (n) await showCards(Array(n).fill(null), { from: deckEl(p), to: opHandEl, label: `상대가 ${n}장을 얻어요` }); }
   if (id === 'wei_caocao' || id === 'wei_guojia') return mine && !newGot.size ? sayFx('덱에 남은 카드가 없어요', true) : undefined; // 손패를 바꾸는 능력: 아래의 '효과를 받은 장수' 확인은 필드 능력에만
   if (id === 'wei_simayi') {
-    const seen = O.hand.filter(u => P.revealed.includes(u.uid)).slice(0, 3);
-    if (!seen.length) return sayFx('공개할 손패가 없어요', true);
-    return showCards(seen.map(u => u.card), { from: (mine ? opHandEl() : $('hand')), to: () => (mine ? opHandEl() : $('hand')), label: mine ? '상대 손패 공개' : '내 손패가 공개됐어요' });
+    const u = O.grave.find(x => x.uid === mv.arg); if (!u) return;
+    return showCards([u.card], { from: mine ? opHandEl() : $('hand'), label: mine ? '상대가 버린 카드' : '상대가 내 손패에서 버리게 한 카드', red: true, face: true });
   }
   if (id === 'shu_liubei') {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 장수가 없어요', true);

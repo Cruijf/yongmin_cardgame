@@ -1,5 +1,5 @@
 // 규칙 기반 AI: 복제 상태에서 각 수의 점수차 변화를 평가한다.
-import { legalMoves, apply, margin, score } from './engine.js';
+import { legalMoves, apply, margin, score, leaderState } from './engine.js';
 const diff = (s, p) => margin(s, p);
 const cost = u => (u ? (u.card.power || 3) + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0) : 0);
 
@@ -20,15 +20,17 @@ export function chooseMove(s, p, opt = {}) {
   const me = s.players[p], op = s.players[1 - p], moves = legalMoves(s, p);
   const base = diff(s, p), lead = s.grid ? score(s, p) - score(s, 1 - p) : base, margin = opt.margin ?? 6;
   const hold = holdOf(s, p), final = isFinal(s, p), oppLast = op.lives === 1;
+  // 관우: 한 판에 한 번이라 줄에 장수가 모일 때까지 아낀다(마지막 라운드거나 상대가 패스했으면 바로)
+  const early = m => m.type === 'leader' && me.leader.id === 'shu_guanyu' && !final && !op.passed && (leaderState(s, p).hits[m.arg]?.length || 0) < 2;
   const scored = [];
   for (const m of moves) {
-    if (m.type === 'pass') continue;
+    if (m.type === 'pass' || early(m)) continue;
     const c = structuredClone(s);
     if (m.type === 'leader') c.seed += 7919; // 무작위 능력(유비)의 실제 결과를 미리 보지 않게
     try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - (score(s, p) - score(s, 1 - p));
     const u = m.type === 'play' ? me.hand.find(x => x.uid === m.uid) : null;
-    const side = m.type === 'skill' && !ended ? sideValue(s, c, p) : 0;
+    const side = (m.type === 'skill' || m.type === 'leader') && !ended ? sideValue(s, c, p) : 0;
     scored.push({ m, side, real, gain: (ended ? real : diff(c, p) - base) + side, cost: m.type === 'leader' ? 6 : m.type === 'skill' ? 0 : cost(u) });
   }
   if (!scored.length) return { type: 'pass' };
@@ -82,7 +84,7 @@ export function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - lead;
-    const g = ended ? real : margin(c, p) - base + (m.type === 'skill' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
+    const g = ended ? real : margin(c, p) - base + (m.type === 'skill' || m.type === 'leader' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
     if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g, real });
   }
   const list = [...cand.values()].sort((a, b) => b.g - a.g), pick = list.slice(0, top);

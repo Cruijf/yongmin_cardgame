@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="c7c3c5dd58">
+<meta name="jjg-ver" content="450520b0f8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1157,6 +1157,15 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 .dlc{position:absolute;left:0;top:0;aspect-ratio:5/7;border-radius:5px;background:var(--cback,#7a1a1a) center/100% 100% no-repeat;box-shadow:0 3px 6px #000a;will-change:transform}
 .dls{position:absolute;left:50%;top:70%;transform:translateX(-50%);z-index:200;padding:7px 12px;font-size:15px;color:#ffe8b0;background:#1a100ae8;box-shadow:0 0 0 2px #a87a3c;white-space:nowrap}
 #ophand.dlh i{visibility:hidden}#ophand.dlh i.on{visibility:visible;animation:dlon .16s ease-out}@keyframes dlon{from{transform:translateY(-8px) scale(1.4)}}
+/* 카드를 보고 1장 고르기(곽가·사마의) */
+.lpick{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;background:#0a0604d9;--pw:min(150px,27vw)}
+.lpick h3{margin:0;font:900 clamp(18px,3vh,26px) var(--f-ui,sans-serif);color:#ffe9a8;text-shadow:0 2px 0 #000;text-align:center;word-break:keep-all}
+.lpr{display:flex;gap:min(18px,3vw)}
+.lpr .card{width:var(--pw);height:calc(var(--pw)*1.4);margin:0;cursor:pointer;opacity:.86;transition:transform .15s}
+.lpr .card.on{opacity:1;transform:translateY(-8px);outline:3px solid #ffd36a;outline-offset:2px;box-shadow:0 0 26px 6px #ffd36a88}
+.lpd{width:min(420px,92vw);height:min(210px,30vh);overflow:auto;background:#140c06f2;border:1.5px solid #8a6a3a;border-radius:8px;padding:10px 12px;color:#e8dcc0;font-size:14px;text-align:left}
+.lpick .skb{min-width:150px;padding:11px 24px;font-size:17px}.lpick .skb:disabled{filter:grayscale(1) brightness(.6)}
+.lpd .pk-list{grid-template-columns:1fr;gap:6px}.lpd :is(.pk-i span,.pk-sk small){font-size:14px!important;line-height:1.4;display:inline;-webkit-line-clamp:unset}
 
 /* 손맛(ui/fx/feel.js) */
 #feel{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
@@ -2128,6 +2137,9 @@ function leaderTargets(s, p, H) {
   const O = s.players[1 - p], pw = u => unitPower(s, 1 - p, u);
   return hurts(O, 'any').filter(u => u.power > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero) && pw(u) < H.n).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
 }
+/** 카드 1장을 고르는 지도자가 고를 수 있는 카드(적 AI가 먼저 볼 순서). 조조=버릴 내 손패, 사마의=상대 손패 3장, 곽가=덱 위 3장 */
+const cardWorth = u => (u.card.type === 'weather' ? 4 : u.card.power + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0));
+const leaderCards = (s, p, id) => { const by = (a, k) => [...a].sort((x, y) => k * (cardWorth(y) - cardWorth(x))), O = s.players[1 - p], P = s.players[p]; return id === 'wei_caocao' ? by(P.hand, -1) : id === 'wei_simayi' ? by(O.hand.slice(0, 3), 1) : by(P.deck.slice(0, 3), 1); };
 /** 지도자 능력이 그 줄(row)에서 실제로 건드릴 장수들. 앞 장수가 지키는 뒷줄은 다른 능력처럼 닿지 않는다 */
 function leaderHits(s, p, row) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
@@ -2139,17 +2151,16 @@ function leaderHits(s, p, row) {
   }
 }
 const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
-/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만), targets: 장수를 고르는 능력이면 고를 수 있는 uid[]} */
+/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만), targets: 장수를 고르는 능력이면 고를 수 있는 uid[], picks: 카드를 고르는 능력이면 고를 수 있는 uid[]} */
 function leaderState(s, p) {
   const P = s.players[p], L = P.leader; if (!L || L.used) return { why: '이미 능력을 썼어요', hits: null };
   if ((L.as || L.id) === 'shu_liubei') return { why: canRise(s, p).length ? null : P.grave.some(u => u.owner === p && u.card.type !== 'weather') ? '부활한 장수를 놓을 빈칸이 없어요' : '버린 더미에 장수가 없어요', hits: null };
+  const NONE = { wei_caocao: '버릴 손패가 없어요', wei_simayi: '상대 손패가 없어요', wei_guojia: '덱에 남은 카드가 없어요' }[L.as || L.id];
+  if (NONE) { const picks = leaderCards(s, p, L.as || L.id).map(u => u.uid); return { why: picks.length ? null : NONE, hits: null, picks }; }
   const H = leaderHit(L); if (H) { const targets = leaderTargets(s, p, H); return { why: targets.length ? null : '효과를 받을 상대 장수가 없어요', hits: null, targets }; }
   if (L.arg !== 'oprow' && L.arg !== 'myrow') {
     const O = s.players[1 - p], no = (ok, why) => ({ why: ok ? null : why, hits: null }), far = '효과를 받을 상대 장수가 없어요';
     switch (L.as || L.id) {
-      case 'wei_caocao': return no(P.hand.length, '버릴 손패가 없어요');
-      case 'wei_simayi': return no(O.hand.length, '상대 손패가 없어요');
-      case 'wei_guojia': return no(P.deck.length, '덱에 남은 카드가 없어요');
       case 'wu_luxun': return units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) < 15 ? no(false, '상대 필드 합이 15 이상이어야 쓸 수 있어요') : no(foes(O, 'any').length, far);
       default: return no(true);
     }
@@ -2158,7 +2169,7 @@ function leaderState(s, p) {
   return { why: Object.keys(hits).length ? null : L.arg === 'oprow' ? '효과를 받을 상대 장수가 없어요' : '효과를 받을 내 장수가 없어요', hits };
 }
 
-const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null], target: [] };
+const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null], target: [], look: [] };
 function legalMoves(s, p) {
   if (s.phase !== 'play' || s.turn !== p) return [];
   const P = s.players[p], m = [{ type: 'pass' }];
@@ -2173,8 +2184,7 @@ function legalMoves(s, p) {
   }
   if (s.grid) for (const u of mates(P)) { const st = skillState(s, p, u); if (st?.state === 'ready') for (const t of st.targets || [null]) m.push(t == null ? { type: 'skill', uid: u.uid } : { type: 'skill', uid: u.uid, target: t }); }
   if (P.leader && !P.leader.used) {
-    if (P.leader.arg === 'hand') P.hand.forEach(u => m.push({ type: 'leader', arg: u.uid }));
-    else { const st = leaderState(s, p); if (!st.why) (st.targets || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
+    { const st = leaderState(s, p); if (!st.why) (st.targets || st.picks || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
   return m;
 }
@@ -2182,18 +2192,18 @@ function legalMoves(s, p) {
 function useLeader(s, p, arg) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   if (!L || L.used) throw new Error('지도자 사용 불가');
-  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg] || st.targets && !st.targets.includes(arg)) throw new Error(st.why || '효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
+  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg] || st.targets && !st.targets.includes(arg) || st.picks && !st.picks.includes(arg)) throw new Error(st.why || '효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
   L.used = true;
   const H = leaderHit(L); if (H) { dmg(O, units(O).find(u => u.uid === arg), H.n, false, H.hero); return; }
   switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
-    case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
-    case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
-    case 'wei_guojia': { const top = P.deck.splice(0, 3); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
+    case 'wei_caocao': P.grave.push(...P.hand.splice(P.hand.findIndex(u => u.uid === arg), 1)); draw(P, 2); break;
+    case 'wei_simayi': O.hand.slice(0, 3).forEach(u => { if (u.uid !== arg && !P.revealed.includes(u.uid)) P.revealed.push(u.uid); }); O.grave.push(...O.hand.splice(O.hand.findIndex(u => u.uid === arg), 1)); P.revealed = P.revealed.filter(x => x !== arg); break; // 3장을 보고 1장을 버리게 함
+    case 'wei_guojia': { const top = P.deck.splice(0, 3); P.hand.push(top.find(u => u.uid === arg)); P.deck.push(...top.filter(u => u.uid !== arg)); break; } // 나머지는 덱 맨 아래로
     case 'shu_liubei': { // 버린 더미에서 등급과 상관없이 무작위 1장(놓을 칸이 있는 장수 중에서)
       const all = canRise(s, p), u = all[Math.floor(rng(s.seed + s.round * 6133 + all.length * 17 + p)() * all.length)]; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power;
       if (s.grid) { u.fresh = true; u.used = false; place(P, u, allowedRows(u.card)); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } break;
     }
-    case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
+    case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 2); break;
     case 'wu_zhouyu': hurts(O, arg).sort((a, b) => b.power - a.power).forEach(t => dmg(O, t, 2, true)); break; // 강한 순서: 파괴는 한 명뿐이라 가장 값진 쪽부터
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
@@ -2489,15 +2499,17 @@ function chooseMove(s, p, opt = {}) {
   const me = s.players[p], op = s.players[1 - p], moves = legalMoves(s, p);
   const base = diff(s, p), lead = s.grid ? score(s, p) - score(s, 1 - p) : base, margin = opt.margin ?? 6;
   const hold = holdOf(s, p), final = isFinal(s, p), oppLast = op.lives === 1;
+  // 관우: 한 판에 한 번이라 줄에 장수가 모일 때까지 아낀다(마지막 라운드거나 상대가 패스했으면 바로)
+  const early = m => m.type === 'leader' && me.leader.id === 'shu_guanyu' && !final && !op.passed && (leaderState(s, p).hits[m.arg]?.length || 0) < 2;
   const scored = [];
   for (const m of moves) {
-    if (m.type === 'pass') continue;
+    if (m.type === 'pass' || early(m)) continue;
     const c = structuredClone(s);
     if (m.type === 'leader') c.seed += 7919; // 무작위 능력(유비)의 실제 결과를 미리 보지 않게
     try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - (score(s, p) - score(s, 1 - p));
     const u = m.type === 'play' ? me.hand.find(x => x.uid === m.uid) : null;
-    const side = m.type === 'skill' && !ended ? sideValue(s, c, p) : 0;
+    const side = (m.type === 'skill' || m.type === 'leader') && !ended ? sideValue(s, c, p) : 0;
     scored.push({ m, side, real, gain: (ended ? real : diff(c, p) - base) + side, cost: m.type === 'leader' ? 6 : m.type === 'skill' ? 0 : cost(u) });
   }
   if (!scored.length) return { type: 'pass' };
@@ -2551,7 +2563,7 @@ function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - lead;
-    const g = ended ? real : margin(c, p) - base + (m.type === 'skill' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
+    const g = ended ? real : margin(c, p) - base + (m.type === 'skill' || m.type === 'leader' ? sideValue(s, c, p) : 0), key = m.type === 'leader' ? 'L' + (m.arg ?? '') : m.type === 'skill' ? 'S' + m.uid : m.uid;
     if (!cand.has(key) || g > cand.get(key).g) cand.set(key, { m, g, real });
   }
   const list = [...cand.values()].sort((a, b) => b.g - a.g), pick = list.slice(0, top);
@@ -7463,21 +7475,21 @@ const CARDS = [
   "name": "조조",
   "faction": "wei",
   "arg": "hand",
-  "text": "손패 1장을 버리고 1장 뽑기"
+  "text": "손패 1장을 버리고 2장 뽑기"
  },
  {
   "id": "wei_simayi",
   "name": "사마의",
   "faction": "wei",
-  "arg": "none",
-  "text": "상대 손패 3장 공개"
+  "arg": "look",
+  "text": "상대 손패 3장을 보고 1장을 골라 버리게 함"
  },
  {
   "id": "wei_guojia",
   "name": "곽가",
   "faction": "wei",
-  "arg": "none",
-  "text": "덱 위 3장 중 1장을 손패로"
+  "arg": "look",
+  "text": "덱 위 3장을 보고 1장을 골라 손패로 가져옴"
  },
  {
   "id": "shu_liubei",
@@ -7498,7 +7510,7 @@ const CARDS = [
   "name": "관우",
   "faction": "shu",
   "arg": "myrow",
-  "text": "내 열 하나의 일반 장수 +1"
+  "text": "내 열 하나의 일반 장수 +2"
  },
  {
   "id": "wu_zhouyu",
@@ -8516,15 +8528,20 @@ function peek(c, full) {
 }
 let PKALL = '';
 const ACTI = ' <i class="acti">발동</i>';
+/** 카드 설명 HTML. 옆의 카드 정보 패널은 건드리지 않는다(잠깐 채웠다가 원래대로 되돌림) */
+function cardInfo(c) {
+  if (c.type === 'weather') return `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>`;
+  const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL;
+  $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4]; return html;
+}
 // PC: 손패 카드에 마우스를 올리면 카드 위에 큰 그림과 전체 설명을 띄워요
 function hzShow(el, c) { if (TUT.on) return; // 연습 전투: 큰 카드 창이 밝힌 칸을 가리지 않게
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
   if (el.closest('#hand') && innerHeight <= 800) return; // 낮은 화면: 놓을 칸을 가리지 않게 왼쪽 카드 정보만 씀
-  const keep = [$('pkImg').style.backgroundImage, $('pkImg').innerHTML, $('pkTxt').innerHTML, $('peek').className, PKALL]; clearTimeout(pkT); peek(c); const html = PKALL; // 우측 패널 내용은 원래대로 되돌림
-  $('pkImg').style.backgroundImage = keep[0]; $('pkImg').innerHTML = keep[1]; $('pkTxt').innerHTML = keep[2]; $('peek').className = keep[3]; PKALL = keep[4];
+  const html = cardInfo(c);
   let z = $('hz'); if (!z) { z = document.createElement('div'); z.id = 'hz'; document.body.appendChild(z); }
   const W = Math.min(190, innerHeight * .3), r = el.getBoundingClientRect(), up = el.closest('#hand') ? $('hand').getBoundingClientRect().top - 46 : r.top - 10; // 손패는 들린 카드보다 위로 띄움
-  z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${c.type === 'weather' ? `<div class="pk-h"><b class="nm">${c.name}</b></div><div class="pk-sk"><small>${c.text}</small></div>` : html}</div>`;
+  z.innerHTML = `<div class="hzi${c.type === 'weather' ? ' wcard' : ''}" style="width:${W}px;height:${W * 1.4}px;background-image:${imgOf(c) || 'none'}">${c.type === 'weather' ? wxHTML(c) : ''}</div><div class="hzt desc">${html}</div>`;
   z.style.display = 'flex'; const w = z.offsetWidth, h = z.offsetHeight;
   z.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; z.style.top = (up - h < 8 ? (el.closest('#hand') ? 8 : Math.min(innerHeight - h - 8, r.bottom + 10)) : up - h) + 'px'; // 위에 자리가 없으면 아래에
 }
@@ -8542,7 +8559,7 @@ function peekLeader(p, full) {
   if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
-  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
+  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', look: '카드를 보고 1장을 골라요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
     <div class="pk-row"><em class="pk-lab">방법</em><div class="pk-chs"><i class="pk-c k-row">${ARG[L.arg] || ''}</i></div></div></div>
@@ -9158,9 +9175,9 @@ const wxPick = on => `<span class="pvwx">${['fire', 'flood', 'fog'].map(k => `<b
 function leadNote(b, a, mv) {
   const P = b.players[ME], O = b.players[AI], id = P.leader.as || P.leader.id;
   switch (id) {
-    case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 덱에서 1장을 뽑아요 (덱 ${P.deck.length}장)` } : { t: `덱이 비어서 ${josa(u.card.name, '을', '를')} 버리기만 해요`, bad: true }; }
-    case 'wei_simayi': { const n = O.hand.slice(0, 3).filter(u => !P.revealed.includes(u.uid)).length; return n ? { t: `상대 손패 ${O.hand.length}장 중 ${n}장이 새로 보여요` } : { t: '새로 보이는 상대 손패가 없어요', bad: true }; }
-    case 'wei_guojia': return { t: `덱에서 1장이 손패로 와요 (덱 ${P.deck.length}장)` };
+    case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 덱에서 ${Math.min(2, P.deck.length)}장을 뽑아요 (덱 ${P.deck.length}장)` } : { t: `덱이 비어서 ${josa(u.card.name, '을', '를')} 버리기만 해요`, bad: true }; }
+    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장을 보고 1장을 버리게 해요 · 확정하면 되돌릴 수 없어요` };
+    case 'wei_guojia': return { t: `덱 위 ${Math.min(3, P.deck.length)}장을 보고 1장을 골라 가져와요 · 확정하면 되돌릴 수 없어요` };
     case 'wu_sunquan': return P.lives <= 1 && O.lives <= 1 ? { t: '마지막 라운드라서 더 뽑을 기회가 없어요', bad: true } : { t: '다음 라운드부터 시작할 때마다 1장을 더 뽑아요' };
     case 'qun_yuanshao': return { t: '이번 라운드 동안 내 합계가 5 늘어요' };
     case 'qun_menghuo': return { t: '이번 라운드 동안 코끼리(5)가 함께 싸워요' };
@@ -9183,7 +9200,7 @@ function riseNote() {
 function setPv(mv) {
   if (!mv || TUT.on && !TUT.ok(mv, document.body.classList.contains('fldrag'))) { pv = null; pvInfo = null; return render(); }
   if (mv.type === 'leader' && S.players[ME].leader.id === 'shu_liubei') { pv = mv; pvInfo = { chg: new Map(), mv, lead: riseNote(), rand: true }; SFX.play('aim'); return render(); }
-  const C = structuredClone(S); let ok = true; try { apply(C, ME, mv); } catch (e) { ok = false; }
+  const C = structuredClone(S); let ok = true; try { apply(C, ME, mv.look ? { ...mv, arg: leaderState(S, ME).picks[0] } : mv); } catch (e) { ok = false; } // look: 무엇을 고를지는 확정한 뒤에 정하므로 손패 수 변화만 미리 보여 줌
   if (!ok) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
   for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
@@ -9260,7 +9277,7 @@ async function doMove(mv) {
   if (TUT.on) { if (!TUT.ok(mv)) return; TUT.took(); }
   const before = S.round; sel = null; skSel = null; pv = null; pvInfo = null; mode = 'play'; busy = true; // 미리보기를 켠 채 패스해도 막대가 남지 않게
   const g = gen, had = new Set(S.players[ME].hand.map(u => u.uid)); newGot.clear(); fxSkip = false;
-  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; await leaderPre(ME, mv); if (g !== gen) return; }
+  if (mv.type === 'leader') { await leaderReveal(ME); if (g !== gen) return; if (mv.look) { const arg = await leaderPick(ME); if (g !== gen) return; mv = { type: 'leader', arg }; } await leaderPre(ME, mv); if (g !== gen) return; }
   FEEL.lift(mv); log('나: ' + nm(ME, mv)); const b4 = snap(), cb4 = comboOn(); applyMain(ME, mv); sfxMove(mv, ME); render();
   castDone = null; if (mv.type !== 'leader' && S.round === before) { castDone = await CASTFX.run(b4, mv, ME, castRun); if (g !== gen) return; }
   if (mv.type === 'leader') { await leaderFx(ME, mv, b4, had); if (g === gen && S.round === before) castDone = await CASTFX.run(b4, mv, ME); } else await drawnFx(had);
@@ -9686,6 +9703,7 @@ $('bLeader').onclick = () => {
   skSel = null; sel = null; pv = null; pvInfo = null;
   if (again) return pvCancel(); // 한 번 더 누르면 취소
   const st = leaderState(S, ME); if (st.why) { render(); return deny(st.why); }
+  if (st.picks && L.arg !== 'hand') return setPv({ type: 'leader', arg: null, look: true });
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; return render(); }
   if (L.arg === 'weather') { skSel = { lead: true, wx: true, hits: {} }; return render(); }
@@ -10032,9 +10050,23 @@ async function drawnFx(had, label = '새로 얻은 카드') {
   got.forEach(u => { newGot.add(u.uid); const e = el(u); if (e) { e.classList.add('newin'); e.style.visibility = 'hidden'; } });
   await showCards(got.map(u => u.card), { from: deckEl(ME), to: i => el(got[i]), label, land: i => { const e = el(got[i]); if (e) { e.style.visibility = ''; landFx(e); } } });
 }
+/** 카드를 보고 1장 고르기(곽가: 덱 위 3장, 사마의: 상대 손패 3장). 이미 본 뒤라 취소는 없고, 고른 카드를 바꿀 수는 있다. 고른 uid를 돌려준다(도중에 나가면 null) */
+async function leaderPick(p) {
+  const L = S.players[p].leader, foe = (L.as || L.id) === 'wei_simayi', ids = leaderState(S, p).picks, us = (foe ? S.players[1 - p].hand : S.players[p].deck).filter(u => ids.includes(u.uid)), g0 = gen;
+  const d = document.createElement('div'); d.className = 'lpick'; d.setAttribute('role', 'dialog'); d.innerHTML = `<h3>${foe ? '버리게 할 상대 손패를 고르세요' : '손패로 가져올 카드를 고르세요'}</h3><div class="lpr"></div><div class="lpd"></div><button class="skb gold" disabled>${foe ? '버리게 하기' : '가져오기'}</button>`;
+  const row = d.querySelector('.lpr'), info = d.querySelector('.lpd'), ok = d.querySelector('button'); info.textContent = '카드를 누르면 설명이 나와요';
+  document.body.append(d); d.animate([{ opacity: 0 }, { opacity: 1 }], 180); SFX.play('deal');
+  return new Promise(res => {
+    let on = null; const end = v => { clearInterval(t); d.remove(); res(v); }, t = setInterval(() => { if (g0 !== gen) end(null); }, 300);
+    us.forEach((u, i) => { const k = cardEl(u); k.tabIndex = 0; row.append(k); k.animate([{ transform: 'translateY(30px) rotateY(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 110, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+      k.onclick = () => { on = u; row.querySelectorAll('.card').forEach(x => x.classList.toggle('on', x === k)); info.innerHTML = cardInfo(u.card); info.scrollTop = 0; ok.disabled = false; SFX.play('pick'); }; });
+    ok.onclick = () => { if (on) end(on.uid); };
+  });
+}
+let leadN = 0; // 조조가 이번에 뽑는 수(덱이 모자라면 줄어듦)
 /** 버릴 카드를 먼저 보여 줌(조조). 적용 전에 호출 */
 async function leaderPre(p, mv) {
-  const L = S.players[p].leader; if ((L.as || L.id) !== 'wei_caocao') return;
+  const L = S.players[p].leader; if ((L.as || L.id) !== 'wei_caocao') return; leadN = Math.min(2, S.players[p].deck.length);
   const u = S.players[p].hand.find(x => x.uid === mv.arg), e = p === ME && document.querySelector(`#hand .card[data-uid="${mv.arg}"]`); if (!u) return;
   const w = showCards([p === ME ? u.card : null], { from: e || opHandEl(), label: p === ME ? '버린 카드' : '상대가 1장을 버려요', red: true, face: p === ME }); if (e) e.style.visibility = 'hidden'; await w;
 }
@@ -10042,12 +10074,11 @@ async function leaderPre(p, mv) {
 async function leaderFx(p, mv, b4, had) {
   const L = S.players[p].leader, id = L.as || L.id, P = S.players[p], O = S.players[1 - p], mine = p === ME;
   if (mine) await drawnFx(had);
-  else if (id === 'wei_caocao' || id === 'wei_guojia') await showCards([null], { from: deckEl(p), to: opHandEl, label: '상대가 1장을 얻어요' });
+  else if (id === 'wei_caocao' || id === 'wei_guojia') { const n = id === 'wei_guojia' ? 1 : leadN; if (n) await showCards(Array(n).fill(null), { from: deckEl(p), to: opHandEl, label: `상대가 ${n}장을 얻어요` }); }
   if (id === 'wei_caocao' || id === 'wei_guojia') return mine && !newGot.size ? sayFx('덱에 남은 카드가 없어요', true) : undefined; // 손패를 바꾸는 능력: 아래의 '효과를 받은 장수' 확인은 필드 능력에만
   if (id === 'wei_simayi') {
-    const seen = O.hand.filter(u => P.revealed.includes(u.uid)).slice(0, 3);
-    if (!seen.length) return sayFx('공개할 손패가 없어요', true);
-    return showCards(seen.map(u => u.card), { from: (mine ? opHandEl() : $('hand')), to: () => (mine ? opHandEl() : $('hand')), label: mine ? '상대 손패 공개' : '내 손패가 공개됐어요' });
+    const u = O.grave.find(x => x.uid === mv.arg); if (!u) return;
+    return showCards([u.card], { from: mine ? opHandEl() : $('hand'), label: mine ? '상대가 버린 카드' : '상대가 내 손패에서 버리게 한 카드', red: true, face: true });
   }
   if (id === 'shu_liubei') {
     const u = units(P).find(x => !b4.has(x.uid)), e = u && elOf(u.uid); if (!u) return sayFx('부활할 장수가 없어요', true);
