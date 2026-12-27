@@ -1550,7 +1550,7 @@ function renderFmp() {
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   const chip = x => {
-    const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
+    const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : ''); d.dataset.f = x.f.id;
     const g = fmGrid(x.f, !POR.matches, x.have), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
     if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
@@ -1575,11 +1575,11 @@ const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u
 const fmGrid = (f, turn, have) => f.any ? `<u class="on any z-${slotTroop(f.shape[0][0])}">${SLT[f.shape[0][0]]}<b>${have == null ? '×' + f.need : have + '/' + f.need}</b></u>` : [0, 1, 2].map(a => [0, 1, 2].map(b => (turn ? slotU(f, b, a) : slotU(f, a, b))).join('')).join('');
 const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
-document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg')) fmSheet(false); }, true);
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg,#tut')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
-  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, false, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
+  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, !POR.matches, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? '. 좌우를 뒤집어도 돼요.' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>

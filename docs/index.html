@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="0b83fa8db0">
+<meta name="jjg-ver" content="516088df68">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1387,18 +1387,22 @@ body.hron.hron #feel{z-index:61}
 .tp em{font-style:normal;white-space:nowrap;font-size:18px;line-height:1;padding:7px 6px 6px;background:#a8322a;color:#fff;border:2px solid #1a0c04}.tp em.me{background:#2c62c0}.tp em.up{background:#d8a02c;color:#2a1404}.tp em.x{background:#a8322a}.tp em.rd{background:#5a4226}.tp em.hot{outline:2px solid #ffe27a}
 .tp .tc{width:27px;height:38px;background:#3a2615 center/100% 100%;border:2px solid #1a0c04;box-sizing:border-box}.tp .wv{background:repeating-linear-gradient(#2c62c0 0 4px,#8fd0ff 4px 6px,#1c3f88 6px 11px)}.tp .em{background:#0005;border:2px dashed #8a6334}.tp .em.nx{border-color:#ffe27a}.tp .bk{background:#7a1a1a;border-color:#d8a848;margin-left:-12px}.tp .bk:first-child{margin:0}.tp .en{background:#8c2f28;border-color:#e08070}.tp .br{background:linear-gradient(115deg,#8c2f28 42%,#0000 43% 57%,#8c2f28 58%);border:0}.tp .xx{color:#ff8a68;font-size:22px}
 .tp .tw{width:22px;height:22px;background:#ffd24a;border:3px solid #7a4a10;box-sizing:border-box}.tp .tw.no{background:#0006;border-color:#6a5030}.tp .tw.nx{background:#0006;border-color:#ffe27a}
-#tut .tf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:30px}#tut .tf span{display:flex;gap:5px}#tut .tf span i{width:9px;height:9px;background:#5a4226}#tut .tf span .ok{background:#d8a848}#tut .tf span .on{background:#fff4c0}
+#tut .tf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:30px}#tut .tf span{display:flex;gap:5px}#tut .tf>button{white-space:nowrap;flex:none}#tut .tf span i{width:9px;height:9px;background:#5a4226}#tut .tf span .ok{background:#d8a848}#tut .tf span .on{background:#fff4c0}
 #tut .tf button{font:inherit;font-size:14px;color:#cdb68b;background:none;border:2px solid #5a4226;border-radius:0;min-height:30px;padding:2px 10px;cursor:pointer}#tut .tf em{font-style:normal;font-size:14px;color:#cdb68b}
 body.tuton .toast{z-index:50}body.tuton #bLeader{opacity:.45}
 .tend{text-align:center}.tend .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tend section{padding:12px 4px;background:#1a0f07;border:2px solid #6e4d28}.tend section .tp{min-height:44px}.tend section b{display:block;margin-top:8px;font-size:14px;font-weight:400;line-height:1.35;word-break:keep-all}
 @media(max-width:480px){.tend .tp .tc{width:21px;height:30px}.tend .tp em{font-size:15px;padding:5px 4px 4px}.tend .tp{gap:2px}}
-@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tfin.mv,#tut .tring.go::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#tut .tfin,#tut .tfin.mv,#tut .tring.go::after,#tut .tgh i{animation:none}}
 .hwc.ko{filter:grayscale(1) brightness(.55);transform:rotate(9deg)}.hwt{margin:0 0 14px}
 body.tuton #hand .sb,body.tuton #synbar{display:none}body.tuton #hand .card.synh{outline:0;box-shadow:none}
 @media(orientation:landscape){#tut .tbox{grid-template-columns:58px 1fr}#tut .tp{grid-column:1/-1;margin:4px 0}}
-@media(max-width:599px) and (orientation:portrait){#tut .tbox{grid-template-columns:40px 1fr;gap:5px 8px;padding:8px 10px 6px}#tut .tbox .pface{width:40px;height:40px}#tut .tt{grid-area:2/1/3/-1}#tut .tt small{display:none}#tut .tt p{font-size:18px;line-height:1.35;min-height:2.7em}#tut .tp{grid-area:1/2}}
+@media(max-width:599px) and (orientation:portrait){#tut .tf span{gap:3px}#tut .tf span i{width:8px;height:8px}#tut .tbox{grid-template-columns:40px 1fr;gap:5px 8px;padding:8px 10px 6px}#tut .tbox .pface{width:40px;height:40px}#tut .tt{grid-area:2/1/3/-1}#tut .tt small{display:none}#tut .tt p{font-size:18px;line-height:1.35;min-height:2.7em}#tut .tp{grid-area:1/2}}
 #tut .trot{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#140d08;color:#ffe9b0;font-size:22px;pointer-events:auto}#tut.low .trot{display:flex}
-body.tuton :is(.fmall,.fmb){pointer-events:none;opacity:.45}
+body.tuton:not(.tutbk) #fmp{pointer-events:none}body.tuton:not(.tutbk) :is(.fmall,.fmb){opacity:.45}
+/* 진형 둘러보기: 설명 창은 모양과 배율만, 만들 칸은 판 위에 흐리게 */
+@media(max-width:820px) and (orientation:portrait){body.tutbk #fmp .fmr{max-height:calc(100dvh - 350px)}}
+body.tuton #fmpop :is(.mm,.lnk,.st){display:none}#tut .tgh i{position:absolute;box-sizing:border-box;display:grid;place-items:center;border:3px dashed #ffe27a;background:#ffd24a26;color:#ffe27a;font-style:normal;font-size:15px;animation:tutg .8s steps(3) infinite alternate}@keyframes tutg{from{opacity:.55}}#tut.done .tgh,#tut.free .tgh{display:none}
+#tut .tf .tgo{font-size:17px;color:#2a1404;background:#ffd24a;border-color:#7a4a10;min-height:44px;padding:4px 18px}#tut .tp .mg{grid-template-columns:repeat(3,11px);margin-right:6px}#tut .tp .mg u{width:11px;height:11px;font-size:0;line-height:11px}
 .stkg+.pkbt{position:sticky;bottom:-28px;margin:0 -12px -28px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));align-self:stretch;background:#140d08;z-index:3}
 @media(max-height:480px){#ov .steps,#ov .facs+.steps~.meta{display:none}}/* 가로로 눕힌 폰: 초기팩 창의 버튼이 화면 안에 들어오게 */
 #tut .tc.gh{opacity:.5}#tut .tc.gh.nx{opacity:1;border-color:#ffe27a}
@@ -1609,7 +1613,7 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 #rcol #fmp .mg{grid-template-columns:repeat(3,13px)}#rcol #fmp .mg u{width:13px;height:13px;font-size:9px;line-height:13px}
 #rcol #fmp .fn b{font-size:15px!important;letter-spacing:0;line-height:1.2}#rcol #fmp .fn small{font-size:13px;line-height:1.25;white-space:nowrap}
 .fmall{padding:7px;border:1px solid #a87a3c88;border-radius:2px;background:#2a1c12;color:var(--c-gold2);font-size:13px;cursor:pointer}.fmall:hover{filter:brightness(1.25)}
-#rcol #fmp .fmr{display:none;position:absolute;right:calc(100% + 16px);top:-10px;width:390px;grid-template-columns:1fr 1fr;gap:5px;padding:10px;background:linear-gradient(#2a1c12,#140d08);border:2px solid #a87a3c;border-radius:2px;box-shadow:0 10px 30px #000c;z-index:30}body.fmopen #rcol #fmp .fmr{display:grid}
+#rcol #fmp .fmr{display:none;position:absolute;right:calc(100% + 16px);top:-10px;width:540px;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px;background:linear-gradient(#2a1c12,#140d08);border:2px solid #a87a3c;border-radius:2px;box-shadow:0 10px 30px #000c;z-index:30}body.fmopen #rcol #fmp .fmr{display:grid}
 @media (max-height:800px){#rcol .fmnear{gap:4px}#rcol .fmnear .fmc{padding:3px 8px}#rcol #fmp .fmr{top:auto;bottom:-10px}.fmall{padding:5px}}
 /* 낮은 PC 화면: 손패 설명 창 대신 왼쪽 카드 정보에 전부 보여줌 */
 @media (max-height:800px){#side #peek .big[style*="url("]{width:88px!important}#side .pk-list{grid-template-columns:1fr;gap:4px}#side .pk-i{padding:3px 7px;gap:0}#side .pk-i.sk{grid-column:auto}#side .pk-i span{-webkit-line-clamp:unset;overflow:visible;display:block}#side .pk-tags{margin-bottom:5px}#side #peek:has(.pk-i:nth-child(4)) .big{display:none}#side .pk-i.cb,#side .pk-i.bd{display:block}#side .pk-i.cb b,#side .pk-i.bd b,#side .pk-i.cb span,#side .pk-i.bd span{display:inline;white-space:normal}#side .pk-i.cb b,#side .pk-i.bd b{margin-right:6px}}
@@ -3293,8 +3297,8 @@ const same = (s, p, want, mv) => {
   const P = s.players[p], u = [...P.hand, ...Object.values(P.board).flat()].find(x => x.uid === mv.uid);
   return u?.card.name === want.name && (mv.type !== 'play' || want.row === mv.row && (want.col == null || want.col === mv.col));
 };
-/** 지금 단계(step)에서 받아 줄 내 수인지. do가 null인 단계는 자유 */
-const tutOk = (s, step, mv) => !step?.do || same(s, 0, step.do, mv);
+/** 지금 단계(step)에서 받아 줄 내 수인지. do가 null인 단계는 자유, ui 단계(화면 둘러보기)는 아무 수도 받지 않음 */
+const tutOk = (s, step, mv) => !step?.ui && (!step?.do || same(s, 0, step.do, mv));
 /** 단계가 시키는 내 수(강조 표시용). 자유 단계는 null */
 const tutMove = (s, step) => (step?.do ? legalMoves(s, 0).find(m => same(s, 0, step.do, m)) || null : null);
 /** 적의 i번째 수(0부터). 준비된 수가 끝났거나 둘 수 없으면 null → 부르는 쪽에서 패스시킨다 */
@@ -9392,7 +9396,7 @@ function renderFmp() {
   const mUp = new Set(matchupsOf(S, ME).map(m => m.mine)), mDn = new Set(matchupsOf(S, AI).map(m => m.theirs)), foeT = doneTypes(S.players[AI]);
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   const chip = x => {
-    const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
+    const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : ''); d.dataset.f = x.f.id;
     const g = fmGrid(x.f, !POR.matches, x.have), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
     if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
@@ -9417,11 +9421,11 @@ const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u
 const fmGrid = (f, turn, have) => f.any ? `<u class="on any z-${slotTroop(f.shape[0][0])}">${SLT[f.shape[0][0]]}<b>${have == null ? '×' + f.need : have + '/' + f.need}</b></u>` : [0, 1, 2].map(a => [0, 1, 2].map(b => (turn ? slotU(f, b, a) : slotU(f, a, b))).join('')).join('');
 const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
-document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg')) fmSheet(false); }, true);
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg,#tut')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
-  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, false, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
+  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, !POR.matches, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? '. 좌우를 뒤집어도 돼요.' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
@@ -12558,7 +12562,8 @@ const TUTD = {
     { "id": "turn", "round": 1, "learn": "차례마다 하나", "say": "한 차례에 *하나씩*. 만총도 전열에!", "done": "이제 적의 차례예요", "do": { "type": "play", "name": "만총", "row": "front", "col": 1 }, "score": [13, 7] },
     { "id": "skill", "round": 1, "learn": "발동", "say": "*장료*를 눌러 스킬을 봐요", "look": { "name": "합비 방어", "say": "적 1명마다 *+1* (최대 +4)" }, "then": "놓은 다음 차례부터 *발동*할 수 있어요", "done": "적이 *2명*이라 *+2!*", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
     { "id": "pass", "round": 1, "learn": "패스와 손패", "say": "*크게 앞설 때 패스!* 이번 라운드는 더 못 놓아요", "done": "손패를 아끼고 *1라운드 승리!* 한 번 더!", "do": { "type": "pass" }, "score": [15, 10] },
-    { "id": "form1", "round": 2, "learn": "진형 만들기", "say": "전열을 *보병 셋*으로 채우면 방진!", "do": { "type": "play", "name": "문빙", "row": "front", "col": 0 }, "score": [5, 3] },
+    { "id": "book", "round": 2, "learn": "진형", "hello": "장수를 *모양대로* 놓으면 모두 강해져요. 이게 *진형*!", "say": "*진형 정보*를 눌러 봐요", "pc": "*전체 진형*을 눌러 봐요", "pick": "진형이 이렇게 많아요. *방진*을 눌러요", "look": "*전열에 보병 셋*이면 완성!", "go": "만들어 보기", "form": "bangjin", "ui": true, "do": null },
+    { "id": "form1", "round": 2, "learn": "진형 만들기", "say": "*방진*을 만들어요! 문빙을 전열에", "do": { "type": "play", "name": "문빙", "row": "front", "col": 0 }, "score": [5, 3] },
     { "id": "form2", "round": 2, "learn": "진형 만들기", "say": "검병도 *보병*이에요. 바로 옆에!", "do": { "type": "play", "name": "검병", "row": "front", "col": 1 }, "score": [9, 7] },
     { "id": "form3", "round": 2, "learn": "결속", "say": "*마지막 한 칸!* 창병을 놓아요", "done": "*방진* 완성! 전력 합이 *1.2배*", "do": { "type": "play", "name": "창병", "row": "front", "col": 2 }, "score": [15, 13] },
     { "id": "smash", "round": 2, "learn": "파괴로 진형 깨기", "say": "적도 방진! *수공*으로 무너뜨려요", "done": "약한 장수가 쓰러져 *진형이 깨졌어요*", "do": { "type": "play", "name": "수공", "row": "front" }, "score": [15, 5] },
@@ -12580,19 +12585,20 @@ const TIPD = [
  { "id": "merc", "when": "turn", "at": "card", "say": "*용병*은 적 칸에 놓으면 *2장* 뽑아요" }
 ]; // 처음 만난 순간의 한 줄 안내(data/tips.json). 조건은 src/tips.js의 nextTip
 const TUT = (() => {
-  let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null, seenSk = false;
+  let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null, seenSk = false, bk = 0; // bk: 진형 둘러보기 단계(0 목록 열기, 1 방진 고르기, 2 설명 보는 중)
   const step = () => TUTD.steps[i], tx = t => t.replace(/\*(.+?)\*/g, '<b>$1</b>'), face = () => `<i class="pface ${faceCls('wei_037')}"></i>`;
   const cd = (n, c = '') => { const x = [...CARDS, ...SOLDIERS.filter(s => s.faction === 'wei'), ...WEATHER].find(q => q.name === n); return `<i class="tc ${c}" style="background-image:${x && imgOf(x) || 'none'}"></i>`; };
   const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : cd(n, q === k ? 'gh nx' : 'gh')).join('');
+  const mini = id => `<span class="mg">${fmGrid(FORMATIONS.find(f => f.id === id), !POR.matches)}</span>`;
   /** 단계마다 붙는 작은 그림. d: 두고 난 뒤 */
   const PIC = {
     intro: () => '<em class="me">7</em><u>&gt;</u><em>3</em><u>▶</u><i class="tw"></i><i class="tw"></i>',
     place: d => (d ? '<em class="me">7</em><u>&gt;</u><em>0</em>' : `${cd('장료')}<u>▶</u><em class="me">7</em>`), turn: d => `<em class="me${d ? '' : ' hot'}">나</em><u>◀▶</u><em class="${d ? 'hot' : ''}">적</em>`,
     skill: d => `${cd('장료')}<u>▶</u><em class="up">${d ? '+2' : '발동'}</em>`, pass: d => (d ? '<i class="tw"></i><i class="tw no"></i>' : `<i class="tc bk"></i><i class="tc bk"></i><i class="tc bk"></i><u>▶</u><em class="rd">2</em>`),
-    form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
+    book: () => ['jangsa', 'hagik', 'bangjin'].map(mini).join('') + '<u>▶</u><em class="up">강해짐</em>', look: () => `${mini(step().form)}<u>▶</u><em class="x">×1.2</em>`, form1: () => row(0), form2: () => row(1), form3: d => row(d ? 3 : 2) + `<em class="x">×1.2</em>`,
     smash: d => (d ? `<i class="tc br"></i><u class="xx">✕</u><i class="tc br"></i>` : `<i class="tc wv"></i><u>▶</u><i class="tc en"></i><i class="tc en"></i><i class="tc en"></i>`), free: () => '<i class="tw"></i><i class="tw nx"></i>'
   };
-  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
+  const make = () => { el = document.createElement('div'); el.id = 'tut'; el.innerHTML = '<div class="tdim"></div><div class="tgh"></div><div class="tring"></div><i class="tfin"></i><div class="tbox"></div><div class="trot">폰을 세로로 돌려 주세요</div>'; document.body.appendChild(el); document.body.classList.add('tuton'); };
   const box = (s, text, d, more = '') => { const b = el.querySelector('.tbox'); b.innerHTML = `${face()}<div class="tt"><small>${s.learn}</small><p>${tx(text)}</p></div><div class="tp">${PIC[s.id](d)}</div><div class="tf"><span>${TUTD.steps.map((_, k) => `<i class="${k < i || d && k === i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</span>${more || '<button onclick="TUT.skip()">건너뛰기</button>'}</div>`; return b; };
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
@@ -12607,8 +12613,18 @@ const TUT = (() => {
     const t0 = performance.now(); await new Promise(r => { let arm = false; skipSay = r; el.onpointerdown = () => { arm = true; }; el.onclick = e => { if ((arm || !e.detail) && performance.now() - t0 > 350) r(); }; }); skipSay = null; if (el) el.onpointerdown = null; said = 0; last = ''; if (!el) return; seenSk = true; el.onclick = null; el.classList.remove('done', 'look'); SFX.play('click'); draw();
   }
   document.addEventListener('click', e => { if (on && !said && !busy && mode === 'play' && S.turn === ME && step().look && !seenSk && skEl()?.parentElement.contains(e.target)) { e.stopPropagation(); e.preventDefault(); look(); } }, true);
+  // ── 진형 둘러보기 ── 진형 정보를 열고 → 방진을 골라 → 설명을 본 뒤 직접 만들기로. 실제 진형 창을 그대로 씀
+  const popOn = () => $('fmpop').classList.contains('show'), sheetOn = () => document.body.classList.contains('fmopen');
+  const bkEl = () => (sheetOn() ? document.querySelector(`#fmp .fmr [data-f="${step().form}"]`) : document.querySelector(POR.matches ? '#fmp .fmb' : '#fmp .fmall'));
+  const bookEnd = () => { fmClose(); fmSheet(false); bk = 0; if (i < TUTD.steps.length - 1) i++; last = ''; draw(); };
+  document.addEventListener('click', e => {
+    if (!on || !el || !step().ui) return; const t = e.target;
+    if (!said && t.closest('#fmp') && !bkEl()?.contains(t)) { e.stopPropagation(); e.preventDefault(); if (performance.now() - noAt > 1300) { noAt = performance.now(); deny('밝은 곳을 눌러 보세요'); } return; }
+    setTimeout(draw, 0); setTimeout(draw, 230); // 창이 열리는 움직임이 끝난 자리에 다시 맞춤
+  }, true);
   /** 지금 밝힐 곳들. 마지막 것이 눌러야 할 곳 */
   const spots = () => {
+    if (step().ui) return popOn() ? [rect($('fmpop'))] : [sheetOn() ? rect(document.querySelector('#fmp .fmr')) : null, rect(bkEl())];
     const d = step().do; if (!d) return [rect($('bPass'))]; const P = S.players[ME];
     if (d.type === 'pass') return [rect($('bPass'))];
     const ok = rect($('pvbar').querySelector('.pvb button'));
@@ -12619,12 +12635,19 @@ const TUT = (() => {
     return FEEL.on ? [h, to] : c ? [c, h] : [h]; // 끌어 놓기: 카드에서 놓을 곳까지 손가락이 따라감
   };
   function draw() {
-    if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
+    if (!on || !el) return; document.body.classList.toggle('tutbk', !!step().ui); const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
     const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
-    const s = step(), sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, seenSk, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
-    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : s.look && seenSk ? s.then : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); if (!s.do) el.querySelector('.tfin').style.display = 'none'; place(sp);
+    if (step().ui) { if (popOn()) bk = 2; else if (bk === 2) return bookEnd(); else { if (sheetOn() && !bk) bkEl()?.scrollIntoView({ block: 'nearest' }); bk = +sheetOn(); } }
+    const s = step(), free = !s.do && !s.ui, sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, bk, seenSk, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
+    if (s.ui) { box(bk === 2 ? { ...s, id: 'look' } : s, bk === 2 ? s.look : bk ? s.pick : POR.matches ? s.say : s.pc, false, bk === 2 ? `<button class="tgo" onclick="TUT.book()">${s.go}</button>` : ''); el.classList.remove('free'); light(sp, false, false, bk === 2); ghost(); return place(sp, true); }
+    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : s.look && seenSk ? s.then : byTap && s.tap || s.say, false); el.classList.toggle('free', free); light(sp, mv, dg); ghost(); if (free) el.querySelector('.tfin').style.display = 'none'; place(sp);
   }
-  function light(sp, mv, dg) { // 두 점수는 늘 밝게. 테두리는 지금 누를 곳 하나에만(끌기는 집을 카드)
+  /** 만들 진형의 남은 칸을 판 위에 흐린 병사로 미리 보여 줌 */
+  function ghost() {
+    const F = TUTD.steps.filter(s => /^form/.test(s.id)), at = F.indexOf(step());
+    el.querySelector('.tgh').innerHTML = at < 0 ? '' : F.slice(at + 1).map(s => { const r = rect(cellOf(s.do)); return r ? `<i style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px">보병</i>` : ''; }).join('');
+  }
+  function light(sp, mv, dg, see) { // see: 보기만 하는 곳이라 손가락을 띄우지 않음 // 두 점수는 늘 밝게. 테두리는 지금 누를 곳 하나에만(끌기는 집을 카드)
     // 누를 곳은 빛 효과까지 넉넉히(PAD), 나머지는 3px. 밝은 칸끼리 겹쳐도 다시 어두워지지 않게, 어느 칸에도 안 드는 조각만 어둡게 칠한다
     const m = 3, W = innerWidth, H = innerHeight, on1 = mv ? 0 : sp.length - 1, PAD = 16;
     const holes = [...sp.map((r, k) => [r, k === on1 ? PAD : 8]), ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean).map(r => [r, m])].map(([r, q]) => [Math.floor(r.x - q), Math.floor(r.y - q), Math.ceil(r.x + r.w + q), Math.ceil(r.y + r.h + q)]);
@@ -12633,35 +12656,37 @@ const TUT = (() => {
     el.querySelector('.tdim').style.clipPath = `path("${path || 'M0 0Z'}")`;
     const e = el.querySelector('.tring'), a = sp[on1], q = a?.h < 44 ? 7 : m; e.style.cssText = a ? `left:${a.x - q}px;top:${a.y - q}px;width:${a.w + 2 * q}px;height:${a.h + 2 * q}px` : 'display:none'; e.classList.toggle('go', !!a);
     // 작은 버튼은 글자를 가리지 않게 손가락이 아래에서 가리킴
-    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.h < 44 ? r.x + r.w / 2 - 12 : r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.h < 44 ? r.y + r.h + 17 : r.y + r.h * .62) + 'px'; }
+    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg || see ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.h < 44 ? r.x + r.w / 2 - 12 : r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.h < 44 ? r.y + r.h + 17 : r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
-  function place(sp) {
-    const wide = innerWidth > innerHeight, ef = wide && rect(document.querySelector('#grid .cell:not(.me)[data-k="0"]')); if (ef) { const b = el.querySelector('.tbox'), l = Math.max(8, $('board').getBoundingClientRect().left + 8), w = Math.max(300, Math.min(440, ef.x - l - 12)); b.style.width = w + 'px'; b.style.left = Math.max(8, ef.x - 12 - w) + 'px'; b.style.top = Math.max(56, $('grid').getBoundingClientRect().top + $('grid').offsetHeight / 2 - b.offsetHeight / 2) + 'px'; return; }
-    const c0 = rect(document.querySelector('#grid .cell.ai')); if (innerWidth < 600 && c0) { const b = el.querySelector('.tbox'), x = c0.x - 6; b.style.width = innerWidth - x - 8 + 'px'; b.style.left = x + 'px'; b.style.top = Math.max(50, c0.y) + 'px'; return; } // 폰: 적 뒤쪽 두 줄 자리. 적 점수와 앞줄이 보임
+  function place(sp, over) { // over: 열린 창을 피해 놓음
+    const P = over && innerWidth > innerHeight && !popOn() && sheetOn() && rect(document.querySelector('#fmp .fmr')); if (P) { const b = el.querySelector('.tbox'), l = $('board').getBoundingClientRect().left + 8, w = Math.max(280, Math.min(440, P.x - l - 14)); b.style.width = w + 'px'; b.style.left = Math.max(8, P.x - 14 - w) + 'px'; b.style.top = Math.max(56, P.y + P.h / 2 - b.offsetHeight / 2) + 'px'; return; }
+    const wide = !over && innerWidth > innerHeight, ef = wide && rect(document.querySelector('#grid .cell:not(.me)[data-k="0"]')); if (ef) { const b = el.querySelector('.tbox'), l = Math.max(8, $('board').getBoundingClientRect().left + 8), w = Math.max(300, Math.min(440, ef.x - l - 12)); b.style.width = w + 'px'; b.style.left = Math.max(8, ef.x - 12 - w) + 'px'; b.style.top = Math.max(56, $('grid').getBoundingClientRect().top + $('grid').offsetHeight / 2 - b.offsetHeight / 2) + 'px'; return; }
+    const c0 = rect(document.querySelector('#grid .cell.ai')); if (!over && innerWidth < 600 && c0) { const b = el.querySelector('.tbox'), x = c0.x - 6; b.style.width = innerWidth - x - 8 + 'px'; b.style.left = x + 'px'; b.style.top = Math.max(50, c0.y) + 'px'; return; } // 폰: 적 뒤쪽 두 줄 자리. 적 점수와 앞줄이 보임
     const b = el.querySelector('.tbox'), g = $('grid').getBoundingClientRect(), w = Math.min(innerWidth - 16, 440); b.style.width = w + 'px'; const h = b.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, g.left + g.width / 2 - w / 2)), hit = y => sp.some(r => y < r.y + r.h + 10 && y + h > r.y - 10);
     const ys = [56, g.top + 6, innerHeight * .3, innerHeight * .5, innerHeight - h - 12], y = ys.find(y => !hit(y)) ?? 56; b.style.left = x + 'px'; b.style.top = y + 'px';
   }
   /** 두고 난 뒤의 한마디. 누르거나 잠시 지나면 넘어감 */
-  const say = async (s, k) => { if (!s?.done || !on) return; const g = gen; said = 1; const at = i; i = k; el.classList.remove('hide'); el.classList.add('done'); el.classList.remove('free'); const b = box(s, s.done, true, '<em>눌러서 계속</em>'); i = at; light([]); place([]); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 180); SFX.play('point', 4);
+  const say = async (s, k) => { if (!s?.done || !on) return; const g = gen; said = 1; const at = i; i = k; el.classList.remove('hide'); el.classList.add('done'); el.classList.remove('free'); const b = box(s, s.done, true, '<em>눌러서 계속</em>'); i = at; light([]); ghost(); place([], s.id === 'book'); b.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], 180); SFX.play('point', 4);
     await new Promise(r => { const t = setTimeout(r, 5200); skipSay = () => { clearTimeout(t); r(); }; const t0 = performance.now(); el.onclick = () => { if (performance.now() - t0 > 350) skipSay(); }; }); skipSay = null; said = 0; last = ''; if (g !== gen || !el) return; el.onclick = null; el.classList.remove('done'); el.classList.add('hide'); };
   let noAt = 0, fin = false;
-  const stop = () => { on = false; said = 0; clearInterval(tick); skipSay?.(); el?.remove(); el = null; document.body.classList.remove('tuton'); };
+  const stop = () => { on = false; said = 0; clearInterval(tick); skipSay?.(); if (el) { fmClose(); fmSheet(false); } el?.remove(); el = null; document.body.classList.remove('tuton', 'tutbk'); };
   const KEY = 'jjg_tut', finish = () => { try { localStorage.setItem(KEY, '1'); localStorage.setItem(INTROKEY, '1'); } catch (e) {} fin = true; }; // 초기팩보다 먼저 하므로 저장(SV)과 따로 기억
   return {
     get on() { return on; }, get done() { try { return fin || !!localStorage.getItem(KEY); } catch (e) { return fin; } }, sync: draw, stop,
     /** 둘 수 있는 수인지. 아니면 짧게 막음 */
     ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny(document.body.classList.contains('fldrag') ? '밝은 칸에 놓아요' : '밝은 곳을 눌러 보세요'); } return false; },
     peek(c) { if (!on || !el || said || S.turn !== ME || !step().look || c.name !== step().do.name) return false; look(); return true; }, // 길게 눌러도 같은 설명
-    hand: u => { const d = step().do; if (!d || d.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
+    hand: u => { const d = step().do; if (!d && !step().ui || d?.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
     miss() { if (on && step().do) { noAt = performance.now(); deny('밝은 칸에 놓아요'); } }, // 다른 칸에 끌어 놓았을 때
     took() { prev = { s: step(), k: i }; if (i < TUTD.steps.length - 1) i++; last = ''; draw(); },
     async after() { if (prev && prev.s.id !== 'pass' && prev.s.do) { const p = prev; prev = null; await say(p.s, p.k); } }, // 적이 두기 전
-    async late() { if (prev?.s.id === 'pass') { const p = prev; prev = null; await say(p.s, p.k); } }, // 패스는 라운드가 끝난 뒤
+    async late() { if (prev?.s.id !== 'pass') return; const p = prev, g = gen; prev = null; await say(p.s, p.k); if (g === gen && on && step().hello) await say({ ...step(), done: step().hello }, p.k); }, // 패스는 라운드가 끝난 뒤. 이어서 진형 소개
+    book: bookEnd,
     foe() { return tutFoe(TUTD, S, foe++) || { type: 'pass' }; },
     async start() {
       stop(); runLeave(); SCO = null; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove()); $('scb')?.remove(); SFX.play('click');
-      const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; seenSk = false; render(); await vsIntro(); if (g !== gen) return;
+      const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; seenSk = false; bk = 0; render(); await vsIntro(); if (g !== gen) return;
       fxSkip = false; if (!CALM.matches) await dealShow(g, true); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); await say({ id: 'intro', learn: TUTD.intro.learn, done: TUTD.intro.say }, -1); if (g !== gen) return; render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
     skip() { overlay('<h2>튜토리얼을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
