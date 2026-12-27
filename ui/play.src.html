@@ -830,6 +830,7 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 .pvchip{white-space:nowrap}
 .acti{font:800 10px sans-serif;font-style:normal;background:#e2a21c;color:#2a1800;border-radius:7px;padding:0 5px;vertical-align:1px}
 .mg u.z-i{background:#5b86c9;color:#fff}.mg u.z-c{background:#d98a3a;color:#fff}.mg u.z-a{background:#4f9d62;color:#fff}.mg u.z-h{background:#a067c9;color:#fff}.fmc.done .mg u.on{background:var(--gold);color:#2a1800}
+.mg u.any,.shp u.any{grid-column:1/-1;grid-row:1/4;width:auto!important;height:auto!important;min-height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px!important;line-height:1!important}.mg u.any b{font-size:14px!important;line-height:1!important}.shp u.any{min-height:96px;font-size:24px!important}.shp u.any b{font-size:32px}
 .shp u.z-i{background:#5b86c9!important;color:#fff!important}.shp u.z-c{background:#d98a3a!important;color:#fff!important}.shp u.z-a{background:#4f9d62!important;color:#fff!important}.shp u.z-h{background:#a067c9!important;color:#fff!important}
 .fmc s,.fmx s{text-decoration:none;font-size:.86em;opacity:.8;font-weight:700}.fmc.brkn .fn small{color:#ff9a8a}
 @media(prefers-reduced-motion:reduce){.actb,.cell.tgt .card{animation:none!important}}
@@ -1549,7 +1550,7 @@ function renderFmp() {
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   const chip = x => {
     const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
-    const g = [0, 1, 2].map(a => [0, 1, 2].map(b => (POR.matches ? slotU(x.f, a, b) : slotU(x.f, b, a))).join('')).join(''), ty = FTYPE[x.f.id];
+    const g = fmGrid(x.f, !POR.matches, x.have), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
     if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
     else if (!x.inst.length && !x.sub && !x.broken && !x.blocked) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상대 결속을 깨요' : '상대 진형의 상성에 막혀요'; } }
@@ -1569,13 +1570,15 @@ function renderFmp() {
 const fmPred = (ty, foeT) => [...foeT].some(a => FBEATS[a].includes(ty)) ? -1 : FBEATS[ty].some(x => foeT.has(x)) ? 1 : 0;
 const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영', 1: '기', 2: '극', 3: '검', 4: '노', 5: '창', 6: '궁' };
 const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u>' : `<u class="on z-${slotTroop(k)}">${SLT[k]}</u>`; };
+/** 진형 그림. 자리를 가리지 않는 진형(6기병)은 칸 대신 병종과 모은 수만 크게 */
+const fmGrid = (f, turn, have) => f.any ? `<u class="on any z-${slotTroop(f.shape[0][0])}">${SLT[f.shape[0][0]]}<b>${have == null ? '×' + f.need : have + '/' + f.need}</b></u>` : [0, 1, 2].map(a => [0, 1, 2].map(b => (turn ? slotU(f, b, a) : slotU(f, a, b))).join('')).join('');
 const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
-  const f = x.f, t = FTYPE[f.id], g = [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
+  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, false, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? '. 좌우를 뒤집어도 돼요.' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
@@ -2113,7 +2116,7 @@ function dgDetail(c) {
   r.innerHTML = `<div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
     chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('');
 }
-function shapeHTML(f) { return [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''); }
+function shapeHTML(f) { return fmGrid(f, false); }
 function wheelSVG() {
   const order = ['bang', 'jang', 'eor', 'won', 'hak'], P = {}; order.forEach((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; P[k] = [150 + 108 * Math.cos(a), 140 + 100 * Math.sin(a)]; });
   let ln = ''; for (const a of order) for (const b of FBEATS[a]) { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ln += `<line x1="${x1 + ux * 30}" y1="${y1 + uy * 30}" x2="${x2 - ux * 32}" y2="${y2 - uy * 32}" stroke="#ff8a5a" stroke-width="2.2" marker-end="url(#ara)" opacity=".85"/>`; }

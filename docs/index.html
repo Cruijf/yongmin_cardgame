@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="53f7d5d707">
+<meta name="jjg-ver" content="91f533578b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -379,6 +379,7 @@ html,body{background:
 .rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
 .rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}
 .rpick button{position:relative}.rpick button[data-n]::after{content:"×" attr(data-n);position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:9px;background:#c8452e;color:#fff;font:800 14px sans-serif}
+.rpick button small{white-space:nowrap}
 /* 연승 모드 그림 화면: 재질과 가로 배치. 세로 배치는 tall.css가 덮어씀 */
 .rbg{display:none}
 @media(min-width:821px) and (min-height:501px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
@@ -1190,6 +1191,7 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 .pvchip{white-space:nowrap}
 .acti{font:800 10px sans-serif;font-style:normal;background:#e2a21c;color:#2a1800;border-radius:7px;padding:0 5px;vertical-align:1px}
 .mg u.z-i{background:#5b86c9;color:#fff}.mg u.z-c{background:#d98a3a;color:#fff}.mg u.z-a{background:#4f9d62;color:#fff}.mg u.z-h{background:#a067c9;color:#fff}.fmc.done .mg u.on{background:var(--gold);color:#2a1800}
+.mg u.any,.shp u.any{grid-column:1/-1;grid-row:1/4;width:auto!important;height:auto!important;min-height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px!important;line-height:1!important}.mg u.any b{font-size:14px!important;line-height:1!important}.shp u.any{min-height:96px;font-size:24px!important}.shp u.any b{font-size:32px}
 .shp u.z-i{background:#5b86c9!important;color:#fff!important}.shp u.z-c{background:#d98a3a!important;color:#fff!important}.shp u.z-a{background:#4f9d62!important;color:#fff!important}.shp u.z-h{background:#a067c9!important;color:#fff!important}
 .fmc s,.fmx s{text-decoration:none;font-size:.86em;opacity:.8;font-weight:700}.fmc.brkn .fn small{color:#ff9a8a}
 @media(prefers-reduced-motion:reduce){.actb,.cell.tgt .card{animation:none!important}}
@@ -9332,7 +9334,7 @@ function renderFmp() {
   const cy = document.createElement('div'); cy.className = 'fmc cyb'; cy.innerHTML = '<span class="fn"><b>상성</b><small>순환도</small></span>'; cy.onclick = e => { e.stopPropagation(); fmCycle(); }; row.appendChild(cy);
   const chip = x => {
     const d = document.createElement('div'); d.className = 'fmc' + (x.bonded ? ' done' : '') + (x.f.fac ? ' fac' : '') + (x.broken || x.sub || x.blocked ? ' lock' : '') + (x.broken ? ' brkn' : '');
-    const g = [0, 1, 2].map(a => [0, 1, 2].map(b => (POR.matches ? slotU(x.f, a, b) : slotU(x.f, b, a))).join('')).join(''), ty = FTYPE[x.f.id];
+    const g = fmGrid(x.f, !POR.matches, x.have), ty = FTYPE[x.f.id];
     d.innerHTML = `<span class="mg">${g}</span><span class="fn"><b>${x.f.name}</b><small>×${x.mult / 10} ${fmState(x)}</small><em class="fb at">▶${FNAME[FBEATS[ty][0]]}</em></span>`;
     if (x.bonded && mUp.has(ty)) d.classList.add('mu-up');
     else if (!x.inst.length && !x.sub && !x.broken && !x.blocked) { const pr = fmPred(ty, foeT); if (pr) { d.classList.add(pr > 0 ? 'mu-can' : 'mu-risk'); d.title = pr > 0 ? '완성하면 상대 결속을 깨요' : '상대 진형의 상성에 막혀요'; } }
@@ -9352,13 +9354,15 @@ function renderFmp() {
 const fmPred = (ty, foeT) => [...foeT].some(a => FBEATS[a].includes(ty)) ? -1 : FBEATS[ty].some(x => foeT.has(x)) ? 1 : 0;
 const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영', 1: '기', 2: '극', 3: '검', 4: '노', 5: '창', 6: '궁' };
 const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u>' : `<u class="on z-${slotTroop(k)}">${SLT[k]}</u>`; };
+/** 진형 그림. 자리를 가리지 않는 진형(6기병)은 칸 대신 병종과 모은 수만 크게 */
+const fmGrid = (f, turn, have) => f.any ? `<u class="on any z-${slotTroop(f.shape[0][0])}">${SLT[f.shape[0][0]]}<b>${have == null ? '×' + f.need : have + '/' + f.need}</b></u>` : [0, 1, 2].map(a => [0, 1, 2].map(b => (turn ? slotU(f, b, a) : slotU(f, a, b))).join('')).join('');
 const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
 const LINE_TXT = { bangjin: '이어 키우기: 팔문금쇄진', jangsa: '이어 키우기: 어린진 또는 원진', chuhaeng: '이어 키우기: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
-  const f = x.f, t = FTYPE[f.id], g = [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
+  const f = x.f, t = FTYPE[f.id], g = fmGrid(f, false, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? '. 좌우를 뒤집어도 돼요.' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
@@ -10841,6 +10845,24 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   /** 곧 진형 연출이 나오면 배율만큼은 점수판에 미리 더하지 않고 기다림 */
   const expect = e => { if (!act() || e.t !== 'form' || S.fin || hold[e.q] != null) return; const all = score(S, e.q), v = all - e.sc.gain; if (disp[e.q] != null && disp[e.q] <= v) { hold[e.q] = v; wake(); } };
   const GC = { bt3: [.6, .85, 1], bt5: [1, .8, .35], bt8: [.78, .5, 1] };
+  /** 병종 특수 진형(6기병 등)만의 0.7초 합동 동작: 배율이 찍히기 직전에 여섯 장이 함께 움직임. cs: 모인 카드, w·h: 카드 크기 */
+  function sixMove(id, cs, cx, cy, w, h, d) {
+    const k = K(), T = 1 / d, wt = [1, .95, .8], dust = [.78, .68, .5], hit = (at, z, snd) => setTimeout(() => { if (fxSkip) return; shake += z * k; SFX.play(snd); wake(); }, at * d * 1000);
+    const line = (x, y, a, v, len, z, c, delay, l = .4) => parts.push({ x, y, vx: Math.cos(a) * v * T, vy: Math.sin(a) * v * T, g: 0, d: 0, l: l * d, a: 1, z, len, r: a, c, k: 0, w: delay * d }), after = (at, f) => setTimeout(() => { if (!fxSkip && cs[0].m) { f(); wake(); } }, at * d * 1000);
+    if (id === 'six1') { // 기병: 뒤로 당겼다가 여섯이 한꺼번에 내달리고, 발굽 먼지가 남음
+      const go = Math.min(w * .8, innerWidth * .1); cs.forEach(({ m }) => { m.x0 = m.to.x; m.to.x -= go * .5; });
+      after(.28, () => cs.forEach(({ m }, i) => { m.to.x = m.x0 + go; m.vr += 3 * k; for (let j = 0; j < 7 * k; j++) parts.push({ x: m.x - w * .3, y: m.y + h * .45, vx: rnd(-420, -90), vy: rnd(-150, 10), g: 240, d: 3, l: rnd(.3, .6), a: .8, z: Math.round(rnd(2, 4)) * 3, c: dust, k: 0, w: i * .02 }); }));
+      for (let i = 0; i < 12 * k; i++) line(cx - w * 2.4, cy + rnd(-1, 1) * h, 0, 2100, 16, 3, wt, .3 + i * .03, .32);
+      after(.74, () => cs.forEach(({ m }) => { m.to.x = m.x0; })); hit(.3, 8, 'charge'); hit(.55, 12, 'smack');
+    } else if (id === 'six5') cs.forEach(({ m }, i) => { const at = .15 + (i % 3) * .2; after(at, () => { m.vy -= 1100 * k; m.fl = .5; shake += 5 * k; SFX.play('spear'); for (let j = -1; j < 2; j++) line(m.x + j * w * .2, m.y - h * .5, -1.5708, 1500, 12, 4, wt, 0, .22); }); }); // 창병: 왼쪽부터 차례로 위로 내지름
+    else if (id === 'six3') [[-.62, -1], [.62, 1], [0, 0]].forEach(([a, o], i) => after(.12 + i * .24, () => { slash(cx, cy + o * h * .12, a, w * 5.2, wt); slash(cx, cy + o * h * .12 + 8, a, w * 4, GC.bt5); cs.forEach(({ m }) => { m.vx += (i % 2 ? -1 : 1) * 420 * k; m.fl = .35; }); shake += (6 + i * 4) * k; SFX.play('slash'); })); // 검병: 세 번 크게 벰
+    else if (id === 'six2') cs.forEach(({ m }, i) => { const a = Math.atan2(m.y - cy, m.x - cx); after(.15 + i * .08, () => { m.vr += 16 * k; m.vx += Math.cos(a) * 700 * k; m.vy += Math.sin(a) * 700 * k; m.fl = .4; shake += 4 * k; slash(m.x, m.y, a + 1.57, w * 2, wt); if (i % 2 === 0) SFX.play('slash'); }); }); // 극병: 돌아가며 바깥으로 휘두름
+    else { const rapid = id === 'six4', n = Math.round((rapid ? 42 : 26) * k); // 궁병: 하늘로 일제히 쏘고 쏟아짐 / 연노: 짧은 화살을 쉬지 않고 쏨
+      if (rapid) { for (let i = 0; i < n; i++) { const { m } = cs[i % cs.length]; line(m.x + rnd(-.3, .3) * w, m.y - h * .5, -1.5708 + rnd(-.12, .12), 1700, 7, 4, i % 3 ? wt : GC.bt5, .06 + i / n * .72, .3); } cs.forEach(({ m }, i) => { for (let j = 0; j < 4; j++) after(.08 + i * .03 + j * .19, () => { m.vy += 330 * k; }); }); for (let j = 0; j < 4; j++) hit(.1 + j * .19, 4, 'bow'); }
+      else { cs.forEach(({ m }) => { m.vy += 700 * k; }); for (let i = 0; i < n; i++) { const { m } = cs[i % cs.length], a = -1.5708 + rnd(-.2, .2); line(m.x + rnd(-.3, .3) * w, m.y - h * .5, a, 1900, 11, 4, wt, .02 + rnd(0, .06), .34); line(cx + rnd(-2.2, 2.2) * w, cy - h * 2.2, 1.35 + rnd(-.08, .08), 2300, 11, 4, i % 3 ? wt : GC.bt5, .48 + rnd(0, .26), .4); } hit(.04, 8, 'bow'); hit(.62, 14, 'smack'); }
+    }
+    wake();
+  }
   async function bond(e) {
     if (!act() || !boot()) return false; const f = F_OF(e.id), P = S.players[e.q], mine = e.q === ME, n = f.need, big = n >= 5, fx = $('fx'), g = gen, sc = e.sc;
     const foe = S.fin ? 0 : score(S, 1 - e.q), all = S.fin ? 0 : score(S, e.q), turn = mine && all - sc.gain <= foe && all > foe; expect(e);
@@ -10863,7 +10885,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     }
     if (sum !== sc.sum) ch.textContent = sum = sc.sum;
     await wait(180); if (!okay()) return fin(), true;
-    const an = big ? .7 : .5; if (!fxSkip) SFX.play('rise', an * pace); cs.forEach(x => { x.m.to.s = 1.04; }); await wait(an * 1000); if (!okay()) return fin(), true;
+    const an = big ? .7 : .5; if (!fxSkip) SFX.play('rise', an * pace); cs.forEach(x => { x.m.to.s = 1.04; }); if (f.id.startsWith('six') && !fxSkip) sixMove(f.id, cs, cx, cy, CW, CH, an * pace); await wait(an * 1000); if (!okay()) return fin(), true;
     mu.textContent = sc.mult; mu.animate([{ transform: 'scale(4.5) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.86) rotate(3deg)', opacity: 1, offset: .5 }, { transform: 'none' }], { duration: 320 * pace, easing: 'ease-in' }); await wait(160); if (!okay()) return fin(), true;
     stop = (big ? .16 : .09) * k; shake += (big ? 22 : 12) * k; SFX.play('multi', n >= 8 ? 2 : big ? 1 : 0); try { navigator.vibrate?.(big ? [30, 30, 50] : 25); } catch (_) { } ring(cx, cy, CH * (big ? 5.5 : 3.6), gc, .5); glow(cx, cy, CH * 4.5, gc.map(v => v * .8), .4, .35); burst(cx, cy, n >= 8 ? 170 : big ? 110 : 50, big ? 820 : 580, 120, CW * .5); cs.forEach(x => { x.m.fl = .4; x.m.vs += 4 * k; x.m.to.s = 1; x.m.to.gold = .8; });
     await wait(big ? 900 : 700); if (!okay()) return fin(), true; C.className = 'flc sum'; const N = big ? 14 : 10; for (let i = 1; i <= N && !fxSkip; i++) { ch.textContent = Math.round(sum + sc.gain * (1 - (1 - i / N) ** 2)); SFX.play('roll', i / N); await wait(62); if (!okay()) return fin(), true; }
@@ -11873,7 +11895,7 @@ function dgDetail(c) {
   r.innerHTML = `<div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
     chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('');
 }
-function shapeHTML(f) { return [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''); }
+function shapeHTML(f) { return fmGrid(f, false); }
 function wheelSVG() {
   const order = ['bang', 'jang', 'eor', 'won', 'hak'], P = {}; order.forEach((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; P[k] = [150 + 108 * Math.cos(a), 140 + 100 * Math.sin(a)]; });
   let ln = ''; for (const a of order) for (const b of FBEATS[a]) { const [x1, y1] = P[a], [x2, y2] = P[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ln += `<line x1="${x1 + ux * 30}" y1="${y1 + uy * 30}" x2="${x2 - ux * 32}" y2="${y2 - uy * 32}" stroke="#ff8a5a" stroke-width="2.2" marker-end="url(#ara)" opacity=".85"/>`; }

@@ -166,6 +166,24 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   /** 곧 진형 연출이 나오면 배율만큼은 점수판에 미리 더하지 않고 기다림 */
   const expect = e => { if (!act() || e.t !== 'form' || S.fin || hold[e.q] != null) return; const all = score(S, e.q), v = all - e.sc.gain; if (disp[e.q] != null && disp[e.q] <= v) { hold[e.q] = v; wake(); } };
   const GC = { bt3: [.6, .85, 1], bt5: [1, .8, .35], bt8: [.78, .5, 1] };
+  /** 병종 특수 진형(6기병 등)만의 0.7초 합동 동작: 배율이 찍히기 직전에 여섯 장이 함께 움직임. cs: 모인 카드, w·h: 카드 크기 */
+  function sixMove(id, cs, cx, cy, w, h, d) {
+    const k = K(), T = 1 / d, wt = [1, .95, .8], dust = [.78, .68, .5], hit = (at, z, snd) => setTimeout(() => { if (fxSkip) return; shake += z * k; SFX.play(snd); wake(); }, at * d * 1000);
+    const line = (x, y, a, v, len, z, c, delay, l = .4) => parts.push({ x, y, vx: Math.cos(a) * v * T, vy: Math.sin(a) * v * T, g: 0, d: 0, l: l * d, a: 1, z, len, r: a, c, k: 0, w: delay * d }), after = (at, f) => setTimeout(() => { if (!fxSkip && cs[0].m) { f(); wake(); } }, at * d * 1000);
+    if (id === 'six1') { // 기병: 뒤로 당겼다가 여섯이 한꺼번에 내달리고, 발굽 먼지가 남음
+      const go = Math.min(w * .8, innerWidth * .1); cs.forEach(({ m }) => { m.x0 = m.to.x; m.to.x -= go * .5; });
+      after(.28, () => cs.forEach(({ m }, i) => { m.to.x = m.x0 + go; m.vr += 3 * k; for (let j = 0; j < 7 * k; j++) parts.push({ x: m.x - w * .3, y: m.y + h * .45, vx: rnd(-420, -90), vy: rnd(-150, 10), g: 240, d: 3, l: rnd(.3, .6), a: .8, z: Math.round(rnd(2, 4)) * 3, c: dust, k: 0, w: i * .02 }); }));
+      for (let i = 0; i < 12 * k; i++) line(cx - w * 2.4, cy + rnd(-1, 1) * h, 0, 2100, 16, 3, wt, .3 + i * .03, .32);
+      after(.74, () => cs.forEach(({ m }) => { m.to.x = m.x0; })); hit(.3, 8, 'charge'); hit(.55, 12, 'smack');
+    } else if (id === 'six5') cs.forEach(({ m }, i) => { const at = .15 + (i % 3) * .2; after(at, () => { m.vy -= 1100 * k; m.fl = .5; shake += 5 * k; SFX.play('spear'); for (let j = -1; j < 2; j++) line(m.x + j * w * .2, m.y - h * .5, -1.5708, 1500, 12, 4, wt, 0, .22); }); }); // 창병: 왼쪽부터 차례로 위로 내지름
+    else if (id === 'six3') [[-.62, -1], [.62, 1], [0, 0]].forEach(([a, o], i) => after(.12 + i * .24, () => { slash(cx, cy + o * h * .12, a, w * 5.2, wt); slash(cx, cy + o * h * .12 + 8, a, w * 4, GC.bt5); cs.forEach(({ m }) => { m.vx += (i % 2 ? -1 : 1) * 420 * k; m.fl = .35; }); shake += (6 + i * 4) * k; SFX.play('slash'); })); // 검병: 세 번 크게 벰
+    else if (id === 'six2') cs.forEach(({ m }, i) => { const a = Math.atan2(m.y - cy, m.x - cx); after(.15 + i * .08, () => { m.vr += 16 * k; m.vx += Math.cos(a) * 700 * k; m.vy += Math.sin(a) * 700 * k; m.fl = .4; shake += 4 * k; slash(m.x, m.y, a + 1.57, w * 2, wt); if (i % 2 === 0) SFX.play('slash'); }); }); // 극병: 돌아가며 바깥으로 휘두름
+    else { const rapid = id === 'six4', n = Math.round((rapid ? 42 : 26) * k); // 궁병: 하늘로 일제히 쏘고 쏟아짐 / 연노: 짧은 화살을 쉬지 않고 쏨
+      if (rapid) { for (let i = 0; i < n; i++) { const { m } = cs[i % cs.length]; line(m.x + rnd(-.3, .3) * w, m.y - h * .5, -1.5708 + rnd(-.12, .12), 1700, 7, 4, i % 3 ? wt : GC.bt5, .06 + i / n * .72, .3); } cs.forEach(({ m }, i) => { for (let j = 0; j < 4; j++) after(.08 + i * .03 + j * .19, () => { m.vy += 330 * k; }); }); for (let j = 0; j < 4; j++) hit(.1 + j * .19, 4, 'bow'); }
+      else { cs.forEach(({ m }) => { m.vy += 700 * k; }); for (let i = 0; i < n; i++) { const { m } = cs[i % cs.length], a = -1.5708 + rnd(-.2, .2); line(m.x + rnd(-.3, .3) * w, m.y - h * .5, a, 1900, 11, 4, wt, .02 + rnd(0, .06), .34); line(cx + rnd(-2.2, 2.2) * w, cy - h * 2.2, 1.35 + rnd(-.08, .08), 2300, 11, 4, i % 3 ? wt : GC.bt5, .48 + rnd(0, .26), .4); } hit(.04, 8, 'bow'); hit(.62, 14, 'smack'); }
+    }
+    wake();
+  }
   async function bond(e) {
     if (!act() || !boot()) return false; const f = F_OF(e.id), P = S.players[e.q], mine = e.q === ME, n = f.need, big = n >= 5, fx = $('fx'), g = gen, sc = e.sc;
     const foe = S.fin ? 0 : score(S, 1 - e.q), all = S.fin ? 0 : score(S, e.q), turn = mine && all - sc.gain <= foe && all > foe; expect(e);
@@ -188,7 +206,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     }
     if (sum !== sc.sum) ch.textContent = sum = sc.sum;
     await wait(180); if (!okay()) return fin(), true;
-    const an = big ? .7 : .5; if (!fxSkip) SFX.play('rise', an * pace); cs.forEach(x => { x.m.to.s = 1.04; }); await wait(an * 1000); if (!okay()) return fin(), true;
+    const an = big ? .7 : .5; if (!fxSkip) SFX.play('rise', an * pace); cs.forEach(x => { x.m.to.s = 1.04; }); if (f.id.startsWith('six') && !fxSkip) sixMove(f.id, cs, cx, cy, CW, CH, an * pace); await wait(an * 1000); if (!okay()) return fin(), true;
     mu.textContent = sc.mult; mu.animate([{ transform: 'scale(4.5) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.86) rotate(3deg)', opacity: 1, offset: .5 }, { transform: 'none' }], { duration: 320 * pace, easing: 'ease-in' }); await wait(160); if (!okay()) return fin(), true;
     stop = (big ? .16 : .09) * k; shake += (big ? 22 : 12) * k; SFX.play('multi', n >= 8 ? 2 : big ? 1 : 0); try { navigator.vibrate?.(big ? [30, 30, 50] : 25); } catch (_) { } ring(cx, cy, CH * (big ? 5.5 : 3.6), gc, .5); glow(cx, cy, CH * 4.5, gc.map(v => v * .8), .4, .35); burst(cx, cy, n >= 8 ? 170 : big ? 110 : 50, big ? 820 : 580, 120, CW * .5); cs.forEach(x => { x.m.fl = .4; x.m.vs += 4 * k; x.m.to.s = 1; x.m.to.gold = .8; });
     await wait(big ? 900 : 700); if (!okay()) return fin(), true; C.className = 'flc sum'; const N = big ? 14 : 10; for (let i = 1; i <= N && !fxSkip; i++) { ch.textContent = Math.round(sum + sc.gain * (1 - (1 - i / N) ** 2)); SFX.play('roll', i / N); await wait(62); if (!okay()) return fin(), true; }

@@ -39,3 +39,4 @@
 .rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
 .rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}
 .rpick button{position:relative}.rpick button[data-n]::after{content:"×" attr(data-n);position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:9px;background:#c8452e;color:#fff;font:800 14px sans-serif}
+.rpick button small{white-space:nowrap}
