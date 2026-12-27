@@ -70,6 +70,14 @@ test('용병: 상대 필드에 놓이고 드로우 1장', () => {
   const s = fixture('qun', 'wei', ['이각'], []); const n = s.players[0].hand.length; play(s, 0, '이각');
   assert.equal(s.players[1].board.front.length, 1); assert.equal(s.players[0].hand.length, n);
 });
+test('용병(진형 모드): 내 필드에 놓으면 인연에 들고, 상대 필드에 놓으면 기본 전력으로 자리를 차지하고 1장 드로우', () => {
+  const Q = ['원소', '고람', '순우경'].map(n => cards.find(c => c.name === n)), start = () => { const s = newGame({ decks: [cards.filter(c => c.faction === 'qun').slice(0, 22), cards.filter(c => c.faction === 'wei').slice(0, 22)], factions: ['qun', 'wei'], bonds: J('bonds.json'), seed: 3, grid: true }); s.turn = 0; const P = s.players[0];
+    P.hand = [{ uid: 903, card: Q[2], power: Q[2].power, owner: 0, home: 0 }, ...P.hand.slice(0, 2)]; P.board.front = [0, 1].map(i => ({ uid: 901 + i, card: Q[i], power: Q[i].power, row: 'front', col: i, owner: 0, home: 0 })); return s; };
+  let s = start(), n = s.players[0].hand.length; const mv = legalMoves(s, 0).filter(m => m.uid === 903); assert.ok(mv.some(m => m.foe) && mv.some(m => !m.foe));
+  const own = { ...mv.find(m => !m.foe && m.row === 'ranged') }, before = unitPower(s, 0, s.players[0].board.front[1]); apply(s, 0, own); assert.equal(s.players[0].hand.length, n - 1); assert.ok(unitPower(s, 0, s.players[0].board.front[1]) > before); // 관도군 3명 완성
+  s = start(); const foe = mv.find(m => m.foe && m.row === 'front' && m.col === 2); apply(s, 0, foe); const u = s.players[1].board.front.find(x => x.uid === 903); assert.equal(u.col, 2); assert.equal(unitPower(s, 1, u), u.power); assert.equal(s.players[0].hand.length, n);
+  s = start(); s.players[0].hand[0].card = Q[1]; assert.throws(() => apply(s, 0, { ...foe })); // 용병이 아니면 상대 필드에 못 놓음
+});
 test('지도자: 제갈량 -3, 원소 +5, 1회만 사용', () => {
   const s = fixture('shu', 'qun', ['마량', '미축'], ['황보숭'], 'shu_zhuge', null); play(s, 0, '마량', 'tactic');
   const t = play(s, 1, '황보숭', 'front'); const before = t.power;

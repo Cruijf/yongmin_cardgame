@@ -140,11 +140,11 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     const c = document.querySelector('#grid .cell.me'), w = c ? c.getBoundingClientRect().width : p.w, up = touch ? w * .55 : 0, el2 = handEl(uid) || el;
     const m = mk(uid, el2, { x: p.x, y: p.y, w: el2.offsetWidth || p.w }, { held: true, to: { x, y: y - up, w: w, s: 1.12, lift: 1 }, vs: 3 * K(), vtx: 4 * K() }); drag = { uid, id, m, up, wx: u.card.type === 'weather', x0: x, y0: y }; hide(uid, 'h'); document.body.classList.add('fldrag'); move(x, y); return true;
   }
-  function near(x, y) { let b = null, d = 1e9; document.querySelectorAll('#grid .cell.me').forEach(c => { if (!c.querySelector('.tile')) return; const r = mid(c.getBoundingClientRect()), l = Math.hypot(r.x - x, r.y - y); if (l < r.h * .72 && l < d) { d = l; b = +c.dataset.k; } }); return b; }
+  function near(x, y) { let b = null, d = 1e9; document.querySelectorAll('#grid .cell').forEach(c => { if (!c.querySelector('.tile')) return; const r = mid(c.getBoundingClientRect()), l = Math.hypot(r.x - x, r.y - y); if (l < r.h * .72 && l < d) { d = l; b = (c.classList.contains('ai') ? 9 : 0) + +c.dataset.k; } }); return b; } // 9부터는 상대 칸(용병)
   function move(x, y) {
     const d = drag; if (!d) return; d.m.to.x = x; d.m.to.y = y - d.up; wake(); if (!S.players[ME].hand.some(u => u.uid === d.uid)) return end(false);
     if (d.wx && sel?.rows?.length === 1) { d.ok = y < $('hand').getBoundingClientRect().top - 10; return; }
-    const k = near(x, y - d.up); d.ok = k != null; if (k === d.k) return; d.k = k; if (k == null) { if (pv) setPv(null); } else setPv({ type: 'play', uid: d.uid, row: ROWS[k / 3 | 0], col: k % 3 });
+    const k = near(x, y - d.up); d.ok = k != null; if (k === d.k) return; d.k = k; if (k == null) { if (pv) setPv(null); } else setPv({ type: 'play', uid: d.uid, row: ROWS[(k % 9) / 3 | 0], col: k % 3, ...(k > 8 ? { foe: true } : {}) });
   }
   function end(ok) {
     const d = drag, m = d.m; drag = null; document.body.classList.remove('fldrag');

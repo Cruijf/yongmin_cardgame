@@ -554,6 +554,7 @@ export function legalMoves(s, p) {
     for (const u of P.hand) {
       if (u.card.type === 'weather') { m.push({ type: 'play', uid: u.uid, row: u.card.row[0] }); continue; }
       for (const row of allowedRows(u.card)) for (const col of emptyCols(P, row)) m.push({ type: 'play', uid: u.uid, row, col });
+      if (hasKw(u, 'yongbyeong')) for (const row of allowedRows(u.card)) for (const col of emptyCols(s.players[1 - p], row)) m.push({ type: 'play', uid: u.uid, row, col, foe: true }); // 용병: 상대 필드에도 놓을 수 있음
     }
   } else for (const u of P.hand) for (const row of u.card.row) {
     if (!s.lanes || u.card.type === 'weather') m.push({ type: 'play', uid: u.uid, row });
@@ -603,12 +604,12 @@ export function apply(s, p, mv) {
   else {
     const i = P.hand.findIndex(u => u.uid === mv.uid); if (i < 0) throw new Error('손패에 없음');
     const u = P.hand[i];
-    if (s.grid && u.card.type !== 'weather') { if (!allowedRows(u.card).includes(mv.row) || mv.col == null || P.board[mv.row].some(x => x.col === mv.col)) throw new Error('배치 불가 칸'); u.col = mv.col; }
+    if (s.grid && u.card.type !== 'weather') { if (!allowedRows(u.card).includes(mv.row) || mv.col == null || mv.foe && !hasKw(u, 'yongbyeong') || (mv.foe ? O : P).board[mv.row].some(x => x.col === mv.col)) throw new Error('배치 불가 칸'); u.col = mv.col; }
     else if (!u.card.row.includes(mv.row)) throw new Error('배치 불가 열');
     if (s.lanes && u.card.type !== 'weather') { const lane = mv.lane ?? 0; if (units(P).filter(x => x.lane === lane).length >= LANE_CAP) throw new Error('전선이 가득 참'); u.lane = lane; }
     P.hand.splice(i, 1); u.row = mv.row; if (s.grid) { u.fresh = true; u.used = false; }
     if (u.card.type === 'weather') { P.grave.push(u); applyWeather(s, p, u.card.kind); }
-    else if (hasKw(u, 'yongbyeong')) { u.owner = 1 - p; if (s.grid) { if (!place(O, u, ROWS)) O.grave.push(u); } else O.board[mv.row].push(u); draw(P); } // 용병: 상대 필드에 내고 1장 드로우
+    else if (hasKw(u, 'yongbyeong') && (mv.foe || !s.grid)) { u.owner = 1 - p; O.board[mv.row].push(u); draw(P); } // 용병: 상대 필드에 내면 1장 드로우(진형 모드에서는 내 필드에 놓으면 보통 장수처럼 인연·진형에 든다)
     else { P.board[mv.row].push(u); onPlay(s, p, u); }
     if (u.card.type !== 'weather') P.plays = (P.plays || 0) + 1;
   }

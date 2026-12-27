@@ -30,12 +30,12 @@ export function chooseMove(s, p, opt = {}) {
     try { apply(c, p, m); } catch { continue; }
     const ended = c.history.length > s.history.length, real = leadAfter(s, c, p) - (score(s, p) - score(s, 1 - p));
     const u = m.type === 'play' ? me.hand.find(x => x.uid === m.uid) : null;
-    const side = (m.type === 'skill' || m.type === 'leader') && !ended ? sideValue(s, c, p) : 0;
+    const side = (m.type === 'skill' || m.type === 'leader') && !ended ? sideValue(s, c, p) : m.foe && !ended ? sideValue(s, c, p) + 3 : 0; // 용병을 상대 필드에 내면 낸 카드만큼 새로 뽑음
     scored.push({ m, side, real, gain: (ended ? real : diff(c, p) - base) + side, cost: m.type === 'leader' ? 6 : m.type === 'skill' ? 0 : cost(u) });
   }
   if (!scored.length) return { type: 'pass' };
   // 패스하기 전에 손해 없는 발동(드로우·손패 견제 등)이 남아 있으면 먼저 쓴다
-  const free = scored.filter(x => x.side >= 1 && (!op.passed || lead + x.real > hold || lead <= 0)).sort((a, b) => b.gain - a.gain)[0];
+  const free = scored.filter(x => x.side >= 1 && !x.m.foe && (!op.passed || lead + x.real > hold || lead <= 0)).sort((a, b) => b.gain - a.gain)[0];
   const pass = free ? free.m : { type: 'pass' };
   const need = op.passed ? -lead + 1 + hold : 0; // 상대가 패스했으면 이길 만큼만
   if (op.passed) {
