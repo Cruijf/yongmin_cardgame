@@ -49,7 +49,7 @@
 .rsc .rduel .nxt .nh{max-width:60%}.rsc .rduel .nxt .nh small{display:block;margin:3px 0 0;white-space:normal;word-break:keep-all}.rsc .rduel .nxt .nc small{display:none}.rsc .rduel .nxt .nc{position:relative;z-index:1}.rduel>div>.rbust{height:138px}
 .rsc .rduel>.el{min-height:306px}.rsc:not(.r-new) .rtroop:not(.sm) .rt1:nth-last-child(2){flex:none;width:58px}
 .rcamp.boss.lf .rme{margin-left:14px}
-.r-pick .rw:has(.foe){gap:8px}.r-pick .rw:has(.foe) .rwc{width:calc(25% - 6px)}.r-pick .rw:has(.foe) .rwp{font-size:13.5px}.r-pick .rmiss{font-size:12px;word-break:keep-all}
+.r-pick .rw:has(.foe){gap:8px}.r-pick .rw:has(.foe) .rwc{width:calc(25% - 6px)}.r-pick .rw:has(.foe) .rwp{font-size:13.5px}
 .r-list .scm{gap:12px!important}
 .rt1 .rup i,.rt1:not(:nth-last-child(2)) .rup i{left:2px;right:auto;top:auto;bottom:2px} /* 좁게 겹쳐도 옆 카드 숫자를 가리지 않게 아래로 */
 .r-visit .scm{overflow:hidden auto;padding:0;gap:12px;justify-content:flex-start}.r-fork .scm{gap:8px}
