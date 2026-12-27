@@ -55,10 +55,11 @@ test('야영지: 보스전이 아니면 늘 영입·버리기·강화, 보스 �
     assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 === 2 ? 'camp' : 'road'); assert.equal(Q.runPos(R), i + 1);
     assert.deepEqual(s.options, ['hire', 'barracks', 'drill']); fork(R, null); go1(R); }
 });
-test('시설 효과: 병영은 병사 1장, 연무장은 +2(최대 4), 객잔은 영입, 군량고는 군량', () => {
+test('시설 효과: 버리기는 병사나 장수 1장, 연무장은 +2(최대 4), 객잔은 영입, 군량고는 군량', () => {
   let R = atFork(['barracks', 'drill']); const sol = Q.RUN_SITES.barracks.cards(R, D)[0], hero = R.deck[0], n = R.deck.filter(x => x === sol).length;
-  const z = cp(R); for (const bad of [['barracks', hero], ['barracks'], ['drill', sol], ['inn'], ['없음'], [undefined]]) assert.throws(() => fork(R, ...bad)); assert.deepEqual(R, z);
+  const z = cp(R); for (const bad of [['barracks', '없는카드'], ['barracks'], ['drill', sol], ['inn'], ['없음'], [undefined]]) assert.throws(() => fork(R, ...bad)); assert.deepEqual(R, z);
   fork(R, 'barracks', sol); assert.equal(R.deck.length, 15); assert.equal(R.deck.filter(x => x === sol).length, n - 1);
+  R = atFork(['barracks']); R.up = { [hero]: 3 }; fork(R, 'barracks', hero); assert.ok(!R.deck.includes(hero)); assert.equal(R.deck.length, 15); assert.equal(Q.runUp(R, hero), 0); // 장수도 버릴 수 있고 강화는 사라짐
   R = atFork(['drill']); const base = D.cards.find(c => c.id === hero).power; fork(R, 'drill', hero); R.queue.unshift({ t: 'fork', at: 'road', options: ['drill'] }); fork(R, 'drill', hero);
   assert.equal(Q.runDeck(R, D).find(c => c.id === hero).power, base + D.cfg.sites.drill.max); assert.equal(D.cards.find(c => c.id === hero).power, base); assert.ok(!Q.RUN_SITES.drill.cards(R, D).includes(hero));
   assert.equal(Q.runSetup(R, D, bonds).decks[0].find(c => c.id === hero).power, base + D.cfg.sites.drill.max);

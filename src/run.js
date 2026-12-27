@@ -61,10 +61,10 @@ export const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k 
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
 /** 야영지 시설. 언제나 한 곳만 고른다. can: 지금 쓸 수 있는지, cards: 고를 카드 id 목록(없으면 고르지 않음), act: 효과 적용(이어질 할 일을 돌려줄 수 있음). 수치는 run.json의 sites */
 export const RUN_SITES = {
-  barracks: { // 병영: 병사를 덱에서 뺌
-    cards: (R, D) => [...new Set(runDeck(R, D).filter(c => c.soldier).sort((a, b) => a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
-    can: (R, D) => R.deck.length > D.cfg.minDeck && R.deck.some(id => runCard(D, id).soldier),
-    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); },
+  barracks: { // 버리기: 병사든 장수든 1장을 덱에서 뺌(덱 압축). 병사부터 약한 순
+    cards: (R, D) => [...new Set(runDeck(R, D).sort((a, b) => !!b.soldier - !!a.soldier || a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
+    can: (R, D) => R.deck.length > D.cfg.minDeck,
+    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); if (R.up && !R.deck.includes(id)) delete R.up[id]; }, // 버린 장수의 강화는 사라짐
   },
   drill: { // 연무장: 장수 1명 전력 상승
     cards: (R, D) => runDeck(R, D).filter(c => !c.soldier && runUp(R, c.id) < D.cfg.sites.drill.max).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).map(c => c.id),
