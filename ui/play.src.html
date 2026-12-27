@@ -1298,7 +1298,7 @@ async function reactFx(list, p, src, wx) {
 const foeView = t => t.replace(/줄의 적 |상대의 |상대가 |상대 |내 |아군 /g, m => ({ '줄의 적 ': '줄의 내 장수 ', '아군 ': '적 ', '상대의 ': '내 ', '상대가 ': '내가 ', '상대 ': '내 ', '내 ': '적 ' })[m]);
 const descOf = t => sp(t)[1].split(' — ')[0];
 /** 이번에 실제로 발동한 부분(run)의 효과 한 줄 */
-const castText = (c, run) => [run.sk && SKKO[c.sk], run.ab && ABKO[c.ability.key], ...(run.kws || []).map(k => KWKO[k])].filter(Boolean).map(descOf).join(' · ');
+const castText = (c, run) => [run.sk && (c.sk === 'seal' ? `왕좌지재: ${run.seal ? '상대 지도자 능력 봉쇄' : '1장 뽑기'}` : SKKO[c.sk]), run.ab && ABKO[c.ability.key], ...(run.kws || []).map(k => KWKO[k])].filter(Boolean).map(descOf).join(' · ');
 async function playSeq(before, mv, p) {
   if (!before || !['play', 'leader', 'skill', 'pass'].includes(mv.type)) return;
   const done = castDone; castDone = null; const after = snap(), played = mv.type === 'play' ? after.get(mv.uid) : null, cast = mv.type === 'skill' && !done ? before.get(mv.uid) : null, wc = before.wc?.get(mv.uid), c = (played || cast)?.c;
@@ -1662,7 +1662,7 @@ function render() {
     pb.innerHTML = `<span class="pt">${i.lead ? S.players[ME].leader.name : '미리보기'}</span>` + (i.lead ? (skSel?.wx ? wxPick(i.mv.arg) : '') + `<span class="pc ldn${i.lead.bad ? ' dn' : ''}">${i.lead.t}</span>` : '') + (i.ended ? `<span class="pc">${i.lead ? '이 능력으로' : '이 카드로'} 라운드가 끝나요 · ${i.winner === ME ? '승리' : i.winner === AI ? '패배' : '무승부'} ${i.scores ? i.scores[ME] + ':' + i.scores[AI] : ''}</span>` :
       i.rand ? '' : ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
-      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
+      (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + (i.kills ? `<span class="pc up">파괴 ${i.kills}</span>` : '') + (i.steals ? `<span class="pc up">탈취 ${i.steals}</span>` : '') + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.seal ? '<span class="pc up">지도자 봉쇄</span>' : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
       (i.lead ? [] : i.wx).map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
       `<span class="pvb"><button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button></span>`;
   }
@@ -1792,7 +1792,7 @@ function setPv(mv) {
     for (const e of info.bev) for (const [r, c] of e.cells) (e.t === 'form' ? (e.q === ME ? info.fmCells : new Set()) : info.brkCells[e.q]).add(r * 3 + c);
     info.tot = [score(S, ME), score(C, ME), score(S, AI), score(C, AI)];
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
-    info.ohand = C.players[AI].hand.length - S.players[AI].hand.length;
+    info.ohand = C.players[AI].hand.length - S.players[AI].hand.length; info.seal = !!C.players[AI].leader?.sealed && !S.players[AI].leader?.sealed;
     info.wx = ['front', 'ranged', 'tactic'].filter(r => C.weather[r] !== S.weather[r]).map(r => [r, C.weather[r]]);
   } else { const h = C.history[C.history.length - 1]; info.winner = h?.winner; info.scores = h?.scores; }
   if (mv.type === 'leader') info.lead = leadNote(S, C, mv);
@@ -1826,7 +1826,7 @@ function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·�
 let castDone = null; // 방금 스킬·날씨 연출(CASTFX)로 이미 보여 준 카드 uid 모음. 이어지는 playSeq는 이것을 빼고 보여 줌
 let pend = null, castRun = null; // castRun: 방금 발동에서 실제로 쓰인 부분 {sk, ab, kws}(조건이 안 맞은 능력은 빠짐)
 function applyMain(p, mv) {
-  castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null;
+  castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null; if (castRun) castRun.seal = !!S.players[1 - p].leader && !S.players[1 - p].leader.used; // 순욱: 봉쇄했는지, 이미 써서 1장 뽑았는지
   const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
