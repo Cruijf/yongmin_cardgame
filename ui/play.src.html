@@ -879,11 +879,11 @@ if (LABON) for (const k of ['getItem', 'setItem', 'removeItem']) { const f = Sto
 const SCN = /*SCENARIOS*/[];
 const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, BG = /*BG*/{}, PORT = /*PORT*/[], FACES = /*FACES*/{};
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '중열', tactic: '후열' }, RSH = { front: '전', ranged: '중', tactic: '후' };
-const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해, 전력이 피해 이하면 파괴', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
+const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해, 전력이 피해 이하면 파괴', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 일반 장수 +1', firestrike: '화공: 맞은편 열 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
 const KWKO = { uihyeongje: '의형제: 인연 동료 1장 뽑기', mojak: '염탐: 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내면 2장 뽑기 (내 필드에 내면 보통 장수처럼 싸워요)', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 상대 손패 2장을 봐요', pagi: '파기: 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
-const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수가 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 장수 전체 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 일반 장수 1장을 골라 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 기병 1장당 +2, 자신도 포함 (최대 +6)', huaxiong: '화웅의 칼: 상대 전열 장수 1장을 골라 -5', xianzhen: '함진영: 늘 +3, 여포가 내 필드에 있으면 +5', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 늘 +2, 안량·문추가 함께 있으면 +4', first: '기선: 내 필드 장수가 상대보다 많지 않을 때 발동하면 +6', yinping: '음평 우회: 상대 중열이 2장 이하면 +6', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +5', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘기고 자신 +3', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 궁병·연노병 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄, 이미 썼으면 1장 뽑기', ambush: '자오곡 기책: 상대 중열이나 후열 장수 1장을 골라 -4', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수는 날씨 면역' };
+const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미에서 가장 강한 병사·B급 1장 부활', roar: '호통: 상대 차례 1번을 넘기고 자신 +3', changban: '장판파: 라운드에 져도 내 최강 장수가 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자신 -2, 앞에 나온 적 모두 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양쪽에서 가장 약한 일반 장수 1장씩 파괴 (앞 장수가 지키는 적은 제외)', igan: '이간: 상대 일반 장수 1장을 골라 이번 라운드 동안 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 기병 1장당 +2, 자신도 포함 (최대 +6)', huaxiong: '화웅의 칼: 상대 전열 장수 1장을 골라 -5', xianzhen: '함진영: 늘 +3, 여포가 내 필드에 있으면 +5', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 늘 +2, 안량·문추가 함께 있으면 +4', first: '기선: 내 필드 장수가 상대보다 많지 않을 때 발동하면 +6', yinping: '음평 우회: 상대 중열이 2장 이하면 +6', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +5', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘기고 자신 +3', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 궁병·연노병 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄, 이미 썼으면 1장 뽑기', ambush: '자오곡 기책: 상대 중열이나 후열 장수 1장을 골라 -4', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수는 날씨 면역' };
 const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 전열에 서면 +1. 진형의 보병 칸을 채워요', 3: '검병: 같은 줄 아군 보병 1명당 +1, 최대 +2. 진형의 보병 칸을 채워요', 4: '연노병: 같은 줄의 다른 연노병 1명당 +1, 최대 +2. 진형의 궁노 칸을 채워요', 5: '창병: 기병 대응으로 상대 기병 1기당 +2, 최대 +4. 진형의 보병 칸을 채워요', 6: '궁병: 바로 앞칸에 아군이 있으면 +1. 진형의 궁노 칸을 채워요' };
-const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +3', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열에 장수가 2장 이상이면 +1 · 인연 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +2' };
+const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 일반 장수 +3', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 일반 연노병 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열에 장수가 2장 이상이면 일반 장수 +1 · 인연 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 일반 기병 +2' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
 const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
 const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f && !l.scenarioOnly); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
@@ -1076,7 +1076,7 @@ function chipsOf(c) { // 카드 정보 칩: 칸마다 이름(tt)·설명(ds)·�
   if (c.ability && ABKO[c.ability.key] && (act?.ab || !ACT_AB.includes(c.ability.key))) { const [n, d] = sp(ABKO[c.ability.key]); o.push({ sec: '능력', cls: 'k-ab', html: n, tt: n, ds: d, act: act?.ab }); }
   for (const k of c.kw || []) if (KWKO[k] && (act?.kws.includes(k) || !ACT_KW.includes(k))) { const [n, d] = sp(KWKO[k]); o.push({ sec: '능력', cls: 'k-kw', mk: KWMARK[k], html: n, tt: n, ds: d, act: act?.kws.includes(k) }); }
   for (const cb of COMBOS) if (cb.who.includes(c.name)) o.push({ sec: '콤보', cls: 'k-bond', html: '♥ ' + cb.name, tt: '인연 · ' + cb.name, ds: `${cb.who.join('·')} — ${cb.desc}` });
-  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '인연', cls: 'k-bond', html: '♥ ' + n, tt: '인연 · ' + n, ds: `${z.who.join('·')} 중 ${bondNeed(RUN.db?.run && (RUN.on || document.querySelector('.rsc')) ? RUN.db.run.relics : null, z)}명이 내 필드에 있으면 이 카드 +${z.bonus}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
+  for (const n of c.bond || []) { const z = BONDS.find(x => x.name === n); if (z) o.push({ sec: '인연', cls: 'k-bond', html: '♥ ' + n, tt: '인연 · ' + n, ds: `${z.who.join('·')} 중 ${bondNeed(RUN.db?.run && (RUN.on || document.querySelector('.rsc')) ? RUN.db.run.relics : null, z)}명이 모이면(지도자 포함) 이 카드 +${z.bonus}${c.faction === 'wu' ? ' (오나라는 +1 더)' : ''}`, fl: z.flavor }); }
   o.push({ sec: '진영', cls: 'k-fac f-' + c.faction, html: `${FAC[c.faction]} 특성`, tt: FAC[c.faction] + ' 특성', ds: PASSIVE[c.faction].split(' · ').join('\n') });
   return o;
 }
@@ -1229,7 +1229,7 @@ function shot(a, b, kind) { // 원거리 투사체
   document.body.appendChild(d); SFX.play(kind === 'fire' ? 'fireball' : 'bow');
   d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg)` }], { duration: 560, easing: 'ease-in' }).onfinish = () => d.remove();
 }
-const bondTag = (q, name) => { const nm = new Set(mates(S.players[q]).map(u => u.card.name)); return S.bonds.find(z => z.who.includes(name) && z.who.filter(n => nm.has(n)).length >= bondNeed(S.players[q].relics, z))?.name; };
+const bondTag = (q, name) => { return S.bonds.find(z => z.who.includes(name) && bondHave(S.players[q], z) >= bondNeed(S.players[q].relics, z))?.name; };
 // ── 결속 연출: 구성 카드를 가운데로 합쳐 확대 → 배율 → 결정이 자라 굳음 → 제자리. 깨질 때는 유리처럼 금이 가고 조각나 흩어짐 ──
 const bondTier = n => (n >= 8 ? 'bt8' : n >= 4 ? 'bt5' : 'bt3');
 const POLY = (n => { // 유리 조각 다각형: 살짝 어긋난 중심에서 테두리로 뻗은 부채꼴을 안쪽 삼각형·바깥 조각으로 나눔
@@ -1429,7 +1429,7 @@ let gainC = { k: null, m: null };
 function cellGains() {
   if (!sel?.uid || mode !== 'play' || busy || S.turn !== ME || S.phase !== 'play') return null;
   const hu = S.players[ME].hand.find(x => x.uid === sel.uid); if (!hu || hu.card.type === 'weather') return null;
-  const k = [sel.uid, S.round, S.history.length, S.weather.front, S.weather.ranged, S.weather.tactic, ...[0, 1].map(p => units(S.players[p]).map(u => u.uid + ':' + u.power + ':' + u.row + u.col).join(','))].join('|');
+  const k = [sel.uid, S.round, S.history.length, JSON.stringify(S.weather), ...[0, 1].map(p => units(S.players[p]).map(u => u.uid + ':' + u.power + ':' + u.row + u.col).join(','))].join('|');
   if (gainC.k === k) return gainC.m;
   const m = new Map(), s0 = [score(S, ME), score(S, AI)];
   for (const p of sel.foe ? [ME, AI] : [ME]) for (const r of sel.rows) for (const c of emptyCols(S.players[p], r)) {
@@ -1442,7 +1442,7 @@ function cellGains() {
 }
 // ── 점수 구성: 합계를 눌러 양쪽 점수가 어디서 왔는지 보기 ──
 function bkOf(p) {
-  const P = S.players[p], W = structuredClone(S); W.weather = { front: null, ranged: null, tactic: null };
+  const P = S.players[p], W = structuredClone(S); W.weather = [{}, {}];
   const o = { base: 0, card: 0, chg: 0, fm: 0, bond: 0, cheer: 0, rx: 0, trait: 0, sk: 0, relic: 0, wx: 0, beast: beastsOf(P).reduce((a, b) => a + b.power, 0), bonus: S.bonus[p], tot: score(S, p) };
   let sum = 0, noWx = 0;
   for (const u of units(P)) {
@@ -1516,7 +1516,7 @@ function renderGrid() {
   thrM = S.grid ? oppThreats() : new Map(); bdM = [0, 1].map(() => new Map()); const hl = bdM, tag = [new Map(), new Map()];
   if (S.grid) for (const p of [0, 1]) { const h = heldOf(S.players[p]); if (!h) continue; const on = h.bonded, cs = on ? S.players[p].bond.cells : h.inst[0].cells, b = on && bondScore(S, p); cs.forEach(([r, c]) => bdM[p].set(r * 3 + c, on ? bondTier(h.need) : 'crked')); const top = cs.reduce((a, x) => (POR.matches ? (p === ME ? x[0] < a[0] || (x[0] === a[0] && x[1] < a[1]) : x[0] > a[0] || (x[0] === a[0] && x[1] < a[1])) : x[1] < a[1]) ? x : a); tag[p].set(top[0] * 3 + top[1], [on ? `${h.f.name} ×${b.mult}` : `${h.f.name} 깨짐`, on]); }
   const oA = ['tactic', 'ranged', 'front'], oM = ['front', 'ranged', 'tactic'];
-  const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w0 = S.weather[r], src = S.wsrc && S.wsrc[r], w = w0 && (src == null || (sd === 'me' ? src === AI : src === ME)) ? w0 : null; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
+  const head = (r, sd) => { const d = document.createElement('div'); d.className = 'gh ' + sd; const w = S.weather[sd === 'me' ? ME : AI][r]; d.innerHTML = `${ROWKO[r]}${w ? `<i class="bw" style="background:${WHJ[w][1]}">${WHJ[w][0]}</i>` : ''}`; return d; };
   const lb = (sd, t) => { const d = document.createElement('div'); d.className = 'sd ' + sd; d.textContent = t; return d; };
   const lbB = (sd, t, p) => { const d = lb(sd, t); if (S.players[p].passed) { const x = document.createElement('span'); x.className = 'psb'; x.textContent = '✋ 패스'; d.appendChild(x); } return d; };
   if (POR.matches) { // 세로: 왼쪽 정보 패널 + 3x3 (상대는 후열이 맨 위, 나는 전열이 맨 위)
@@ -1691,8 +1691,8 @@ function synScan(hu) {
   if (X.type === 'weather') return res;
   const cells = []; for (const r of allowedRows(X)) for (const c of emptyCols(P, r)) cells.push([r, c]);
   for (const z of BONDS) if (z.who.includes(X.name)) {
-    const onF = z.who.filter(n => mates(P).some(u => u.card.name === n)), inH = z.who.filter(n => n !== X.name && P.hand.some(h => h.card.name === n));
-    res.bonds.push({ z, have: onF.length + 1, inH });
+    const onF = z.who.filter(n => P.leader?.name === n || mates(P).some(u => u.card.name === n)), inH = z.who.filter(n => n !== X.name && P.hand.some(h => h.card.name === n));
+    res.bonds.push({ z, have: onF.length + (onF.includes(X.name) ? 0 : 1), inH });
   }
   if (!cells.length) return res;
   const [r0, c0] = cells[0], sB = structuredClone(S), ux = putSim(sB, p, X, r0, c0), sE = structuredClone(S), ue = putSim(sE, p, X, r0, c0);
@@ -1734,7 +1734,7 @@ function applyHints() {
   if (X.type === 'weather') { bar.innerHTML = `<span class="sy gl"><b>${X.name}</b> · 상대 ${WXRNG[X.kind] || ''}에만 영향, 내 장수는 안전해요</span>`; return; }
   const R = synScan(hu), chips = [`<span class="sy"><b>${X.name}</b></span>`];
   if (R.beastAdd) chips.push(`<span class="sy bd">남만 연합: 야수 ${R.beastAdd}마리 출현 (합 +${R.beastPow})</span>`);
-  { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name) && !P0.once?.[cb.id]) { const n0 = cb.who.filter(w => have.has(w)).length, n1 = n0 + (have.has(X.name) ? 0 : 1), miss = cb.who.filter(w => !have.has(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
+  { const P0 = S.players[ME], have = new Set(mates(P0).map(u => u.card.name)); for (const cb of COMBOS) if (cb.who.includes(X.name) && !P0.once?.[cb.id]) { const on = w => have.has(w) || !cb.field && P0.leader?.name === w, n0 = cb.who.filter(on).length, n1 = n0 + (on(X.name) ? 0 : 1), miss = cb.who.filter(w => !on(w) && w !== X.name), inH = miss.filter(w => P0.hand.some(h => h.card.name === w)); chips.push(`<span class="sy cbx${n1 >= cb.need ? ' on' : ''}">🔗 ${cb.name} ${Math.min(n1, cb.need)}/${cb.need}${n1 >= cb.need ? ' 발동!' : inH.length ? ' · 손패 ' + inH.join('·') : miss.length ? ' · 필요 ' + miss.slice(0, 2).join('·') : ''}</span>`); } }
   const bk = z => bondNeed(S.players[ME].relics, z);
   for (const b of R.bonds.slice(0, 2)) chips.push(`<span class="sy bd">♥ 인연 ${b.z.name} ${Math.min(b.have, bk(b.z))}/${bk(b.z)}${b.have >= bk(b.z) ? ' 발동!' : b.inH.length ? ' · 손패 ' + b.inH.slice(0, 3).join('·') : ''}</span>`);
   const hn = [...R.hand.keys()].map(id => S.players[ME].hand.find(h => h.uid === id)?.card.name).filter(Boolean);
@@ -1769,9 +1769,7 @@ function leadNote(b, a, mv) {
   }
   const now = new Map(a.players.flatMap(units).map(u => [u.uid, u])), hit = (id === 'shu_guanyu' ? units(P) : units(O)).filter(u => { const n = now.get(u.uid); return !n || n.power !== u.power || id === 'qun_zhangjiao' && unitPower(a, AI, n) < unitPower(b, AI, u); }).map(u => u.card.name);
   if (!hit.length && id === 'qun_zhangjiao') {
-    const row = WEATHER_ROW[mv.arg], mine = b.wsrc?.[row] === ME;
-    if (b.weather[row] === mv.arg && mine) return { t: '이미 같은 날씨가 걸려 있어요', bad: true };
-    if (score(a, ME) > score(b, ME)) return { t: '상대가 건 날씨를 밀어내서 내 장수가 회복돼요' };
+    if (b.weather[AI][WEATHER_ROW[mv.arg]]) return { t: '이미 같은 날씨가 걸려 있어요', bad: true };
   }
   if (!hit.length) return { t: '지금 쓰면 전력이 바뀌는 장수가 없어요', bad: true };
   return { t: `대상 ${hit.slice(0, 2).join('·')}${hit.length > 2 ? ` 외 ${hit.length - 2}명` : ''}` };
@@ -1797,7 +1795,7 @@ function setPv(mv) {
     info.tot = [score(S, ME), score(C, ME), score(S, AI), score(C, AI)];
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
     info.ohand = C.players[AI].hand.length - S.players[AI].hand.length; info.seal = !!C.players[AI].leader?.sealed && !S.players[AI].leader?.sealed;
-    info.wx = ['front', 'ranged', 'tactic'].filter(r => C.weather[r] !== S.weather[r]).map(r => [r, C.weather[r]]);
+    info.wx = [ME, AI].flatMap(q => ROWS.filter(r => C.weather[q][r] !== S.weather[q][r]).map(r => [r, C.weather[q][r]]));
   } else { info.winner = T.end.winner; info.scores = T.end.scores; }
   if (mv.type === 'leader') info.lead = leadNote(S, C, mv);
   pv = mv; pvInfo = info; render();
@@ -2125,20 +2123,20 @@ function wheelSVG() {
 }
 function dgFormations(body) {
   body.innerHTML = `<div class="pg"><h3>결속</h3><ul><li>칸마다 정해진 <b>병종</b>을 모두 맞추면 진형이 완성되고 카드들이 <b>결속</b>돼요. 좌우를 뒤집은 모양도 인정돼요.</li><li>결속되면 그 카드들의 전력 합에 배율이 붙어요: 3칸 <b>×1.2</b>, 4칸 <b>×1.4</b>, 5칸 <b>×1.6</b>, 6칸 <b>×1.8</b>, 8칸 <b>×2</b> (소수점은 버려요).</li><li>진형은 <b>한 번에 하나</b>, 가장 큰 것만 적용돼요.</li><li>상대가 <b>상성 진형</b>을 갖추거나 구성 카드가 쓰러지면 결속이 깨져요. 깨진 진형은 그 라운드에 되돌릴 수 없지만, 카드를 더 놓아 다른 진형으로 키우면 새로 결속돼요.</li></ul>
-  <h3>파괴</h3><ul><li>공격은 <b>보이는 전력</b>에서 적힌 숫자만큼 깎아요. 남는 전력이 없으면 <b>파괴</b>돼요.</li><li>진형을 이루던 장수가 쓰러지면 결속도 깨져요.</li><li>화공·수공·안개 <b>카드와 능력</b>은 그 줄에서 원래 전력이 <b>${TUNE.smash.wx} 이하</b>인 가장 약한 1명을 파괴해요. 전장이나 보스가 라운드 시작에 내리는 날씨는 파괴하지 않아요.</li><li><b>앞 장수가 지키는 뒷줄</b>은 공격으로 노릴 수 없고, 화공·수공·안개에도 파괴되지 않아요.</li><li><b>영웅(S급)</b>은 전력이 1까지만 깎이고 파괴되지 않아요(제갈량 지도자만 예외). 화공·수공·안개가 내린 줄에서는 전력 -${TUNE.hero.wx}(최소 1)예요.</li><li>날씨로 전력이 1이 된 장수에게 선제공격을 쓰면 파괴할 수 있어요.</li></ul>
+  <h3>파괴</h3><ul><li>공격은 <b>보이는 전력</b>에서 적힌 숫자만큼 깎아요. 남는 전력이 없으면 <b>파괴</b>돼요.</li><li>진형을 이루던 장수가 쓰러지면 결속도 깨져요.</li><li>화공·수공·안개 <b>카드와 능력</b>은 그 줄에서 원래 전력이 <b>${TUNE.smash.wx} 이하</b>인 가장 약한 1명을 파괴해요. 전장이나 보스가 라운드 시작에 내리는 날씨는 파괴하지 않아요.</li><li>여러 명을 한꺼번에 때리면 날씨를 맞은 장수는 <b>가장 약한 1명</b>만 파괴돼요.</li><li><b>앞 장수가 지키는 뒷줄</b>은 공격으로 노릴 수 없고, 화공·수공·안개에도 파괴되지 않아요.</li><li><b>영웅(S급)</b>은 전력이 1까지만 깎이고 파괴되지 않아요(제갈량 지도자만 예외). 화공·수공·안개가 내린 줄에서는 전력 -${TUNE.hero.wx}(최소 1)예요.</li><li>날씨로 전력이 1이 된 장수에게 선제공격을 쓰면 파괴할 수 있어요.</li></ul>
   <h3>진형 상성</h3><p>화살표 방향으로 이겨요. 이기는 형의 진형을 갖추면 상대 결속을 깨요.</p>${wheelSVG()}<p>다른 진형은 닮은 형을 따라가요. 추행진·함진영=어린진형, 학익진·언월진·강동진=안행진형, 봉시진=장사진형, 팔문금쇄진·팔진도=원진형, 군단진=방진형. 병종 6명 진형은 6창병·6검병·6극병=방진형, 6기병=장사진형, 6궁병·6연노=어린진형.</p>
   <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''} <s>×${bondMult(f.need) / 10} · ${FNAME[FTYPE[f.id]]}형</s><small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgCombos(body) {
   const veil = CARDS.filter(c => !dexMet(c)).map(c => c.name).sort((a, b) => b.length - a.length), mask = (t, who) => veil.reduce((x, n) => /^(장수|비의)$/.test(n) && !who.includes(n) ? x : x.replaceAll(n, '?'), t); // 안 만난 장수 이름은 제목과 설명에서도 '?'. '장수'·'비의'(합비의)는 다른 말에도 들어 있어 그 장수의 인연에서만 가림
   const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? dexCard(c).outerHTML : ''; }).join('')}</div><div><h4>${mask(name, who)} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.map(n => mask(n, who)).join(' · ')}</p><p>${mask(desc, who)}</p></div></div>`;
-  body.innerHTML = `<div class="pg"><h3>인연</h3><p>인연이 있는 장수들이 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 판에 한 번' : '유지')).join('')}</div>
-  <h3>동료 인연</h3><p>정해진 인원이 모이면 그 장수들의 전력이 올라요. 오나라 장수는 1씩 더 올라요.</p><div class="cbl">${BONDS.map(z => row(z.name, z.who, `${z.who.length > z.k ? `${z.k}명 이상 모이면` : '모두 모이면'} 각자 +${z.bonus}`, '유지')).join('')}</div>
+  body.innerHTML = `<div class="pg"><h3>인연</h3><p>인연이 있는 장수들이 내 필드에 모이면 발동해요. <b>내 지도자도 1명</b>으로 세요(연환계·읍참마속은 제외).</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 판에 한 번' : '유지')).join('')}</div>
+  <h3>동료 인연</h3><p>정해진 인원이 모이면 필드에 있는 그 장수들의 전력이 올라요. 오나라 장수는 1씩 더 올라요.</p><div class="cbl">${BONDS.map(z => row(z.name, z.who, `${z.who.length > z.k ? `${z.k}명 이상 모이면` : '모두 모이면'} 각자 +${z.bonus}`, '유지')).join('')}</div>
   <h3>남만 연합</h3><div class="cbl">${row('야수 소환', NAMAN, '맹획·축융·타사대왕·올돌골 중 2명이면 코끼리, 3명이면 호랑이도, 4명이면 독사까지 나타나요(전력 +2). 진형 칸은 쓰지 않아요.', '군웅')}</div></div>`;
 }
 function dgWeather(body) {
   const lw = LEADERS.filter(l => !l.scenarioOnly || l.id === 'qun_lubu' || l.id === 'qun_menghuo').map(l => `<div class="wxi"><i class="fc f-${l.faction}" style="flex:none">${FAC[l.faction]}</i><div><b>${l.name}</b><br><small>${l.text}</small></div></div>`).join('');
-  body.innerHTML = `<div class="pg"><h3>날씨 카드</h3><p>날씨는 내가 낼 때 <b>상대</b> 쪽 줄에만 영향을 줘요. 내 장수는 안전해요.</p><div class="wxl" id="wxl"></div><h3>남만 연합의 야수</h3><p>맹획·축융·타사대왕·올돌골 중 2명이 내 필드에 있으면 야수가 나타나요. 2명 코끼리, 3명 +호랑이, 4명 +독사(야수 전력 +2). 3명부터 남만 장수는 +1이에요. 진형 칸은 쓰지 않아요.</p><div class="wxl" id="bzl"></div><h3>지도자 (한 판에 1번)</h3><div class="wxl">${lw}</div></div>`;
+  body.innerHTML = `<div class="pg"><h3>날씨 카드</h3><p>날씨는 <b>상대</b> 쪽 줄에만 내려요. 서로 낸 날씨는 지워지지 않고 따로 남아요.</p><div class="wxl" id="wxl"></div><h3>남만 연합의 야수</h3><p>맹획·축융·타사대왕·올돌골 중 2명이 내 필드에 있으면 야수가 나타나요. 2명 코끼리, 3명 +호랑이, 4명 +독사(야수 전력 +2). 3명부터 남만 장수는 +1이에요. 진형 칸은 쓰지 않아요.</p><div class="wxl" id="bzl"></div><h3>지도자 (한 판에 1번)</h3><div class="wxl">${lw}</div></div>`;
   for (const b of BEAST_DEF) { const d = document.createElement('div'); d.className = 'wxi'; d.innerHTML = `<div class="beast big" ${IMG[b.id] ? `style="background-image:url(${IMG[b.id]})"` : ''}>${IMG[b.id] ? '' : `<svg viewBox="0 0 100 90">${BART[b.id]}</svg>`}</div><small><b>${b.name}</b> · 전력 ${b.power}</small>`; $('bzl').append(d); }
   for (const w of WEATHER) { const d = document.createElement('div'); d.className = 'wxi'; const k = cardEl(w, ''); k.onmouseenter = null; d.append(k); d.insertAdjacentHTML('beforeend', `<small><b>${w.name}</b><br>${w.text}</small>`); $('wxl').append(d); }
 }

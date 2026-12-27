@@ -2,9 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, unitPower, skillState, formationsOf, bondScore, matchupsOf, syncBonds, margin } from '../src/engine.js';
+import { newGame, apply, legalMoves, leaderState, combosOf, oldFight, unitPower, skillState, formationsOf, bondScore, matchupsOf, syncBonds, margin } from '../src/engine.js';
+import { chooseMove, chooseMoveDeep, chooseMoveLoose } from '../src/ai.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
-const CARDS = J('cards.json'), SOL = J('soldiers.json'), WX = J('weather.json'), LEADERS = J('leaders.json');
+const CARDS = J('cards.json'), SOL = J('soldiers.json'), WX = J('weather.json'), LEADERS = J('leaders.json'), BONDS = J('bonds.json');
 const card = n => CARDS.find(c => c.name === n), wx = k => WX.find(w => w.kind === k);
 const plain = (o = {}) => ({ id: 'x', name: '아무개', faction: 'x', tier: 'B', row: ['front', 'ranged'], troop: 1, power: 5, bond: [], kw: [], immune: false, ability: null, ...o });
 /** 빈 판. put=필드에 놓기, hold=손패, bury=버린 더미, go=p의 차례로 두고 한 수 */
@@ -34,7 +35,7 @@ test('동점이면 상대에 S급이 더 많아도 위가 이긴다', () => {
 });
 test('조합 완성 효과는 부활로 채워도 나온다', () => {
   const t = table('shu', 'wei', 'shu_liubei'), z = t.put(0, card('제갈량'), 'tactic', 0), v = t.pw(z), m = t.bury(0, card('마속'));
-  t.go(0, { type: 'leader', arg: null }); assert.ok(!t.on(m)); assert.equal(t.pw(z), v + 3);
+  t.go(0, { type: 'leader', arg: null }); assert.ok(!t.on(m)); assert.equal(t.pw(z), v + 8);
 });
 test('조합 완성 효과는 한 판에 한 번', () => {
   const t = table('wu', 'wei'), foe = t.put(1, plain({ power: 16 }), 'front', 0); t.put(0, card('여몽'), 'front', 0);
@@ -70,7 +71,7 @@ test('장판파: 나와 적 모두 라운드 끝에 보이던 전력이 가장 �
     t.go(0, { type: 'pass' }); t.go(1, { type: 'pass' }); assert.deepEqual(['front', 'ranged', 'tactic'].flatMap(r => t.s.players[me].board[r]), [spear]);
   }
 });
-test('인덕: 놓을 칸이 있는 B급을 찾아 부활시킨다', () => {
+test('인덕: 놓을 칸이 있는 카드를 찾아 부활시킨다', () => {
   const t = table('shu', 'wei'), u = t.put(0, card('유비'), 'ranged', 0); for (const [r, c] of [['front', 0], ['front', 1], ['front', 2], ['ranged', 1], ['ranged', 2]]) t.put(0, plain(), r, c);
   const no = t.bury(0, plain({ row: ['front'] })), yes = t.bury(0, plain({ row: ['tactic'] })); t.skill(u); assert.ok(t.on(yes)); assert.ok(!t.on(no));
 });
@@ -110,4 +111,55 @@ test('병종 상성: 6보병이 6기병을, 6기병이 6궁노를 깬다', () =>
 });
 test('적 AI 평가: 손패로 채울 수 있을 때만 병종 특수 진형을 노린다', () => {
   for (const [troop, cells] of [[1, two(0)], [5, two(0)]]) { const v = [troop, 4].map(h => { const t = table('qun', 'wei'); line(t, 0, troop, cells.slice(0, 5)); t.s.players[0].hand = []; t.hold(0, plain({ troop: h, row: h === 4 ? ['tactic'] : ['front', 'ranged'] })); return margin(t.s, 0); }); assert.ok(v[0] > v[1] + 5, v.join()); }
+});
+// ── 12/28 JIN 승인: 규칙 7가지와 손권 능력 ──
+test('지도자도 인연 인원 1명: 보너스는 필드의 장수만, 연환계·읍참마속은 필드의 장수만 센다', () => {
+  const t = table('shu', 'wei', 'shu_liubei'); t.s.bonds = BONDS; const g = t.put(0, card('관우'), 'front', 0), v = t.pw(g); t.put(0, card('장비'), 'front', 1);
+  const z = BONDS.find(b => b.name === '도원결의'), L = t.s.players[0].leader, on = t.pw(g); t.s.players[0].leader = null; assert.equal(on - t.pw(g), z.bonus); assert.ok(on > v); t.s.players[0].leader = L;
+  t.put(0, card('유비'), 'ranged', 0); const both = t.pw(g); t.s.players[0].leader = null; assert.equal(both, t.pw(g)); // 필드와 지도자에 같은 장수가 있어도 1명
+  const q = (f, id, who, k) => { const x = table(f, 'wei', id); who.forEach((n, i) => x.put(0, card(n), 'front', i)); return combosOf(x.s.players[0]).find(c => c.c.id === k).on; };
+  assert.equal(q('wu', 'wu_luxun', ['여몽'], 'baegui'), true); assert.equal(q('shu', 'shu_zhuge', ['위연', '왕평'], 'chulsa'), true);
+  assert.equal(q('qun', 'qun_dongzhuo', ['여포', '초선'], 'yeonhwan'), false); assert.equal(q('shu', 'shu_zhuge', ['마속'], 'eupcham'), false);
+  const b = table('wu', 'wei', 'wu_luxun'), foe = b.put(1, plain({ power: 16 }), 'front', 0); b.go(0, { type: 'play', uid: b.hold(0, card('여몽')).uid, row: 'front', col: 0 }); assert.equal(b.pw(foe), 12);
+});
+test('날씨는 편마다 따로: 상대가 같은 날씨를 내도 내가 건 날씨가 남는다', () => {
+  const t = table('shu', 'wei'), a = t.put(0, plain({ power: 9 }), 'front', 0), b = t.put(1, plain({ power: 9 }), 'front', 0);
+  t.cast(0, 'flood'); assert.deepEqual([a, b].map(t.pw), [9, 1]); t.cast(1, 'flood'); assert.deepEqual([a, b].map(t.pw), [1, 1]); t.cast(0, 'clear'); assert.deepEqual([a, b].map(t.pw), [10, 9]);
+});
+test('예전에 저장한 전투의 날씨를 새 형식으로 읽는다', () => {
+  const N = { front: null, ranged: null, tactic: null }, o = oldFight({ weather: { ...N, front: 'flood', tactic: 'fire' }, wsrc: { ...N, front: 0, tactic: 1 } });
+  assert.deepEqual(o, { weather: [{ ...N, tactic: 'fire' }, { ...N, front: 'flood' }] }); assert.equal(oldFight(o), o);
+});
+test('줄 날씨는 원래 전력 5 이하를 파괴한다', () => {
+  for (const [power, on] of [[5, false], [6, true]]) { const t = table('qun', 'wei'), a = t.put(1, plain({ power }), 'front', 0); t.cast(0, 'flood'); assert.equal(t.on(a), on); }
+});
+test('날씨를 맞은 줄에 전체 피해를 주면 가장 약한 1명만 파괴, 날씨가 없으면 모두 판정', () => {
+  for (const wet of [true, false]) {
+    const t = table('wu', 'wei', 'wu_zhouyu'), U = [12, 9, 7].map((power, i) => t.put(1, plain({ power }), 'front', i)); if (wet) t.cast(0, 'flood'); else U.forEach(u => { u.power = 2; });
+    t.go(0, { type: 'leader', arg: 'front' }); assert.deepEqual(U.map(t.on), wet ? [true, true, false] : [false, false, false]); if (wet) assert.deepEqual(U.slice(0, 2).map(u => u.power), [10, 7]);
+  }
+});
+test('보강한 스킬: 호통 +3, 고육지계 -2, 인덕은 병사도 부활', () => {
+  const t = table('shu', 'wei'), z = t.put(0, card('장비'), 'front', 0), v = z.power; t.skill(z); assert.equal(z.power, v + 3); assert.equal(t.s.turn, 0);
+  const w = table('shu', 'wei'), z2 = w.put(0, card('장비'), 'front', 0); w.s.players[1].passed = true; assert.equal(skillState(w.s, 0, z2).state, 'ready');
+  const g = table('wu', 'qun'), h = g.put(0, card('황개'), 'front', 0), hv = h.power, front = g.put(1, plain({ power: 6 }), 'front', 0), back = g.put(1, plain({ power: 6 }), 'ranged', 0); g.skill(h); assert.deepEqual([hv - h.power, front.power, back.power], [2, 5, 6]);
+  const y = table('shu', 'wei'), u = y.put(0, card('유비'), 'ranged', 0), so = y.bury(0, SOL.find(c => c.faction === 'shu')); y.bury(0, card('조운')); y.skill(u); assert.ok(y.on(so));
+});
+test('폭정: 앞 장수가 지키는 적은 치지 못하고, 칠 적이 없으면 쓸 수 없다', () => {
+  const t = table('qun', 'wei'), d = t.put(0, card('동탁'), 'front', 0), own = t.put(0, plain({ power: 3 }), 'front', 1), front = t.put(1, plain({ power: 9 }), 'front', 0), back = t.put(1, plain({ power: 1 }), 'ranged', 0);
+  t.skill(d); assert.deepEqual([own, front, back].map(t.on), [false, false, true]);
+  const e = table('qun', 'wei'), d2 = e.put(0, card('동탁'), 'front', 0); assert.equal(skillState(e.s, 0, d2).state, 'cond');
+});
+test('뺏긴 장수와 상대 필드에 놓은 용병은 라운드가 끝나거나 쓰러지면 원래 주인의 버린 더미로 간다', () => {
+  const t = table('qun', 'wei'); for (const P of t.s.players) { P.deck = []; P.hand = []; }
+  const c = t.put(0, card('초선'), 'ranged', 0), a = t.put(1, plain({ power: 9 }), 'front', 0); t.skill(c, a); assert.ok(t.s.players[0].board.front.includes(a));
+  t.s.players[0].board.ranged = []; t.go(0, { type: 'pass' }); if (t.s.round === 1) t.go(1, { type: 'pass' });
+  assert.equal(t.s.round, 2); assert.equal(a.owner, 1); assert.ok(!Object.values(t.s.players[0].board).flat().includes(a)); const [P, O] = t.s.players; assert.ok(![...P.grave, ...P.hand, ...P.deck].includes(a)); assert.ok([...O.grave, ...O.hand, ...O.deck].includes(a));
+  const k = table('wei', 'qun'), m = k.hold(1, card('이각')); k.go(1, { type: 'play', uid: m.uid, row: 'front', col: 0, foe: true }); m.power = 1; const L = k.put(1, plain({ tier: 'A', ability: { key: 'vanguard', val: 3 } }), 'front', 0); k.skill(L, m); assert.ok(k.s.players[1].grave.includes(m)); assert.equal(m.owner, 1);
+});
+test('손권: 적 AI는 첫 차례에 능력을 쓰고, 마지막 라운드에는 쓸 수 없다', () => {
+  const t = table('wu', 'wei', 'wu_sunquan'); t.s.turn = 0;
+  for (const ai of [chooseMove, chooseMoveDeep, chooseMoveLoose]) assert.equal(ai(t.s, 0).type, 'leader', ai.name);
+  t.go(0, { type: 'leader', arg: null }); const d = t.s.players[0].deck.length; t.go(1, { type: 'pass' }); t.go(0, { type: 'pass' }); assert.equal(t.s.round, 2); assert.equal(d - t.s.players[0].deck.length, 1); // 손패가 10장이라 라운드 지급은 없고 손권의 1장만
+  const e = table('wu', 'wei', 'wu_sunquan'); e.s.turn = 0; e.s.players.forEach(P => { P.lives = 1; }); assert.ok(leaderState(e.s, 0).why); assert.ok(!legalMoves(e.s, 0).some(m => m.type === 'leader'));
 });

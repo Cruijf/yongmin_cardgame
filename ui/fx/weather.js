@@ -30,12 +30,12 @@ const WXV = (() => {
   const SH = ['.########.', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '#wwwwbbbb#', '.#wwwbbb#.', '..#wwbb#..', '...#wb#...', '....##....']; let sh = null;
   const shield = () => { if (!sh) { sh = document.createElement('canvas'); sh.width = sh.height = 10; const x = sh.getContext('2d'); SH.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = { '#': '#10202e', w: '#e8f6ff', b: '#6fb4e8' }[ch]; x.fillRect(i, j, 1, 1); } })); } return sh; };
   const pic = (src, cls) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.className = cls; return c; };
-  /** 상대가 건 날씨면 그 종류 */
-  const kindAt = (p, r) => { const w = S.weather[r], src = S.wsrc?.[r]; return w && WXKO[w] && src !== p ? w : null; };
+  /** p쪽 줄에 내린 날씨 */
+  const kindAt = (p, r) => { const w = S.weather[p][r]; return w && WXKO[w] ? w : null; };
   /** 새로 그리기 시작(renderGrid 맨 앞). 같은 라운드에 날씨가 걷혔으면 방금까지의 표시를 잠깐 남겨 사라지게 함 */
   function begin() {
     const k = gen + '|' + S.round, now = performance.now(); if (k !== key) { key = k; born.clear(); last = []; gone = null; }
-    if (last.length && ROWS.every(r => !S.weather[r])) gone = { at: now, L: last }; if (gone && now - gone.at > 900) gone = null; last = [];
+    if (last.length && last.every(x => !kindAt(x.p, x.r))) gone = { at: now, L: last }; if (gone && now - gone.at > 900) gone = null; last = [];
     for (const p of [0, 1]) for (const r of ROWS) { const id = p + r, w = kindAt(p, r); if (w && !born.has(id + w)) born.set(id + w, now); }
   }
   /** 칸 하나에 덧씌움. d: 칸, k: 카드(없으면 빈칸) */

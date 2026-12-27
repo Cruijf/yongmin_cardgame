@@ -79,7 +79,7 @@ test('천명: 쌓이는 규칙, 완주하면 다음 단계, 나라마다 따로'
 test('강해진 보스 규칙: 유비 2장, 동탁은 버리게 하고 1장, 화계는 두 줄, 조조 3장', () => {
   const g = (rule, up) => newGame({ decks: [0, 1].map(() => Array(20).fill(0).map((_, i) => sol('wei', 1 + i % 6))), factions: ['wei', 'wei'], seed: 4, grid: true, boss: { p: 1, rule, ...(up ? { up } : {}) } });
   assert.equal(g('liu').players[1].hand.length, HAND + 1); assert.equal(g('liu', true).players[1].hand.length, HAND + 2); assert.equal(g('dong', true).players[1].hand.length, HAND + 1); assert.equal(g('dong', true).players[0].hand.length, HAND - 1);
-  const n = s => Object.values(s.weather).filter(Boolean).length; assert.equal(n(g('sun')), 1); assert.equal(n(g('sun', true)), 2); assert.equal(g('cao', true).players[1].hand.length, HAND);
+  const n = s => Object.values(s.weather[0]).filter(Boolean).length; assert.equal(n(g('sun')), 1); assert.equal(n(g('sun', true)), 2); assert.equal(g('cao', true).players[1].hand.length, HAND);
 });
 test('옛 저장: 보물·천명 없이 이어지고, 완주한 나라는 천명 1이 열림. 잘못된 값은 정리', () => {
   const R = Q.newRun('shu', lord('shu'), D, 2); Q.runDo(R, { t: 'relic', id: Q.runNow(R).offers[0] }, D); const old = cp(R); delete old.relics; delete old.asc;

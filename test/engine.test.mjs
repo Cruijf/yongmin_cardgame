@@ -137,7 +137,7 @@ test('파괴: 피해가 보이는 전력 이상이면 파괴, 영웅은 제외',
   { const g = game(), a = g.put(0, 'front', 0, 5, van), t = g.put(1, 'front', 0, 3); g.put(1, 'front', 1, 4, { ability: { key: 'morale', val: 1 } }); assert.equal(unitPower(g.s, 1, t), 4); apply(g.s, 0, { type: 'skill', uid: a.uid, target: t.uid }); assert.ok(g.on(t)); assert.equal(unitPower(g.s, 1, t), 1); } // 응원으로 보이는 전력이 4면 버팀
   { const g = game(), x = g.put(1, 'front', 0, 3), y = g.put(1, 'front', 1, 4), z = g.put(1, 'front', 2, 5); g.cast('flood'); assert.deepEqual([x, y, z].map(g.on), [false, true, true]); assert.equal(unitPower(g.s, 1, y), 1); // 날씨: 가장 약한 1명만
     const a = g.put(0, 'front', 0, 5, van); g.s.turn = 0; apply(g.s, 0, { type: 'skill', uid: a.uid, target: z.uid }); assert.ok(!g.on(z)); } // 날씨로 약해진 장수는 선제공격에 쓰러짐
-  { const g = game(), x = g.put(1, 'front', 0, 5), h = g.put(1, 'front', 1, 2, { immune: true, tier: 'S' }), w = g.put(1, 'front', 2, 2, { ability: { key: 'ironwall', val: 0 } }); g.cast('flood'); assert.ok([x, h, w].every(g.on)); } // 5는 버티고, 영웅·날씨 면역은 무사
+  { const g = game(), x = g.put(1, 'front', 0, 6), h = g.put(1, 'front', 1, 2, { immune: true, tier: 'S' }), w = g.put(1, 'front', 2, 2, { ability: { key: 'ironwall', val: 0 } }); g.cast('flood'); assert.ok([x, h, w].every(g.on)); } // 6은 버티고, 영웅·날씨 면역은 무사
   { const g = game(), f = g.put(1, 'front', 0, 9), r = g.put(1, 'ranged', 0, 2), r2 = g.put(1, 'ranged', 1, 3); g.cast('fog'); assert.ok(g.on(f) && g.on(r) && !g.on(r2)); } // 앞 장수가 지키는 중열은 남고, 드러난 쪽이 쓰러짐
   { const g = game('shu_zhuge', 'shu'), x = g.put(1, 'front', 0, 1); apply(g.s, 0, { type: 'leader', arg: x.uid }); assert.ok(!g.on(x)); } // 1까지 깎인 장수도 제갈량이 쓰러뜨림
   { const g = game('wu_zhouyu', 'wu'), x = g.put(1, 'front', 0, 1), y = g.put(1, 'front', 1, 1); apply(g.s, 0, { type: 'leader', arg: 'front' }); assert.equal([x, y].filter(g.on).length, 0); } // 한꺼번에 맞으면 모두 판정
@@ -164,7 +164,7 @@ test('영웅: 공격 피해와 날씨 피해는 받지만 파괴·탈취되지 �
   { const g = mkS(van3), h = g.put(1, 'front', 0, 2, H); g.fire(g.a, h); assert.ok(g.on(h)); assert.equal(h.power, 1); } // 파괴되지 않고 1이 남음
   for (const sk of ['duel', 'igan']) { const g = mkS({ tier: 'S', immune: true, sk }), h = g.put(1, 'front', 0, 1, H); assert.equal(skillState(g.s, 0, g.a).state, 'cond'); assert.ok(g.on(h)); }
   { const g = mkS(van3), h = g.put(1, 'front', 0, 9, H), low = g.put(1, 'front', 1, 3, H), dry = g.put(1, 'front', 2, 9, { ...H, ability: { key: 'ironwall', val: 0 } }), w = weather.find(x => x.kind === 'flood'); g.s.players[0].hand.push({ uid: 990, card: w, power: 0, owner: 0, home: 0 });
-    apply(g.s, 0, { type: 'play', uid: 990, row: 'front' }); assert.deepEqual([h, low, dry].map(u => unitPower(g.s, 1, u)), [4, 1, 9]); assert.equal(h.power, 9); g.s.weather.front = null; assert.equal(unitPower(g.s, 1, h), 9); } // 날씨가 걷히면 돌아옴
+    apply(g.s, 0, { type: 'play', uid: 990, row: 'front' }); assert.deepEqual([h, low, dry].map(u => unitPower(g.s, 1, u)), [4, 1, 9]); assert.equal(h.power, 9); g.s.weather[1].front = null; assert.equal(unitPower(g.s, 1, h), 9); } // 날씨가 걷히면 돌아옴
 });
 test('파괴로 진형의 장수가 쓰러지면 결속이 깨지고 그 라운드에는 다시 결속되지 않음', () => {
   const s = newGame({ decks: [cards.filter(c => c.faction === 'qun'), cards.filter(c => c.faction === 'shu')], factions: ['qun', 'shu'], bonds: [], seed: 5, grid: true }); let n = 900;
@@ -331,7 +331,7 @@ test('남만 연합: 2명이면 야수 1마리(합계 +5), 3명이면 남만 +1,
   at(hand[2], 2); assert.equal(beastsOf(s.players[0]).length, 2); assert.equal(unitPower(s, 0, s.players[0].board.front[0]) >= 3 + 1, true);
   at(hand[3], 3); assert.deepEqual(beastsOf(s.players[0]).map(b => b.power), [7, 6, 5]);
 });
-test('군웅 콤보: 연환계(여포+6·초선+2, 동탁 제거), 하북 맹장 +2, 전풍의 간언 -3', () => {
+test('군웅 콤보: 연환계(여포+12·초선+2, 동탁 제거), 하북 맹장 +2, 전풍의 간언 -3', () => {
   const pw = (n, row = ['front']) => ({ ...rcard(n), kw: [], ability: { key: 'none', val: 0 }, bond: [], sk: undefined, immune: false, tier: 'B', power: 5, row, troop: 3 });
   const lb = pw('여포'), dt = pw('동탁'), cs = pw('초선', ['front', 'ranged']);
   const s = fixG('qun', 'wei', [lb, dt, cs], [van('wei'), van('wei')]);
@@ -339,7 +339,7 @@ test('군웅 콤보: 연환계(여포+6·초선+2, 동탁 제거), 하북 맹장
   assert.equal(combosOf(s.players[0]).find(x => x.c.id === 'yeonhwan').have, 2);
   pg(s, 0, cs, 'front', 2); const B = s.players[0].board.front;
   assert.equal(B.some(u => u.card.name === '동탁'), false); assert.equal(s.comboLog[0].id, 'yeonhwan');
-  assert.equal(B.find(u => u.card.name === '여포').power, 11); assert.equal(B.find(u => u.card.name === '초선').power, 7);
+  assert.equal(B.find(u => u.card.name === '여포').power, 17); assert.equal(B.find(u => u.card.name === '초선').power, 7);
   assert.equal(combosOf(s.players[0]).find(x => x.c.id === 'miin').on, true);
   const w = ['원소', '안량', '문추'].map(n => pw(n)), s2 = fixG('qun', 'wei', w, [van('wei')]);
   w.forEach((c, i) => { s2.turn = 0; pg(s2, 0, c, 'front', i); });
@@ -353,7 +353,7 @@ test('연승 보스 규칙: 유비 +1드로우·동탁 최강패 파기·조조 
   const d = mkB('dong'), top = Math.max(...base.players[0].hand.filter(u => u.card.type !== 'weather').map(u => u.power));
   assert.equal(d.players[0].hand.length, base.players[0].hand.length - 1); assert.equal(d.players[0].grave.length, 1); assert.equal(d.players[0].grave[0].power, top);
   const c = mkB('cao'); assert.equal(c.players[1].hand.length, base.players[1].hand.length); assert.ok(c.players[1].hand.reduce((a, u) => a + u.power, 0) >= base.players[1].hand.reduce((a, u) => a + u.power, 0) - 12);
-  const w = mkB('sun'); assert.equal(Object.values(w.weather).filter(Boolean).length, 1); assert.ok(BOSS_RULES.sun.name);
+  const w = mkB('sun'); assert.deepEqual(w.weather.map(x => Object.values(x).filter(Boolean).length), [1, 0]); assert.ok(BOSS_RULES.sun.name);
   for (const r of Object.keys(BOSS_RULES)) { const s = mkB(r); let k = 0; while (s.phase === 'play' && k++ < 300) apply(s, s.turn, { type: 'pass' }); assert.ok(s.round >= 2 && s.bossLog.length >= 2, r); }
 });
 
@@ -510,7 +510,7 @@ test('병종 역할: 극병은 전열, 궁병은 아군 뒤, 연노병은 연노
   const c = [0, 1, 2].map(i => put(4, 'tactic', i)); assert.deepEqual(c.map(v), [7, 7, 7]);
   s.players[0].board.tactic.pop(); assert.deepEqual([v(c[0]), v(c[1])], [6, 6]);
   assert.equal(v(put(2, 'front', 1, { immune: true, tier: 'S' })), 5); assert.equal(v(a2), 6); // 영웅은 받지 않지만 뒤 궁병은 지켜 줌
-  s.weather.front = 'flood'; assert.equal(v(h), 1); assert.equal(v(a), 6);
+  s.weather[0].front = 'flood'; assert.equal(v(h), 1); assert.equal(v(a), 6);
 });
 test('S급 스킬 보완: 인연이 약한 장수의 새 조건과 수치', () => {
   const pl = (s, p, c, row, col) => { const u = { uid: ++s.uid, card: c, power: c.power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; }; // 차례와 상관없이 필드에 바로 놓음
