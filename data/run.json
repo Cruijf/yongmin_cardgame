@@ -8,7 +8,7 @@
   "minDeck": 10, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
   "sites": {"barracks": {"n": 2}, "drill": {"power": 3, "max": 6}, "hire": {"rate": "normal"}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
   "forks": {"road": {"keep": true, "from": ["hire", "barracks", "drill"]}, "camp": {"keep": true, "from": ["hire", "barracks", "drill"]}},
-  "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": -2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
+  "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": 2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
   "acts": [
     [
       {"t": "fight", "cap": 24, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
