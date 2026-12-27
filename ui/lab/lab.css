@@ -1,4 +1,4 @@
-.labv .bk,.labv .mhud3{display:none!important}
+.labv .mhud3{display:none!important}
 .labv .body{display:block!important;overflow:hidden auto;padding:0!important}
 .labw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;max-width:1240px;margin:0 auto;padding:12px 14px 20px;box-sizing:border-box;align-items:start}
 .labw section{background:#1b130bd9;border:1px solid #6d5430;border-radius:8px;padding:12px 14px;min-width:0;color:#f0dfb8;font-size:15px}
@@ -15,7 +15,9 @@
 .lcards{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;align-items:center}.lcards .card{position:static;width:44px;height:62px;flex:none}.lcards small{flex-basis:100%;font-size:14px;color:#d8c8a0}
 .lrel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lrel i{font-style:normal;font-size:13px;border:1px solid #7d6238;border-radius:4px;padding:3px 7px}
 .llog{display:flex;flex-direction:column}.llog>div{display:flex;gap:10px;padding:8px 0;border-top:1px solid #4a3820;line-height:1.4;font-size:14px;word-break:keep-all}.llog b{flex:none;width:22px}.llog .w{color:#8fe08a}.llog .l{color:#ff8a78}.llog small{display:block;font-size:13px;color:#cbb98f}
-.lbt{display:flex;gap:8px;margin-top:10px}
+.lbt .lbgh{flex:1 0 100%;max-width:420px;min-height:46px;white-space:nowrap;background:#2b6a3a;border-color:#8fd09a;color:#f0fff0}.lbt{flex-wrap:wrap;display:flex;gap:8px;margin-top:10px}
 .lgo{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#140d07f2;border-top:1px solid #6d5430}
 .lgo .go{flex:1;max-width:420px;min-height:48px;font-size:18px;background:linear-gradient(#c93a27,#7d170e);border-color:#f0c877;color:#fff3d6}
 .labfe{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;position:relative;z-index:3}.labfe small{font-size:14px;color:#f0dfb8}.labta{width:min(80vw,560px);height:40vh;user-select:text;-webkit-user-select:text}
+@media(max-height:500px) and (orientation:landscape){#lobby .pclab{height:32px;min-height:0;padding:0}}
+.labw .llog{margin-top:10px}

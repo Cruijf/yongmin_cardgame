@@ -2033,7 +2033,7 @@ function lobby() {
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
   <div class="mhud"></div><div class="mn">${!SV && !TUT.done ? `<button class="pri" onclick="TUT.start()">튜토리얼 시작</button><button onclick="lobbyGo('go')">바로 시작하기</button>` : `${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">${SV ? '출전하기' : '초기팩 받기'}</button>`}
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
-  ${SV ? `<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
+  ${SV ? `<button class="pclab" onclick="lobbyGo('lab')">난이도 시험 모드</button><button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   <div class="ver">v0.6 · 시나리오 모드 시험판</div>${navBar('home')}${pcLobby()}`;
   document.body.appendChild(d); pcEmbers(d.querySelector('.emb')); OFF.lobby(); hudMerit();
 }
@@ -2057,6 +2057,7 @@ function lobbyGo(k) {
   else if (k === 'pack') packHome();
   else if (k === 'dogam') dogam();
   else if (k === 'how') howto();
+  else if (k === 'lab') location.search = '?lab'; // 난이도 시험 모드(ui/lab): 저장을 나누려고 페이지를 새로 엶
   else quitGame();
 }
 function quitGame() {

@@ -1,5 +1,6 @@
 // ── 난이도 시험판: 주소 끝에 ?lab을 붙이면 로비 대신 열림. 저장은 따로(PRE에서 이름을 바꿔 둠)라 본 게임 기록과 섞이지 않는다 ──
 // 한 판: 전투·내 덱 완성도·적 수치를 정해 바로 싸움(할 일이 전투 하나뿐인 런을 만들어 연승 화면을 그대로 씀)
+// 기록은 깃허브 이슈로 올림: 토큰 없이, 내용이 채워진 새 이슈 화면을 열고 사용자가 등록을 누름. 줄 형식은 tools/lab_read.mjs가 읽음
 // 연승: 보정값을 RUND.cfg에 더한 뒤 평소처럼 진행
 const LAB = LABON ? (() => {
   const KEY = 'jjg_lab', CFG0 = JSON.parse(JSON.stringify(RUND.cfg)), copy = o => JSON.parse(JSON.stringify(o));
@@ -39,11 +40,11 @@ const LAB = LABON ? (() => {
   runBadge = () => { B0.runBadge(); if (single) { const b = $('stk'); b.innerHTML = `<b>시험</b> <small>${L.one.n + 1}번째 전투 · AI ${AIN[L.one.ai]}</small>`; b.onclick = null; } };
   const wl = w => w === ME ? '승' : w === AI ? '패' : '무', sg = n => n > 0 ? '+' + n : n;
   const foeTx = (x, cap) => `적 비용 ${cap}, 전력 ${sg(x.pow)}, 라운드 점수 ${sg(x.hc)}, AI ${AIN[x.ai]}`;
-  const note = (w, tx) => { L.log.unshift({ w: wl(w), sc: S.history.map(h => h.scores.join(':')).join(' '), tx, feel: '' }); L.log = L.log.slice(0, 60); save(); };
+  const note = (w, tx, d) => { L.log.unshift({ w: wl(w), sc: S.history.map(h => h.scores.join(':')).join(' '), tx, d, feel: '' }); L.log = L.log.slice(0, 60); save(); };
   const FEEL3 = ['쉬움', '적당', '어려움'], feelBox = () => `<div class="labfe"><small>어땠나요?</small>${FEEL3.map(t => `<button data-t="${t}" onclick="LAB.feel(this)">${t}</button>`).join('')}</div>`;
   runEnd = w => {
-    if (!single) { const R = RUN.db.run, st = runNow(R), i = Math.floor(st.n / 4); note(w, `연승 ${st.n + 1}번째${st.boss ? ' 보스' : st.elite ? ' 정예' : ''} · 내 ${FAC[R.f]} ${R.deck.length}장, 보물 ${R.relics.length} · ${FAC[st.f]} 막별 비용 ${sg(L.run.cap[i])}, 전력 ${sg(L.run.pow)}, 라운드 점수 ${sg(L.run.hc)}, AI ${AIN[L.run.ai]}`); B0.runEnd(w); document.querySelector('#ov .rfin')?.insertAdjacentHTML('afterend', feelBox()); return; }
-    const o = L.one; runLeave(); note(w, `한 판 ${o.n + 1}번째${o.boss ? ' 보스' : o.el ? ' 정예' : ''} · 내 ${FAC[o.f]} ${lead(o.l).name}, 영입 ${o.hero}·S급 ${o.s}·버림 ${o.cut}·강화 ${o.up}·보물 ${o.relic}(${QN[o.q]}) · ${FAC[o.ef]} ${lead(o.eld).name}, ${foeTx(o, o.cap)}${o.boss ? `, 보스 ${BOSSN[o.boss]}` : ''}`);
+    if (!single) { const R = RUN.db.run, st = runNow(R), i = Math.floor(st.n / 4); note(w, `연승 ${st.n + 1}번째${st.boss ? ' 보스' : st.elite ? ' 정예' : ''} · 내 ${FAC[R.f]} ${R.deck.length}장, 보물 ${R.relics.length} · ${FAC[st.f]} 막별 비용 ${sg(L.run.cap[i])}, 전력 ${sg(L.run.pow)}, 라운드 점수 ${sg(L.run.hc)}, AI ${AIN[L.run.ai]}`, ['r', R.f, R.leader, st.n, st.boss ? 2 : st.elite ? 1 : 0, R.deck.length, runDeck(R, RUND).reduce((a, c) => a + c.power, 0), R.relics.length, R.wins, R.losses, st.f, L.run.cap[i], L.run.pow, L.run.hc, L.run.ai, L.run.food, L.run.drill, R.asc || 0, R.seed]); B0.runEnd(w); document.querySelector('#ov .rfin')?.insertAdjacentHTML('afterend', feelBox()); return; }
+    const o = L.one; runLeave(); note(w, `한 판 ${o.n + 1}번째${o.boss ? ' 보스' : o.el ? ' 정예' : ''} · 내 ${FAC[o.f]} ${lead(o.l).name}, 영입 ${o.hero}·S급 ${o.s}·버림 ${o.cut}·강화 ${o.up}·보물 ${o.relic}(${QN[o.q]}) · ${FAC[o.ef]} ${lead(o.eld).name}, ${foeTx(o, o.cap)}${o.boss ? `, 보스 ${BOSSN[o.boss]}` : ''}`, ['o', o.f, o.l, o.n, o.el, o.lv, o.hero, o.s, o.cut, o.up, o.relic, o.q, o.ef, o.eld, o.cap, o.pow, o.hc, o.ai, o.boss, o.seed]);
     endScreen(w, { html: feelBox(), bt: '<button class="bp" onclick="LAB.fight()">같은 설정으로 다시</button><button onclick="lobby()">수치 바꾸기</button>' });
   };
   function fight() { single = true; closeOv(); document.querySelectorAll('.ov').forEach(e => e.remove()); R1 = build(L.one); RUN.db = { ...runBlank(), run: R1 }; runBattle(); }
@@ -72,13 +73,23 @@ const LAB = LABON ? (() => {
     <section><h3>나</h3>${bar('food', '군량', x.food, 1, 5, CFG0.food)}${bar('drill', '강화 한 번에 오르는 전력', x.drill, 1, 6, CFG0.sites.drill.power)}<p>${R ? `${FAC[R.f]} ${R.wins}승까지 진행 중이에요. 덱 비용과 라운드 점수는 새로 만나는 적부터, 전력과 AI는 다음 전투부터 바뀌어요.` : '나라와 지도자는 시작한 뒤에 골라요'}</p></section>`;
   }
   const LAB_R = () => { try { return JSON.parse(localStorage.getItem(RUNKEY))?.run; } catch (e) { return null; } };
+  const fresh = () => L.log.filter(x => !x.up);
+  const lineOf = x => [({ 승: 'W', 패: 'L', 무: 'D' })[x.w], FEEL3.indexOf(x.feel) + 1, x.sc.replace(/:/g, '-').replace(/ /g, '_') || '-', ...(x.d || ['t', x.tx])].join('~');
+  function send() { // 주소 길이에 한도가 있어 넘치면 나눠서 올림(오래된 것부터)
+    const last = Math.max(0, ...L.log.map(x => x.up || 0)), src = (fresh().length ? fresh() : L.log.filter(x => x.up === last)).reverse(), take = []; let len = 0;
+    for (const x of src) { const n = encodeURIComponent(lineOf(x)).length + 3; if (take.length && len + n > 5500) break; take.push(x); len += n; }
+    const t = new Date(), d = `${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`, id = fresh().length ? last + 1 : last; take.forEach(x => { x.up = id; }); save();
+    const url = `https://github.com/Cruijf/yongmin_cardgame/issues/new?title=${encodeURIComponent(`난이도 시험 기록 ${d} (${take.length}판)`)}&body=${encodeURIComponent('```\nlab1 ' + VER() + '\n' + take.map(lineOf).join('\n') + '\n```')}`;
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click(); draw(); return url;
+  }
+  const VER = () => document.querySelector('meta[name="jjg-ver"]')?.content || '-';
   function logHtml() {
     const g = L.log, n = t => g.filter(x => x.w === t).length;
-    return `<section class="wide"><h3>기록 <small>${g.length}판 · ${n('승')}승 ${n('패')}패${n('무') ? ` ${n('무')}무` : ''}</small></h3>${g.length ? `<div class="llog">${g.slice(0, 12).map(x => `<div><b class="${x.w === '승' ? 'w' : 'l'}">${x.w}</b><span>${x.tx}<small>${x.sc}${x.feel ? ` · 소감 ${x.feel}` : ''}</small></span></div>`).join('')}</div><div class="lbt"><button data-act="copy">기록 복사</button><button data-act="clear">기록 지우기</button></div>` : '<p>싸운 결과가 여기에 쌓여요</p>'}</section>`;
+    return `<section class="wide"><h3>기록 <small>${g.length}판 · ${n('승')}승 ${n('패')}패${n('무') ? ` ${n('무')}무` : ''}</small></h3>${g.length ? `<div class="lbt"><button class="lbgh" data-act="send">${fresh().length ? `깃허브에 올리기 (${fresh().length}판)` : '마지막 기록 다시 올리기'}</button><button data-act="copy">기록 복사</button><button data-act="clear">기록 지우기</button></div><p>깃허브 화면이 열리면 초록색 등록 버튼을 눌러야 저장돼요. 공개 저장소라 누구나 볼 수 있고, 시험 수치와 승패만 올라가요</p><div class="llog">${g.slice(0, 12).map(x => `<div><b class="${x.w === '승' ? 'w' : 'l'}">${x.w}</b><span>${x.tx}<small>${x.sc}${x.feel ? ` · 소감 ${x.feel}` : ''}</small></span></div>`).join('')}</div>` : '<p>싸운 결과가 여기에 쌓여요</p>'}</section>`;
   }
   function draw() {
     const old = document.querySelector('.labv .body'), y = old ? old.scrollTop : 0; single = false;
-    const b = scr('난이도 시험판', ['한 판', '연승 전체'], L.tab, i => { L.tab = i; save(); SFX.play('click'); draw(); }); const sc = b.closest('.sc'); sc.classList.add('labv');
+    const b = scr('난이도 시험판', ['한 판', '연승 전체'], L.tab, i => { L.tab = i; save(); SFX.play('click'); draw(); }); const sc = b.closest('.sc'); sc.classList.add('labv'); const bk = sc.querySelector('.bk'); bk.onclick = () => { location.href = location.pathname; }; bk.title = '게임으로'; bk.setAttribute('aria-label', '게임으로');
     b.innerHTML = `<div class="labw">${L.tab ? runHtml() : oneHtml()}${logHtml()}</div><div class="lgo"><button data-act="reset">지금 게임 수치로</button><button class="go" data-act="go">${L.tab ? LAB_R() ? '연승 이어하기' : '연승 시작' : '이 설정으로 싸우기'}</button></div>`;
     b.scrollTop = y;
     const o = L.tab ? L.run : L.one;
@@ -92,7 +103,7 @@ const LAB = LABON ? (() => {
     b.querySelectorAll('.lbar').forEach(e => { const i = e.querySelector('input'), k = e.dataset.k, lo = +e.dataset.lo, hi = +e.dataset.hi;
       i.oninput = () => { e.querySelector('output').textContent = lo < 0 ? sg(+i.value) : i.value; }; i.onchange = () => set(k, +i.value);
       e.querySelectorAll('button').forEach(z => z.onclick = () => { SFX.play('click'); set(k, Math.max(lo, Math.min(hi, +i.value + +z.dataset.d))); }); });
-    const act = { seed: () => { o.seed = 1 + Math.floor(Math.random() * 1e6); save(); draw(); }, reset: () => { if (L.tab) L.run = RUN0(); else { o.lv = 1; o.ai = 1; preset(o); } save(); draw(); }, go: () => L.tab ? goRun() : fight(), clear: () => { L.log = []; save(); draw(); },
+    const act = { seed: () => { o.seed = 1 + Math.floor(Math.random() * 1e6); save(); draw(); }, send, reset: () => { if (L.tab) L.run = RUN0(); else { o.lv = 1; o.ai = 1; preset(o); } save(); draw(); }, go: () => L.tab ? goRun() : fight(), clear: () => { L.log = []; save(); draw(); },
       copy: async () => { const t = '난이도 시험 기록\n' + L.log.map(x => `${x.w} ${x.sc}${x.feel ? ` [${x.feel}]` : ''} | ${x.tx}`).join('\n'); try { await navigator.clipboard.writeText(t); toast('기록을 복사했어요. 채팅에 붙여 넣어 주세요'); } catch (e) { overlay(`<h2>길게 눌러 복사하세요</h2><textarea class="labta" readonly>${t}</textarea><div class="sbb"><button onclick="closeOv()">닫기</button></div>`); $('ov').style.zIndex = 60; $('ov').querySelector('textarea').select(); } } };
     b.querySelectorAll('[data-act]').forEach(e => e.onclick = () => { SFX.play('click'); act[e.dataset.act](); });
   }
@@ -102,7 +113,7 @@ const LAB = LABON ? (() => {
       try { L = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } if (!L?.one || !L.run || !L.log) L = { tab: 0, one: ONE0(), run: RUN0(), log: [] };
       if (!svLoad()) newSave('wei'); LEADERS.forEach(l => { SV.leaders[l.id] = true; }); svSave(); localStorage.setItem('jjg_tut', '1'); lobby();
     },
-    fight, move: () => [chooseMoveLoose, chooseMove, chooseMoveDeep][cur().ai](S, AI),
+    fight, send, move: () => [chooseMoveLoose, chooseMove, chooseMoveDeep][cur().ai](S, AI),
     feel(b) { SFX.play('click'); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); L.log[0].feel = b.dataset.t; save(); },
   };
 })() : null;
