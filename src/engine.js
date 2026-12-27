@@ -148,10 +148,10 @@ export function unitPower(s, p, u, why = null) {
   const aura = cUp - cDn + rx + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + combo // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
-    + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
+    + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? TUNE.sk.twin.pair : u.card.sk === 'twin' ? TUNE.sk.twin.solo : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
-    + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
-    + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
+    + (u.card.sk === 'baima' ? Math.min(TUNE.sk.baima.max, TUNE.sk.baima.per * mates(P).filter(x => x.card.troop === 1).length) : 0) // 공손찬 백마의종
+    + (u.card.sk === 'xianzhen' ? (mates(P).some(x => x.card.name === '여포') ? TUNE.sk.xianzhen.lubu : TUNE.sk.xianzhen.solo) : 0) // 고순 함진영
     + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
   if (why) { why.rx += rx; why.sk += aura - rx - combo; }
   if (weatherHits(s, P, u)) return wxDown(u, u.power + bond + aura);
@@ -377,10 +377,10 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'bijang': if (behind) u.power += 3; break;
     case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
     case 'igan': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (s.grid) { const e = emptyCols(P, t.row); if (!e.length) break; O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; t.col = e[0]; P.board[t.row].push(t); } else { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } } break; }
-    case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), 3); break;
+    case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), TUNE.sk.huaxiong); break;
     case 'chen': draw(P); if (O.hand.length) P.revealed.push(O.hand[0].uid); break;
-    case 'first': if (units(P).length === 1) u.power += 3; break;
-    case 'yinping': if (O.board.ranged.length <= 1) u.power += 3; break;
+    case 'first': if (units(P).length <= units(O).length) u.power += TUNE.sk.first; break;
+    case 'yinping': if (O.board.ranged.length <= TUNE.sk.yinping.n) u.power += TUNE.sk.yinping.up; break;
     case 'arrow': { const t = t0 != null ? foes(O, 'any').find(x => x.uid === t0) : foes(O, 'any').find(x => x.power <= 2); if (t) kill(O, t); break; }
     case 'night': if (behind) hurts(O, 'any').forEach(t => dmg(O, t, 1)); break;
     case 'hefei': u.power += Math.min(4, units(O).length); break;
@@ -390,12 +390,12 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(hurts(O, 'any'), 'max'), 4); break;
-    case 'supply': addBonus(s, p, 3, '군량'); break;
+    case 'supply': addBonus(s, p, TUNE.sk.supply, '군량'); break;
     case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
-    case 'swift': (s.skip ||= [false, false])[1 - p] = true; break;
+    case 'swift': if (!O.passed) (s.skip ||= [false, false])[1 - p] = true; u.power += TUNE.sk.swift; break;
     case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
-    case 'seal': if (O.leader) O.leader.used = O.leader.sealed = true; break;
-    case 'ambush': if (O.board.tactic.length) dmg(O, pick(hurts(O, 'tactic'), 'max'), 3); break;
+    case 'seal': if (!O.leader || O.leader.used) draw(P); else O.leader.used = O.leader.sealed = true; break;
+    case 'ambush': dmg(O, pick([...hurts(O, 'ranged'), ...hurts(O, 'tactic')], 'max'), TUNE.sk.ambush); break;
     case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }
   }
   const kwOn = k => hasKw(u, k) && (!parts || parts.kws.includes(k)), rr = rng(s.seed + u.uid * 31 + s.round);
@@ -445,12 +445,12 @@ export function skillState(s, p, u) {
   }, aim = row => tg(foes(O, row), hid(row)), hitAt = row => tg(hurts(O, row), hid(row, true)), pain = hurts(O, 'any').length;
   const main = parts.sk ? ({
     igan: () => (any.length ? tg(any.filter(x => emptyCols(P, x.row).length), '적을 데려올 빈칸이 없어요') : aim('any')), duel: () => aim('any'), huaxiong: () => hitAt('front'),
-    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => hitAt('tactic'),
+    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => { const a = [...hurts(O, 'ranged'), ...hurts(O, 'tactic')]; return tg(a, O.board.ranged.length + O.board.tactic.length ? '노릴 수 있는 적은 앞 장수가 지키고 있어요' : '상대 중열과 후열에 적이 없어요'); },
     fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? hitAt('any') : no('상대 전력 합이 15 이상이어야 해요')),
     bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => (behind ? ok(pain, hid('any', true)) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(pain, hid('any', true)),
-    first: () => ok(units(P).length === 1, '필드에 혼자 있을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= 1, '상대 중열이 1장 이하일 때 쓸 수 있어요'),
-    dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used, '상대 지도자가 이미 능력을 썼어요'),
-    roar: () => ok(!O.passed, '상대가 이미 패스했어요'), swift: () => ok(!O.passed, '상대가 이미 패스했어요'),
+    first: () => ok(units(P).length <= units(O).length, '내 필드 장수가 상대보다 많지 않을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= TUNE.sk.yinping.n, '상대 중열이 2장 이하일 때 쓸 수 있어요'),
+    dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used || P.deck.length, '상대 지도자가 이미 능력을 썼고 덱도 비었어요'),
+    roar: () => ok(!O.passed, '상대가 이미 패스했어요'),
     recall: () => ok(P.grave.some(x => x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather'), '되살릴 카드가 없어요'),
     inden: () => ok(P.grave.some(x => x.card.tier === 'B' && x.owner === p && allowedRows(x.card).some(r => emptyCols(P, r).length)), '되살릴 B급 장수나 빈칸이 없어요'),
   }[u.card.sk] || (() => ({})))() : parts.ab ? ({

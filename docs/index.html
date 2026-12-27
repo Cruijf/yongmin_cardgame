@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="8c8cf7ecc6">
+<meta name="jjg-ver" content="f9fad5f685">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1657,6 +1657,18 @@ const TUNE = {
   wei: { corps: 3 },                    // 위 군단: 같은 줄 위나라 장수 3명 이상이면 +corps
   wu: { bond: 1, navy: 1, navyMin: 2 }, // 오: 인연 보너스 +bond, 수전(후열에 navyMin명 이상이면 +navy)
   qun: { cav: 2, aid: 0 },              // 군웅: 경기병(기병 +cav), 라운드마다 합계 보너스 (할거 보정)
+  // S급 고유 스킬: 인연이 적거나 모으기 어려워 가치가 낮은 장수는 스킬로 보완한다(12/27 JIN)
+  sk: {
+    twin: { solo: 2, pair: 4 },         // 안량·문추 쌍웅: 혼자 +solo, 함께 +pair
+    xianzhen: { solo: 3, lubu: 5 },     // 고순 함진영: 평소 +solo, 여포가 있으면 +lubu
+    baima: { per: 2, max: 6 },          // 공손찬 백마의종: 내 필드 기병 1장당 +per (자신 포함)
+    huaxiong: 5,                        // 화웅의 칼: 상대 전열 1장 -
+    first: 6,                           // 마초 기선: 내 필드 장수가 상대보다 많지 않으면 +
+    ambush: 4,                          // 위연 자오곡 기책: 상대 중·후열 1장 -
+    yinping: { n: 2, up: 6 },           // 등애 음평 우회: 상대 중열이 n장 이하면 +up
+    swift: 3,                           // 하후연 신속: 상대 차례를 넘기고 자신 +
+    supply: 5,                          // 노숙 군량 지원: 합계 +
+  },
   shu: { deokK: 3, jgMin: 2, broTop: 6 } // 촉: 인덕(손패 deokK장 이하일 때 드로우), 제갈연노(같은 줄 연노 jgMin장 이상), 의형제(덱 위 broTop장에서 탐색)
 };
 
@@ -1810,10 +1822,10 @@ function unitPower(s, p, u, why = null) {
   const aura = cUp - cDn + rx + (s.lanes && s.terrain ? terrBonus(s.terrain[u.lane], T0) : 0) + (u.row === 'front' && mates(P).some(x => x.card.sk === 'yi') && mates(P).some(x => x.card.name === '유비' || x.card.name === '장비') ? 1 : 0) // 관우 의리
     + combo // 조합(사건 콤보)
     + (NAMAN.includes(u.card.name) && namanN(P) >= 3 ? 1 : 0) // 남만 연합 3명 이상: 남만 유닛 +1
-    + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? 3 : 0) // 안량·문추 쌍웅
+    + (u.card.sk === 'twin' && mates(P).some(x => x !== u && x.card.sk === 'twin') ? TUNE.sk.twin.pair : u.card.sk === 'twin' ? TUNE.sk.twin.solo : 0) // 안량·문추 쌍웅
     + (u.card.faction === 'wu' && mates(P).some(x => x.card.sk === 'tiger') ? 1 : 0) // 손견 강동의 호랑이
-    + (u.card.sk === 'baima' ? Math.min(4, 2 * mates(P).filter(x => x !== u && x.card.troop === 1).length) : 0) // 공손찬 백마의종
-    + (u.card.sk === 'xianzhen' && mates(P).some(x => x.card.name === '여포') ? 4 : 0) // 고순 함진영
+    + (u.card.sk === 'baima' ? Math.min(TUNE.sk.baima.max, TUNE.sk.baima.per * mates(P).filter(x => x.card.troop === 1).length) : 0) // 공손찬 백마의종
+    + (u.card.sk === 'xianzhen' ? (mates(P).some(x => x.card.name === '여포') ? TUNE.sk.xianzhen.lubu : TUNE.sk.xianzhen.solo) : 0) // 고순 함진영
     + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
   if (why) { why.rx += rx; why.sk += aura - rx - combo; }
   if (weatherHits(s, P, u)) return wxDown(u, u.power + bond + aura);
@@ -2039,10 +2051,10 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'bijang': if (behind) u.power += 3; break;
     case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
     case 'igan': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (s.grid) { const e = emptyCols(P, t.row); if (!e.length) break; O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; t.col = e[0]; P.board[t.row].push(t); } else { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } } break; }
-    case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), 3); break;
+    case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), TUNE.sk.huaxiong); break;
     case 'chen': draw(P); if (O.hand.length) P.revealed.push(O.hand[0].uid); break;
-    case 'first': if (units(P).length === 1) u.power += 3; break;
-    case 'yinping': if (O.board.ranged.length <= 1) u.power += 3; break;
+    case 'first': if (units(P).length <= units(O).length) u.power += TUNE.sk.first; break;
+    case 'yinping': if (O.board.ranged.length <= TUNE.sk.yinping.n) u.power += TUNE.sk.yinping.up; break;
     case 'arrow': { const t = t0 != null ? foes(O, 'any').find(x => x.uid === t0) : foes(O, 'any').find(x => x.power <= 2); if (t) kill(O, t); break; }
     case 'night': if (behind) hurts(O, 'any').forEach(t => dmg(O, t, 1)); break;
     case 'hefei': u.power += Math.min(4, units(O).length); break;
@@ -2052,12 +2064,12 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(hurts(O, 'any'), 'max'), 4); break;
-    case 'supply': addBonus(s, p, 3, '군량'); break;
+    case 'supply': addBonus(s, p, TUNE.sk.supply, '군량'); break;
     case 'recall': { let bi = -1; P.grave.forEach((x, i) => { if (x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather' && (bi < 0 || x.card.power > P.grave[bi].card.power)) bi = i; }); if (bi >= 0) { const [x] = P.grave.splice(bi, 1); x.row = null; x.power = x.card.power; P.hand.push(x); } break; }
-    case 'swift': (s.skip ||= [false, false])[1 - p] = true; break;
+    case 'swift': if (!O.passed) (s.skip ||= [false, false])[1 - p] = true; u.power += TUNE.sk.swift; break;
     case 'fengchu': { const i = P.deck.findIndex(d => d.card.type !== 'weather' && d.card.row.includes('tactic')); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
-    case 'seal': if (O.leader) O.leader.used = O.leader.sealed = true; break;
-    case 'ambush': if (O.board.tactic.length) dmg(O, pick(hurts(O, 'tactic'), 'max'), 3); break;
+    case 'seal': if (!O.leader || O.leader.used) draw(P); else O.leader.used = O.leader.sealed = true; break;
+    case 'ambush': dmg(O, pick([...hurts(O, 'ranged'), ...hurts(O, 'tactic')], 'max'), TUNE.sk.ambush); break;
     case 'taiping': { const rs = ROWS.map(r => [rowScore(s, 1 - p, r), r]).sort((a, b) => b[0] - a[0])[0][1]; applyWeather(s, p, { front: 'flood', ranged: 'fog', tactic: 'fire' }[rs]); break; }
   }
   const kwOn = k => hasKw(u, k) && (!parts || parts.kws.includes(k)), rr = rng(s.seed + u.uid * 31 + s.round);
@@ -2107,12 +2119,12 @@ function skillState(s, p, u) {
   }, aim = row => tg(foes(O, row), hid(row)), hitAt = row => tg(hurts(O, row), hid(row, true)), pain = hurts(O, 'any').length;
   const main = parts.sk ? ({
     igan: () => (any.length ? tg(any.filter(x => emptyCols(P, x.row).length), '적을 데려올 빈칸이 없어요') : aim('any')), duel: () => aim('any'), huaxiong: () => hitAt('front'),
-    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => hitAt('tactic'),
+    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => { const a = [...hurts(O, 'ranged'), ...hurts(O, 'tactic')]; return tg(a, O.board.ranged.length + O.board.tactic.length ? '노릴 수 있는 적은 앞 장수가 지키고 있어요' : '상대 중열과 후열에 적이 없어요'); },
     fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? hitAt('any') : no('상대 전력 합이 15 이상이어야 해요')),
     bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => (behind ? ok(pain, hid('any', true)) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(pain, hid('any', true)),
-    first: () => ok(units(P).length === 1, '필드에 혼자 있을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= 1, '상대 중열이 1장 이하일 때 쓸 수 있어요'),
-    dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used, '상대 지도자가 이미 능력을 썼어요'),
-    roar: () => ok(!O.passed, '상대가 이미 패스했어요'), swift: () => ok(!O.passed, '상대가 이미 패스했어요'),
+    first: () => ok(units(P).length <= units(O).length, '내 필드 장수가 상대보다 많지 않을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= TUNE.sk.yinping.n, '상대 중열이 2장 이하일 때 쓸 수 있어요'),
+    dokssa: () => ok(O.hand.length, '상대 손패가 없어요'), seal: () => ok(O.leader && !O.leader.used || P.deck.length, '상대 지도자가 이미 능력을 썼고 덱도 비었어요'),
+    roar: () => ok(!O.passed, '상대가 이미 패스했어요'),
     recall: () => ok(P.grave.some(x => x.owner === p && x.card.tier !== 'S' && x.card.type !== 'weather'), '되살릴 카드가 없어요'),
     inden: () => ok(P.grave.some(x => x.card.tier === 'B' && x.owner === p && allowedRows(x.card).some(r => emptyCols(P, r).length)), '되살릴 B급 장수나 빈칸이 없어요'),
   }[u.card.sk] || (() => ({})))() : parts.ab ? ({
@@ -8097,7 +8109,7 @@ const CARDS = [
 const FAC = { wei: '위', shu: '촉', wu: '오', qun: '군웅' }, ROWKO = { front: '전열', ranged: '중열', tactic: '후열' }, RSH = { front: '전', ranged: '중', tactic: '후' };
 const ABKO = { ironwall: '면역: 날씨 카드의 영향을 받지 않아요', vanguard: '선제공격: 맞은편 줄의 적 1명을 골라 피해, 피해가 전력보다 크면 파괴', desperate: '역전: 지고 있을 때 발동하면 전력 상승', morale: '응원: 같은 열 아군 +1', firestrike: '화공: 맞은편 열 장수 전체 -1', breakthrough: '결정타: 맞은편 열 합이 10 이상이면 일반 장수 1명을 골라 파괴' };
 const KWKO = { uihyeongje: '의형제: 인연 동료 1장 뽑기', mojak: '염탐: 상대 손패 1장을 봐요', baesin: '배신: 라운드 후 15% 확률로 상대 손패로', yongbyeong: '용병: 상대 필드에 내고 1장 뽑기', seongjang: '성장: 내 차례가 끝날 때마다 +1 (최대 +4)', nundeongi: '눈덩이: 이번 판에 낸 내 카드 수만큼 +1 (최대 +4)', manseong: '대기만성: 라운드가 끝나도 남고 +2 (최대 +6)', bulsa: '불사: 쓰러지거나 라운드가 끝나면 손패로 돌아와요', jeongchal: '정찰: 상대 손패 2장을 봐요', pagi: '파기: 보이는 상대 카드 중 가장 강한 1장을 버리게 해요 (없으면 무작위)', gyoche: '교체: 상대 손패 2장(보이는 카드 우선)을 버리고 새로 뽑게 해요 — 더 좋은 카드가 올 수도!' };
-const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수가 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 장수 전체 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 일반 장수 1장을 골라 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 다른 기병 1장당 +2 (최대 +4)', huaxiong: '화웅의 칼: 상대 전열 장수 1장을 골라 -3', xianzhen: '함진영: 여포가 내 필드에 있으면 +4', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 필드에 안량·문추가 함께 있으면 +3', first: '기선: 내 필드에 혼자 있을 때 발동하면 +3', yinping: '음평 우회: 상대 중열이 1장 이하면 +3', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +3', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘김', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄', ambush: '자오곡 기책: 상대 후열 장수 1장을 골라 -3', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수는 날씨 면역' };
+const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전체 +1', inden: '인덕: 버린 더미의 B급 1장 부활', roar: '호통: 상대의 다음 차례 1번을 넘김', changban: '장판파: 라운드에 져도 내 최강 장수가 남음', palgin: '팔진도: 1장 뽑기, 내 후열은 날씨 면역', tianxia: '천하: 덱에서 위나라 장수 1장 가져옴', sinsan: '신산: 덱 위 3장 중 최강 1장을 손패로', hubal: '후발제인: 상대가 먼저 패스하면 +4', dokssa: '독사: 상대 손패 1장 무작위로 버림', fireloop: '적벽의 화공: 화공 날씨 발동', goyuk: '고육지계: 자기 전력 -4, 상대 필드 장수 전체 -1', bijang: '비장: 지고 있을 때 발동하면 +3', pogjeong: '폭정: 양측 필드 최약 일반 장수 1장씩 파괴', igan: '이간: 상대 일반 장수 1장을 골라 내 필드로 가져옴', mangwik: '칠종칠금: 라운드가 끝나도 반드시 필드에 남음', baima: '백마의종: 내 필드 기병 1장당 +2, 자신도 포함 (최대 +6)', huaxiong: '화웅의 칼: 상대 전열 장수 1장을 골라 -5', xianzhen: '함진영: 늘 +3, 여포가 내 필드에 있으면 +5', chen: '진궁의 계책: 1장 뽑기, 상대 손패 1장 공개', twin: '쌍웅: 늘 +2, 안량·문추가 함께 있으면 +4', first: '기선: 내 필드 장수가 상대보다 많지 않을 때 발동하면 +6', yinping: '음평 우회: 상대 중열이 2장 이하면 +6', arrow: '신사: 상대 전력 2 이하 일반 장수 1장을 골라 파괴', night: '백기야습: 지고 있을 때 발동하면 상대 장수 전체 -1', hefei: '합비 방어: 상대 필드 장수 수만큼 +1 (최대 +4)', baiyi: '백의도강: 상대 손패 3장 공개, 1장 뽑기', berserk: '광기: 내 필드 다른 장수 수만큼 +1 (최대 +3)', ward: '엄호: 같은 열 아군 일반 장수 +1', tiger: '강동의 호랑이: 내 필드의 오 장수 전체 +1', duel: '일기토: 고른 상대 일반 장수와 대결, 내 전력이 같거나 높으면 파괴 (지면 -2)', prom: '인재 등용: 덱에서 오 장수 1장을 손패로', fireriver: '이릉의 화공: 상대 필드 합 15 이상이면 장수 1장을 골라 -4', supply: '군량 지원: 이번 라운드 합계 +5', recall: '북벌: 버린 더미의 최강 일반 장수 1장을 손패로', swift: '신속: 상대 차례 1번을 넘기고 자신 +3', dingjun: '노장의 일격: 상대 필드에 영웅(S급)이 있으면 +4', ally: '반동탁 연합: 내 필드 군웅 장수 수만큼 +1 (최대 +4)', fengchu: '봉추: 덱에서 후열 장수 1장을 손패로', seal: '왕좌지재: 상대 지도자 능력 봉쇄, 이미 썼으면 1장 뽑기', ambush: '자오곡 기책: 상대 중열이나 후열 장수 1장을 골라 -4', taiping: '태평요술: 상대 최강 열에 날씨 발동, 내 장수는 날씨 면역' };
 const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 전열에 서면 +1. 진형의 보병 칸을 채워요', 3: '검병: 같은 줄 아군 보병 1명당 +1, 최대 +2. 진형의 보병 칸을 채워요', 4: '연노병: 같은 줄의 다른 연노병 1명당 +1, 최대 +2. 진형의 궁노 칸을 채워요', 5: '창병: 기병 대응으로 상대 기병 1기당 +2, 최대 +4. 진형의 보병 칸을 채워요', 6: '궁병: 바로 앞칸에 아군이 있으면 +1. 진형의 궁노 칸을 채워요' };
 const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 +3', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열에 장수가 2장 이상이면 +1 · 인연 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 기병 +2' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };

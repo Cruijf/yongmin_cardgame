@@ -15,5 +15,17 @@ export const TUNE = {
   wei: { corps: 3 },                    // 위 군단: 같은 줄 위나라 장수 3명 이상이면 +corps
   wu: { bond: 1, navy: 1, navyMin: 2 }, // 오: 인연 보너스 +bond, 수전(후열에 navyMin명 이상이면 +navy)
   qun: { cav: 2, aid: 0 },              // 군웅: 경기병(기병 +cav), 라운드마다 합계 보너스 (할거 보정)
+  // S급 고유 스킬: 인연이 적거나 모으기 어려워 가치가 낮은 장수는 스킬로 보완한다(12/27 JIN)
+  sk: {
+    twin: { solo: 2, pair: 4 },         // 안량·문추 쌍웅: 혼자 +solo, 함께 +pair
+    xianzhen: { solo: 3, lubu: 5 },     // 고순 함진영: 평소 +solo, 여포가 있으면 +lubu
+    baima: { per: 2, max: 6 },          // 공손찬 백마의종: 내 필드 기병 1장당 +per (자신 포함)
+    huaxiong: 5,                        // 화웅의 칼: 상대 전열 1장 -
+    first: 6,                           // 마초 기선: 내 필드 장수가 상대보다 많지 않으면 +
+    ambush: 4,                          // 위연 자오곡 기책: 상대 중·후열 1장 -
+    yinping: { n: 2, up: 6 },           // 등애 음평 우회: 상대 중열이 n장 이하면 +up
+    swift: 3,                           // 하후연 신속: 상대 차례를 넘기고 자신 +
+    supply: 5,                          // 노숙 군량 지원: 합계 +
+  },
   shu: { deokK: 3, jgMin: 2, broTop: 6 } // 촉: 인덕(손패 deokK장 이하일 때 드로우), 제갈연노(같은 줄 연노 jgMin장 이상), 의형제(덱 위 broTop장에서 탐색)
 };

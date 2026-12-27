@@ -448,7 +448,7 @@ test('발동: 고를 적이 없으면 비었는지·영웅인지·앞 장수가 
 });
 test('발동: 라운드가 바뀌면 다시 쓸 수 있음', () => {
   const h = hero('wei', 'supply', { kw: ['manseong'] }), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]); const u = pg(s, 0, h, 'front', 0); apply(s, 1, { type: 'pass' });
-  apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], 3); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
+  apply(s, 0, { type: 'skill', uid: u.uid }); assert.equal(s.bonus[0], TUNE.sk.supply); assert.equal(u.used, true); apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); assert.equal(u.used, false); assert.equal(u.row, 'front');
 });
 test('점수 이유: 보너스 이유의 합은 라운드 보너스와 같고, 카드별 이유는 전력을 바꾸지 않음', () => {
   const D = ['wei', 'shu', 'wu', 'qun'];
@@ -472,4 +472,20 @@ test('병종 역할: 극병은 전열, 궁병은 아군 뒤, 연노병은 연노
   s.players[0].board.tactic.pop(); assert.deepEqual([v(c[0]), v(c[1])], [6, 6]);
   assert.equal(v(put(2, 'front', 1, { immune: true, tier: 'S' })), 5); assert.equal(v(a2), 6); // 영웅은 받지 않지만 뒤 궁병은 지켜 줌
   s.weather.front = 'flood'; assert.equal(v(h), 1); assert.equal(v(a), 6);
+});
+test('S급 스킬 보완: 인연이 약한 장수의 새 조건과 수치', () => {
+  const pl = (s, p, c, row, col) => { const u = { uid: ++s.uid, card: c, power: c.power, row, col, owner: p, home: p, fresh: false, used: false }; s.players[p].board[row].push(u); return u; }; // 차례와 상관없이 필드에 바로 놓음
+  const K = TUNE.sk, run = (sk, mine, foes, target) => { // 0번이 상대 패스 뒤 발동
+    const h = hero('wei', sk), s = fixG('wei', 'shu', [h, van('wei')], [van('shu'), van('shu')]), u = pl(s, 0, h, 'front', 0);
+    mine.forEach(([r, c]) => pl(s, 0, van('wei'), r, c)); const T = foes.map(([r, c, pw]) => { const x = pl(s, 1, van('shu'), r, c); if (pw) x.power = pw; return x; });
+    s.turn = 0; const st = skillState(s, 0, u), p0 = u.power; return { s, u, T, st, go: t => { apply(s, 0, { type: 'skill', uid: u.uid, ...(t ? { target: t.uid } : {}) }); return u.power - p0; } };
+  };
+  assert.equal(run('first', [], [['front', 0]]).go(), K.first); // 마초: 수가 같으면 발동
+  assert.equal(run('first', [['ranged', 0]], [['front', 0]]).st.state, 'cond'); // 더 많으면 불가
+  assert.equal(run('yinping', [], [['ranged', 0], ['ranged', 1]]).go(), K.yinping.up);
+  assert.equal(run('yinping', [], [['ranged', 0], ['ranged', 1], ['ranged', 2]]).st.state, 'cond');
+  assert.equal(run('swift', [], [['front', 0]]).go(), K.swift);
+  { const r = run('ambush', [], [['ranged', 0, 9], ['front', 1, 9]]); assert.deepEqual(r.st.targets, [r.T[0].uid]); r.go(r.T[0]); assert.equal(r.T[0].power, 9 - K.ambush); } // 위연: 중열도 노림, 전열은 못 노림
+  { const r = run('seal', [], [['front', 0]]); r.s.players[1].leader = { id: 'shu_liubei', used: true }; const n = r.s.players[0].hand.length, d = r.s.players[0].deck.length; if (d) { r.go(); assert.equal(r.s.players[0].hand.length, n + 1); } else assert.equal(r.st.state, 'cond'); } // 순욱: 지도자가 이미 쓴 뒤에는 1장 뽑기
+  const s = fixG('qun', 'shu', [van('qun')], [van('shu')]), g = pl(s, 0, hero('qun', 'xianzhen'), 'front', 0); const v = unitPower(s, 0, g); pl(s, 0, { ...hero('qun', 'bijang'), name: '여포', troop: 1 }, 'front', 1); assert.equal(unitPower(s, 0, g) - v, K.xianzhen.lubu - K.xianzhen.solo); // 고순
 });
