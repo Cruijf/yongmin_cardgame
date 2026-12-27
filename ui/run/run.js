@@ -17,7 +17,7 @@ function runLoad() {
   }
   return store;
 }
-function runSave() { try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
+function runSave() { if (RUN.db.run) dexNote({ cards: RUN.db.run.deck.filter(id => !CID[id]?.soldier), relics: RUN.db.run.relics }); try { localStorage.setItem(RUNKEY, JSON.stringify(RUN.db)); } catch (e) { console.warn('run save', e.message); toast('저장 공간이 부족해서 저장하지 못했어요'); } }
 function runPay(p) { SV.merit += p.merit; SV.tickets += p.tickets; svSave(); return p; }
 function runLeave() { RUN.on = false; $('stk')?.remove(); }
 const runAiLv = () => runNow(RUN.db.run)?.ai || 0;
@@ -121,28 +121,28 @@ function runVisit() { // 무작위 장수 1명이 야영지로 찾아옴: 뒤집
 // 영입 후보의 효과 설명: 고유 스킬 → 능력 순, 없으면 병종 설명
 const runSkills = c => { const sk = c.sk ? [[SKN(c.sk), (SKKO[c.sk] || '').split(':').slice(1).join(':').trim()]] : [], ch = chipsOf(c), ab = ch.filter(x => x.sec === '능력').map(x => [x.tt, x.ds]); return sk.length + ab.length ? [...sk, ...ab] : ch.filter(x => x.sec === '병종').slice(0, 1).map(x => [x.tt, x.ds]); };
 function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), deck = runDeck(R, RUND);
+  const el = runScr(RUN.db.run.f, 'pick'), R = RUN.db.run, st = runNow(R), deck = runDeck(R, RUND); dexNote({ cards: [...st.offers, st.foe].filter(Boolean) });
   el.innerHTML = `<div class="rtop"><span>장수를 영입할까요?</span>${runFood(R.food)}</div><div class="rw"></div>
   <div class="rpk"${runArt() ? '' : ' style="display:contents"'}><div class="rwi" id="rwi"></div><div class="rbt${runArt() ? '' : ' rstick'}"><button class="rgo" disabled>영입하기</button><button class="rgo rno">영입하지 않기</button></div></div>${runInfo(R)}`;
   const box = el.querySelector('.rw'), info = el.querySelector('.rwi'), go = el.querySelector('.rpk .rgo:not(.rno)'); let cur = null;
-  const done = id => { SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); runHome(); };
+  let shut = false; const done = async id => { if (shut) return; shut = true; SFX.play(id ? 'coin' : 'click'); runDo(R, { t: 'recruit', id }, RUND); runSave(); if (id && id !== st.foe && CID[id].tier === 'S' && FEEL.level && !CALM.matches) { await heroShow(CID[id], { short: true, skip: true, tag: '합류!' }); packClose(); if (!el.isConnected) return; } runHome(); };
   const show = c => { // 고른(또는 마우스를 올린) 장수의 효과와 인연. 없으면 안내
     if (!c) { info.innerHTML = `<p>장수를 누르면 효과를 볼 수 있어요 (지금 덱 ${R.deck.length}장)</p>${st.free ? '' : '<p>고르지 않은 장수 중 가장 강한 1명은 이번 막 보스의 용병이 돼요</p>'}`; return; }
     if (c.id === st.foe) { info.innerHTML = `<p><b>${c.name}</b>투항한 적장이라 기본 전력으로만 싸워요. 결속·인연에는 들지 않아요</p>`; return; }
     info.innerHTML = runSkills(c).map(([n, d]) => `<p><b>${n}</b>${d}</p>`).join('') + runBonds(R, RUND, c, BONDS, COMBOS).slice(0, 2).map(z => `<p class="rwb"><b>♥ ${z.name}</b>${z.who.map(n => `<i class="${z.has.includes(n) ? 'on' : ''}">${n}</i>`).join('')}</p>`).join('');
   };
-  [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
+  const ws = []; [...st.offers, ...(st.foe ? [st.foe] : [])].map(id => CID[id]).forEach(c => {
     const foe = c.id === st.foe, w = document.createElement('div'); w.className = 'rwc' + (foe ? ' foe' : ''); const k = cardEl({ card: foe ? { ...c, alien: true } : c, power: c.power }, ''); k.classList.add('rwk');
     const cs = foe ? '<i class="k">기본 전력만</i><i class="k">결속·인연 제외</i>' : chipsOf(c).filter(x => x.sec === '능력' || x.sec === '병종').map(x => `<i class="k ${x.cls}">${x.html}</i>`).join('');
     const bd = foe ? '' : runBonds(R, RUND, c, BONDS, COMBOS).slice(0, 2).map(z => `<div class="rwn${z.n >= z.need ? ' full' : ''}">♥ ${z.name} <b>${z.n}/${z.need}</b></div>`).join('');
     w.append(k); w.insertAdjacentHTML('beforeend', `<div class="rwx"><div class="rwp">전력 ${c.power} <small>${c.tier}급</small></div><div class="rwk2">${cs}</div>${bd}${foe ? '' : runRelicFit(R, c).slice(0, 2).map(k => `<div class="rwn full">${RELICS[k].name}</div>`).join('')}</div>`);
-    w.onpointerenter = e => { if (e.pointerType === 'mouse') show(c); }; w.onpointerleave = e => { if (e.pointerType === 'mouse') show(cur); };
-    w.onclick = () => { SFX.play('click'); box.querySelector('.on')?.classList.remove('on'); w.classList.add('on'); cur = c; go.disabled = false; show(c); }; box.append(w);
+    w.onpointerenter = e => { if (e.pointerType === 'mouse' && !box.matches('.packed')) show(c); }; w.onpointerleave = e => { if (e.pointerType === 'mouse' && !box.matches('.packed')) show(cur); };
+    w.onclick = () => { SFX.play('click'); box.querySelector('.on')?.classList.remove('on'); w.classList.add('on'); cur = c; go.disabled = false; show(c); }; box.append(w); if (!foe) ws.push({ w, c });
   });
-  show(null); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rno').onclick = () => done(null);
+  if (ws.length) info.innerHTML = '<p>카드를 눌러 뒤집어요</p>'; runOpen(el, R.f, [R.seed, R.log.length, st.offers].join(), ws, go, () => show(null)); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rno').onclick = () => done(null);
 }
 const RUNSITE = {
-  barracks: { ic: '⛺', name: '버리기', text: () => RUN_SITES.barracks.can(RUN.db.run, RUND) ? '병사나 장수 1장을 덱에서 빼요' : `덱이 ${RUND.cfg.minDeck}장이면 더 뺄 수 없어요`, ask: '버릴 카드를 고르세요', ok: '버리기' },
+  barracks: { ic: '⛺', name: '버리기', text: () => RUN_SITES.barracks.can(RUN.db.run, RUND) ? `카드 ${RUN_SITES.barracks.max(RUN.db.run, RUND)}장까지 덱에서 빼요` : `덱이 ${RUND.cfg.minDeck}장이면 더 뺄 수 없어요`, ask: '버릴 카드를 고르세요', ok: '버리기' },
   drill: { ic: '⚔', name: '강화', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '강화할 장수를 고르세요', ok: '강화' },
   hire: { ic: '🚩', name: '영입', text: () => `장수 ${RUND.cfg.offers}명 중 1명을 골라요` },
   inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
@@ -159,8 +159,8 @@ function runFork() { // 야영지: 하나만 고르거나 지나감. 고를 것�
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
 function runForkDo(x) {
-  const R = RUN.db.run, c = x.id && CID[x.id]; runDo(R, { t: 'fork', ...x }, RUND); runSave();
-  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff', hire: 'buff' }[x.pick] || 'coin'); if (['barracks', 'drill', 'depot'].includes(x.pick)) toast(x.pick === 'barracks' ? `${josa(c.name, '을', '를')} 덱에서 버렸어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
+  const R = RUN.db.run, c = x.id && CID[[x.id].flat()[0]], more = [x.id].flat().length - 1; runDo(R, { t: 'fork', ...x }, RUND); runSave();
+  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff', hire: 'buff' }[x.pick] || 'coin'); if (['barracks', 'drill', 'depot'].includes(x.pick)) toast(x.pick === 'barracks' ? more ? `카드 ${more + 1}장을 덱에서 버렸어요` : `${josa(c.name, '을', '를')} 덱에서 버렸어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
@@ -169,9 +169,17 @@ function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 �
   const cell = id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length, u = runUp(R, id), mx = full.includes(id); return `<button data-id="${id}"${mx ? ' disabled' : ''}>${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${dr ? mx ? '' : ` → ${c.power + D.power}` : n > 1 ? ` · ${n}장` : ''}</small>${dr ? `<small class="rlim">${mx ? `한도 +${D.max}` : `강화 +${u}/${D.max}`}</small>` : ''}</button>`; };
   el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div>${dr ? `<div class="meta">${boss ? '내일은 보스전이에요. ' : ''}장수마다 전력을 +${D.max}까지 올릴 수 있어요</div>` : k === 'barracks' ? `<div class="meta">지금 덱 ${R.deck.length}장 · ${RUND.cfg.minDeck}장까지 줄일 수 있어요</div>` : ''}<div class="rpick">${[...ids, ...full].map(cell).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">${one ? '그냥 떠나기' : '뒤로'}</button></div>`;
-  const go = el.querySelector('.rgo');
-  el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
-  go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = one ? () => runForkDo({ pick: null }) : runFork;
+  const go = el.querySelector('.rgo'), most = RUN_SITES[k].max?.(R, RUND); let bag = [];
+  if (most) { // 버리기: 여러 장. 누를 때마다 1장 더 고르고, 더 고를 수 없으면 그 카드를 뺀다
+    const has = id => bag.filter(x => x === id).length;
+    el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => {
+      const id = b.dataset.id, n = has(id), own = deck.filter(x => x.id === id).length; SFX.play('click');
+      if (n && (n >= own || bag.length >= most)) bag = bag.filter(x => x !== id); else { if (bag.length >= most) bag.shift(); bag.push(id); }
+      el.querySelectorAll('.rpick button').forEach(x => { const m = has(x.dataset.id); x.classList.toggle('on', !!m); if (m > 1) x.dataset.n = m; else delete x.dataset.n; });
+      go.disabled = !bag.length; go.textContent = bag.length ? `${X.ok} ${bag.length}/${most}` : X.ok;
+    });
+  } else el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
+  if (most) go.onclick = () => bag.length && runForkDo({ pick: k, id: bag }); else go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = one ? () => runForkDo({ pick: null }) : runFork;
 }
 function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새로
   const R = RUN.db.run, st = runNow(R), fight = RUN.db.fight; SCO = null; RUN.on = true; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());

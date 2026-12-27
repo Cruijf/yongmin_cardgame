@@ -1,5 +1,5 @@
 // ── 연승 보물 화면 ── 전투 중 보물 줄과 발동 연출, 보물 고르는 화면, 천명 도장. 규칙은 src/relic.js·engine.js(발동은 S.relicLog에 적힌 순서대로 보여 줌)
-const RELIMG = /*RELIMG*/{};
+const RELIMG = new Proxy(/*RELIMG*/{}, { get: (o, k) => o[k] || o.chest }); // 그림이 아직 없는 보물은 상자로
 const runRelicIc = k => `<i class="rlic" data-relic="${k}" style="background-image:url(${RELIMG[k]})"></i>`;
 /** 가진 보물: 그림만 늘어놓고, 누르면(PC는 올리면) 이름과 효과 */
 const runRelicBox = R => (R.relics || []).length ? `<span class="rrel">${R.relics.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join('')}</span>` : '';
@@ -9,16 +9,15 @@ const RELFX = (() => {
   const mine = () => S?.phase !== 'over' && S?.players?.[ME]?.relics || [], calm = () => CALM.matches, mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
-  const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });
-    return { oksae: relicGain(S, ME), byeongbu: mine().includes('byeongbu') ? row(u => u.card.soldier, RELICS.byeongbu.min) : [], jegal: mine().includes('jegal') ? ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && [4, 6].includes(u.card.troop)); return a.length > 1 ? a.filter(u => u.card.troop === 4 && !u.card.immune).map(u => u.uid) : []; }) : [] }; };
+  const state = () => Object.fromEntries(mine().filter(k => RELICS[k].when === 'always').map(k => [k, relicGain(S, ME, k) || relicUnits(S, ME, k)])), size = v => (Array.isArray(v) ? v.length : v || 0); // 합계는 숫자, 전력은 오른 장수 uid[]
   /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
     if (g0 !== gen) { g0 = gen; cur = (S.relicLog || []).length; was = null; }
     if (!b) { b = document.createElement('div'); b.id = 'relb'; $('app').append(b); }
     const key = ks.join(); if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = ks.map(k => `<button data-rel="${k}" aria-label="${RELICS[k].name}: ${RELICS[k].text}">${runRelicIc(k)}</button>`).join(''); }
-    was ||= state(); const P = S.players[ME];
-    for (const k of ks) { const e = slot(k), X = RELICS[k]; e.classList.toggle('lit', k === 'oksae' ? relicGain(S, ME) > 0 : !!(was[k]?.length)); e.classList.toggle('spent', !!X.round && (P.rel?.[k] || 0) >= X.round); }
+    was ||= state(); const P = S.players[ME], now = state();
+    for (const k of ks) { const e = slot(k); e.classList.toggle('lit', size(now[k]) > 0); e.classList.toggle('spent', relicSpent(P, k)); }
     place(b, ks.length);
   }
   function place(b, n) {
@@ -64,12 +63,12 @@ const RELFX = (() => {
         const a = hop(x.id); SFX.play('point', 3); await tick(140); for (const uid of x.to || []) { const b = spotOf(uid); if (!b) continue; await fly(a, b); if (g !== gen) return done; const now = snap().get(uid), was = b4?.get(uid), d = now && was ? now.v - was.v : x.n;
           SFX.play('hit'); SFX.play('smack'); stamp(b.x, b.y - b.h * .1, String(Math.min(d, x.n)), 'dn'); const e = elOf(uid); if (!calm()) e?.animate([{ translate: '0 0' }, { translate: '9px 0' }, { translate: '-7px 0' }, { translate: '3px 0' }, { translate: '0 0' }], 260); kit(T => { T.ring(b.x, b.y, b.h * 1.6, RED[0], .3); T.shards(b.x, b.y, -1.57, 20, 620, RED); T.quake(7); T.buzz(22); }); if (now) done.add(uid); } await tick(420); if (g !== gen) return done; } return done; }
       fxSkip = false; cur = (S.relicLog || []).length;
-      for (const x of L) { if (shown.has(x)) continue; more = true; if (x.id !== 'mokwoo' && !x.to) await toTotal(x.id, x.n);
-        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); (x.to || []).forEach(showHeld); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, x.id === 'hwata' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
+      for (const x of L) { if (shown.has(x)) continue; more = true; const DO = RELICS[x.id].do; if (DO === 'bonus') await toTotal(x.id, x.n); else if (!x.to) { hop(x.id); SFX.play('buff'); await tick(420); }
+        else { const a = hop(x.id); SFX.play('buff'); await tick(140); const H = $('hand').getBoundingClientRect(), ps = (x.to || []).map(u => { const e = document.querySelector(`#hand .card[data-uid="${u}"]`); return e ? mid(e) : { x: H.left + H.width / 2, y: H.top + H.height / 2, w: 60, h: 84 }; }); await Promise.all(ps.map(p => fly(a, p))); if (g !== gen) return done; SFX.play('pick'); (x.to || []).forEach(showHeld); ps.forEach(p => { stamp(p.x, p.y - p.h * .3, DO === 'back' ? '귀환' : '+1장', 'up'); kit(T => T.burst(p.x, p.y, 16, 320, 80, 20, GOLD)); }); await tick(520); }
         if (g !== gen) return done; }
       const o = was || state(), n = was = state(); // 늘 적용되는 보물이 새로 켜짐
-      if (n.oksae > o.oksae) { more = true; await toTotal('oksae', n.oksae - o.oksae); if (g !== gen) return done; }
-      for (const k of ['byeongbu', 'jegal']) if (n[k].length > o[k].length) { more = true; const a = hop(k); SFX.play('point', Math.min(10, 2 + nth++ * 2)); await tick(140); await Promise.all(n[k].map(u => { const b = spotOf(u); return b && fly(a, b).then(() => { const e = elOf(u); if (!calm()) e?.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 240); kit(T => T.burst(b.x, b.y + b.h * .3, 9, 260, 60, 20, GOLD)); }); })); SFX.play('buff'); await tick(420); if (g !== gen) return done; }
+      for (const k in n) if (!Array.isArray(n[k]) && n[k] > size(o[k])) { more = true; await toTotal(k, n[k] - size(o[k])); if (g !== gen) return done; }
+      for (const k in n) if (Array.isArray(n[k]) && n[k].length > size(o[k])) { more = true; const a = hop(k); SFX.play('point', Math.min(10, 2 + nth++ * 2)); await tick(140); await Promise.all(n[k].map(u => { const b = spotOf(u); return b && fly(a, b).then(() => { const e = elOf(u); if (!calm()) e?.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 240); kit(T => T.burst(b.x, b.y + b.h * .3, 9, 260, 60, 20, GOLD)); }); })); SFX.play('buff'); await tick(420); if (g !== gen) return done; }
       if (more) bar(); return done;
     }
   };

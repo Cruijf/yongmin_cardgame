@@ -9,7 +9,7 @@
 // 상태를 바꾸는 입구는 newRun, runDo, runQuit 셋뿐이다. D = { cards, soldiers, weather, leaders, cfg }
 import { autoDeck, soldierFill, weatherOf } from './deck.js';
 import { rng, bondNeed } from './engine.js';
-import { RELICS } from './relic.js';
+import { RELICS, relicPool } from './relic.js';
 export const RUN_V = 2, RUN_NATIONS = ['wei', 'shu', 'wu', 'qun'], RUN_HIST = 30;
 
 const runRoll = R => rng((R.seed + ++R.k * 7919) >>> 0); // 순번 k를 저장하므로 새로고침해도 같은 결과
@@ -55,16 +55,17 @@ export const RUN_FEATS = {
   bond: { name: '대형 진형', text: '4칸 이상 결속으로 라운드를 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.bond?.[0] >= 4) },
   beat: { name: '파진', text: '상성으로 상대 결속을 깨고 승리', ok: s => s.history.some(h => h.beat?.[0]) },
   big: { name: '압도', text: '한 라운드를 15점 이상 차이로 이기고 승리', ok: s => s.history.some(h => h.winner === 0 && h.scores[0] - h.scores[1] >= 15) },
-  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used || !!s.players[0].leader.sealed },
+  calm: { name: '침착', text: '지도자 능력을 쓰지 않고 승리', ok: s => !s.players[0].leader?.used && !s.players[0].leader?.times || !!s.players[0].leader.sealed && !s.players[0].leader.times },
 };
 export const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k => RUN_FEATS[k].ok(s)) : [];
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
 /** 야영지 시설. 언제나 한 곳만 고른다. can: 지금 쓸 수 있는지, cards: 고를 카드 id 목록(없으면 고르지 않음), act: 효과 적용(이어질 할 일을 돌려줄 수 있음). 수치는 run.json의 sites */
 export const RUN_SITES = {
-  barracks: { // 버리기: 병사든 장수든 1장을 덱에서 뺌(덱 압축). 병사부터 약한 순
+  barracks: { // 버리기: 병사든 장수든 한 번에 max장까지 덱에서 뺌(덱 압축). 병사부터 약한 순
     cards: (R, D) => [...new Set(runDeck(R, D).sort((a, b) => !!b.soldier - !!a.soldier || a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
+    max: (R, D) => Math.min(D.cfg.sites.barracks.n, R.deck.length - D.cfg.minDeck), // 지금 버릴 수 있는 장수. 이 값이 있는 시설은 카드를 1장부터 max장까지 고른다
     can: (R, D) => R.deck.length > D.cfg.minDeck,
-    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); if (R.up && !R.deck.includes(id)) delete R.up[id]; }, // 버린 장수의 강화는 사라짐
+    act(R, D, id) { for (const x of [id].flat()) { R.deck.splice(R.deck.indexOf(x), 1); if (R.up && !R.deck.includes(x)) delete R.up[x]; } }, // 버린 장수의 강화는 사라짐
   },
   drill: { // 연무장: 장수 1명 전력 상승
     cards: (R, D) => runDeck(R, D).filter(c => !c.soldier && runUp(R, c.id) < D.cfg.sites.drill.max).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).map(c => c.id),
@@ -133,9 +134,9 @@ export const RUN_STEPS = {
     },
     fix(R, D, st) { const offers = (st.offers || []).filter(id => runCard(D, id) && !R.deck.includes(id)); const { foe, ...x } = st, f = foe && runCard(D, foe) && !R.deck.includes(foe) ? { foe } : {}; return offers.length || f.foe ? { ...x, offers, ...f } : null; },
   },
-  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름
+  // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름. 나라 보물은 보스를 이긴 뒤에만, 일반 보물보다 먼저
   relic: {
-    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
+    make(R, D, def) { const roll = runRoll(R), free = nation => runMix(relicPool(R.f, R.leader, nation).filter(k => !(R.relics || []).includes(k)), roll), o = (R.relics || []).length < RUN_RELICS_MAX ? [...(def.boss ? free(true) : []), ...free(false)].slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.boss ? { boss: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },
@@ -148,7 +149,10 @@ export const RUN_STEPS = {
     act(R, D, st, { pick, id }) {
       if (pick === null) { R.log.push({ t: 'fork', at: st.at, options: st.options, pick }); return { done: true }; }
       const T = RUN_SITES[pick]; if (!st.options.includes(pick) || !T.can(R, D)) throw new Error('고를 수 없는 시설');
-      if (T.cards && !T.cards(R, D).includes(id)) throw new Error('고를 수 없는 카드');
+      if (T.cards) { // id: 카드 하나, 여러 장을 고르는 시설은 id 목록(같은 병사를 여러 장 고르면 그만큼 되풀이)
+        const ids = [id].flat(), ok = T.cards(R, D), most = T.max?.(R, D) ?? 1;
+        if (!ids.length || ids.length > most || Array.isArray(id) && !T.max || ids.some(x => !ok.includes(x) || ids.filter(y => y === x).length > R.deck.filter(y => y === x).length)) throw new Error('고를 수 없는 카드');
+      }
       const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
       return { done: true, push };
     },
