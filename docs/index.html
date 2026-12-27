@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="f4a9aa35cb">
+<meta name="jjg-ver" content="3de2624d88">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1980,11 +1980,11 @@ const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const hurts = (Q, row) => (Q.gridMode && TUNE.hero.atk ? (row === 'any' ? units(Q) : Q.board[row]).filter(u => exposed(Q, u)) : foes(Q, row)); // 피해를 줄 수 있는 적(영웅 포함). 파괴·탈취는 foes
 const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
 const kill = (P, u) => { P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u); };
-const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n)) return; u.power = Math.max(1, u.power - n); };
+const dmg = (P, u, n, byFire, hero) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n, undefined, hero)) return; u.power = Math.max(1, u.power - n); }; // hero: 영웅도 파괴(제갈량 지도자)
 // ── 파괴(진형 모드): 공격 수치가 상대의 보이는 전력보다 크면 깎는 대신 쓰러뜨린다. 영웅(S급)과 앞 장수가 지키는 뒷줄은 파괴되지 않는다 ──
 let HIT = null; // 지금 처리 중인 행동 {s, n: 이번 행동으로 파괴한 수}. apply가 시작할 때마다 새로 만든다
-function smash(P, u, n, v = unitPower(HIT.s, P.idx, u)) {
-  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune || !exposed(P, u)) return false;
+function smash(P, u, n, v = unitPower(HIT.s, P.idx, u), hero = false) {
+  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune && !hero || !exposed(P, u)) return false;
   HIT.n++; kill(P, u); return true;
 }
 
@@ -2121,15 +2121,17 @@ function useSkill(s, p, uid, target) {
 }
 
 
+/** 상대 장수 1명을 직접 골라 치는 지도자. n: 깎는 전력, hero: 영웅(S급)도 파괴. as로 빌려 쓰는 시나리오 지도자는 영웅을 파괴하지 못한다 */
+const leaderHit = L => ({ shu_zhuge: { n: 3, hero: !L.as }, qun_dongzhuo: { n: 4, hero: false } })[L.as || L.id] || null;
+/** 고를 수 있는 상대 장수 uid[](보이는 전력이 높은 순). 앞 장수가 지키는 뒷줄과, 이미 1이라 더 깎이지도 파괴되지도 않는 장수는 뺀다 */
+function leaderTargets(s, p, H) {
+  const O = s.players[1 - p], pw = u => unitPower(s, 1 - p, u);
+  return hurts(O, 'any').filter(u => u.power > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero) && pw(u) < H.n).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
+}
 /** 지도자 능력이 그 줄(row)에서 실제로 건드릴 장수들. 앞 장수가 지키는 뒷줄은 다른 능력처럼 닿지 않는다 */
 function leaderHits(s, p, row) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   switch (L.as || L.id) {
-    case 'shu_zhuge': {
-      if (L.as) return [pickBy(hurts(O, row), 'max')].filter(Boolean); // 장료(시나리오)
-      const pw = u => unitPower(s, 1 - p, u); // 제갈량: 영웅 포함, 화면에 보이는 전력이 가장 높은 장수. 1까지 깎인 장수는 파괴할 수 있을 때만
-      return O.board[row].filter(u => exposed(O, u) && (u.power > 1 || s.grid && TUNE.smash.on && !u.card.immune && pw(u) < 3)).sort((a, b) => pw(b) - pw(a)).slice(0, 1);
-    }
     case 'wu_zhouyu': return O.faction === 'wu' && row !== 'front' ? [] : hurts(O, row); // 오나라 후열은 화공 면역(dmg)
     case 'qun_lubu': return [pickBy(foes(O, row).filter(x => x.power <= 8), 'max')].filter(Boolean);
     case 'shu_guanyu': return normals(P, row).filter(u => !isAlien(P, u));
@@ -2137,10 +2139,11 @@ function leaderHits(s, p, row) {
   }
 }
 const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
-/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만)} */
+/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만), targets: 장수를 고르는 능력이면 고를 수 있는 uid[]} */
 function leaderState(s, p) {
   const P = s.players[p], L = P.leader; if (!L || L.used) return { why: '이미 능력을 썼어요', hits: null };
   if ((L.as || L.id) === 'shu_liubei') return { why: canRise(s, p).length ? null : P.grave.some(u => u.owner === p && u.card.type !== 'weather') ? '부활한 장수를 놓을 빈칸이 없어요' : '버린 더미에 장수가 없어요', hits: null };
+  const H = leaderHit(L); if (H) { const targets = leaderTargets(s, p, H); return { why: targets.length ? null : '효과를 받을 상대 장수가 없어요', hits: null, targets }; }
   if (L.arg !== 'oprow' && L.arg !== 'myrow') {
     const O = s.players[1 - p], no = (ok, why) => ({ why: ok ? null : why, hits: null }), far = '효과를 받을 상대 장수가 없어요';
     switch (L.as || L.id) {
@@ -2148,7 +2151,6 @@ function leaderState(s, p) {
       case 'wei_simayi': return no(O.hand.length, '상대 손패가 없어요');
       case 'wei_guojia': return no(P.deck.length, '덱에 남은 카드가 없어요');
       case 'wu_luxun': return units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) < 15 ? no(false, '상대 필드 합이 15 이상이어야 쓸 수 있어요') : no(foes(O, 'any').length, far);
-      case 'qun_dongzhuo': return no(hurts(O, 'any').length, far);
       default: return no(true);
     }
   }
@@ -2156,7 +2158,7 @@ function leaderState(s, p) {
   return { why: Object.keys(hits).length ? null : L.arg === 'oprow' ? '효과를 받을 상대 장수가 없어요' : '효과를 받을 내 장수가 없어요', hits };
 }
 
-const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null] };
+const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null], target: [] };
 function legalMoves(s, p) {
   if (s.phase !== 'play' || s.turn !== p) return [];
   const P = s.players[p], m = [{ type: 'pass' }];
@@ -2172,7 +2174,7 @@ function legalMoves(s, p) {
   if (s.grid) for (const u of mates(P)) { const st = skillState(s, p, u); if (st?.state === 'ready') for (const t of st.targets || [null]) m.push(t == null ? { type: 'skill', uid: u.uid } : { type: 'skill', uid: u.uid, target: t }); }
   if (P.leader && !P.leader.used) {
     if (P.leader.arg === 'hand') P.hand.forEach(u => m.push({ type: 'leader', arg: u.uid }));
-    else { const st = leaderState(s, p); if (!st.why) (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg]).forEach(a => m.push({ type: 'leader', arg: a })); }
+    else { const st = leaderState(s, p); if (!st.why) (st.targets || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
   return m;
 }
@@ -2180,8 +2182,9 @@ function legalMoves(s, p) {
 function useLeader(s, p, arg) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   if (!L || L.used) throw new Error('지도자 사용 불가');
-  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg]) throw new Error(st.why || '그 줄에는 효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
+  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg] || st.targets && !st.targets.includes(arg)) throw new Error(st.why || '효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
   L.used = true;
+  const H = leaderHit(L); if (H) { dmg(O, units(O).find(u => u.uid === arg), H.n, false, H.hero); return; }
   switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
     case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
@@ -2190,12 +2193,10 @@ function useLeader(s, p, arg) {
       const all = canRise(s, p), u = all[Math.floor(rng(s.seed + s.round * 6133 + all.length * 17 + p)() * all.length)]; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power;
       if (s.grid) { u.fresh = true; u.used = false; place(P, u, allowedRows(u.card)); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } break;
     }
-    case 'shu_zhuge': dmg(O, leaderHits(s, p, arg)[0], 3); break;
     case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': hurts(O, arg).sort((a, b) => b.power - a.power).forEach(t => dmg(O, t, 2, true)); break; // 강한 순서: 파괴는 한 명뿐이라 가장 값진 쪽부터
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
-    case 'qun_dongzhuo': dmg(O, pickBy(hurts(O, 'any'), 'max'), 4); break;
     case 'qun_yuanshao': addBonus(s, p, 5, '지도자'); break;
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
     case 'qun_lubu': { const t = pickBy(foes(O, arg).filter(x => x.power <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
@@ -7489,8 +7490,8 @@ const CARDS = [
   "id": "shu_zhuge",
   "name": "제갈량",
   "faction": "shu",
-  "arg": "oprow",
-  "text": "상대 열 하나의 가장 강한 장수 -3"
+  "arg": "target",
+  "text": "상대 장수 1명 -3. 전력이 3보다 낮으면 S급도 파괴"
  },
  {
   "id": "shu_guanyu",
@@ -7524,8 +7525,8 @@ const CARDS = [
   "id": "qun_dongzhuo",
   "name": "동탁",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4"
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)"
  },
  {
   "id": "qun_yuanshao",
@@ -7561,8 +7562,8 @@ const CARDS = [
   "id": "scn_zhangxiu",
   "name": "장수",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  },
@@ -7588,8 +7589,8 @@ const CARDS = [
   "id": "scn_huangzu",
   "name": "황조",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  },
@@ -7597,8 +7598,8 @@ const CARDS = [
   "id": "scn_zhangliao",
   "name": "장료",
   "faction": "wei",
-  "arg": "oprow",
-  "text": "상대 열 하나의 최고 장수 -3",
+  "arg": "target",
+  "text": "상대 장수 1명 -3. 전력이 3보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "shu_zhuge",
   "scenarioOnly": true
  },
@@ -7615,8 +7616,8 @@ const CARDS = [
   "id": "scn_gongsunzan",
   "name": "공손찬",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  }
@@ -8541,7 +8542,7 @@ function peekLeader(p, full) {
   if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
-  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
+  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
     <div class="pk-row"><em class="pk-lab">방법</em><div class="pk-chs"><i class="pk-c k-row">${ARG[L.arg] || ''}</i></div></div></div>
@@ -8776,11 +8777,11 @@ let skSel = null; // 발동 대상을 고르는 중 {uid, targets}
 function cellEl(p, r, c, hl, tag) {
   const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
-  if (skSel?.lead && p === skSel.side) { const h = skSel.hits[r]; d.classList.add(h ? 'ldrow' : 'ldno'); if (u && h?.includes(u.uid)) d.classList.add('tgt'); d.addEventListener('click', () => pickLeadRow(r)); }
+  if (skSel?.hits && p === skSel.side) { const h = skSel.hits[r]; d.classList.add(h ? 'ldrow' : 'ldno'); if (u && h?.includes(u.uid)) d.classList.add('tgt'); d.addEventListener('click', () => pickLeadRow(r)); }
   if (hl[p].has(key)) d.classList.add('bond', hl[p].get(key));
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv'); if (pvInfo?.brkCells?.[p]?.has(key)) { d.classList.add('brkpv'); d.insertAdjacentHTML('beforeend', CRACK); }
   if (u) {
-    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets?.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
+    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets?.includes(u.uid)) setPv(skSel.lead ? { type: 'leader', arg: u.uid } : { type: 'skill', uid: skSel.uid, target: u.uid }); else if (skSel.targets && skSel.lead && p === AI) deny(units(S.players[AI]).some(x => x.col === u.col && ROWS.indexOf(x.row) < ROWS.indexOf(u.row)) ? '앞 장수가 지키고 있어 닿지 않아요' : '더 깎이지 않아서 고를 수 없어요'); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
     if (isNew && !busyDeal()) { if (FEEL.on) FEEL.land(u.uid, p); else setTimeout(() => slamImpact(k), 230); }
     if (skSel?.targets?.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
     if (!pvInfo && skSel?.kills?.has(u.uid)) k.insertAdjacentHTML('beforeend', '<div class="pvchip kill">파괴</div>'); // 고르기 전에도 누가 파괴되는지 보임
@@ -9056,7 +9057,7 @@ function render() {
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
   if (mode === 'leader-hand' && !pvInfo) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
   if (!pvInfo && skSel?.wx) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">날씨를 고르세요</span>${wxPick()}<span class="pvb"><button onclick="pvCancel()">취소</button></span>`;
-  else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.side === ME ? '내' : '상대'} 줄을 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.targets ? '상대 장수를' : skSel.side === ME ? '내 줄을' : '상대 줄을'} 고르세요</span><button onclick="pvCancel()">취소</button>`;
   else if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
@@ -9150,8 +9151,8 @@ function applyHints() {
   for (const [id, d] of R.board) { const el = $('grid').querySelector(`.cell.me [data-uid="${id}"]`); if (!el) continue; el.classList.add('synb'); const b = document.createElement('b'); b.className = 'sb up'; b.textContent = '+' + d; el.appendChild(b); }
   for (const [k, v] of R.cells) { const el = $('grid').querySelector(`.cell.me[data-k="${k}"]`); if (!el) continue; el.classList.add('hintc', v.done.length ? 'done' : 'adv'); const t = document.createElement('i'); t.className = 'ctag' + (v.done.length ? ' done' : ''); t.textContent = v.done.length ? '★ ' + v.done.join('·') : `${v.adv[0]} ${v.adv[1]}/${v.adv[2]}`; el.appendChild(t); }
 }
-// 줄을 고르는 지도자(제갈량·주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
-function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (skSel.wx) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); setPv({ type: 'leader', arg: r }); } // 확정은 확정 버튼으로만
+// 줄을 고르는 지도자(주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
+function pickLeadRow(r) { if (busy || !skSel?.hits || skSel.wx) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); setPv({ type: 'leader', arg: r }); } // 확정은 확정 버튼으로만
 const wxPick = on => `<span class="pvwx">${['fire', 'flood', 'fog'].map(k => `<button class="wxb${k === on ? ' on' : ''}" onclick="setPv({ type: 'leader', arg: '${k}' })">${WXKO[k]}<small>${WXRNG[k]}</small></button>`).join('')}</span>`;
 /** 지도자 능력을 쓰면 무슨 일이 생기는지 한 줄 설명. b=지금, a=써 본 결과. 덱 순서나 무작위 결과처럼 플레이어가 모르는 것은 범위로만 알려 준다 */
 function leadNote(b, a, mv) {
@@ -9687,6 +9688,7 @@ $('bLeader').onclick = () => {
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; return render(); }
   if (L.arg === 'weather') { skSel = { lead: true, wx: true, hits: {} }; return render(); }
+  if (st.targets) { skSel = { lead: true, side: AI, targets: st.targets, kills: killsOf(st.targets.map(arg => ({ type: 'leader', arg }))) }; return render(); }
   skSel = { lead: true, side: L.arg === 'oprow' ? AI : ME, hits: st.hits, kills: killsOf(Object.keys(st.hits).map(arg => ({ type: 'leader', arg }))) }; render();
 };
 async function mullDo() {

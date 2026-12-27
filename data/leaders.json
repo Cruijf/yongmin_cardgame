@@ -31,8 +31,8 @@
   "id": "shu_zhuge",
   "name": "제갈량",
   "faction": "shu",
-  "arg": "oprow",
-  "text": "상대 열 하나의 가장 강한 장수 -3"
+  "arg": "target",
+  "text": "상대 장수 1명 -3. 전력이 3보다 낮으면 S급도 파괴"
  },
  {
   "id": "shu_guanyu",
@@ -66,8 +66,8 @@
   "id": "qun_dongzhuo",
   "name": "동탁",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4"
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)"
  },
  {
   "id": "qun_yuanshao",
@@ -103,8 +103,8 @@
   "id": "scn_zhangxiu",
   "name": "장수",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  },
@@ -130,8 +130,8 @@
   "id": "scn_huangzu",
   "name": "황조",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  },
@@ -139,8 +139,8 @@
   "id": "scn_zhangliao",
   "name": "장료",
   "faction": "wei",
-  "arg": "oprow",
-  "text": "상대 열 하나의 최고 장수 -3",
+  "arg": "target",
+  "text": "상대 장수 1명 -3. 전력이 3보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "shu_zhuge",
   "scenarioOnly": true
  },
@@ -157,8 +157,8 @@
   "id": "scn_gongsunzan",
   "name": "공손찬",
   "faction": "qun",
-  "arg": "none",
-  "text": "상대 최고 장수 -4",
+  "arg": "target",
+  "text": "상대 장수 1명 -4. 전력이 4보다 낮으면 파괴 (S급은 파괴 불가)",
   "as": "qun_dongzhuo",
   "scenarioOnly": true
  }

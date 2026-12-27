@@ -329,11 +329,11 @@ const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const hurts = (Q, row) => (Q.gridMode && TUNE.hero.atk ? (row === 'any' ? units(Q) : Q.board[row]).filter(u => exposed(Q, u)) : foes(Q, row)); // 피해를 줄 수 있는 적(영웅 포함). 파괴·탈취는 foes
 const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
 const kill = (P, u) => { P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u); };
-const dmg = (P, u, n, byFire) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n)) return; u.power = Math.max(1, u.power - n); };
+const dmg = (P, u, n, byFire, hero) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n, undefined, hero)) return; u.power = Math.max(1, u.power - n); }; // hero: 영웅도 파괴(제갈량 지도자)
 // ── 파괴(진형 모드): 공격 수치가 상대의 보이는 전력보다 크면 깎는 대신 쓰러뜨린다. 영웅(S급)과 앞 장수가 지키는 뒷줄은 파괴되지 않는다 ──
 let HIT = null; // 지금 처리 중인 행동 {s, n: 이번 행동으로 파괴한 수}. apply가 시작할 때마다 새로 만든다
-function smash(P, u, n, v = unitPower(HIT.s, P.idx, u)) {
-  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune || !exposed(P, u)) return false;
+function smash(P, u, n, v = unitPower(HIT.s, P.idx, u), hero = false) {
+  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune && !hero || !exposed(P, u)) return false;
   HIT.n++; kill(P, u); return true;
 }
 
@@ -470,15 +470,17 @@ function useSkill(s, p, uid, target) {
 }
 
 
+/** 상대 장수 1명을 직접 골라 치는 지도자. n: 깎는 전력, hero: 영웅(S급)도 파괴. as로 빌려 쓰는 시나리오 지도자는 영웅을 파괴하지 못한다 */
+const leaderHit = L => ({ shu_zhuge: { n: 3, hero: !L.as }, qun_dongzhuo: { n: 4, hero: false } })[L.as || L.id] || null;
+/** 고를 수 있는 상대 장수 uid[](보이는 전력이 높은 순). 앞 장수가 지키는 뒷줄과, 이미 1이라 더 깎이지도 파괴되지도 않는 장수는 뺀다 */
+function leaderTargets(s, p, H) {
+  const O = s.players[1 - p], pw = u => unitPower(s, 1 - p, u);
+  return hurts(O, 'any').filter(u => u.power > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero) && pw(u) < H.n).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
+}
 /** 지도자 능력이 그 줄(row)에서 실제로 건드릴 장수들. 앞 장수가 지키는 뒷줄은 다른 능력처럼 닿지 않는다 */
 function leaderHits(s, p, row) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   switch (L.as || L.id) {
-    case 'shu_zhuge': {
-      if (L.as) return [pickBy(hurts(O, row), 'max')].filter(Boolean); // 장료(시나리오)
-      const pw = u => unitPower(s, 1 - p, u); // 제갈량: 영웅 포함, 화면에 보이는 전력이 가장 높은 장수. 1까지 깎인 장수는 파괴할 수 있을 때만
-      return O.board[row].filter(u => exposed(O, u) && (u.power > 1 || s.grid && TUNE.smash.on && !u.card.immune && pw(u) < 3)).sort((a, b) => pw(b) - pw(a)).slice(0, 1);
-    }
     case 'wu_zhouyu': return O.faction === 'wu' && row !== 'front' ? [] : hurts(O, row); // 오나라 후열은 화공 면역(dmg)
     case 'qun_lubu': return [pickBy(foes(O, row).filter(x => x.power <= 8), 'max')].filter(Boolean);
     case 'shu_guanyu': return normals(P, row).filter(u => !isAlien(P, u));
@@ -486,10 +488,11 @@ function leaderHits(s, p, row) {
   }
 }
 export const canRise = (s, p) => { const P = s.players[p]; return P.grave.filter(u => u.owner === p && u.card.type !== 'weather' && (!s.grid || allowedRows(u.card).some(r => emptyCols(P, r).length))); };
-/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만)} */
+/** 지도자 능력을 지금 쓸 수 있는지. {why: 못 쓰는 이유|null, hits: 줄을 고르는 능력이면 {줄: 맞을 장수 uid[]}(맞을 장수가 있는 줄만), targets: 장수를 고르는 능력이면 고를 수 있는 uid[]} */
 export function leaderState(s, p) {
   const P = s.players[p], L = P.leader; if (!L || L.used) return { why: '이미 능력을 썼어요', hits: null };
   if ((L.as || L.id) === 'shu_liubei') return { why: canRise(s, p).length ? null : P.grave.some(u => u.owner === p && u.card.type !== 'weather') ? '부활한 장수를 놓을 빈칸이 없어요' : '버린 더미에 장수가 없어요', hits: null };
+  const H = leaderHit(L); if (H) { const targets = leaderTargets(s, p, H); return { why: targets.length ? null : '효과를 받을 상대 장수가 없어요', hits: null, targets }; }
   if (L.arg !== 'oprow' && L.arg !== 'myrow') {
     const O = s.players[1 - p], no = (ok, why) => ({ why: ok ? null : why, hits: null }), far = '효과를 받을 상대 장수가 없어요';
     switch (L.as || L.id) {
@@ -497,7 +500,6 @@ export function leaderState(s, p) {
       case 'wei_simayi': return no(O.hand.length, '상대 손패가 없어요');
       case 'wei_guojia': return no(P.deck.length, '덱에 남은 카드가 없어요');
       case 'wu_luxun': return units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) < 15 ? no(false, '상대 필드 합이 15 이상이어야 쓸 수 있어요') : no(foes(O, 'any').length, far);
-      case 'qun_dongzhuo': return no(hurts(O, 'any').length, far);
       default: return no(true);
     }
   }
@@ -505,7 +507,7 @@ export function leaderState(s, p) {
   return { why: Object.keys(hits).length ? null : L.arg === 'oprow' ? '효과를 받을 상대 장수가 없어요' : '효과를 받을 내 장수가 없어요', hits };
 }
 
-export const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null] };
+export const LEADER_ARGS = { hand: null, oprow: ROWS, myrow: ROWS, weather: ['fire', 'flood', 'fog'], none: [null], target: [] };
 export function legalMoves(s, p) {
   if (s.phase !== 'play' || s.turn !== p) return [];
   const P = s.players[p], m = [{ type: 'pass' }];
@@ -521,7 +523,7 @@ export function legalMoves(s, p) {
   if (s.grid) for (const u of mates(P)) { const st = skillState(s, p, u); if (st?.state === 'ready') for (const t of st.targets || [null]) m.push(t == null ? { type: 'skill', uid: u.uid } : { type: 'skill', uid: u.uid, target: t }); }
   if (P.leader && !P.leader.used) {
     if (P.leader.arg === 'hand') P.hand.forEach(u => m.push({ type: 'leader', arg: u.uid }));
-    else { const st = leaderState(s, p); if (!st.why) (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg]).forEach(a => m.push({ type: 'leader', arg: a })); }
+    else { const st = leaderState(s, p); if (!st.why) (st.targets || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
   return m;
 }
@@ -529,8 +531,9 @@ export function legalMoves(s, p) {
 function useLeader(s, p, arg) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   if (!L || L.used) throw new Error('지도자 사용 불가');
-  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg]) throw new Error(st.why || '그 줄에는 효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
+  const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg] || st.targets && !st.targets.includes(arg)) throw new Error(st.why || '효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
   L.used = true;
+  const H = leaderHit(L); if (H) { dmg(O, units(O).find(u => u.uid === arg), H.n, false, H.hero); return; }
   switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
     case 'wei_caocao': { const i = P.hand.findIndex(u => u.uid === arg); if (i < 0) throw new Error('손패에 없음'); P.grave.push(...P.hand.splice(i, 1)); draw(P); break; }
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => P.revealed.push(u.uid)); break;
@@ -539,12 +542,10 @@ function useLeader(s, p, arg) {
       const all = canRise(s, p), u = all[Math.floor(rng(s.seed + s.round * 6133 + all.length * 17 + p)() * all.length)]; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power;
       if (s.grid) { u.fresh = true; u.used = false; place(P, u, allowedRows(u.card)); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } break;
     }
-    case 'shu_zhuge': dmg(O, leaderHits(s, p, arg)[0], 3); break;
     case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 1); break;
     case 'wu_zhouyu': hurts(O, arg).sort((a, b) => b.power - a.power).forEach(t => dmg(O, t, 2, true)); break; // 강한 순서: 파괴는 한 명뿐이라 가장 값진 쪽부터
     case 'wu_sunquan': P.sunquan = true; break;
     case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
-    case 'qun_dongzhuo': dmg(O, pickBy(hurts(O, 'any'), 'max'), 4); break;
     case 'qun_yuanshao': addBonus(s, p, 5, '지도자'); break;
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
     case 'qun_lubu': { const t = pickBy(foes(O, arg).filter(x => x.power <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
