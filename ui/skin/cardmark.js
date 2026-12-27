@@ -45,7 +45,7 @@ function cmImg(key, W, H, draw) {
 }
 /** 특성 문양 칸: 카드의 배치 아이콘과 같은 갈색 홈 */
 const cmChip = (r, box, bits, k, x, y, F) => { box(x, y, 14, 14, F[0]); box(x + 1, y + 1, 12, 12, cmDark, 1); r(x + 2, y + 1, 10, 1, F[1]); bits(CMARK[k][0], x + 2, y + 2, CMARK[k][1]); };
-const markTop = (c, v) => 29 + c.row.length * 13 + (v != null && c.immune ? 3 : 0);
+const markTop = (c, v) => (v != null ? 32 : 29) + (v != null && c.immune ? 3 : 0);
 /** 별 메달(면역 장수) */
 function cmStar(r, cx, cy, R = [17, 11.4, 15.8, 10.6, 13.4, 9.1]) {
   const pts = (p, q) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, z = i % 2 ? q : p; return [cx + Math.cos(a) * z, cy + Math.sin(a) * z]; });
@@ -72,7 +72,7 @@ function cardOver(c, { v = null, marks = [], rx = null } = {}) {
   const tag = rx ? `${RXN[rx.k]} +${rx.n}` : '';
   marks = marks.filter(k => CMARK[k]); if (v == null && !marks.length && !CMTAG[tag]) return null;
   const st = v == null ? 0 : Math.sign(v - c.power), F = CMFAC[c.faction] || CMFAC.wei;
-  const im = cmImg(['c', c.faction, c.row.length, !!c.immune, v, st, marks, tag].join('|'), 110, 154, (r, box, bits) => {
+  const im = cmImg(['c', c.faction, !!c.immune, v, st, marks, tag].join('|'), 110, 154, (r, box, bits) => {
     if (v != null) {
       const cx = c.immune ? 15.5 : 14, cy = c.immune ? 17 : 15, nc = st > 0 && rx ? ['#ffe9b0', RXCOL] : st > 0 ? ['#efffb8', '#9cf04a'] : st < 0 ? ['#ffe0d0', '#ff8a68'] : ['#ffffff', '#ffffff'];
       if (c.immune) cmStar(r, cx, cy);

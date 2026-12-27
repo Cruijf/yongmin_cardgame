@@ -18,9 +18,6 @@ const TIER = {
 };
 // 8x8 아이콘 비트맵 (1=밝음, 2=중간, 3=어둠)
 const ICON = {
-  front:  ['3......3', '23....32', '.12..21.', '..1221..', '..2112..', '.32..23.', '33....33', '3......3'],
-  ranged: ['..1111..', '.1....1.', '1..22..1', '..2..2..', '.2....2.', '.2.33.2.', '.2.33.2.', '...33...'],
-  tactic: ['.111111.', '12222221', '.2.33.2.', '.2....2.', '.2.33.2.', '.2....2.', '12222221', '.111111.'],
   ironwall:     ['.111111.', '12222221', '12233221', '12233221', '12222221', '.122221.', '..1221..', '...11...'],
   vanguard:     ['...1....', '...11...', '1111211.', '12222221', '12222221', '1111211.', '...11...', '...1....'],
   desperate:    ['...1....', '..121...', '..1221..', '.12321..', '.123321.', '12333221', '12333321', '.122221.'],
@@ -37,7 +34,6 @@ const ICON = {
 const ICOL = {
   t1: ['#f8e0b0', '#a8683a', '#3a2010'], t2: ['#f0f6ff', '#a8b4cc', '#6a4a2a'], t3: ['#f0f6ff', '#a8b4cc', '#8a5a2c'],
   t4: ['#d8a068', '#f0f6ff', '#5a3418'], t5: ['#f0f6ff', '#a8b4cc', '#8a5a2c'], t6: ['#ecd078', '#a8683a', '#8a5a2c'],
-  front: ['#fff4d0', '#c8d0de', '#6a4a2a'], ranged: ['#ecd078', '#a8683a', '#6a4a2a'], tactic: ['#fff4d0', '#d8c090', '#8a2a1a'],
   ironwall: ['#f0f6ff', '#7a8aa8', '#3a4458'], vanguard: ['#fff4d0', '#e8b040', '#8a5a10'], desperate: ['#ffd0a0', '#e04030', '#7a1010'],
   morale: ['#fff4d0', '#e04848', '#8a1a1a'], firestrike: ['#ffe060', '#f07020', '#c02010'], breakthrough: ['#f0f6ff', '#a8b4cc', '#5a3418'],
 };
@@ -54,7 +50,6 @@ function px(g) { return (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, 
 function icon(r, k, x, y) { const b = ICON[k], c = ICOL[k]; b.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') r(x + i, y + j, 1, 1, c[+ch - 1]); })); }
 // 모서리 깎인 사각형(둥근 느낌), 픽셀 단위
 function rbox(r, x, y, w, h, c, cut = 2) { for (let j = 0; j < h; j++) { const k = j < cut ? cut - j : j >= h - cut ? j - (h - cut) + 1 : 0; r(x + k, y + j, w - 2 * k, 1, c); } }
-function chip(r, x, y, F, key) { rbox(r, x, y, 12, 12, F.c[0], 2); rbox(r, x + 1, y + 1, 10, 10, F.c[1], 2); r(x + 2, y + 1, 8, 1, F.c[2]); icon(r, key, x + 2, y + 2); }
 
 // 진영 배경 문양 (은은하게)
 function pattern(r, f, x0, y0, w, h, col) {
@@ -223,7 +218,7 @@ window.renderCard = function (card, scale = 3) {
   const lb = card.label; // { text, icon } (tools/card_label.mjs)
   if (lb.icon) { rbox(rU, W - 17, sy + 3, 10, 10, '#2a1c12', 1); icon(rU, lb.icon, W - 16, sy + 4); }
   if (lb.text) PIX.drawText(gU, lb.text, lb.icon ? W - 19 : W - 9, sy + 4, '#fff2a8', F.c[0], 'right', 1, 1);
-  // 6) 좌상단: 전력 메달 + 열·능력 아이콘
+  // 6) 좌상단: 전력 메달(놓을 수 있는 줄은 정보창에만 표시)
   const mc = F.c;
   if (card.immune) { // 영웅: 별 모양 + 진영색과 겹치지 않는 보라 메달
     const star = (cx, cy, R, r) => { const v = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; v.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); } return v; };
@@ -238,7 +233,6 @@ window.renderCard = function (card, scale = 3) {
     for (let j = 0; j < 18; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 8.5) / 9) ** 2) * 9); rU(14 - hw, 7 + j, hw * 2, 1, j < 9 ? mc[2] : mc[1]); }
   }
   num(rU, card.power, card.immune ? 15 : 14, card.immune ? 12 : 11, 2, '#ffffff', card.immune ? '#3a0a5a' : mc[0]);
-  let iy = 28; for (const k of card.row) { chip(rU, 8, iy, F, k); iy += 13; }
   // 7) 우상단: 진영 표식 + 등급
   rbox(rU, W - 20, 6, 14, 14, F.c[0], 2); rbox(rU, W - 19, 7, 12, 12, F.c[1], 2);
   PIX.drawText(gU, F.lab, W - 13, 8, '#ffffff', F.c[0], 'center', 1, 1);
