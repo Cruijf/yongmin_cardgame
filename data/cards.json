@@ -981,9 +981,9 @@
   "name": "왕평",
   "faction": "shu",
   "tier": "A",
-  "troop": 4,
+  "troop": 3,
   "row": [
-   "ranged"
+   "front"
   ],
   "power": 6,
   "immune": false,
@@ -2311,7 +2311,7 @@
   "name": "이각",
   "faction": "qun",
   "tier": "B",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2335,7 +2335,7 @@
   "name": "곽사",
   "faction": "qun",
   "tier": "B",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2948,9 +2948,9 @@
   "name": "황권",
   "faction": "shu",
   "tier": "A",
-  "troop": 4,
+  "troop": 3,
   "row": [
-   "ranged"
+   "front"
   ],
   "power": 6,
   "immune": false,

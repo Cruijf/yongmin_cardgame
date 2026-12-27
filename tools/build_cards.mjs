@@ -94,7 +94,8 @@ for (const c of cards) if (FIXP[c.name]) c.power = FIXP[c.name];
 // 12/26 JIN 요청: 문관 차림 보병 5명을 그림에 맞는 병종으로(전력은 그대로)
 const RETROOP = { 미축: [6, 'ranged'], 제갈각: [6, 'ranged'], 보즐: [6, 'ranged'], 곽회: [6, 'ranged'], 육손: [4, 'tactic'],
   // 12/28 JIN 요청: 6명을 모을 수 없던 병종 채우기(전력은 그대로)
-  서황: [2, 'front'], 강유: [5, 'front'], 화웅: [2, 'front'], 올돌골: [2, 'front'] };
+  서황: [2, 'front'], 강유: [5, 'front'], 화웅: [2, 'front'], 올돌골: [2, 'front'],
+  왕평: [3, 'front'], 황권: [3, 'front'], 이각: [2, 'front'], 곽사: [2, 'front'] }; // 새 그림과 함께 반영
 for (const c of cards) if (RETROOP[c.name]) { c.troop = RETROOP[c.name][0]; c.row = [RETROOP[c.name][1]]; }
 fs.mkdirSync('data', { recursive: true });
 fs.writeFileSync('data/cards.json', JSON.stringify(cards, null, 1));
