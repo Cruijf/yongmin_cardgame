@@ -4,6 +4,7 @@ import fs from 'fs';
 import { TUNE } from '../src/tune.js';
 import { newGame, apply, legalMoves, leaderState, mulligan, score, unitPower, laneWins, formationsOf, matrixOf, pickReward, matchupsOf, beastsOf, combosOf, BOSS_RULES, bondScore, skillState, skillParts, FBEATS } from '../src/engine.js';
 import { starterDeck, validateDeck } from '../src/deck.js';
+import { chooseMove } from '../src/ai.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const NEWKW = ['jeongchal', 'pagi', 'nundeongi', 'seongjang', 'gyoche', 'manseong', 'bulsa']; // 성장·손패 간섭 키워드는 별도 테스트에서만 사용(기존 픽스처는 제거)
 const cards = J('cards.json').map(c => ({ ...c, kw: c.kw.filter(k => !NEWKW.includes(k)) })), bonds = J('bonds.json'), leaders = J('leaders.json'), weather = J('weather.json');
@@ -294,7 +295,7 @@ test('보상: 판 사이에 3장 중 1장 영입(+강화), 자동 선택 플레�
 });
 test('손패 간섭: 정찰·파기·교체는 다음 차례 발동으로', () => {
   const A = (...kw) => ({ ...van('wei', 3, 3, kw), tier: 'A' }), sc = A('jeongchal'), pk = A('pagi'), gy = A('gyoche');
-  const hb = [1, 2, 3, 4].map(() => van('shu')), s = fixG('wei', 'shu', [sc, pk, gy, van('wei')], hb), act = u => { s.turn = 0; apply(s, 0, { type: 'skill', uid: u.uid }); };
+  const hb = [1, 2, 3, 4].map(() => van('shu')), s = fixG('wei', 'shu', [sc, pk, gy, van('wei')], hb), act = u => { s.turn = 0; u.fresh = false; apply(s, 0, { type: 'skill', uid: u.uid }); };
   const [us, up, ug] = [sc, pk, gy].map((c, i) => { s.turn = 0; return pg(s, 0, c, 'front', i); }); assert.equal(s.players[0].revealed.length, 0);
   act(us); assert.equal(s.players[0].revealed.length, 2);
   const known = s.players[1].hand.filter(x => s.players[0].revealed.includes(x.uid)).map(x => x.uid);
@@ -428,11 +429,30 @@ test('발동: 배치할 때는 아무 일도 없고, 다음 내 차례부터 대
   const foe = s.players[1].hand.map(u => u); s.turn = 1; apply(s, 1, { type: 'play', uid: foe[0].uid, row: 'front', col: 0 });
   const u = pg(s, 0, h, 'front', 0); assert.equal(foe[0].power, 9); assert.equal(skillState(s, 0, u).state, 'wait');
   apply(s, 1, { type: 'play', uid: foe[1].uid, row: 'front', col: 1 });
-  u.fresh = false; assert.deepEqual(skillState(s, 0, u).targets.sort(), [foe[0].uid, foe[1].uid].sort());
+  assert.deepEqual(skillState(s, 0, u).targets.sort(), [foe[0].uid, foe[1].uid].sort());
   assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid }));
   assert.equal(legalMoves(s, 0).filter(m => m.type === 'skill').length, 2);
   apply(s, 0, { type: 'skill', uid: u.uid, target: foe[1].uid }); assert.equal(foe[1].power, 1); assert.equal(foe[0].power, 9); assert.equal(s.turn, 1);
   apply(s, 1, { type: 'play', uid: foe[2].uid, row: 'front', col: 2 }); assert.equal(skillState(s, 0, u).state, 'used'); assert.throws(() => apply(s, 0, { type: 'skill', uid: u.uid, target: foe[0].uid }));
+});
+test('발동: 상대가 패스한 뒤 놓은 장수는 바로 이어지는 내 차례에 발동할 수 있음', () => {
+  const h = hero('wei', 'supply'), s = fixG('wei', 'shu', [h], [van('shu')]); s.turn = 1; apply(s, 1, { type: 'pass' });
+  const u = pg(s, 0, h, 'front', 0); assert.equal(s.turn, 0); assert.ok(legalMoves(s, 0).some(m => m.type === 'skill' && m.uid === u.uid));
+});
+/** 필드 9칸이 모두 찬 판. n: 양쪽 손패 수 */
+const full = (n = [2, 2]) => {
+  const s = fixG('wei', 'shu', Array.from({ length: n[0] }, () => van('wei')), Array.from({ length: n[1] }, () => van('shu'))); let id = 5000;
+  for (const P of s.players) { P.leader = null; for (const row of ['front', 'ranged', 'tactic']) for (let col = 0; col < 3; col++) P.board[row].push({ uid: id++, card: van(P.faction), power: 3, row, col, owner: P.idx, home: P.idx, fresh: false, used: false }); }
+  s.turn = 0; return s;
+};
+test('차례 넘기기: 할 수 있는 일이 없고 상대가 패스하지 않았을 때만, 빈칸이 생기면 다시 놓을 수 있음', () => {
+  const s = full(); s.players[1].board.ranged = []; assert.deepEqual(legalMoves(s, 0).map(m => m.type), ['pass', 'wait']); assert.ok(!legalMoves({ ...s, turn: 1 }, 1).some(m => m.type === 'wait'));
+  apply(s, 0, { type: 'wait' }); assert.equal(s.players[0].passed, false); assert.equal(s.turn, 1); assert.throws(() => apply(s, 1, { type: 'wait' }));
+  s.players[0].board.front.pop(); apply(s, 1, legalMoves(s, 1).find(m => m.type === 'play')); assert.equal(s.turn, 0); assert.ok(legalMoves(s, 0).some(m => m.type === 'play')); assert.ok(!legalMoves(s, 0).some(m => m.type === 'wait'));
+  const t = full(); t.turn = 1; apply(t, 1, { type: 'pass' }); assert.deepEqual(legalMoves(t, 0).map(m => m.type), ['pass']);
+});
+test('차례 넘기기: 둘 다 할 일이 없어 잇따라 넘기면 라운드가 끝남, AI도 패스 대신 넘김', () => {
+  const s = full(); assert.equal(chooseMove(s, 0).type, 'wait'); apply(s, 0, chooseMove(s, 0)); assert.equal(s.round, 1); apply(s, 1, chooseMove(s, 1)); assert.equal(s.round, 2); assert.equal(s.history.length, 1); assert.equal(s.waits, 0);
 });
 test('발동: B급·병사와 병종 등장 공격은 없고, S급 일반 능력은 쓰이지 않음', () => {
   assert.equal(skillParts({ ...van('wei'), ability: { key: 'vanguard', val: 3 } }), null); assert.equal(skillParts(hero('shu', 'yi', { ability: { key: 'vanguard', val: 3 } })), null);

@@ -1150,7 +1150,7 @@ document.addEventListener('mouseout', e => { if (e.target.closest?.('[data-tt]')
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') setTimeout(hideTip, 150); }, true));
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); const ms = Math.max(1400, 500 + t.length * 90); d.className = t.length > 10 ? 'toast long' : 'toast'; d.textContent = t; d.style.animationDuration = ms + 'ms'; document.body.appendChild(d); setTimeout(() => d.remove(), ms + 100); }
-const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card, u && skillState(S, p, u)?.run)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'wait') return '차례 넘김'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card, u && skillState(S, p, u)?.run)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
 let fxResolve = null, fxSkip = false; const SPD = 1.8;
@@ -1645,7 +1645,7 @@ function render() {
   const L = S.players[ME].leader;
   $('bLeader').innerHTML = leaderPlate(L, mode !== 'mull' && myTurn); $('bLeader').className = 'fcl ' + faceCls(lcardOf(L)); $('bLeader').style.setProperty('--lbg', IMG[lcardOf(L)] ? `url(${IMG[lcardOf(L)]})` : 'none');
   $('bLeader').disabled = mode === 'mull' || !myTurn || L.used;
-  if ($('bPass').dataset.m !== String(POR.matches)) { $('bPass').dataset.m = POR.matches; $('bPass').innerHTML = passPlate(); }
+  const wt = myTurn && canWait(), pk = `${POR.matches}${wt}`; if ($('bPass').dataset.m !== pk) { $('bPass').dataset.m = pk; $('bPass').innerHTML = passPlate(wt); }
   $('bPass').disabled = !myTurn || mode === 'mull';
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
   if (mode === 'leader-hand' && !pvInfo) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
@@ -1815,7 +1815,7 @@ function clickHand(u) {
   render();
 }
 function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·사건 카드 종류·병종
-  if (mv.type === 'pass') return p === ME && SFX.play('pass'); if (mv.type === 'skill') return SFX.play('cast'); if (mv.type !== 'play') return;
+  if (mv.type === 'wait' || mv.type === 'pass') return p === ME && SFX.play('pass'); if (mv.type === 'skill') return SFX.play('cast'); if (mv.type !== 'play') return;
   const u = S.players.flatMap(P => units(P)).find(x => x.uid === mv.uid), c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card;
   if (c?.type === 'weather' || mv.row && !c) return SFX.play(c ? 'wx_' + c.kind : 'weather');
   SFX.play('place'); const g = gen; setTimeout(() => { if (g !== gen) return; SFX.play('troop' + c.troop); if (c.tier === 'S') SFX.play('heroS'); }, 260);
@@ -1885,12 +1885,14 @@ async function after0(before) {
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
+    if (mv.type === 'wait' && !pend) toast('상대 차례 넘김');
     if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); }
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
   if (TUT.on) { await TUT.late(); if (g0 !== gen) return; }
   render(); if (foe && S.turn === ME) SFX.play('myturn');
+  if (S.turn === ME && canWait()) toast('둘 곳이 없어요 · 넘기기');
 }
 async function roundEnd() {
   const g = gen, fin = pend, real = fin.real; pend = null;
@@ -1963,7 +1965,8 @@ function rewardPick() {
 }
 function overlay(html) { closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(o); }
 function closeOv() { $('ov')?.remove(); }
-$('bPass').onclick = () => doMove({ type: 'pass' });
+const canWait = () => mode === 'play' && legalMoves(S, ME).some(m => m.type === 'wait'); // 둘 곳도 쓸 능력도 없는 차례: 패스 버튼이 '넘기기'로 바뀜
+$('bPass').onclick = () => doMove({ type: canWait() ? 'wait' : 'pass' });
 $('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
 let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 닫기 버튼으로 닫음. 길게 누른 뒤의 탭은 무시
