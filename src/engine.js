@@ -250,9 +250,10 @@ const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop =
 const SLOT = {
   i: isInf, c: isCav, a: isRng,
   C: u => isCav(u) && u.card.faction === 'wei', I: u => isInf(u) && u.card.faction === 'wei',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [k, u => u.card.troop === k])), // 숫자: 그 병종만(병종 특수 진형)
   G: u => u.card.name === '제갈량', S: u => SUN.includes(u.card.name), H: u => u.card.faction === 'qun' && u.card.tier === 'S',
 };
-export const slotTroop = k => ({ i: 'i', c: 'c', a: 'a', C: 'c', I: 'i' })[k] || 'h';
+export const slotTroop = k => ({ i: 'i', c: 'c', a: 'a', C: 'c', I: 'i', 1: 'c', 2: 'i', 3: 'i', 5: 'i', 4: 'a', 6: 'a' })[k] || 'h';
 export const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c && !isAlien(P, u)) || null));
 // ── 진형: 모든 칸의 병종까지 맞아야 완성(좌우 반전 인정). shape는 전열/중열/후열 순 ──
 const F_ = (id, name, shape, desc, fac) => {
@@ -275,6 +276,13 @@ export const FORMATIONS = [
   F_('paljin', '팔진도', ['.i.', 'aGa', '...'], '중앙에 제갈량, 양옆 궁노, 앞에 보병', 'shu'),
   F_('gangdong', '강동진', ['SiS', '...', '...'], '전열 양끝에 손견·손책·손권 중 2명, 가운데 보병', 'wu'),
   F_('hamjin', '함진영', ['cHc', '...', '...'], '전열 가운데 군웅 S급, 양옆 기병', 'qun'),
+  // 병종 특수 진형: 한 병종 6명. 기병은 아무 칸에나 6명(any)이고, 나머지는 그 병종이 설 수 있는 두 줄을 모두 채운다
+  { ...F_('six1', '6기병', ['111', '111', '111'], '아무 칸에나 기병 6명'), need: 6, any: true },
+  F_('six5', '6창병', ['555', '555', '...'], '전열과 중열을 모두 창병으로'),
+  F_('six3', '6검병', ['333', '333', '...'], '전열과 중열을 모두 검병으로'),
+  F_('six2', '6극병', ['222', '222', '...'], '전열과 중열을 모두 극병으로'),
+  F_('six6', '6궁병', ['...', '666', '666'], '중열과 후열을 모두 궁병으로'),
+  F_('six4', '6연노', ['...', '444', '444'], '중열과 후열을 모두 연노병으로'),
 ];
 /** 결속 배율(10배 정수): 진형 칸 수 → 배율 */
 export const bondMult = need => TUNE.bond[need] || 10;
@@ -286,6 +294,11 @@ export const formationsOf = (P) => {
   const m = matrixOf(P), brk = P.broken || {};
   const all = FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => {
     let have = 0, open = false, full = null;
+    if (f.any) { // 자리를 가리지 않는 진형: 조건에 맞는 장수가 need명 이상이면 전력이 높은 need명으로 이룬다
+      const v = f.vars[0], on = v.filter(([r, c, k]) => m[r][c] && SLOT[k](m[r][c])), free = v.filter(([r, c]) => !P.board[ROWS[r]].some(u => u.col === c)).length;
+      return { f, have: Math.min(on.length, f.need), need: f.need, blocked: on.length + free < f.need, broken: brk[f.id] || null, bonded: P.bond?.id === f.id, mult: bondMult(f.need),
+        full: on.length < f.need ? null : on.sort((a, b) => m[b[0]][b[1]].power - m[a[0]][a[1]].power).slice(0, f.need) };
+    }
     for (const v of f.vars) {
       let h = 0, bad = false; for (const [r, c, k] of v) { const u = m[r][c]; if (u) { if (SLOT[k](u)) h++; else bad = true; } }
       if (ROWS.some((r, ri) => P.board[r].some(u => isAlien(P, u) && v.some(([y, x]) => y === ri && x === u.col)))) bad = true; // 포로·용병이 자리를 차지
@@ -302,7 +315,8 @@ export const formationsOf = (P) => {
 };
 export const heldOf = P => formationsOf(P).find(x => x.inst.length) || null;
 // 진형 상성: 5형 순환, 바로 다음 하나만 이긴다. 이기는 형을 상대가 갖추면 결속이 깨진다.
-export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', hagik: 'hak', eonwol: 'hak', gangdong: 'hak', eorin: 'eor', chuhaeng: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', palmun: 'won', jangsa: 'jang', bongsi: 'jang' };
+export const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', hagik: 'hak', eonwol: 'hak', gangdong: 'hak', eorin: 'eor', chuhaeng: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', palmun: 'won', jangsa: 'jang', bongsi: 'jang',
+  six5: 'bang', six3: 'bang', six2: 'bang', six1: 'jang', six6: 'eor', six4: 'eor' }; // 병종 특수 진형: 보병(방진형) > 기병(장사진형) > 궁노(어린진형)
 export const FBEATS = { bang: ['jang'], jang: ['eor'], eor: ['won'], won: ['hak'], hak: ['bang'] };
 export const FNAME = { bang: '방진', hak: '안행진', eor: '어린진', won: '원진', jang: '장사진' };
 const doneTypes = P => new Set(formationsOf(P).filter(x => x.inst.length).map(x => FTYPE[x.f.id])); // 지금 갖춘 진형의 형(최대 1개)
@@ -692,7 +706,7 @@ function fprog(P, foeType, known) {
   let best = 0, now = P.bond ? (P.bond.mult / 10 - 1) * P.bond.cells.length * 6.5 : 0;
   for (const x of formationsOf(P)) {
     const k = x.need - x.have; if (!k || k > 3 || x.blocked || x.broken || !x.have) continue;
-    if (known) { const m = matrixOf(P), hand = P.hand.filter(u => u.card.type !== 'weather'), can = v => { const used = new Set(); return v.every(([r, c, t]) => { if (m[r][c]) return SLOT[t](m[r][c]); const h = hand.find(u => !used.has(u) && SLOT[t](u) && allowedRows(u.card).includes(ROWS[r])); if (h) used.add(h); return !!h; }); }; if (!x.f.vars.some(can)) continue; }
+    if (known) { const m = matrixOf(P), hand = P.hand.filter(u => u.card.type !== 'weather'), can = v => { const used = new Set(); return v.every(([r, c, t]) => { if (m[r][c]) return SLOT[t](m[r][c]); const h = hand.find(u => !used.has(u) && SLOT[t](u) && allowedRows(u.card).includes(ROWS[r])); if (h) used.add(h); return !!h; }); }; if (x.f.any ? hand.filter(u => x.f.vars[0].some(([r, , t]) => SLOT[t](u) && allowedRows(u.card).includes(ROWS[r]))).length < k : !x.f.vars.some(can)) continue; }
     best = Math.max(best, ((x.mult / 10 - 1) * x.need * 6.5 - now) * FPW[k] * (foeType && FBEATS[foeType].includes(FTYPE[x.f.id]) ? .1 : 1));
   }
   return best;

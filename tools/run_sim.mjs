@@ -7,6 +7,7 @@ import { SCN_AI } from '../src/scenario.js';
 import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES, runFeatsOf, runRelicFit } from '../src/run.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
+const weakest = (R, T) => R.deck.filter(id => T.cards(R, D).includes(id)).sort((a, b) => T.cards(R, D).indexOf(a) - T.cards(R, D).indexOf(b)).slice(0, T.max(R, D)); // 버리기: 병사부터 약한 순으로 최대한
 const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), ELITE = process.env.ELITE || 'smart', RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'hire,barracks,drill,inn,depot').split(','), L = runRoute(D).length, ASC = +(process.env.ASC || 0), FIX = process.env.RELIC, FIT = +(process.env.FIT ?? 2);
 const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); if (c.faction !== R.f) return c.power - 1; return c.power + (c.tier === 'S' ? 2 : 0) + FIT * runRelicFit(R, c).length + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
 for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
@@ -21,7 +22,7 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
       if (st.t === 'choose') { const e = ELITE === 'always' || (ELITE === 'smart' && R.food === D.cfg.food); elite += e; runDo(R, { t: 'choose', k: +e }, D); continue; }
       if (st.t === 'fork') { // 군량이 1개면 휴식, 아니면 영입 > 버리기 > 강화 순(FORK=drill,inn,... 으로 순서 변경)
         const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, can = st.options.filter(k => RUN_SITES[k].can(R, D)), pick = RAND ? can[0] : pref.find(k => can.includes(k)) || can[0], T = RUN_SITES[pick];
-        runDo(R, { t: 'fork', pick, id: T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
+        runDo(R, { t: 'fork', pick, id: T.max ? weakest(R, T) : T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
       }
       if (st.t !== 'fight') throw new Error(`봇이 모르는 할 일: ${st.t}`);
       const s = newGame(runSetup(R, D, bonds)), [r, top] = SCN_AI[st.ai]; let k = 0;

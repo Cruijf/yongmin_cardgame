@@ -61,10 +61,11 @@ export const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k 
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
 /** 야영지 시설. 언제나 한 곳만 고른다. can: 지금 쓸 수 있는지, cards: 고를 카드 id 목록(없으면 고르지 않음), act: 효과 적용(이어질 할 일을 돌려줄 수 있음). 수치는 run.json의 sites */
 export const RUN_SITES = {
-  barracks: { // 버리기: 병사든 장수든 1장을 덱에서 뺌(덱 압축). 병사부터 약한 순
+  barracks: { // 버리기: 병사든 장수든 한 번에 max장까지 덱에서 뺌(덱 압축). 병사부터 약한 순
     cards: (R, D) => [...new Set(runDeck(R, D).sort((a, b) => !!b.soldier - !!a.soldier || a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
+    max: (R, D) => Math.min(D.cfg.sites.barracks.n, R.deck.length - D.cfg.minDeck), // 지금 버릴 수 있는 장수. 이 값이 있는 시설은 카드를 1장부터 max장까지 고른다
     can: (R, D) => R.deck.length > D.cfg.minDeck,
-    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); if (R.up && !R.deck.includes(id)) delete R.up[id]; }, // 버린 장수의 강화는 사라짐
+    act(R, D, id) { for (const x of [id].flat()) { R.deck.splice(R.deck.indexOf(x), 1); if (R.up && !R.deck.includes(x)) delete R.up[x]; } }, // 버린 장수의 강화는 사라짐
   },
   drill: { // 연무장: 장수 1명 전력 상승
     cards: (R, D) => runDeck(R, D).filter(c => !c.soldier && runUp(R, c.id) < D.cfg.sites.drill.max).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).map(c => c.id),
@@ -148,7 +149,10 @@ export const RUN_STEPS = {
     act(R, D, st, { pick, id }) {
       if (pick === null) { R.log.push({ t: 'fork', at: st.at, options: st.options, pick }); return { done: true }; }
       const T = RUN_SITES[pick]; if (!st.options.includes(pick) || !T.can(R, D)) throw new Error('고를 수 없는 시설');
-      if (T.cards && !T.cards(R, D).includes(id)) throw new Error('고를 수 없는 카드');
+      if (T.cards) { // id: 카드 하나, 여러 장을 고르는 시설은 id 목록(같은 병사를 여러 장 고르면 그만큼 되풀이)
+        const ids = [id].flat(), ok = T.cards(R, D), most = T.max?.(R, D) ?? 1;
+        if (!ids.length || ids.length > most || Array.isArray(id) && !T.max || ids.some(x => !ok.includes(x) || ids.filter(y => y === x).length > R.deck.filter(y => y === x).length)) throw new Error('고를 수 없는 카드');
+      }
       const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
       return { done: true, push };
     },
