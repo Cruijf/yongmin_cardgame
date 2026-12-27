@@ -753,7 +753,7 @@
   "name": "화웅",
   "faction": "qun",
   "tier": "S",
-  "troop": 3,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -1154,9 +1154,9 @@
   "name": "강유",
   "faction": "shu",
   "tier": "S",
-  "troop": 4,
+  "troop": 5,
   "row": [
-   "tactic"
+   "front"
   ],
   "power": 8,
   "immune": true,
@@ -1539,7 +1539,7 @@
   "name": "서황",
   "faction": "wei",
   "tier": "A",
-  "troop": 5,
+  "troop": 2,
   "row": [
    "front"
   ],
@@ -2760,7 +2760,7 @@
   "name": "올돌골",
   "faction": "qun",
   "tier": "B",
-  "troop": 5,
+  "troop": 2,
   "row": [
    "front"
   ],
