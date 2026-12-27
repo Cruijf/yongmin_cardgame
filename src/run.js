@@ -137,10 +137,10 @@ export const RUN_STEPS = {
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },
-  // 야영지. 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름
+  // 행군 길(road)·야영지(camp). 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름. keep이면 섞지 않고 늘 모두 보여 줌(지금 못 쓰는 곳도)
   fork: {
     make(R, D, def) {
-      const F = D.cfg.forks[def.at], options = runMix(F.from.filter(k => RUN_SITES[k].can(R, D)), runRoll(R)).slice(0, F.n);
+      const F = D.cfg.forks[def.at], options = F.keep ? F.from.some(k => RUN_SITES[k].can(R, D)) ? [...F.from] : [] : runMix(F.from.filter(k => RUN_SITES[k].can(R, D)), runRoll(R)).slice(0, F.n);
       return options.length ? { t: 'fork', at: def.at, options } : null;
     },
     act(R, D, st, { pick, id }) {
@@ -150,7 +150,7 @@ export const RUN_STEPS = {
       const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
       return { done: true, push };
     },
-    fix(R, D, st) { const options = (st.options || []).filter(k => RUN_SITES[k]?.can(R, D)); return options.length && D.cfg.forks[st.at] ? { t: 'fork', at: st.at, options } : null; },
+    fix(R, D, st) { const F = D.cfg.forks[st.at], ok = k => RUN_SITES[k]?.can(R, D), options = (st.options || []).filter(k => F?.keep && F.from.includes(k) || ok(k)); return F && options.some(ok) ? { t: 'fork', at: st.at, options } : null; },
   },
 };
 

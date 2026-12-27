@@ -19,8 +19,8 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
       if (st.t === 'relic') { const id = st.offers[0]; runDo(R, { t: 'relic', id }, D); if (FIX) R.relics = FIX === 'none' ? [] : FIX.split(','); continue; } // 후보 순서가 무작위라 첫 번째가 곧 무작위 선택
       if (st.t === 'nation') { runDo(R, { t: 'nation', f: st.options[(i + R.acts.length) % st.options.length] }, D); continue; }
       if (st.t === 'choose') { const e = ELITE === 'always' || (ELITE === 'smart' && R.food === D.cfg.food); elite += e; runDo(R, { t: 'choose', k: +e }, D); continue; }
-      if (st.t === 'fork') { // 군량이 1개면 군량고, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
-        const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, pick = RAND ? st.options[0] : pref.find(k => st.options.includes(k)) || st.options[0], T = RUN_SITES[pick];
+      if (st.t === 'fork') { // 군량이 1개면 휴식, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
+        const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, can = st.options.filter(k => RUN_SITES[k].can(R, D)), pick = RAND ? can[0] : pref.find(k => can.includes(k)) || can[0], T = RUN_SITES[pick];
         runDo(R, { t: 'fork', pick, id: T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
       }
       if (st.t !== 'fight') throw new Error(`봇이 모르는 할 일: ${st.t}`);

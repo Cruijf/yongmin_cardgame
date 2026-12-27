@@ -48,12 +48,13 @@ test('영입은 덱에 더해지고, 거르면 그대로, 잘못된 입력은 �
   take(R); assert.equal(R.deck.length, 17); assert.ok(R.deck.includes(id)); win(R); const d = [...R.deck]; take(R, null); assert.deepEqual(R.deck, d);
 });
 const atFork = (options, set = () => {}) => { const R = mk('wei', 31); set(R); R.queue.unshift({ t: 'fork', at: 'road', options }); return R; }, fork = (R, pick, id) => Q.runDo(R, { t: 'fork', pick, id }, D);
-test('야영지: 일반전 뒤에는 시설 2곳, 보스 앞에는 정비, 보스 뒤에는 없음', () => {
+test('행군 길·야영지: 첫 전투 뒤에는 병영·객잔, 둘째 전투 뒤와 보스 앞에는 늘 휴식·단련, 보스 뒤에는 없음', () => {
   const R = mk('wu', 13);
   for (let i = 0; i < 11; i++) { win(R); Q.runDo(R, { t: 'recruit', id: Q.runNow(R).offers[0] }, D); const s = Q.runNow(R);
     if (i % 4 === 3) { assert.equal(s.t, i === 3 ? 'nation' : 'fight'); go1(R); continue; }
-    assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 === 2 ? 'camp' : 'road'); assert.equal(new Set(s.options).size, 2); assert.ok(!s.options.includes('depot')); assert.equal(Q.runPos(R), i + 1); // 군량이 가득이면 군량고 없음
-    if (s.at === 'camp') assert.deepEqual([...s.options].sort(), ['barracks', 'drill']); fork(R, null); go1(R); }
+    assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 ? 'camp' : 'road'); assert.equal(Q.runPos(R), i + 1);
+    if (s.at === 'camp') { assert.deepEqual(s.options, ['depot', 'drill']); assert.throws(() => fork(R, 'depot')); assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); } // 군량이 가득이면 휴식은 보이지만 못 고름
+    else assert.deepEqual([...s.options].sort(), ['barracks', 'inn']); fork(R, null); go1(R); }
 });
 test('시설 효과: 병영은 병사 1장, 연무장은 +2(최대 4), 객잔은 영입, 군량고는 군량', () => {
   let R = atFork(['barracks', 'drill']); const sol = Q.RUN_SITES.barracks.cards(R, D)[0], hero = R.deck[0], n = R.deck.filter(x => x === sol).length;

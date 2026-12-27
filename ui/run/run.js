@@ -135,15 +135,15 @@ function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택,
 }
 const RUNSITE = {
   barracks: { ic: '⛺', name: '병영', text: () => '병사 1장을 덱에서 빼요', ask: '뺄 병사를 고르세요', ok: '빼기' },
-  drill: { ic: '⚔', name: '연무장', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
+  drill: { ic: '⚔', name: '단련', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
   inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
-  depot: { ic: '🍚', name: '군량고', text: () => `군량 ${RUND.cfg.sites.depot.food}개를 채워요` },
+  depot: { ic: '🍚', name: '휴식', text: () => RUN_SITES.depot.can(RUN.db.run, RUND) ? `군량 ${RUND.cfg.sites.depot.food}개를 채워요` : '군량이 가득해요' },
 };
-function runFork() { // 야영지: 한 곳만 고르거나 지나감
+function runFork() { // 행군 길·야영지: 한 곳만 고르거나 지나감
   const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R);
-  el.innerHTML = `<div class="rtop"><span>야영지</span>${runFood(R.food)}</div>${runCamp(R)}
-  <div class="rsites">${st.options.map(k => `<button data-k="${k}"><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  <div class="meta">${st.at === 'camp' ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '한 곳만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
+  el.innerHTML = `<div class="rtop"><span>${st.at === 'camp' ? '야영지' : '행군 길'}</span>${runFood(R.food)}</div>${runCamp(R)}
+  <div class="rsites">${st.options.map(k => `<button data-k="${k}"${RUN_SITES[k].can(R, RUND) ? '' : ' disabled'}><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
+  <div class="meta">${R.queue.find(q => q.t === 'fight' || q.t === 'choose')?.boss ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '한 곳만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
   runFire(el);
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
