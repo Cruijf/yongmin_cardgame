@@ -147,7 +147,7 @@ const CASTFX = (() => {
     const X = { p, mine: p === ME, uid: src, hits: [], buffs: [], kills: [], moved: [], born: [], target: mv.target };
     for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
   }
-  const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return ROWS.map(r => y[r] !== x[r] && y[r]).find(Boolean); };
+  const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return [0, 1].flatMap(q => ROWS.map(r => y[q][r] !== x[q][r] && y[q][r])).find(Boolean); };
   /** 발동·날씨 연출. 다 보여 준 카드 uid 모음을 돌려줌. null이면 연출하지 않음(예전 연출로) */
   async function run(b4, mv, p, runs) {
     if (!FEEL.on || !['skill', 'play', 'leader'].includes(mv.type)) return null; const wc = b4.wc?.get(mv.uid), after = snap(), kind = wc ? wc.kind : mv.type !== 'play' && wxKind(b4.wx, after.wx); if (mv.type !== 'skill' && !kind) return null;
