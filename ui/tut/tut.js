@@ -1,6 +1,7 @@
 // ── 연습 전투(튜토리얼) ── 정해진 한 판을 직접 두며 배움. 내용은 data/tutorial.json(문구의 *별표*는 금색 강조), 규칙은 src/tutorial.js
 // 할 일이 있는 카드·칸·버튼만 밝히고 손가락이 가리킴. 안내와 다른 수는 짧게 막음
 const TUTD = /*TUTD*/{};
+const TIPD = /*TIPD*/[]; // 처음 만난 순간의 한 줄 안내(data/tips.json). 조건은 src/tips.js의 nextTip
 const TUT = (() => {
   let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null;
   const step = () => TUTD.steps[i], tx = t => t.replace(/\*(.+?)\*/g, '<b>$1</b>'), face = () => `<i class="pface ${faceCls('wei_037')}"></i>`;
