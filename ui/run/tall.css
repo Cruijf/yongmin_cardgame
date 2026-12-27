@@ -56,3 +56,4 @@
 .rcampf{width:330px;height:114px;margin:0 auto -4px}.rcampf::before{width:560px;height:340px}.rsc.r-fork .rsites button{height:142px;gap:5px}.rsc.r-fork .rsites i{font-size:46px}.rsc.r-fork .rsites b{font-size:24px!important}
 .rvc{width:112px}.r-visit .rlink{align-self:center}
 }
+.rsc.r-fork .rsites:has(:nth-child(3)){gap:8px;padding:8px 12px}.rsc.r-fork .rsites:has(:nth-child(3)) button{min-width:0;padding:12px 6px}

@@ -15,7 +15,7 @@ const win = R => Q.runDo(R, { t: 'fight', w: 0 }, D), take = (R, i = 0) => { con
 
 test('설정 파일: 초기 장수·군주·할 일 종류가 모두 실제로 있음', () => {
   for (const f of F) { const N = D.cfg.nations[f]; assert.ok(D.leaders.some(l => l.id === N.lord && l.faction === f)); for (const n of N.starter) assert.ok(D.cards.some(c => c.name === n && c.faction === f), n); }
-  const chk = d => { if (d.t === 'choose') { assert.ok(d.of.length > 1); return d.of.forEach(chk); } assert.ok(Q.RUN_STEPS[d.t], d.t); if (d.rate) assert.ok(D.cfg.rates[d.rate]); if (d.t === 'fork') { const F = D.cfg.forks[d.at]; assert.ok(F.from.length >= F.n); F.from.forEach(k => assert.ok(Q.RUN_SITES[k] && D.cfg.sites[k], k)); } (d.win || []).forEach(chk); }; Q.runRoute(D).forEach(chk);
+  const chk = d => { if (d.t === 'choose') { assert.ok(d.of.length > 1); return d.of.forEach(chk); } assert.ok(Q.RUN_STEPS[d.t], d.t); if (d.rate) assert.ok(D.cfg.rates[d.rate]); if (d.t === 'fork') { const F = D.cfg.forks[d.at]; F.from.forEach(k => assert.ok(Q.RUN_SITES[k] && D.cfg.sites[k], k)); } (d.win || []).forEach(chk); }; Q.runRoute(D).forEach(chk);
   assert.equal(D.cfg.acts.length, 3);
 });
 test('시작: 장수 6·병사 10, 군량 3, 나머지 세 나라', () => {
@@ -48,13 +48,12 @@ test('영입은 덱에 더해지고, 거르면 그대로, 잘못된 입력은 �
   take(R); assert.equal(R.deck.length, 17); assert.ok(R.deck.includes(id)); win(R); const d = [...R.deck]; take(R, null); assert.deepEqual(R.deck, d);
 });
 const atFork = (options, set = () => {}) => { const R = mk('wei', 31); set(R); R.queue.unshift({ t: 'fork', at: 'road', options }); return R; }, fork = (R, pick, id) => Q.runDo(R, { t: 'fork', pick, id }, D);
-test('행군 길·야영지: 첫 전투 뒤에는 병영·객잔, 둘째 전투 뒤와 보스 앞에는 늘 휴식·단련, 보스 뒤에는 없음', () => {
+test('야영지: 첫째·둘째 전투 뒤에는 늘 영입·버리기·보물, 보스 앞에는 강화, 보스 뒤에는 없음', () => {
   const R = mk('wu', 13);
   for (let i = 0; i < 11; i++) { win(R); Q.runDo(R, { t: 'recruit', id: Q.runNow(R).offers[0] }, D); const s = Q.runNow(R);
     if (i % 4 === 3) { assert.equal(s.t, i === 3 ? 'nation' : 'fight'); go1(R); continue; }
-    assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 ? 'camp' : 'road'); assert.equal(Q.runPos(R), i + 1);
-    if (s.at === 'camp') { assert.deepEqual(s.options, ['depot', 'drill']); assert.throws(() => fork(R, 'depot')); assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); } // 군량이 가득이면 휴식은 보이지만 못 고름
-    else assert.deepEqual([...s.options].sort(), ['barracks', 'inn']); fork(R, null); go1(R); }
+    assert.equal(s.t, 'fork'); assert.equal(s.at, i % 4 === 2 ? 'camp' : 'road'); assert.equal(Q.runPos(R), i + 1);
+    assert.deepEqual(s.options, s.at === 'camp' ? ['drill'] : ['hire', 'barracks', 'relic']); fork(R, null); go1(R); }
 });
 test('시설 효과: 병영은 병사 1장, 연무장은 +2(최대 4), 객잔은 영입, 군량고는 군량', () => {
   let R = atFork(['barracks', 'drill']); const sol = Q.RUN_SITES.barracks.cards(R, D)[0], hero = R.deck[0], n = R.deck.filter(x => x === sol).length;
@@ -65,6 +64,13 @@ test('시설 효과: 병영은 병사 1장, 연무장은 +2(최대 4), 객잔은
   assert.equal(Q.runSetup(R, D, bonds).decks[0].find(c => c.id === hero).power, base + D.cfg.sites.drill.max);
   R = atFork(['inn']); fork(R, 'inn'); assert.equal(Q.runNow(R).visit, 'inn'); assert.equal(Q.runNow(R).offers.length, 1); const lost = [...R.lost]; assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); take(R); assert.equal(R.deck.length, 17); assert.deepEqual(R.lost, lost); assert.equal(Q.runNow(R).t, 'fight');
   R = atFork(['depot'], R => { R.food = 1; }); fork(R, 'depot'); assert.equal(R.food, 2); assert.throws(() => fork(atFork(['depot']), 'depot'));
+});
+test('야영지 영입은 놓쳐도 적에게 가지 않고, 보물은 무작위 1개를 막마다 한 번만', () => {
+  let R = atFork(['hire', 'barracks', 'relic']); fork(R, 'hire'); assert.equal(Q.runNow(R).offers.length, D.cfg.offers); const lost = [...R.lost]; take(R); assert.deepEqual(R.lost, lost);
+  R = atFork(['hire', 'barracks', 'relic']); const n = R.relics.length; fork(R, 'relic'); const s = Q.runNow(R); assert.equal(s.t, 'relic'); assert.equal(s.offers.length, 1); assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R));
+  Q.runDo(R, { t: 'relic', id: s.offers[0] }, D); assert.equal(R.relics.length, n + 1);
+  R.queue.unshift({ t: 'fork', at: 'road', options: ['hire', 'barracks', 'relic'] }); assert.throws(() => fork(R, 'relic')); assert.equal(Q.runNow(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run).options.length, 3); // 보이지만 못 고름
+  R.acts.push('shu'); fork(R, 'relic'); assert.equal(Q.runNow(R).t, 'relic'); // 다음 막에는 다시
 });
 test('덱은 최소 장수 아래로 줄지 않고, 단련 기록도 저장·복구됨', () => {
   const R = atFork(['barracks'], R => { R.deck = R.deck.slice(0, D.cfg.minDeck); }); assert.throws(() => fork(R, 'barracks', Q.RUN_SITES.barracks.cards(R, D)[0]));

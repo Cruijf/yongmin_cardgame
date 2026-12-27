@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="937351f70a">
+<meta name="jjg-ver" content="5a00bc9f79">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -355,9 +355,10 @@ html,body{background:
 .rwc.on .rwk{outline:3px solid var(--gold);outline-offset:3px}.rwn{font:700 13px sans-serif;color:#ffc2cc;text-align:center;margin-top:4px;white-space:nowrap}.rwn b{color:#fff}.rwn.full,.rwn.full b{color:var(--gold)}
 .rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
 .rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}
+.rchest{display:block;width:1.15em;height:1.15em;margin:-.08em;background:center/contain no-repeat;image-rendering:pixelated}
 /* 연승 모드 그림 화면: 재질과 가로 배치. 세로 배치는 tall.css가 덮어씀 */
 .rbg{display:none}
-@media(min-width:821px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
+@media(min-width:821px) and (min-height:501px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
 .rsc{--rt:var(--f-title,'Gowun Batang',serif);--ru:var(--f-ui,sans-serif);--rg:var(--c-gold,#d9a94e);--rg2:var(--c-gold2,#ffe2a0);--rr:var(--c-red,#a8281c);overflow:hidden}
 .sc.rsc{background:#0d0a07!important}.sc.rsc>header::after{display:none}.sc.rsc>header h2{background:none}
 .rsc .rbg{display:block;position:absolute;inset:-2%;z-index:-1;background-size:cover;background-position:center 60%;animation:rdrift 40s ease-in-out infinite alternate}
@@ -434,13 +435,13 @@ html,body{background:
 .rcampf canvas{position:absolute;image-rendering:pixelated}.rcampf .rtent{inset:0;width:100%;height:100%}.rcampf .rfire{left:40%;width:20%;bottom:9%;height:65.400%}.rcampf .rcme{position:absolute;left:25%;bottom:0;height:66%;z-index:1;filter:drop-shadow(0 0 1px #000)}
 .rsc.r-fork .rsites button{height:min(27vh,214px)}.rsc.r-fork .rsites i{font-size:64px}
 }
-@media(min-width:821px) and (max-width:1500px) and (orientation:landscape){.rfoe{width:360px}.rfoe .rtroop.sm>*{margin-right:-18px!important}.rfoe>.rbust{width:128px;height:180px}.rsc:not(.r-new) .rhud{gap:20px;padding:10px 24px}.rhud h4{margin-bottom:6px}.rseals{gap:7px;margin-top:9px}.rseals span{padding:5px 8px}.rseals small{font-size:12px}.rseals .rw2 small{display:none}.rseals .rw2{display:flex;align-items:center}.rseals .rw2 b{margin:0}.rgoes .rsail{width:170px}}
+@media(min-width:821px) and (min-height:501px) and (max-width:1500px) and (orientation:landscape){.rfoe{width:360px}.rfoe .rtroop.sm>*{margin-right:-18px!important}.rfoe>.rbust{width:128px;height:180px}.rsc:not(.r-new) .rhud{gap:20px;padding:10px 24px}.rhud h4{margin-bottom:6px}.rseals{gap:7px;margin-top:9px}.rseals span{padding:5px 8px}.rseals small{font-size:12px}.rseals .rw2 small{display:none}.rseals .rw2{display:flex;align-items:center}.rseals .rw2 b{margin:0}.rgoes .rsail{width:170px}}
 @media(prefers-reduced-motion:reduce){.rsc *,.rsc .rbg{animation:none!important}}
 
-@media(min-width:821px) and (max-height:800px) and (orientation:landscape){.r-visit .rcampf{width:300px;height:104px}.r-visit .rvc{width:112px}.r-visit .rvt{min-height:50px}.r-visit .scm{gap:8px}.rsc .rnats b{bottom:calc(100% + 4vh);font-size:44px!important}.rsc:not(.r-map):not(.r-new) .rtop{font-size:26px!important}}
-@media(min-width:821px) and (max-height:800px){.r-pick .scm{gap:10px}.r-pick .rw{gap:26px}.r-pick .rwc{display:flex;align-items:center;gap:12px}.r-pick .rwk{width:118px!important;height:165px!important;margin:0}.r-pick .rwx{width:128px}.r-pick .rwc:hover .rwk{transform:translateY(-4px)}.rpk{padding:6px 18px}.rpk .rwi{min-height:84px;font-size:14px;line-height:1.4}} /* 낮은 PC 화면: 카드 옆에 설명을 두어 아래 패널에 잘리지 않게 */
-@media(min-width:821px) and (min-height:801px){.rpk .rwi{font-size:17px;min-height:104px}.r-pick .rwn{font-size:15px}.rpk .rlink small{font-size:13px}}
-@media(min-width:821px) and (min-height:801px) and (max-height:960px){.r-pick{--rh:min(29.4vh,100vh - 644px)}.r-pick .rwk{height:var(--rh)!important;width:calc(var(--rh)*110/154)!important}.r-pick .rwc:hover .rwk{transform:translateY(-4px)}} /* 중간 높이: 제목·카드·네 줄 설명이 위아래로 넘치지 않게 카드 높이로 맞춤 */
+@media(min-width:821px) and (min-height:501px) and (max-height:800px) and (orientation:landscape){.r-visit .rcampf{width:300px;height:104px}.r-visit .rvc{width:112px}.r-visit .rvt{min-height:50px}.r-visit .scm{gap:8px}.rsc .rnats b{bottom:calc(100% + 4vh);font-size:44px!important}.rsc:not(.r-map):not(.r-new) .rtop{font-size:26px!important}}
+@media(min-width:821px) and (min-height:501px) and (max-height:800px){.r-pick .scm{gap:10px}.r-pick .rw{gap:26px}.r-pick .rwc{display:flex;align-items:center;gap:12px}.r-pick .rwk{width:118px!important;height:165px!important;margin:0}.r-pick .rwx{width:128px}.r-pick .rwc:hover .rwk{transform:translateY(-4px)}.rpk{padding:6px 18px}.rpk .rwi{min-height:84px;font-size:14px;line-height:1.4}} /* 낮은 PC 화면: 카드 옆에 설명을 두어 아래 패널에 잘리지 않게 */
+@media(min-width:821px) and (min-height:501px) and (min-height:801px){.rpk .rwi{font-size:17px;min-height:104px}.r-pick .rwn{font-size:15px}.rpk .rlink small{font-size:13px}}
+@media(min-width:821px) and (min-height:501px) and (min-height:801px) and (max-height:960px){.r-pick{--rh:min(29.4vh,100vh - 644px)}.r-pick .rwk{height:var(--rh)!important;width:calc(var(--rh)*110/154)!important}.r-pick .rwc:hover .rwk{transform:translateY(-4px)}} /* 중간 높이: 제목·카드·네 줄 설명이 위아래로 넘치지 않게 카드 높이로 맞춤 */
 /* 연승 모드 세로 화면 배치. 재질(깃발·지도·나무판·인장)은 wide.css와 공유 */
 @media(max-width:820px) and (orientation:portrait){
 .rsc .rbg::after{background:linear-gradient(#0a0705c0,#0a070540 24%,#0a070570 60%,#0a0705e8)}
@@ -499,6 +500,7 @@ html,body{background:
 .rcampf{width:330px;height:114px;margin:0 auto -4px}.rcampf::before{width:560px;height:340px}.rsc.r-fork .rsites button{height:142px;gap:5px}.rsc.r-fork .rsites i{font-size:46px}.rsc.r-fork .rsites b{font-size:24px!important}
 .rvc{width:112px}.r-visit .rlink{align-self:center}
 }
+.rsc.r-fork .rsites:has(:nth-child(3)){gap:8px;padding:8px 12px}.rsc.r-fork .rsites:has(:nth-child(3)) button{min-width:0;padding:12px 6px}
 /* 연승 보물·천명 */
 .rlic{display:block;flex:none;width:var(--z,32px);height:var(--z,32px);background:center/100% 100% no-repeat;image-rendering:pixelated}
 #relb{position:fixed;z-index:30;display:grid;gap:4px;touch-action:manipulation}#relb:has(+*){pointer-events:auto}
@@ -519,8 +521,8 @@ html,body{background:
 .rrels .on{border-color:#ffd24a;box-shadow:0 0 0 3px #150c06,0 0 0 5px #ffd24a,0 10px 24px #000a;background:radial-gradient(ellipse at 50% 30%,#8a5a1c,#2a1a0c 74%)}
 .rrels.wait button{visibility:hidden}.rrels.gone button:not(.on){opacity:.15}
 .rsc.r-relic .scm{position:relative;justify-content:center;gap:12px;padding:0 28px 238px;overflow:visible}
-@media(min-width:821px) and (min-height:801px){.rrels{--z:128px}.rrels button{width:270px}}
-@media(min-width:821px) and (max-height:800px){.rrels{--z:64px}.rrels button{padding:12px 14px;gap:7px}.rrels b{font-size:20px}.rrels small{font-size:14px;line-height:1.4}.rsc.r-relic .scm{gap:8px}.rsc.r-relic .rgo{padding:10px 28px}}
+@media(min-width:821px) and (min-height:501px) and (min-height:801px){.rrels{--z:128px}.rrels button{width:270px}}
+@media(min-width:821px) and (min-height:501px) and (max-height:800px){.rrels{--z:64px}.rrels button{padding:12px 14px;gap:7px}.rrels b{font-size:20px}.rrels small{font-size:14px;line-height:1.4}.rsc.r-relic .scm{gap:8px}.rsc.r-relic .rgo{padding:10px 28px}}
 .rrel+*{clear:both}
 /* 천명 */
 .rasc{display:grid;grid-template-columns:44px auto 44px;align-items:center;justify-content:center;gap:4px 10px;margin:18px 0 0}
@@ -538,6 +540,10 @@ html,body{background:
 .rasc{grid-template-columns:40px auto 40px;gap:4px 6px;margin-top:12px}.rasc [data-d]{width:40px}.rast{min-width:66px;padding:7px 6px 6px}.rast b{font-size:25px}.rast small{font-size:12px}.rast.no b{font-size:16px}.rasc p{font-size:13px}
 .rsc.r-new .rplate{margin-top:118px}}
 @media(max-width:820px) and (orientation:portrait) and (max-height:700px){.rsc.r-new .rplate{margin-top:96px}.r-new .rplate p{padding:7px 8px}.rasc{margin-top:8px}.rsc .rplate .rasc p{font-size:12.5px;margin:6px -12px 0;letter-spacing:-.3px}}
+
+/* 가로로 눕힌 폰: 위에서부터 놓고 스크롤 */
+@media(max-width:820px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){.rsc.r-relic .scm{justify-content:flex-start;padding:6px 14px 24px;overflow:hidden auto}.r-fork .rsites{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+@media(min-width:821px) and (min-height:501px) and (max-height:700px) and (orientation:landscape){.rsc.r-fork .rcampf{width:240px;height:83px}.rsc.r-fork .scm{gap:7px}.rsc.r-fork .rsites button{height:152px;gap:6px}}
 
 .scm{flex:1;overflow:auto;padding:10px 14px 30px;display:flex;flex-direction:column;align-items:center;gap:10px}.scn-h{font:800 16px sans-serif;color:#f0dca0}.scn-h b{color:var(--gold)}
 .scroad{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 0;max-width:1100px}.slink{display:block;width:18px;height:4px;background:#a8803e88;border-radius:2px}
@@ -2840,6 +2846,12 @@ const RUN_SITES = {
     can(R, D) { return this.cards(R, D).length > 0; },
     act(R, D, id) { (R.up ||= {})[id] = Math.min(D.cfg.sites.drill.max, runUp(R, id) + D.cfg.sites.drill.power); },
   },
+  hire: { can: () => true, act: (R, D) => [{ t: 'recruit', rate: D.cfg.sites.hire.rate, free: true }] }, // 영입: 후보 중 1명(고르지 않은 장수는 적에게 가지 않음)
+  relic: { // 보물: 무작위 1개. 막마다 한 번(R.dug = 마지막으로 얻은 막)
+    can: R => R.dug !== R.acts.length && (R.relics || []).length < RUN_RELICS_MAX,
+    act(R, D) { R.dug = R.acts.length; return [{ t: 'relic', n: D.cfg.sites.relic.n, camp: true }]; },
+  },
+  // 아래 둘은 옛 저장에만 남아 있을 수 있음
   inn: { can: () => true, act: (R, D) => [{ t: 'recruit', rate: D.cfg.sites.inn.rate, visit: 'inn' }] }, // 객잔: 무작위 장수 1명이 찾아옴
   depot: { can: (R, D) => R.food < D.cfg.food, act(R, D) { R.food = Math.min(D.cfg.food, R.food + D.cfg.sites.depot.food); } }, // 군량고
 };
@@ -2889,7 +2901,7 @@ const RUN_STEPS = {
         if (a) offers.push(a[Math.floor(r() * a.length)].id);
       }
       const foe = def.defect && def.from ? def.from.deck.map(id => runCard(D, id)).filter(c => !c.soldier && !R.deck.includes(c.id)).sort((a, b) => runWorth(b) - runWorth(a) || a.id.localeCompare(b.id))[0] : null; // 정예전: 가장 강한 적장이 투항 후보
-      return offers.length || foe ? { t: 'recruit', offers, ...(foe ? { foe: foe.id } : {}), ...(def.visit ? { visit: def.visit } : {}), ...(def.rate === 'boss' || def.visit ? { free: true } : {}) } : null; // free: 놓쳐도 적에게 가지 않음
+      return offers.length || foe ? { t: 'recruit', offers, ...(foe ? { foe: foe.id } : {}), ...(def.visit ? { visit: def.visit } : {}), ...(def.rate === 'boss' || def.visit || def.free ? { free: true } : {}) } : null; // free: 놓쳐도 적에게 가지 않음
     },
     act(R, D, st, { id }) {
       if (id !== null && (id === undefined || (id !== st.foe && !st.offers.includes(id)))) throw new Error('영입 후보가 아님');
@@ -2902,11 +2914,11 @@ const RUN_STEPS = {
   },
   // 보물 고르기. 입력 { id }. 아직 없는 보물 중 3개를 보여 주고 하나를 고름
   relic: {
-    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.first ? { first: true } : {}) } : null; },
+    make(R, D, def) { const o = (R.relics || []).length < RUN_RELICS_MAX ? runMix(Object.keys(RELICS).filter(k => !(R.relics || []).includes(k)), runRoll(R)).slice(0, def.n || D.cfg.offers) : []; return o.length ? { t: 'relic', offers: o, ...(def.camp ? { camp: true } : {}), ...(def.first ? { first: true } : {}) } : null; },
     act(R, D, st, { id }) { if (!st.offers.includes(id)) throw new Error('고를 수 없는 보물'); R.relics = [...(R.relics || []), id]; R.log.push({ t: 'relic', offers: st.offers, id }); return { done: true }; },
     fix(R, D, st) { const offers = (st.offers || []).filter(k => RELICS[k] && !(R.relics || []).includes(k)); return offers.length ? { ...st, offers } : null; },
   },
-  // 행군 길(road)·야영지(camp). 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름. keep이면 섞지 않고 늘 모두 보여 줌(지금 못 쓰는 곳도)
+  // 야영지(road)·보스 앞 강화(camp). 입력 { pick: 시설 | null(지나가기), id?: 고른 카드 }. def.at은 run.json의 forks 이름. keep이면 섞지 않고 늘 모두 보여 줌(지금 못 쓰는 곳도)
   fork: {
     make(R, D, def) {
       const F = D.cfg.forks[def.at], options = F.keep ? F.from.some(k => RUN_SITES[k].can(R, D)) ? [...F.from] : [] : runMix(F.from.filter(k => RUN_SITES[k].can(R, D)), runRoll(R)).slice(0, F.n);
@@ -9500,13 +9512,13 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
   "rates": {"normal": {"S": 0.05, "A": 0.45}, "elite": {"S": 0.2, "A": 0.45}, "boss": {"S": 1, "A": 0}, "fame": {"S": 0.3, "A": 0.7}},
   "asc": [{"cap": 1, "text": "모든 적의 덱 비용 +1"}, {"bossUp": true, "text": "보스의 규칙이 더 강해져요"}, {"cap": 1, "text": "모든 적의 덱 비용 +1 더"}],
   "minDeck": 12, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
-  "sites": {"barracks": {}, "drill": {"power": 2, "max": 4}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
-  "forks": {"road": {"n": 2, "from": ["barracks", "inn"]}, "camp": {"n": 2, "keep": true, "from": ["depot", "drill"]}},
+  "sites": {"barracks": {}, "drill": {"power": 2, "max": 4}, "hire": {"rate": "normal"}, "relic": {"n": 1}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
+  "forks": {"road": {"keep": true, "from": ["hire", "barracks", "relic"]}, "camp": {"keep": true, "from": ["drill"]}},
   "nations": {"wei": {"lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
   "acts": [
     [
       {"t": "fight", "cap": 24, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 27, "hc": -1, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "fight", "cap": 27, "hc": -1, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
         {"t": "fight", "cap": 30, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
         {"t": "fight", "elite": true, "cap": 33, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
@@ -9514,7 +9526,7 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
     ],
     [
       {"t": "fight", "cap": 34, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 37, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "fight", "cap": 37, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
         {"t": "fight", "cap": 40, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
         {"t": "fight", "elite": true, "cap": 44, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
@@ -9522,7 +9534,7 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
     ],
     [
       {"t": "fight", "cap": 44, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
-      {"t": "fight", "cap": 48, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
+      {"t": "fight", "cap": 48, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "road"}]},
       {"t": "choose", "of": [
         {"t": "fight", "cap": 52, "hc": 0, "pay": {"merit": 20}, "win": [{"t": "recruit", "rate": "normal"}, {"t": "fork", "at": "camp"}]},
         {"t": "fight", "elite": true, "cap": 56, "hc": 0, "pay": {"merit": 30}, "win": [{"t": "relic"}, {"t": "recruit", "rate": "elite", "defect": true}, {"t": "fork", "at": "camp"}]}]},
@@ -9662,34 +9674,37 @@ function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택,
   show(null); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rlink').onclick = () => done(null);
 }
 const RUNSITE = {
-  barracks: { ic: '⛺', name: '병영', text: () => '병사 1장을 덱에서 빼요', ask: '뺄 병사를 고르세요', ok: '빼기' },
-  drill: { ic: '⚔', name: '단련', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '단련할 장수를 고르세요', ok: '단련' },
+  barracks: { ic: '⛺', name: '버리기', text: () => '병사 1장을 덱에서 버려요', ask: '버릴 병사를 고르세요', ok: '버리기' },
+  drill: { ic: '⚔', name: '강화', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '강화할 장수를 고르세요', ok: '강화' },
+  hire: { ic: '🚩', name: '영입', text: () => `장수 ${RUND.cfg.offers}명 중 1명을 골라요` },
+  relic: { ic: '🎁', name: '보물', text: () => RUN_SITES.relic.can(RUN.db.run) ? '무작위 보물 1개를 얻어요' : (RUN.db.run.relics || []).length < RUN_RELICS_MAX ? '막마다 한 번만 얻어요' : '보물을 모두 모았어요' },
   inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
   depot: { ic: '🍚', name: '휴식', text: () => RUN_SITES.depot.can(RUN.db.run, RUND) ? `군량 ${RUND.cfg.sites.depot.food}개를 채워요` : '군량이 가득해요' },
 };
-function runFork() { // 행군 길·야영지: 한 곳만 고르거나 지나감
+function runFork() { // 야영지: 하나만 고르거나 지나감. 보스 앞은 강화뿐이라 바로 장수를 고름
+  const only = runNow(RUN.db.run).options; if (only.length === 1 && RUN_SITES[only[0]].cards) return runForkCard(only[0]);
   const el = runScr(runLand(RUN.db.run), 'fork'), R = RUN.db.run, st = runNow(R);
-  el.innerHTML = `<div class="rtop"><span>${st.at === 'camp' ? '야영지' : '행군 길'}</span>${runFood(R.food)}</div>${runCamp(R)}
-  <div class="rsites">${st.options.map(k => `<button data-k="${k}"${RUN_SITES[k].can(R, RUND) ? '' : ' disabled'}><i>${runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
-  <div class="meta">${R.queue.find(q => q.t === 'fight' || q.t === 'choose')?.boss ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '한 곳만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
+  el.innerHTML = `<div class="rtop"><span>야영지</span>${runFood(R.food)}</div>${runCamp(R)}
+  <div class="rsites">${st.options.map(k => `<button data-k="${k}"${RUN_SITES[k].can(R, RUND) ? '' : ' disabled'}><i>${k === 'relic' ? `<span class="rchest" style="background-image:url(${RELIMG.chest})"></span>` : runArt() ? runIc(k) : RUNSITE[k].ic}</i><b>${RUNSITE[k].name}</b><small>${RUNSITE[k].text()}</small></button>`).join('')}</div>
+  <div class="meta">${R.queue.find(q => q.t === 'fight' || q.t === 'choose')?.boss ? '내일은 보스전이에요. ' : ''}${st.options.length > 1 ? '하나만 고를 수 있어요' : ''}</div><button class="rlink">그냥 떠나기</button>${runInfo(R)}`;
   runFire(el);
   el.querySelectorAll('.rsites button').forEach(b => b.onclick = () => { const k = b.dataset.k; SFX.play('click'); if (RUN_SITES[k].cards) runForkCard(k); else runForkDo({ pick: k }); });
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
 function runForkDo(x) {
   const R = RUN.db.run, c = x.id && CID[x.id]; runDo(R, { t: 'fork', ...x }, RUND); runSave();
-  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff' }[x.pick] || 'coin'); if (x.pick !== 'inn') toast(x.pick === 'barracks' ? `${c.name} 1장이 덱에서 빠졌어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
+  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff', hire: 'buff' }[x.pick] || 'coin'); if (['barracks', 'drill', 'depot'].includes(x.pick)) toast(x.pick === 'barracks' ? `${c.name} 1장을 버렸어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
-  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND), D = RUND.cfg.sites.drill, dr = k === 'drill'; let cur = null;
+  const el = runScr(runLand(RUN.db.run), 'list'), R = RUN.db.run, X = RUNSITE[k], deck = runDeck(R, RUND), D = RUND.cfg.sites.drill, dr = k === 'drill', one = runNow(R).options.length === 1, boss = runNow(R).at === 'camp'; let cur = null;
   const ids = RUN_SITES[k].cards(R, RUND), full = dr ? [...new Set(deck.filter(c => !c.soldier && !ids.includes(c.id)).map(c => c.id))] : []; // full: 단련 한도에 닿은 장수(고를 수 없음)
-  const cell = id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length, u = runUp(R, id), mx = full.includes(id); return `<button data-id="${id}"${mx ? ' disabled' : ''}>${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${dr ? mx ? '' : ` → ${c.power + D.power}` : n > 1 ? ` · ${n}장` : ''}</small>${dr ? `<small class="rlim">${mx ? `한도 +${D.max}` : `단련 +${u}/${D.max}`}</small>` : ''}</button>`; };
-  el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div>${dr ? `<div class="meta">장수마다 전력을 +${D.max}까지 올릴 수 있어요</div>` : ''}<div class="rpick">${[...ids, ...full].map(cell).join('')}</div>
-  <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">뒤로</button></div>`;
+  const cell = id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length, u = runUp(R, id), mx = full.includes(id); return `<button data-id="${id}"${mx ? ' disabled' : ''}>${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${dr ? mx ? '' : ` → ${c.power + D.power}` : n > 1 ? ` · ${n}장` : ''}</small>${dr ? `<small class="rlim">${mx ? `한도 +${D.max}` : `강화 +${u}/${D.max}`}</small>` : ''}</button>`; };
+  el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div>${dr ? `<div class="meta">${boss ? '내일은 보스전이에요. ' : ''}장수마다 전력을 +${D.max}까지 올릴 수 있어요</div>` : ''}<div class="rpick">${[...ids, ...full].map(cell).join('')}</div>
+  <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">${one ? '그냥 떠나기' : '뒤로'}</button></div>`;
   const go = el.querySelector('.rgo');
   el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
-  go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = runFork;
+  go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = one ? () => runForkDo({ pick: null }) : runFork;
 }
 function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새로
   const R = RUN.db.run, st = runNow(R), fight = RUN.db.fight; SCO = null; RUN.on = true; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
@@ -9719,10 +9734,10 @@ function runEnd(w) {
 }
 function runBadge() { let b = $('stk'); if (!b) { b = document.createElement('div'); b.id = 'stk'; document.body.appendChild(b); } const R = RUN.db.run, B = S.boss ? BOSS_RULES[S.boss.rule] : null; b.className = B ? 'boss' : ''; b.innerHTML = `<b>${runNow(R).n + 1}</b>/${runLen()} <small>${B ? '👑 ' + B.name + ' · ' : runNow(R).elite ? '🔥 정예 · ' : ''}${R.asc ? `천명 ${R.asc} · ` : ''}군량 ${R.food} · 전공 ${R.feats.done.length}/${RUND.cfg.feats.n}</small>`; b.onclick = () => { overlay(`${runFeatBox({ ...R, lost: [] })}<div class="sbb"><button onclick="closeOv()">닫기</button></div>`); }; }
 // ── 연승 모드 그림 화면(PC 가로·폰 세로). 규칙·저장은 run.js와 같고 그리는 방법만 다르다. 재질은 wide.css, 세로 배치는 tall.css. 가로로 눕힌 폰은 run.js의 간단한 화면 ──
-const RUNWIDE = matchMedia('(min-width:821px) and (orientation:landscape)');
+const RUNWIDE = matchMedia('(min-width:821px) and (min-height:501px) and (orientation:landscape)');
 const RUNTALL = matchMedia('(max-width:820px) and (orientation:portrait)'), runArt = () => RUNWIDE.matches || RUNTALL.matches;
 RUNWIDE.onchange = RUNTALL.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
-const RUNIC = { food: 'sack', depot: 'sack', sword: 'swords', drill: 'swords', barracks: 'tent', inn: 'lantern' };
+const RUNIC = { food: 'sack', depot: 'sack', sword: 'swords', drill: 'swords', barracks: 'tent', inn: 'lantern', hire: 'flag' };
 const runIc = k => pxIcon(RUNIC[k] || k, 'ric');
 const runBg = k => BG[k] ? `background-image:url(${BG[k]})` : '';
 /** 지도자 상반신 그림. 투명 초상화가 없으면 카드 그림으로 대신한다 */
@@ -9878,7 +9893,7 @@ const RELFX = (() => {
 let relSeen = ''; // 상자 장면은 같은 후보에서 한 번만
 function runRelic() {
   const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null, busy = false;
-  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
+  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : st.camp ? '야영지에서 보물을 찾았어요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
   <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
   <div class="rbt"><button class="rgo" disabled>가지기</button></div><div class="meta">이번 정벌이 끝날 때까지 함께해요</div>${runInfo(R, false)}`;
   const go = el.querySelector('.rgo'), bs = [...el.querySelectorAll('.rrels button')], mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
@@ -9887,6 +9902,7 @@ function runRelic() {
   go.onclick = async () => { if (!cur || busy) return; busy = true; go.disabled = true; const b = el.querySelector('.rrels .on'), ic = b.firstElementChild, to = el.querySelector('.rhud h4, .rsec h4'), a = mid(ic); runDo(R, { t: 'relic', id: cur }, RUND); runSave(); SFX.play('whoosh');
     if (to && !CALM.matches) { el.querySelector('.rrels').classList.add('gone'); const t = mid(to), y = Math.min(t.y, innerHeight - 40), i = ghost(cur, a.w); ic.style.visibility = 'hidden'; await i.animate([{ transform: `translate(${a.x}px,${a.y}px)` }, { transform: `translate(${a.x}px,${a.y - 40}px) scale(1.25)`, offset: .45, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${t.x}px,${y}px) scale(.35)` }], { duration: 560, fill: 'forwards' }).finished.catch(() => { }); i.remove(); if (!el.isConnected) return; if (FEEL.on && FEEL.kit.boot()) { FEEL.kit.ring(t.x, y, 180, [1, .82, .29], .35); FEEL.kit.burst(t.x, y, 24, 420, 80, 16, [[1, .82, .29], [1, .95, .7]]); } }
     SFX.play('smack'); SFX.play('coin'); if (!el.isConnected) return; toast(`${RELICS[cur].name} 획득`); await sleep(CALM.matches ? 0 : 260); if (el.isConnected) runHome(); };
+  if (bs.length === 1) { cur = st.offers[0]; bs[0].classList.add('on'); go.disabled = false; } // 하나뿐이면 바로 가질 수 있음
   const key = R.seed + ':' + (R.relics || []).length + st.offers; if (relSeen === key || CALM.matches || FEEL.level === 0) { relSeen = key; return; } relSeen = key;
   (async () => { // 상자
     const wrap = el.querySelector('.rrels'); wrap.classList.add('wait'); busy = true; const c = mid(wrap), w = innerWidth < 821 ? 128 : innerHeight < 800 ? 128 : 192, cx = c.x, cy = c.y + (innerWidth < 821 ? 0 : 20), box = ghost('chest', w), gs = []; let fast = false; const skip = () => { fast = true; [box, ...gs].forEach(e => e.getAnimations().forEach(a => a.finish())); }, w8 = ms => fast ? null : sleep(ms), end = () => { removeEventListener('pointerdown', skip, true); box.remove(); gs.forEach(e => e.remove()); wrap.classList.remove('wait'); busy = false; }; addEventListener('pointerdown', skip, true);

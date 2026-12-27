@@ -1,8 +1,8 @@
 // ── 연승 모드 그림 화면(PC 가로·폰 세로). 규칙·저장은 run.js와 같고 그리는 방법만 다르다. 재질은 wide.css, 세로 배치는 tall.css. 가로로 눕힌 폰은 run.js의 간단한 화면 ──
-const RUNWIDE = matchMedia('(min-width:821px) and (orientation:landscape)');
+const RUNWIDE = matchMedia('(min-width:821px) and (min-height:501px) and (orientation:landscape)');
 const RUNTALL = matchMedia('(max-width:820px) and (orientation:portrait)'), runArt = () => RUNWIDE.matches || RUNTALL.matches;
 RUNWIDE.onchange = RUNTALL.onchange = () => { if (!RUN.on && document.querySelector('.sc.rsc')) runHome(); }; // 창 크기가 바뀌면 맞는 화면으로 다시
-const RUNIC = { food: 'sack', depot: 'sack', sword: 'swords', drill: 'swords', barracks: 'tent', inn: 'lantern' };
+const RUNIC = { food: 'sack', depot: 'sack', sword: 'swords', drill: 'swords', barracks: 'tent', inn: 'lantern', hire: 'flag' };
 const runIc = k => pxIcon(RUNIC[k] || k, 'ric');
 const runBg = k => BG[k] ? `background-image:url(${BG[k]})` : '';
 /** 지도자 상반신 그림. 투명 초상화가 없으면 카드 그림으로 대신한다 */

@@ -7,7 +7,7 @@ import { SCN_AI } from '../src/scenario.js';
 import { newRun, runDo, runNow, runSetup, runRoute, RUN_NATIONS, RUN_SITES, runFeatsOf, runRelicFit } from '../src/run.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') }, bonds = J('bonds.json');
-const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), ELITE = process.env.ELITE || 'smart', RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'barracks,drill,inn,depot').split(','), L = runRoute(D).length, ASC = +(process.env.ASC || 0), FIX = process.env.RELIC, FIT = +(process.env.FIT ?? 2);
+const N = +process.argv[2] || 40, SB = +(process.env.SB || 1), ELITE = process.env.ELITE || 'smart', RAND = process.env.PICK === 'rand', FORK = (process.env.FORK || 'relic,hire,barracks,drill,inn,depot').split(','), L = runRoute(D).length, ASC = +(process.env.ASC || 0), FIX = process.env.RELIC, FIT = +(process.env.FIT ?? 2);
 const val = (R, id) => { const c = D.cards.find(x => x.id === id), names = R.deck.map(i => D.cards.find(x => x.id === i)?.name); if (c.faction !== R.f) return c.power - 1; return c.power + (c.tier === 'S' ? 2 : 0) + FIT * runRelicFit(R, c).length + 1.5 * bonds.filter(b => b.who.includes(c.name) && b.who.some(n => n !== c.name && names.includes(n))).length; };
 for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
   const w = Array(L).fill(0), g = Array(L).fill(0); let clear = 0, wins = 0; let elite = 0, defect = 0, paid = 0; const feat = {}; const picks = {};
@@ -19,7 +19,7 @@ for (const f of (process.env.F || RUN_NATIONS.join()).split(',')) {
       if (st.t === 'relic') { const id = st.offers[0]; runDo(R, { t: 'relic', id }, D); if (FIX) R.relics = FIX === 'none' ? [] : FIX.split(','); continue; } // 후보 순서가 무작위라 첫 번째가 곧 무작위 선택
       if (st.t === 'nation') { runDo(R, { t: 'nation', f: st.options[(i + R.acts.length) % st.options.length] }, D); continue; }
       if (st.t === 'choose') { const e = ELITE === 'always' || (ELITE === 'smart' && R.food === D.cfg.food); elite += e; runDo(R, { t: 'choose', k: +e }, D); continue; }
-      if (st.t === 'fork') { // 군량이 1개면 휴식, 아니면 병영 > 연무장 > 객잔 순(FORK=drill,inn,... 으로 순서 변경)
+      if (st.t === 'fork') { // 군량이 1개면 휴식, 아니면 보물 > 영입 > 버리기 순(FORK=drill,inn,... 으로 순서 변경)
         const pref = R.food <= 1 ? ['depot', ...FORK] : FORK, can = st.options.filter(k => RUN_SITES[k].can(R, D)), pick = RAND ? can[0] : pref.find(k => can.includes(k)) || can[0], T = RUN_SITES[pick];
         runDo(R, { t: 'fork', pick, id: T.cards?.(R, D)[0] }, D); picks[pick] = (picks[pick] || 0) + 1; continue;
       }

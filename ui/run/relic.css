@@ -18,8 +18,8 @@
 .rrels .on{border-color:#ffd24a;box-shadow:0 0 0 3px #150c06,0 0 0 5px #ffd24a,0 10px 24px #000a;background:radial-gradient(ellipse at 50% 30%,#8a5a1c,#2a1a0c 74%)}
 .rrels.wait button{visibility:hidden}.rrels.gone button:not(.on){opacity:.15}
 .rsc.r-relic .scm{position:relative;justify-content:center;gap:12px;padding:0 28px 238px;overflow:visible}
-@media(min-width:821px) and (min-height:801px){.rrels{--z:128px}.rrels button{width:270px}}
-@media(min-width:821px) and (max-height:800px){.rrels{--z:64px}.rrels button{padding:12px 14px;gap:7px}.rrels b{font-size:20px}.rrels small{font-size:14px;line-height:1.4}.rsc.r-relic .scm{gap:8px}.rsc.r-relic .rgo{padding:10px 28px}}
+@media(min-width:821px) and (min-height:501px) and (min-height:801px){.rrels{--z:128px}.rrels button{width:270px}}
+@media(min-width:821px) and (min-height:501px) and (max-height:800px){.rrels{--z:64px}.rrels button{padding:12px 14px;gap:7px}.rrels b{font-size:20px}.rrels small{font-size:14px;line-height:1.4}.rsc.r-relic .scm{gap:8px}.rsc.r-relic .rgo{padding:10px 28px}}
 .rrel+*{clear:both}
 /* 천명 */
 .rasc{display:grid;grid-template-columns:44px auto 44px;align-items:center;justify-content:center;gap:4px 10px;margin:18px 0 0}
@@ -37,3 +37,7 @@
 .rasc{grid-template-columns:40px auto 40px;gap:4px 6px;margin-top:12px}.rasc [data-d]{width:40px}.rast{min-width:66px;padding:7px 6px 6px}.rast b{font-size:25px}.rast small{font-size:12px}.rast.no b{font-size:16px}.rasc p{font-size:13px}
 .rsc.r-new .rplate{margin-top:118px}}
 @media(max-width:820px) and (orientation:portrait) and (max-height:700px){.rsc.r-new .rplate{margin-top:96px}.r-new .rplate p{padding:7px 8px}.rasc{margin-top:8px}.rsc .rplate .rasc p{font-size:12.5px;margin:6px -12px 0;letter-spacing:-.3px}}
+
+/* 가로로 눕힌 폰: 위에서부터 놓고 스크롤 */
+@media(max-width:820px) and (orientation:landscape),(max-height:500px) and (orientation:landscape){.rsc.r-relic .scm{justify-content:flex-start;padding:6px 14px 24px;overflow:hidden auto}.r-fork .rsites{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+@media(min-width:821px) and (min-height:501px) and (max-height:700px) and (orientation:landscape){.rsc.r-fork .rcampf{width:240px;height:83px}.rsc.r-fork .scm{gap:7px}.rsc.r-fork .rsites button{height:152px;gap:6px}}

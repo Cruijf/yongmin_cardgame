@@ -79,7 +79,7 @@ const RELFX = (() => {
 let relSeen = ''; // 상자 장면은 같은 후보에서 한 번만
 function runRelic() {
   const R = RUN.db.run, st = runNow(R), el = runScr(R.acts.length ? runLand(R) : 'lobby', 'relic'); let cur = null, busy = false;
-  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
+  el.innerHTML = `<div class="rtop"><span>${st.first ? '함께 떠날 보물을 고르세요' : st.camp ? '야영지에서 보물을 찾았어요' : '정예전 전리품을 고르세요'}</span>${runFood(R.food)}</div>
   <div class="rrels">${st.offers.map(k => `<button data-k="${k}">${runRelicIc(k)}<b>${RELICS[k].name}</b><small>${RELICS[k].text}</small></button>`).join('')}</div>
   <div class="rbt"><button class="rgo" disabled>가지기</button></div><div class="meta">이번 정벌이 끝날 때까지 함께해요</div>${runInfo(R, false)}`;
   const go = el.querySelector('.rgo'), bs = [...el.querySelectorAll('.rrels button')], mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
@@ -88,6 +88,7 @@ function runRelic() {
   go.onclick = async () => { if (!cur || busy) return; busy = true; go.disabled = true; const b = el.querySelector('.rrels .on'), ic = b.firstElementChild, to = el.querySelector('.rhud h4, .rsec h4'), a = mid(ic); runDo(R, { t: 'relic', id: cur }, RUND); runSave(); SFX.play('whoosh');
     if (to && !CALM.matches) { el.querySelector('.rrels').classList.add('gone'); const t = mid(to), y = Math.min(t.y, innerHeight - 40), i = ghost(cur, a.w); ic.style.visibility = 'hidden'; await i.animate([{ transform: `translate(${a.x}px,${a.y}px)` }, { transform: `translate(${a.x}px,${a.y - 40}px) scale(1.25)`, offset: .45, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${t.x}px,${y}px) scale(.35)` }], { duration: 560, fill: 'forwards' }).finished.catch(() => { }); i.remove(); if (!el.isConnected) return; if (FEEL.on && FEEL.kit.boot()) { FEEL.kit.ring(t.x, y, 180, [1, .82, .29], .35); FEEL.kit.burst(t.x, y, 24, 420, 80, 16, [[1, .82, .29], [1, .95, .7]]); } }
     SFX.play('smack'); SFX.play('coin'); if (!el.isConnected) return; toast(`${RELICS[cur].name} 획득`); await sleep(CALM.matches ? 0 : 260); if (el.isConnected) runHome(); };
+  if (bs.length === 1) { cur = st.offers[0]; bs[0].classList.add('on'); go.disabled = false; } // 하나뿐이면 바로 가질 수 있음
   const key = R.seed + ':' + (R.relics || []).length + st.offers; if (relSeen === key || CALM.matches || FEEL.level === 0) { relSeen = key; return; } relSeen = key;
   (async () => { // 상자
     const wrap = el.querySelector('.rrels'); wrap.classList.add('wait'); busy = true; const c = mid(wrap), w = innerWidth < 821 ? 128 : innerHeight < 800 ? 128 : 192, cx = c.x, cy = c.y + (innerWidth < 821 ? 0 : 20), box = ghost('chest', w), gs = []; let fast = false; const skip = () => { fast = true; [box, ...gs].forEach(e => e.getAnimations().forEach(a => a.finish())); }, w8 = ms => fast ? null : sleep(ms), end = () => { removeEventListener('pointerdown', skip, true); box.remove(); gs.forEach(e => e.remove()); wrap.classList.remove('wait'); busy = false; }; addEventListener('pointerdown', skip, true);
