@@ -888,7 +888,7 @@ const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setT
 let mullSel = [], mullReady = false; // mullReady=false 이면 교체창 숨김(교체 누르면 바로 닫힘)
 const dealSet = new Map();
 let introOn = false; const INTROKEY = 'jjg_intro'; // 시작 연출: 첫 판만 길게, 두 번째 판부터 짧게. 화면을 누르면 바로 카드 교체로
-const introShort = () => { try { return !!localStorage.getItem(INTROKEY); } catch (e) { return false; } };
+const introShort = () => { if (TUT.on) return true; try { return !!localStorage.getItem(INTROKEY); } catch (e) { return false; } };
 let pv = null, pvInfo = null;
 let S, ME = 0, AI = 1, sel = null, mode = 'play', busy = false, seen = new Set(), logs = [];
 

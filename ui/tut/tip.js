@@ -4,7 +4,7 @@ const TIP = (() => {
   const KEY = 'jjg_tips', LIFE = 6000; let el = null, cur = null, prev = null, timer = 0, late = 0;
   const seen = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) { return new Set(); } })();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...seen])); } catch (e) { } };
-  const AT = { mull: '#mull', score: '.pm .tot', leader: '#bLeader', pass: '#bPass', hand: '#hand', board: '#grid .cell.me', foeBoard: '#grid .cell.ai', foeLeader: `#p${AI}` };
+  const AT = { mull: '#mull', score: '.pm .tot', leader: '#bLeader', pass: '#bPass', hand: '#hand', board: '#grid .cell.me', foeBoard: '#grid .cell.ai', foeLeader: `#p${AI},#p${AI} .pm,#p${AI} .pm>*` };
   const boxOf = L => { const R = L.map(e => e.getBoundingClientRect()).filter(r => r.width); if (!R.length) return null; const x = Math.min(...R.map(r => r.left)), y = Math.min(...R.map(r => r.top)); return { x, y, w: Math.max(...R.map(r => r.right)) - x, h: Math.max(...R.map(r => r.bottom)) - y }; };
   /** 가리킬 곳. 두 점수는 따로, 필드는 한 덩어리로 밝힘 */
   const spots = t => { const L = t.at === 'card' ? [...document.querySelectorAll(`#hand .card[data-uid="${t.uid}"]`)] : [...document.querySelectorAll(AT[t.at])]; return (t.at === 'score' ? L.map(e => boxOf([e])) : [boxOf(L)]).filter(Boolean); };
@@ -24,9 +24,9 @@ const TIP = (() => {
   const ask = (when, x = {}) => TUT.on || !S ? null : nextTip(TIPD, seen, when, { s: S, scn: SCO ? SCO.sc.id : null, ...x });
   addEventListener('resize', () => { if (el) place(); });
   return {
-    off, place, get cur() { return cur; }, mull() { show(ask('mull')); },
+    off, place, get cur() { return cur; }, mull() { const g = gen; clearTimeout(late); late = setTimeout(() => { if (g === gen && mode === 'mull' && mullReady) show(ask('mull')); }, 1500); }, // 전투 이름이 지나간 뒤,
     /** 내 차례가 시작될 때 한 번. 방금 일어난 일을 알리는 중이면 이번 차례는 쉼 */
-    turn() { if (cur || TUT.on) return; const g = gen; clearTimeout(late); late = setTimeout(() => { if (g === gen && !busy && !cur && S.turn === ME && !document.querySelector('#ov,.sc')) show(ask('turn')); }, 1100); }, // '내 차례' 글자가 지나간 뒤
+    turn() { if (cur || TUT.on) return; const g = gen; clearTimeout(late); late = setTimeout(() => { if (g === gen && !busy && !cur && S.turn === ME && !document.querySelector('#ov,.sc')) { const t = ask('turn'); if (t?.at !== 'pass' || !canWait()) show(t); } }, 1100); }, // '내 차례' 글자가 지나간 뒤
     pre() { prev = TUT.on ? null : tipSnap(S); }, after(p, mv) { if (prev && !pend) { const t = ask('after', { prev, p, mv }); if (t) show(t); } prev = null; },
   };
 })();
