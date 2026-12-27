@@ -1,28 +1,37 @@
 // ── 지도자 일기토 ── 라운드가 끝나면 두 지도자가 최종 점수를 들고 나와 한 번 크게 부딪치고, 진 쪽이 밀려나거나 깨지면서 결과가 뜸(모양은 duel.css)
 // LDUEL.run({ round, scores, winner, hurt, final, smash, sub }) scores·hurt=[선수 0, 선수 1], hurt=이미 진 라운드 수(금), final=승부가 끝나는 라운드,
-//   smash: 'last'(마지막 라운드에만 산산조각, 그 전에는 금이 가며 제자리로 튕겨 나감) | 'every'(매 라운드 산산조각). 연출을 못 하면 false를 돌려주니 결과판(roundPanel)을 대신 띄울 것
+//   look: 'seal'(지도자 칸과 동그란 점수판) | 'card'(장수 카드 왼쪽 위에 점수), smash: 'last'(마지막 라운드에만 산산조각, 그 전에는 금이 가며 제자리로 튕겨 나감) | 'every'(매 라운드 산산조각). 연출을 못 하면 false를 돌려주니 결과판(roundPanel)을 대신 띄울 것
 // 누르면: 부딪치기 전에는 부딪치는 순간으로 건너뛰고, 결과가 뜬 뒤에는 닫힘
 const LDUEL = (() => {
   const T = FEEL.kit, { rnd, add } = T, C = [[1, .95, .75], [1, .62, .2], [.85, .12, .08]], W1 = [1, 1, 1], S1 = (...a) => SFX.play(...a);
   const CR = [...CRACK.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), SCAR = ['M100 40L82 34L70 14L74 0', 'M82 34L86 54L100 62', 'M70 14L56 6'], load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
-  /** 지도자 카드: 장수 전력을 지우고 아래 띠에 라운드 점수를 크게. n=금(0 없음, 1 지난 라운드의 흉터, 2 방금 금이 감, 3 산산조각 직전) */
-  async function face(p, score, n) {
-    const id = lcardOf(S.players[p].leader), im = id && IMG[id] && await load(IMG[id]); if (!im) return null;
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 330, 462);
-    const b = document.createElement('canvas'); b.width = 330; b.height = 462; b.getContext('2d').drawImage(c, 0, 0);
-    for (let i = 0; i < 3; i++) { x.save(); x.translate(56 - i * 28 + (i % 2 ? 0 : 28), 0); if (i % 2 === 0) x.scale(-1, 1); x.drawImage(b, 84, 0, 28, 88, 0, 0, 28, 88); x.restore(); } x.drawImage(b, 0, 100, 18, 76, 0, 16, 18, 76); // 전력 별 자리를 옆 배경과 테두리로 메움
-    const me = p === ME, [bg, hi, lo] = me ? ['#2563b8', '#6ab4ff', '#12305c'] : ['#b3301f', '#ff8a6a', '#541208'];
-    x.fillStyle = '#0c0705'; x.fillRect(12, 322, 306, 128); x.fillStyle = hi; x.fillRect(16, 326, 298, 120); x.fillStyle = bg; x.fillRect(22, 332, 286, 108); x.fillStyle = lo; x.fillRect(22, 428, 286, 12);
-    await document.fonts.load('400 100px PXT', '0'); x.font = '400 112px PXT,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const m = x.measureText(score), y = 382 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - 4; x.fillStyle = '#0009'; x.fillText(score, 165, y + 7); x.fillStyle = '#fff'; x.fillText(score, 165, y);
+  const cssUrl = v => /url\("?([^")]+)"?\)/.exec(v)?.[1], root = n => cssUrl(getComputedStyle(document.documentElement).getPropertyValue(n)) || cssUrl(getComputedStyle(document.body).getPropertyValue(n));
+  /** 들고 나오는 지도자의 모습. 게임에 있는 그림만 씀. n=금(0 없음, 1 지난 라운드의 흉터, 2 방금 금이 감, 3 산산조각 직전)
+   * look 'seal': 지도자 칸(나라 풍경·금테·초상화)과 그 아래의 동그란 점수판. 'card': 장수 카드의 왼쪽 위 전력 자리에 동그란 점수판. left=화면 왼쪽에 서는지(마주 보게) */
+  async function face(p, score, n, look, left) {
+    const P = S.players[p], id = lcardOf(P.leader), seal = await load(cssUrl(getComputedStyle(document.querySelector(`#p${p} .tot`)).backgroundImage)); if (!id || !IMG[id] || !seal) return null;
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; let sx, sy, sz;
+    if (look === 'card') { const im = await load(IMG[id]); if (!im) return null; x.drawImage(im, 0, 0, 330, 462); sx = 64; sy = 64; sz = 126; }
+    else {
+      const el = document.querySelector(`#p${p}`), [bg, fr, fc] = await Promise.all([cssUrl(getComputedStyle(el).getPropertyValue('--pnw')) || root('--bg-pnw_' + P.faction), root('--sk-frame'), FACES[left ? id : id + '_l'] || FACES[id]].map(u => u ? load(u) : null)); if (!fc) return null;
+      x.fillStyle = getComputedStyle(el).getPropertyValue('--fd') || '#241a12'; x.fillRect(6, 6, 318, 450); if (bg) { const h = 330 * bg.height / bg.width; x.drawImage(bg, 6, Math.min(6, (462 - h) * .6), 318, Math.max(h, 450)); }
+      const g = x.createLinearGradient(0, 300, 0, 420); g.addColorStop(0, '#0a081000'); g.addColorStop(1, '#0a0810c8'); x.fillStyle = g; x.fillRect(6, 300, 318, 156);
+      const z = Math.min(296 / fc.width, 316 / fc.height), fw = fc.width * z, fh = fc.height * z; x.drawImage(fc, 165 - fw / 2, 356 - fh, fw, fh);
+      if (fr) { const a = 10, b = 40, W = fr.width, H = fr.height; for (const [u, U, dx, dw] of [[0, a, 0, b], [a, W - 2 * a, b, 330 - 2 * b], [W - a, a, 330 - b, b]]) for (const [v, V, dy, dh] of [[0, a, 0, b], [a, H - 2 * a, b, 462 - 2 * b], [H - a, a, 462 - b, b]]) if (u !== a || v !== a) x.drawImage(fr, u, v, U, V, dx, dy, dw, dh); }
+      sx = 165; sy = 358; sz = 172;
+    }
+    x.drawImage(seal, sx - sz / 2, sy - sz / 2, sz, sz); const t = String(score), fs = Math.round(sz * (t.length > 2 ? .34 : .42)); await document.fonts.load(`800 ${fs}px PX`, '0'); x.font = `800 ${fs}px PX,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const m = x.measureText(t), y = sy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - 2; x.fillStyle = '#0009'; x.fillText(t, sx, y + 5); x.fillStyle = '#fff6e0'; x.fillText(t, sx, y);
     if (n) { x.save(); x.scale(3.3, 3.3); x.lineJoin = 'miter'; for (const [w, s] of [[4.4, '#1a0d08'], [1.7, '#fff']]) { x.lineWidth = w; x.strokeStyle = s; (n > 2 ? CR : n > 1 ? CR.slice(0, 4) : SCAR).forEach(d => x.stroke(new Path2D(d))); } x.restore(); }
     const e = document.createElement('div'); e.className = 'tS'; e.style.backgroundImage = `url(${c.toDataURL()})`; return e;
   }
-  async function run({ round, scores, winner, hurt = [0, 0], final = false, smash = 'last', sub = '' }) {
-    if (!FEEL.on) return false; const g = gen, el = await Promise.all([0, 1].map(p => face(p, scores[p], Math.min(1, hurt[p])))), bad = await Promise.all([0, 1].map(p => winner === p ? null : face(p, scores[p], final || smash === 'every' ? 3 : 2))); if (g !== gen || !el[0] || !el[1]) return false;
+  async function run({ round, scores, winner, hurt = [0, 0], final = false, smash = 'last', look = 'seal', sub = '' }) {
+    if (!FEEL.on) return false;
     const pos = p => { const r = [`#p${p} .ld`, p === ME && '#bLeader'].map(q => q && document.querySelector(q)?.getBoundingClientRect()).find(r => r?.width); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(r.width, 80) } : { x: innerWidth / 2, y: p === ME ? innerHeight : 0, w: 60 }; };
-    const s = await T.stage([], [0, 1].map(p => ({ uid: 'ld' + p, el: el[p], b: pos(p) }))); if (!s) return false; const X = [0, 1].map(p => s.get('ld' + p)); bad.forEach((e, p) => { if (e) X[p].bad = T.tex(e); });
     // 화면에서 왼쪽에 있는 지도자가 왼쪽에 섬. 세로 화면처럼 위아래로 있으면 내가 왼쪽
-    const far = Math.abs(X[0].home.x - X[1].home.x) > 80, li = far ? (X[0].home.x < X[1].home.x ? 0 : 1) : ME, L = X[li], R = X[1 - li], lose = [0, 1].filter(p => winner !== p).map(p => X[p]), win = winner >= 0 ? X[winner] : null, sd = x => x === L ? -1 : 1;
+    const hx = [0, 1].map(p => pos(p).x), li = Math.abs(hx[0] - hx[1]) > 80 ? (hx[0] < hx[1] ? 0 : 1) : ME;
+    const g = gen, el = await Promise.all([0, 1].map(p => face(p, scores[p], Math.min(1, hurt[p]), look, p === li))), bad = await Promise.all([0, 1].map(p => winner === p ? null : face(p, scores[p], final || smash === 'every' ? 3 : 2, look, p === li))); if (g !== gen || !el[0] || !el[1]) return false;
+    const s = await T.stage([], [0, 1].map(p => ({ uid: 'ld' + p, el: el[p], b: pos(p) }))); if (!s) return false; const X = [0, 1].map(p => s.get('ld' + p)); bad.forEach((e, p) => { if (e) X[p].bad = T.tex(e); });
+    const L = X[li], R = X[1 - li], lose = [0, 1].filter(p => winner !== p).map(p => X[p]), win = winner >= 0 ? X[winner] : null, sd = x => x === L ? -1 : 1;
     const k = T.K(), W = innerWidth, H = innerHeight, w = Math.min(W * .37, H * .34, 270), h = w * 1.4, cx = W / 2, cy = H * (POR.matches ? .47 : .5), burst = final || smash === 'every';
     const veil = document.createElement('i'), hit = document.createElement('div'); veil.className = 'skdk duk'; hit.className = 'ldhit'; document.body.append(veil, hit);
     let skip = false, tap = null; const t0 = performance.now(), ok = () => s.ok(), wait = async ms => { if (!skip) await Promise.race([sleep(ms), new Promise(r => { tap = r; })]); return ok(); }, out = () => { veil.remove(); hit.remove(); s.end(); return true; };
