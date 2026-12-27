@@ -108,3 +108,37 @@ function aiRollout(c, p, r0) {
   const keep = c.phase === 'over' ? 0 : c.players[p].hand.length - c.players[1 - p].hand.length; // 판이 끝났으면 남긴 손패는 값어치가 없음
   return w + .03 * keep + .003 * Math.max(-20, Math.min(20, h.scores[p] - h.scores[1 - p]));
 }
+
+// ── 난이도 시험판(ui/lab)에서 고르는 적 실력 ──
+/** 쉬움: 카드를 거의 아무렇게나 낸다. 크게 앞서거나 상대가 패스한 뒤 앞서면 패스 */
+export function chooseMoveLoose(s, p, rnd = Math.random) {
+  const plays = legalMoves(s, p).filter(m => m.type !== 'pass'), lead = score(s, p) - score(s, 1 - p);
+  if (!plays.length || (s.players[1 - p].passed && lead > holdOf(s, p)) || lead > 15 + holdOf(s, p)) return { type: 'pass' };
+  const ids = [...new Set(plays.filter(m => m.type === 'play').map(m => m.uid))], k = ids[Math.floor(rnd() * ids.length)];
+  const o = k && rnd() < .85 ? plays.filter(m => m.uid === k) : plays; return o[Math.floor(rnd() * o.length)];
+}
+const aiCopy = o => { // 빠른 복제: 카드 정의는 바뀌지 않으므로 함께 쓴다
+  if (o === null || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(aiCopy);
+  const r = {}; for (const k in o) r[k] = k === 'card' || k === 'bonds' || k === 'pool' ? o[k] : aiCopy(o[k]); return r;
+};
+/** 어려움: 좋아 보이는 수 몇 개를 판 끝까지 여러 번 두어 보고 가장 많이 이기는 수를 고른다. ms가 지나면 그때까지의 결과로 정한다 */
+export function chooseMoveDeep(s, p, { rolls = 12, ms = 1200 } = {}) {
+  const t0 = performance.now(), base = chooseMove(s, p), moves = legalMoves(s, p), me = s.players[p]; if (moves.length <= 1) return base;
+  const by = new Map(), lead = score(s, p) - score(s, 1 - p);
+  for (const m of moves) {
+    if (m.type === 'pass') continue; const c = aiCopy(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
+    const g = leadAfter(s, c, p) - lead, k = m.type + (m.type === 'leader' ? JSON.stringify(m.arg ?? '') : m.uid); if (!by.has(k) || g > by.get(k).g) by.set(k, { m, g });
+  }
+  const list = [...by.values()].sort((a, b) => b.g - a.g), pw = x => me.hand.find(h => h.uid === x.m.uid)?.power ?? 99, low = list.filter(x => x.m.type === 'play' && x.g > 0).sort((a, b) => pw(a) - pw(b))[0];
+  const seen = new Set(), cand = [base, ...list.slice(0, 4).map(x => x.m), { type: 'pass' }, ...(low ? [low.m] : [])].filter(m => { const k = JSON.stringify(m); return !seen.has(k) && seen.add(k); });
+  if (cand.length < 2) return base;
+  const v = cand.map(() => 0); let n = 0;
+  for (; n < rolls && (n < Math.min(3, rolls) || performance.now() - t0 < ms); n++) {
+    const d = aiDeterminize(s, p);
+    cand.forEach((m, j) => { const c = aiCopy(d); c.seed = (c.seed || 0) + n * 31; try { apply(c, p, m); } catch { v[j] -= 9; return; }
+      let k = 0; while (c.phase === 'play' && k++ < 200) { try { apply(c, c.turn, aiFastMove(c, c.turn)); } catch { try { apply(c, c.turn, { type: 'pass' }); } catch { break; } } }
+      v[j] += c.winner === p ? 1 : c.winner === 1 - p ? 0 : .5; });
+  }
+  v[0] += .12 * n; // 뚜렷하게 낫지 않으면 기본 판단을 따름(운으로 앞선 수를 고르면 오히려 약해짐: .04일 때 44%, .12일 때 61%)
+  return cand[v.indexOf(Math.max(...v))];
+}

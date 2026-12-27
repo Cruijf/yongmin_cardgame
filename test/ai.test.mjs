@@ -26,3 +26,11 @@ test('기본 AI: 마지막 라운드 끝까지 진행하면 상대가 먼저 패
   while (s.phase === 'play' && k++ < 60) { const p = s.turn, mv = chooseMove(s, p); if (mv.type === 'pass' && !(s.players[1 - p].passed && score(s, p) > score(s, 1 - p))) for (const m of legalMoves(s, p).filter(x => x.type === 'play')) { const c = structuredClone(s), d = x => score(x, p) - score(x, 1 - p); apply(c, p, m); if (c.phase === 'play') assert.ok(d(c) < d(s)); } apply(s, p, mv); }
   assert.equal(s.phase, 'over');
 });
+test('시험판 적 실력: 쉬움·어려움도 늘 둘 수 있는 수만 두고 판이 끝나며, 원래 상태를 바꾸지 않음', async () => {
+  const { chooseMoveLoose, chooseMoveDeep } = await import('../src/ai.js'), E = await import('../src/engine.js'), Q = await import('../src/run.js'), fs = await import('node:fs');
+  const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url))), D = { cards: J('cards.json'), soldiers: J('soldiers.json'), weather: J('weather.json'), leaders: J('leaders.json'), cfg: J('run.json') };
+  const R = Q.newRun('wu', D.cfg.nations.wu.lord, D, 5); Q.runDo(R, { t: 'relic', id: Q.runNow(R).offers[0] }, D); Q.runDo(R, { t: 'nation', f: 'shu' }, D);
+  const s = E.newGame(Q.runSetup(R, D, J('bonds.json'))); let k = 0;
+  while (s.phase === 'play' && k++ < 300) { const z = JSON.stringify(s), m = s.turn ? chooseMoveDeep(s, 1, { rolls: 2 }) : chooseMoveLoose(s, 0); assert.equal(JSON.stringify(s), z); E.apply(s, s.turn, m); }
+  assert.equal(s.phase, 'over');
+});

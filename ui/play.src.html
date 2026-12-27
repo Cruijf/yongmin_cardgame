@@ -876,6 +876,8 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 </div>
 <script>
 /*PRE*/
+const LABON = /[?&]lab\b/.test(location.search); // 난이도 시험판(ui/lab): 저장 이름을 바꿔 본 게임 기록과 나눔
+if (LABON) for (const k of ['getItem', 'setItem', 'removeItem']) { const f = Storage.prototype[k]; Storage.prototype[k] = function (n, ...a) { return f.call(this, String(n).startsWith('jjg_') ? 'lab_' + n : n, ...a); }; }
 /*ENGINE*/
 const SCN = /*SCENARIOS*/[];
 const CARDS = /*CARDS*/[], WEATHER = /*WEATHER*/[], LEADERS = /*LEADERS*/[], BONDS = /*BONDS*/[], IMG = /*IMG*/{}, BG = /*BG*/{}, PORT = /*PORT*/[], FACES = /*FACES*/{};
@@ -1888,7 +1890,7 @@ async function after0(before) {
   while (S.turn === AI && S.phase === 'play') {
     busy = foe = true; // AI 차례가 도는 동안 내 입력을 막음(겹쳐 진행되어 멈추던 문제)
     render(); await sleep(1200); if (g0 !== gen) return;
-    const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
+    const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
     log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(); RELFX.pre(); applyMain(AI, mv); sfxMove(mv, AI); render();
@@ -2239,6 +2241,7 @@ async function starterOpen(f, again) {
 /*TUT_JS*/
 /*DECKUI_JS*/
 /*DECKLAB_JS*/
+/*LAB_JS*/
 
 // 지도자 상점: 공훈 300. 게임에서는 보유한 지도자만 무작위로 나와요
 function leaderShop(f) {
@@ -2592,7 +2595,7 @@ function fxLabRun() {
   const used = new Set(); cmPick = FXL.mats.split('').map(t => { const c = CARDS.find(x => x.tier === t && !used.has(x.id) && x.faction === 'shu') || CARDS.find(x => x.tier === t && !used.has(x.id)); used.add(c.id); return c.id; });
   cmBoost = false; comboSpin({ tier: FXL.tier === 'rand' ? null : FXL.tier, mode: FXL.mode === 'auto' ? null : FXL.mode, cut: FXL.cut });
 }
-if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else { lobby(); if (!SV && !TUT.done) OFF.first(() => { }); } // 처음 켜도 로비부터. 튜토리얼은 로비의 버튼으로 시작
+if (window.DECKLAB) deckLab(); else if (window.FXLAB || location.hash === '#fxlab') fxLab(); else if (LAB) LAB.start(); else { lobby(); if (!SV && !TUT.done) OFF.first(() => { }); } // 처음 켜도 로비부터. 튜토리얼은 로비의 버튼으로 시작
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 </script></body></html>
