@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="85f6977282">
+<meta name="jjg-ver" content="d198e0466d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -378,6 +378,7 @@ html,body{background:
 .rwc.on .rwk{outline:3px solid var(--gold);outline-offset:3px}.rwn{font:700 13px sans-serif;color:#ffc2cc;text-align:center;margin-top:4px;white-space:nowrap}.rwn b{color:#fff}.rwn.full,.rwn.full b{color:var(--gold)}
 .rwi p{margin:0;word-break:keep-all}.rwi p>b{color:var(--gold);margin-right:8px}.rwb i{font-style:normal;opacity:.45;margin-right:8px}.rwb i.on{opacity:1;color:#ffc2cc}.rpk .rlink small{display:block;font-size:12px;opacity:.8}
 .rpick .rlim{color:#ffd98a}.rpick button:disabled{opacity:.5;cursor:default}
+.rpick button{position:relative}.rpick button[data-n]::after{content:"×" attr(data-n);position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:9px;background:#c8452e;color:#fff;font:800 14px sans-serif}
 /* 연승 모드 그림 화면: 재질과 가로 배치. 세로 배치는 tall.css가 덮어씀 */
 .rbg{display:none}
 @media(min-width:821px) and (min-height:501px) and (orientation:landscape),(max-width:820px) and (orientation:portrait){
@@ -1718,7 +1719,7 @@ const LABON = /[?&]lab\b/.test(location.search); // 난이도 시험판(ui/lab):
 if (LABON) for (const k of ['getItem', 'setItem', 'removeItem']) { const f = Storage.prototype[k]; Storage.prototype[k] = function (n, ...a) { return f.call(this, String(n).startsWith('jjg_') ? 'lab_' + n : n, ...a); }; }
 // 밸런스 수치 모음: 병종 효과와 진영 특성 조건. 시뮬(tools/sim.mjs)이 CFG.tune으로 덮어써서 실험한다.
 const TUNE = {
-  bond: { 3: 12, 4: 14, 5: 16, 8: 20 },  // 결속 배율(÷10): 진형 칸 수별. 3칸 ×1.2, 4칸 ×1.4, 5칸 ×1.6, 8칸 ×2
+  bond: { 3: 12, 4: 14, 5: 16, 6: 18, 8: 20 },  // 결속 배율(÷10): 진형 칸 수별. 3칸 ×1.2, 4칸 ×1.4, 5칸 ×1.6, 6칸(병종 특수 진형) ×1.8, 8칸 ×2
   sword: { per: 1, max: 2 },            // 검병 방어: 같은 줄 아군 보병 1명당 +per (최대 max)
   smash: { on: true, wx: 4 },           // 파괴: 피해가 보이는 전력 이상이면 파괴. wx 줄 날씨는 원래 전력이 wx 이하인 가장 약한 1명을 파괴
   hero: { atk: true, wx: 5 },           // 영웅(S급, 진형 모드): atk 공격 피해를 받음, wx 줄 날씨가 내리는 동안 전력 -wx (0이면 영향 없음). 파괴·탈취는 되지 않음
@@ -2015,9 +2016,10 @@ const isInf = u => [2, 3, 5].includes(u.card.troop), isCav = u => u.card.troop =
 const SLOT = {
   i: isInf, c: isCav, a: isRng,
   C: u => isCav(u) && u.card.faction === 'wei', I: u => isInf(u) && u.card.faction === 'wei',
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [k, u => u.card.troop === k])), // 숫자: 그 병종만(병종 특수 진형)
   G: u => u.card.name === '제갈량', S: u => SUN.includes(u.card.name), H: u => u.card.faction === 'qun' && u.card.tier === 'S',
 };
-const slotTroop = k => ({ i: 'i', c: 'c', a: 'a', C: 'c', I: 'i' })[k] || 'h';
+const slotTroop = k => ({ i: 'i', c: 'c', a: 'a', C: 'c', I: 'i', 1: 'c', 2: 'i', 3: 'i', 5: 'i', 4: 'a', 6: 'a' })[k] || 'h';
 const matrixOf = P => ROWS.map(r => [0, 1, 2].map(c => P.board[r].find(u => u.col === c && !isAlien(P, u)) || null));
 // ── 진형: 모든 칸의 병종까지 맞아야 완성(좌우 반전 인정). shape는 전열/중열/후열 순 ──
 const F_ = (id, name, shape, desc, fac) => {
@@ -2040,6 +2042,13 @@ const FORMATIONS = [
   F_('paljin', '팔진도', ['.i.', 'aGa', '...'], '중앙에 제갈량, 양옆 궁노, 앞에 보병', 'shu'),
   F_('gangdong', '강동진', ['SiS', '...', '...'], '전열 양끝에 손견·손책·손권 중 2명, 가운데 보병', 'wu'),
   F_('hamjin', '함진영', ['cHc', '...', '...'], '전열 가운데 군웅 S급, 양옆 기병', 'qun'),
+  // 병종 특수 진형: 한 병종 6명. 기병은 아무 칸에나 6명(any)이고, 나머지는 그 병종이 설 수 있는 두 줄을 모두 채운다
+  { ...F_('six1', '6기병', ['111', '111', '111'], '아무 칸에나 기병 6명'), need: 6, any: true },
+  F_('six5', '6창병', ['555', '555', '...'], '전열과 중열을 모두 창병으로'),
+  F_('six3', '6검병', ['333', '333', '...'], '전열과 중열을 모두 검병으로'),
+  F_('six2', '6극병', ['222', '222', '...'], '전열과 중열을 모두 극병으로'),
+  F_('six6', '6궁병', ['...', '666', '666'], '중열과 후열을 모두 궁병으로'),
+  F_('six4', '6연노', ['...', '444', '444'], '중열과 후열을 모두 연노병으로'),
 ];
 /** 결속 배율(10배 정수): 진형 칸 수 → 배율 */
 const bondMult = need => TUNE.bond[need] || 10;
@@ -2051,6 +2060,11 @@ const formationsOf = (P) => {
   const m = matrixOf(P), brk = P.broken || {};
   const all = FORMATIONS.filter(f => !f.fac || f.fac === P.faction).map(f => {
     let have = 0, open = false, full = null;
+    if (f.any) { // 자리를 가리지 않는 진형: 조건에 맞는 장수가 need명 이상이면 전력이 높은 need명으로 이룬다
+      const v = f.vars[0], on = v.filter(([r, c, k]) => m[r][c] && SLOT[k](m[r][c])), free = v.filter(([r, c]) => !P.board[ROWS[r]].some(u => u.col === c)).length;
+      return { f, have: Math.min(on.length, f.need), need: f.need, blocked: on.length + free < f.need, broken: brk[f.id] || null, bonded: P.bond?.id === f.id, mult: bondMult(f.need),
+        full: on.length < f.need ? null : on.sort((a, b) => m[b[0]][b[1]].power - m[a[0]][a[1]].power).slice(0, f.need) };
+    }
     for (const v of f.vars) {
       let h = 0, bad = false; for (const [r, c, k] of v) { const u = m[r][c]; if (u) { if (SLOT[k](u)) h++; else bad = true; } }
       if (ROWS.some((r, ri) => P.board[r].some(u => isAlien(P, u) && v.some(([y, x]) => y === ri && x === u.col)))) bad = true; // 포로·용병이 자리를 차지
@@ -2067,7 +2081,8 @@ const formationsOf = (P) => {
 };
 const heldOf = P => formationsOf(P).find(x => x.inst.length) || null;
 // 진형 상성: 5형 순환, 바로 다음 하나만 이긴다. 이기는 형을 상대가 갖추면 결속이 깨진다.
-const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', hagik: 'hak', eonwol: 'hak', gangdong: 'hak', eorin: 'eor', chuhaeng: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', palmun: 'won', jangsa: 'jang', bongsi: 'jang' };
+const FTYPE = { bangjin: 'bang', gundan: 'bang', hakik: 'hak', hagik: 'hak', eonwol: 'hak', gangdong: 'hak', eorin: 'eor', chuhaeng: 'eor', hamjin: 'eor', wonjin: 'won', paljin: 'won', palmun: 'won', jangsa: 'jang', bongsi: 'jang',
+  six5: 'bang', six3: 'bang', six2: 'bang', six1: 'jang', six6: 'eor', six4: 'eor' }; // 병종 특수 진형: 보병(방진형) > 기병(장사진형) > 궁노(어린진형)
 const FBEATS = { bang: ['jang'], jang: ['eor'], eor: ['won'], won: ['hak'], hak: ['bang'] };
 const FNAME = { bang: '방진', hak: '안행진', eor: '어린진', won: '원진', jang: '장사진' };
 const doneTypes = P => new Set(formationsOf(P).filter(x => x.inst.length).map(x => FTYPE[x.f.id])); // 지금 갖춘 진형의 형(최대 1개)
@@ -2430,7 +2445,7 @@ function fprog(P, foeType, known) {
   let best = 0, now = P.bond ? (P.bond.mult / 10 - 1) * P.bond.cells.length * 6.5 : 0;
   for (const x of formationsOf(P)) {
     const k = x.need - x.have; if (!k || k > 3 || x.blocked || x.broken || !x.have) continue;
-    if (known) { const m = matrixOf(P), hand = P.hand.filter(u => u.card.type !== 'weather'), can = v => { const used = new Set(); return v.every(([r, c, t]) => { if (m[r][c]) return SLOT[t](m[r][c]); const h = hand.find(u => !used.has(u) && SLOT[t](u) && allowedRows(u.card).includes(ROWS[r])); if (h) used.add(h); return !!h; }); }; if (!x.f.vars.some(can)) continue; }
+    if (known) { const m = matrixOf(P), hand = P.hand.filter(u => u.card.type !== 'weather'), can = v => { const used = new Set(); return v.every(([r, c, t]) => { if (m[r][c]) return SLOT[t](m[r][c]); const h = hand.find(u => !used.has(u) && SLOT[t](u) && allowedRows(u.card).includes(ROWS[r])); if (h) used.add(h); return !!h; }); }; if (x.f.any ? hand.filter(u => x.f.vars[0].some(([r, , t]) => SLOT[t](u) && allowedRows(u.card).includes(ROWS[r]))).length < k : !x.f.vars.some(can)) continue; }
     best = Math.max(best, ((x.mult / 10 - 1) * x.need * 6.5 - now) * FPW[k] * (foeType && FBEATS[foeType].includes(FTYPE[x.f.id]) ? .1 : 1));
   }
   return best;
@@ -2937,10 +2952,11 @@ const runFeatsOf = s => s.winner === 0 ? Object.keys(RUN_FEATS).filter(k => RUN_
 const runNewFeats = (R, D, act) => ({ act, ids: runMix(Object.keys(RUN_FEATS), runRoll(R)).slice(0, D.cfg.feats.n), done: [], paid: false });
 /** 야영지 시설. 언제나 한 곳만 고른다. can: 지금 쓸 수 있는지, cards: 고를 카드 id 목록(없으면 고르지 않음), act: 효과 적용(이어질 할 일을 돌려줄 수 있음). 수치는 run.json의 sites */
 const RUN_SITES = {
-  barracks: { // 버리기: 병사든 장수든 1장을 덱에서 뺌(덱 압축). 병사부터 약한 순
+  barracks: { // 버리기: 병사든 장수든 한 번에 max장까지 덱에서 뺌(덱 압축). 병사부터 약한 순
     cards: (R, D) => [...new Set(runDeck(R, D).sort((a, b) => !!b.soldier - !!a.soldier || a.power - b.power || a.id.localeCompare(b.id)).map(c => c.id))],
+    max: (R, D) => Math.min(D.cfg.sites.barracks.n, R.deck.length - D.cfg.minDeck), // 지금 버릴 수 있는 장수. 이 값이 있는 시설은 카드를 1장부터 max장까지 고른다
     can: (R, D) => R.deck.length > D.cfg.minDeck,
-    act(R, D, id) { R.deck.splice(R.deck.indexOf(id), 1); if (R.up && !R.deck.includes(id)) delete R.up[id]; }, // 버린 장수의 강화는 사라짐
+    act(R, D, id) { for (const x of [id].flat()) { R.deck.splice(R.deck.indexOf(x), 1); if (R.up && !R.deck.includes(x)) delete R.up[x]; } }, // 버린 장수의 강화는 사라짐
   },
   drill: { // 연무장: 장수 1명 전력 상승
     cards: (R, D) => runDeck(R, D).filter(c => !c.soldier && runUp(R, c.id) < D.cfg.sites.drill.max).sort((a, b) => b.power - a.power || a.id.localeCompare(b.id)).map(c => c.id),
@@ -3024,7 +3040,10 @@ const RUN_STEPS = {
     act(R, D, st, { pick, id }) {
       if (pick === null) { R.log.push({ t: 'fork', at: st.at, options: st.options, pick }); return { done: true }; }
       const T = RUN_SITES[pick]; if (!st.options.includes(pick) || !T.can(R, D)) throw new Error('고를 수 없는 시설');
-      if (T.cards && !T.cards(R, D).includes(id)) throw new Error('고를 수 없는 카드');
+      if (T.cards) { // id: 카드 하나, 여러 장을 고르는 시설은 id 목록(같은 병사를 여러 장 고르면 그만큼 되풀이)
+        const ids = [id].flat(), ok = T.cards(R, D), most = T.max?.(R, D) ?? 1;
+        if (!ids.length || ids.length > most || Array.isArray(id) && !T.max || ids.some(x => !ok.includes(x) || ids.filter(y => y === x).length > R.deck.filter(y => y === x).length)) throw new Error('고를 수 없는 카드');
+      }
       const push = T.act(R, D, id); R.log.push({ t: 'fork', at: st.at, options: st.options, pick, ...(T.cards ? { id } : {}) });
       return { done: true, push };
     },
@@ -9150,11 +9169,11 @@ function fmCycle() {
     <div class="mm">${act || '<span style="opacity:.7">지금 걸려 있는 상성은 없어요</span>'}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
-// 상대 진형 경고: 상대가 그 빈칸 하나만 채우면 완성되는 진형(보병 가정)을 상대 판에 점선으로 표시
+// 상대 진형 경고: 상대가 그 빈칸 하나만 채우면 완성되는 진형을 상대 판에 점선으로 표시
 function oppThreats() {
   const P = S.players[AI], m = new Map(), have = new Map(formationsOf(P).map(x => [x.f.id, x.inst.length]));
   for (const r of ROWS) for (const c of emptyCols(P, r)) {
-    const nm = [...new Set([2, 1, 4].flatMap(tr => { const B = { ...P, board: { ...P.board, [r]: [...P.board[r], { uid: -1, card: { troop: tr, name: '', faction: P.faction }, power: 1, row: r, col: c, owner: AI, home: AI }] } };
+    const nm = [...new Set([1, 2, 3, 4, 5, 6].flatMap(tr => { const B = { ...P, board: { ...P.board, [r]: [...P.board[r], { uid: -1, card: { troop: tr, name: '', faction: P.faction }, power: 1, row: r, col: c, owner: AI, home: AI }] } };
       return formationsOf(B).filter(x => !x.broken && x.inst.length > (have.get(x.f.id) || 0)).map(x => x.f.name); }))];
     if (nm.length) m.set(ROWS.indexOf(r) * 3 + c, nm);
   }
@@ -9220,7 +9239,7 @@ function renderFmp() {
 }
 // 아직 완성 전인 내 진형이 완성되면 상성이 어떻게 될지: 1=상대 결속을 깸, -1=상대에게 막힘, 0=없음
 const fmPred = (ty, foeT) => [...foeT].some(a => FBEATS[a].includes(ty)) ? -1 : FBEATS[ty].some(x => foeT.has(x)) ? 1 : 0;
-const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영' };
+const SLT = { i: '보', c: '기', a: '궁', I: '보', C: '기', G: '제', S: '손', H: '영', 1: '기', 2: '극', 3: '검', 4: '노', 5: '창', 6: '궁' };
 const slotU = (f, r, c) => { const k = f.shape[r][c]; return k === '.' ? '<u></u>' : `<u class="on z-${slotTroop(k)}">${SLT[k]}</u>`; };
 const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '더 큰 진형 적용' : x.blocked ? '막힘' : x.have + '/' + x.need);
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
@@ -9231,7 +9250,7 @@ function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   const f = x.f, t = FTYPE[f.id], g = [0, 1, 2].map(r => [0, 1, 2].map(c => slotU(f, r, c)).join('')).join(''), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중이에요' : x.broken ? (x.broken === 'counter' ? '상성에 깨졌어요. 이번 라운드에는 다시 결속되지 않아요' : '카드가 쓰러져 깨졌어요. 이번 라운드에는 다시 결속되지 않아요') : x.sub ? '모양은 갖췄지만 더 큰 진형 하나만 적용돼요' : x.blocked ? '다른 병종이 자리를 막고 있어요' : `진행 ${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
-    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}. 좌우를 뒤집어도 돼요.</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
+    <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? '. 좌우를 뒤집어도 돼요.' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
     <div class="mm"><b>${FNAME[t]}형</b> · ${FNAME[FBEATS[t][0]]}형의 결속을 깨고, ${by}형에게 깨져요 ${x.broken || x.bonded ? '' : pr > 0 ? '<span class="mu up">완성하면 상대 결속을 깨요</span>' : pr < 0 ? '<span class="mu dn">지금 상대 진형에 막혀요</span>' : ''}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
@@ -9614,8 +9633,8 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
   "offers": 3,
   "rates": {"normal": {"S": 0.05, "A": 0.45}, "elite": {"S": 0.2, "A": 0.45}, "boss": {"S": 1, "A": 0}, "fame": {"S": 0.3, "A": 0.7}},
   "asc": [{"cap": 1, "text": "모든 적이 조금 더 좋은 장수를 써요"}, {"bossUp": true, "text": "보스의 규칙이 더 강해져요"}, {"cap": 1, "text": "모든 적의 장수가 한층 더 좋아져요"}],
-  "minDeck": 12, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
-  "sites": {"barracks": {}, "drill": {"power": 3, "max": 6}, "hire": {"rate": "normal"}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
+  "minDeck": 10, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
+  "sites": {"barracks": {"n": 2}, "drill": {"power": 3, "max": 6}, "hire": {"rate": "normal"}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
   "forks": {"road": {"keep": true, "from": ["hire", "barracks", "drill"]}, "camp": {"keep": true, "from": ["hire", "barracks", "drill"]}},
   "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": -2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
   "acts": [
@@ -9777,7 +9796,7 @@ function runPick() { // 3장 중 1장 영입 또는 거르기: 누르면 선택,
   show(null); go.onclick = () => cur && done(cur.id); el.querySelector('.rpk .rno').onclick = () => done(null);
 }
 const RUNSITE = {
-  barracks: { ic: '⛺', name: '버리기', text: () => RUN_SITES.barracks.can(RUN.db.run, RUND) ? '병사나 장수 1장을 덱에서 빼요' : `덱이 ${RUND.cfg.minDeck}장이면 더 뺄 수 없어요`, ask: '버릴 카드를 고르세요', ok: '버리기' },
+  barracks: { ic: '⛺', name: '버리기', text: () => RUN_SITES.barracks.can(RUN.db.run, RUND) ? `카드 ${RUN_SITES.barracks.max(RUN.db.run, RUND)}장까지 덱에서 빼요` : `덱이 ${RUND.cfg.minDeck}장이면 더 뺄 수 없어요`, ask: '버릴 카드를 고르세요', ok: '버리기' },
   drill: { ic: '⚔', name: '강화', text: () => `장수 1명의 전력 +${RUND.cfg.sites.drill.power}`, ask: '강화할 장수를 고르세요', ok: '강화' },
   hire: { ic: '🚩', name: '영입', text: () => `장수 ${RUND.cfg.offers}명 중 1명을 골라요` },
   inn: { ic: '🏮', name: '객잔', text: () => '무작위 장수 1명이 찾아와요' },
@@ -9794,8 +9813,8 @@ function runFork() { // 야영지: 하나만 고르거나 지나감. 고를 것�
   el.querySelector('.rlink').onclick = () => runForkDo({ pick: null });
 }
 function runForkDo(x) {
-  const R = RUN.db.run, c = x.id && CID[x.id]; runDo(R, { t: 'fork', ...x }, RUND); runSave();
-  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff', hire: 'buff' }[x.pick] || 'coin'); if (['barracks', 'drill', 'depot'].includes(x.pick)) toast(x.pick === 'barracks' ? `${josa(c.name, '을', '를')} 덱에서 버렸어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
+  const R = RUN.db.run, c = x.id && CID[[x.id].flat()[0]], more = [x.id].flat().length - 1; runDo(R, { t: 'fork', ...x }, RUND); runSave();
+  if (x.pick) { SFX.play({ drill: 'anvil', barracks: 'sweep', inn: 'buff', hire: 'buff' }[x.pick] || 'coin'); if (['barracks', 'drill', 'depot'].includes(x.pick)) toast(x.pick === 'barracks' ? more ? `카드 ${more + 1}장을 덱에서 버렸어요` : `${josa(c.name, '을', '를')} 덱에서 버렸어요` : x.pick === 'drill' ? `${c.name} 전력 ${c.power + runUp(R, x.id)}` : `군량 ${R.food}개`); }
   runHome();
 }
 function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 확정
@@ -9804,9 +9823,17 @@ function runForkCard(k) { // 카드 고르기: 누르면 선택, 버튼으로 �
   const cell = id => { const c = deck.find(x => x.id === id), n = deck.filter(x => x.id === id).length, u = runUp(R, id), mx = full.includes(id); return `<button data-id="${id}"${mx ? ' disabled' : ''}>${mini(c)}<b>${c.name}</b><small>전력 ${c.power}${dr ? mx ? '' : ` → ${c.power + D.power}` : n > 1 ? ` · ${n}장` : ''}</small>${dr ? `<small class="rlim">${mx ? `한도 +${D.max}` : `강화 +${u}/${D.max}`}</small>` : ''}</button>`; };
   el.innerHTML = `<div class="rtop"><span>${X.ask}</span></div>${dr ? `<div class="meta">${boss ? '내일은 보스전이에요. ' : ''}장수마다 전력을 +${D.max}까지 올릴 수 있어요</div>` : k === 'barracks' ? `<div class="meta">지금 덱 ${R.deck.length}장 · ${RUND.cfg.minDeck}장까지 줄일 수 있어요</div>` : ''}<div class="rpick">${[...ids, ...full].map(cell).join('')}</div>
   <div class="rbt rstick"><button class="rgo" disabled>${X.ok}</button><button class="rlink">${one ? '그냥 떠나기' : '뒤로'}</button></div>`;
-  const go = el.querySelector('.rgo');
-  el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
-  go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = one ? () => runForkDo({ pick: null }) : runFork;
+  const go = el.querySelector('.rgo'), most = RUN_SITES[k].max?.(R, RUND); let bag = [];
+  if (most) { // 버리기: 여러 장. 누를 때마다 1장 더 고르고, 더 고를 수 없으면 그 카드를 뺀다
+    const has = id => bag.filter(x => x === id).length;
+    el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => {
+      const id = b.dataset.id, n = has(id), own = deck.filter(x => x.id === id).length; SFX.play('click');
+      if (n && (n >= own || bag.length >= most)) bag = bag.filter(x => x !== id); else { if (bag.length >= most) bag.shift(); bag.push(id); }
+      el.querySelectorAll('.rpick button').forEach(x => { const m = has(x.dataset.id); x.classList.toggle('on', !!m); if (m > 1) x.dataset.n = m; else delete x.dataset.n; });
+      go.disabled = !bag.length; go.textContent = bag.length ? `${X.ok} ${bag.length}/${most}` : X.ok;
+    });
+  } else el.querySelectorAll('.rpick button').forEach(b => b.onclick = () => { SFX.play('click'); el.querySelector('.rpick .on')?.classList.remove('on'); b.classList.add('on'); cur = b.dataset.id; if (k === 'drill') el.querySelectorAll('.rpick button').forEach(x => { const c = deck.find(y => y.id === x.dataset.id); x.querySelector('.card').outerHTML = mini(x === b ? { ...c, power: c.power + RUND.cfg.sites.drill.power } : c); }); /* 고른 장수는 숫자가 미리 오름 */ go.disabled = false; });
+  if (most) go.onclick = () => bag.length && runForkDo({ pick: k, id: bag }); else go.onclick = () => cur && runForkDo({ pick: k, id: cur }); el.querySelector('.rlink').onclick = one ? () => runForkDo({ pick: null }) : runFork;
 }
 function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새로
   const R = RUN.db.run, st = runNow(R), fight = RUN.db.fight; SCO = null; RUN.on = true; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
@@ -11665,9 +11692,9 @@ function wheelSVG() {
   return `<svg class="wheel" viewBox="0 0 300 280"><defs><marker id="ara" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ff8a5a"/></marker><marker id="ard" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6ab4ff"/></marker></defs>${ln}${nd}</svg>`;
 }
 function dgFormations(body) {
-  body.innerHTML = `<div class="pg"><h3>결속</h3><ul><li>칸마다 정해진 <b>병종</b>을 모두 맞추면 진형이 완성되고 카드들이 <b>결속</b>돼요. 좌우를 뒤집은 모양도 인정돼요.</li><li>결속되면 그 카드들의 전력 합에 배율이 붙어요: 3칸 <b>×1.2</b>, 4칸 <b>×1.4</b>, 5칸 <b>×1.6</b>, 8칸 <b>×2</b> (소수점은 버려요).</li><li>진형은 <b>한 번에 하나</b>, 가장 큰 것만 적용돼요.</li><li>상대가 <b>상성 진형</b>을 갖추거나 구성 카드가 쓰러지면 결속이 깨져요. 깨진 진형은 그 라운드에 되돌릴 수 없지만, 카드를 더 놓아 다른 진형으로 키우면 새로 결속돼요.</li></ul>
+  body.innerHTML = `<div class="pg"><h3>결속</h3><ul><li>칸마다 정해진 <b>병종</b>을 모두 맞추면 진형이 완성되고 카드들이 <b>결속</b>돼요. 좌우를 뒤집은 모양도 인정돼요.</li><li>결속되면 그 카드들의 전력 합에 배율이 붙어요: 3칸 <b>×1.2</b>, 4칸 <b>×1.4</b>, 5칸 <b>×1.6</b>, 6칸 <b>×1.8</b>, 8칸 <b>×2</b> (소수점은 버려요).</li><li>진형은 <b>한 번에 하나</b>, 가장 큰 것만 적용돼요.</li><li>상대가 <b>상성 진형</b>을 갖추거나 구성 카드가 쓰러지면 결속이 깨져요. 깨진 진형은 그 라운드에 되돌릴 수 없지만, 카드를 더 놓아 다른 진형으로 키우면 새로 결속돼요.</li></ul>
   <h3>파괴</h3><ul><li>공격은 <b>보이는 전력</b>에서 적힌 숫자만큼 깎아요. 남는 전력이 없으면 <b>파괴</b>돼요.</li><li>진형을 이루던 장수가 쓰러지면 결속도 깨져요.</li><li>화공·수공·안개 <b>카드와 능력</b>은 그 줄에서 원래 전력이 <b>${TUNE.smash.wx} 이하</b>인 가장 약한 1명을 파괴해요. 전장이나 보스가 라운드 시작에 내리는 날씨는 파괴하지 않아요.</li><li><b>앞 장수가 지키는 뒷줄</b>은 공격으로 노릴 수 없고, 화공·수공·안개에도 파괴되지 않아요.</li><li><b>영웅(S급)</b>은 전력이 1까지만 깎이고 파괴되지 않아요(제갈량 지도자만 예외). 화공·수공·안개가 내린 줄에서는 전력 -${TUNE.hero.wx}(최소 1)예요.</li><li>날씨로 전력이 1이 된 장수에게 선제공격을 쓰면 파괴할 수 있어요.</li></ul>
-  <h3>진형 상성</h3><p>화살표 방향으로 이겨요. 이기는 형의 진형을 갖추면 상대 결속을 깨요.</p>${wheelSVG()}<p>다른 진형은 닮은 형을 따라가요. 추행진·함진영=어린진형, 학익진·언월진·강동진=안행진형, 봉시진=장사진형, 팔문금쇄진·팔진도=원진형, 군단진=방진형.</p>
+  <h3>진형 상성</h3><p>화살표 방향으로 이겨요. 이기는 형의 진형을 갖추면 상대 결속을 깨요.</p>${wheelSVG()}<p>다른 진형은 닮은 형을 따라가요. 추행진·함진영=어린진형, 학익진·언월진·강동진=안행진형, 봉시진=장사진형, 팔문금쇄진·팔진도=원진형, 군단진=방진형. 병종 6명 진형은 6창병·6검병·6극병=방진형, 6기병=장사진형, 6궁병·6연노=어린진형.</p>
   <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''} <s>×${bondMult(f.need) / 10} · ${FNAME[FTYPE[f.id]]}형</s><small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgCombos(body) {

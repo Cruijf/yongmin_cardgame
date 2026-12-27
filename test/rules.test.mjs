@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import { newGame, apply, unitPower, skillState } from '../src/engine.js';
+import { newGame, apply, unitPower, skillState, formationsOf, bondScore, matchupsOf, syncBonds, margin } from '../src/engine.js';
 const J = f => JSON.parse(fs.readFileSync(new URL('../data/' + f, import.meta.url)));
 const CARDS = J('cards.json'), SOL = J('soldiers.json'), WX = J('weather.json'), LEADERS = J('leaders.json');
 const card = n => CARDS.find(c => c.name === n), wx = k => WX.find(w => w.kind === k);
@@ -77,4 +77,33 @@ test('인덕: 놓을 칸이 있는 B급을 찾아 부활시킨다', () => {
 test('화공 능력: 오나라 중열·후열에는 발동할 수 없다(헛되이 쓰지 않게)', () => {
   const t = table('wei', 'wu'), u = t.put(0, card('종회'), 'ranged', 0); t.put(1, plain(), 'ranged', 0); const st = skillState(t.s, 0, u); assert.equal(st.state, 'cond'); assert.match(st.why, /오나라/);
   t.s.players[1].faction = 'qun'; assert.equal(skillState(t.s, 0, u).state, 'ready');
+});
+
+// ── 병종 특수 진형 ──
+const SIX = { six1: 1, six2: 2, six3: 3, six4: 4, six5: 5, six6: 6 }, ROWN = ['front', 'ranged', 'tactic'];
+const line = (t, p, troop, cells, o) => { const us = cells.map(([r, c]) => t.put(p, plain({ troop, ...o }), ROWN[r], c)); syncBonds(t.s); return us; };
+const two = r0 => [r0, r0 + 1].flatMap(r => [0, 1, 2].map(c => [r, c]));
+test('병종 특수 진형: 한 병종으로 두 줄을 채우면 ×1.8, 다른 병종이 섞이면 막힘', () => {
+  for (const [id, troop] of Object.entries(SIX)) {
+    const cells = two(troop === 4 || troop === 6 ? 1 : 0), t = table('qun', 'wei'); line(t, 0, troop, cells); const b = bondScore(t.s, 0); assert.equal(b.id, id); assert.equal(b.cells.length, 6); assert.equal(b.total, Math.floor(b.sum * 1.8));
+    if (id === 'six1') continue; const z = table('qun', 'wei'); line(z, 0, troop, cells.slice(1)); line(z, 0, troop === 3 ? 2 : 3, [cells[0]]); const x = formationsOf(z.s.players[0]).find(x => x.f.id === id); assert.ok(x.blocked); assert.notEqual(z.s.players[0].bond?.id, id);
+  }
+});
+test('6기병: 아무 칸에나 6명, 7명 이상이면 강한 6명만, 빈칸이 모자라면 막힘, 투항·용병은 세지 않음', () => {
+  const t = table('wei', 'shu'), at = [[0, 0], [0, 2], [1, 1], [2, 0], [2, 1], [2, 2]]; line(t, 0, 1, at); assert.equal(t.s.players[0].bond.id, 'six1');
+  const weak = t.put(0, plain({ power: 1 }), 'ranged', 0); syncBonds(t.s); assert.equal(t.s.players[0].bond.cells.length, 6); assert.ok(!t.s.players[0].bond.cells.some(([r, c]) => ROWN[r] === weak.row && c === weak.col));
+  const z = table('wei', 'shu'); line(z, 0, 3, [[0, 0], [0, 1], [1, 0], [1, 1]]); assert.ok(formationsOf(z.s.players[0]).find(x => x.f.id === 'six1').blocked);
+  const a = table('wei', 'shu'); line(a, 0, 1, at.slice(1)); line(a, 0, 1, [at[0]], { alien: true }); assert.equal(formationsOf(a.s.players[0]).find(x => x.f.id === 'six1').have, 5); assert.notEqual(a.s.players[0].bond?.id, 'six1');
+});
+test('병종 특수 진형은 작은 진형보다 먼저, 한 명이 쓰러지면 깨지고 그 라운드에는 돌아오지 않음', () => {
+  const t = table('qun', 'wei'), us = line(t, 0, 5, two(0)), P = t.s.players[0]; assert.ok(formationsOf(P).find(x => x.f.id === 'bangjin').sub);
+  P.board.ranged = P.board.ranged.filter(u => u !== us[5]); syncBonds(t.s); assert.equal(P.broken.six5, 'lost'); assert.equal(P.bond.id, 'bangjin');
+  line(t, 0, 5, [[1, 2]]); assert.notEqual(P.bond?.id, 'six5');
+});
+test('병종 상성: 6보병이 6기병을, 6기병이 6궁노를 깬다', () => {
+  const vs = (a, b) => { const t = table('qun', 'wei'); line(t, 1, b, two(b === 4 || b === 6 ? 1 : 0)); line(t, 0, a, two(a === 4 || a === 6 ? 1 : 0)); return [matchupsOf(t.s, 0).length, Object.values(t.s.players[1].broken)[0]]; };
+  for (const [a, b] of [[5, 1], [3, 1], [2, 1], [1, 6], [1, 4]]) assert.deepEqual(vs(a, b), [1, 'counter']); assert.deepEqual(vs(5, 6), [0, undefined]);
+});
+test('적 AI 평가: 손패로 채울 수 있을 때만 병종 특수 진형을 노린다', () => {
+  for (const [troop, cells] of [[1, two(0)], [5, two(0)]]) { const v = [troop, 4].map(h => { const t = table('qun', 'wei'); line(t, 0, troop, cells.slice(0, 5)); t.s.players[0].hand = []; t.hold(0, plain({ troop: h, row: h === 4 ? ['tactic'] : ['front', 'ranged'] })); return margin(t.s, 0); }); assert.ok(v[0] > v[1] + 5, v.join()); }
 });

@@ -67,6 +67,14 @@ test('시설 효과: 버리기는 병사나 장수 1장, 연무장은 +2(최대 
   R = atFork(['inn']); fork(R, 'inn'); assert.equal(Q.runNow(R).visit, 'inn'); assert.equal(Q.runNow(R).offers.length, 1); const lost = [...R.lost]; assert.deepEqual(Q.runParse(JSON.stringify({ v: 2, run: R }), D).store.run, cp(R)); take(R); assert.equal(R.deck.length, 17); assert.deepEqual(R.lost, lost); assert.equal(Q.runNow(R).t, 'fight');
   R = atFork(['depot'], R => { R.food = 1; }); fork(R, 'depot'); assert.equal(R.food, 2); assert.throws(() => fork(atFork(['depot']), 'depot'));
 });
+test('버리기: 한 번에 2장까지, 같은 병사 2장도 되고 최소 덱을 넘겨 버릴 수 없음', () => {
+  const S = Q.RUN_SITES.barracks, R0 = atFork(['barracks']), two = R0.deck.find((x, i) => R0.deck.indexOf(x) !== i), hero = R0.deck[0], n = R0.deck.length;
+  for (const bad of [[], [hero, hero], [two, two, hero], ['없는카드', hero]]) { const z = cp(R0); assert.throws(() => fork(R0, 'barracks', bad)); assert.deepEqual(R0, z); }
+  let R = atFork(['barracks']); fork(R, 'barracks', [two, two]); assert.equal(R.deck.length, n - 2); assert.equal(R.deck.filter(x => x === two).length, R0.deck.filter(x => x === two).length - 2);
+  R = atFork(['barracks']); R.up = { [hero]: 3 }; fork(R, 'barracks', [hero, two]); assert.equal(Q.runUp(R, hero), 0); assert.deepEqual(R.log.at(-1).id, [hero, two]);
+  R = atFork(['barracks'], R => { R.deck = R.deck.slice(0, D.cfg.minDeck + 1); }); assert.equal(S.max(R, D), 1); assert.throws(() => fork(R, 'barracks', R.deck.slice(0, 2))); fork(R, 'barracks', [R.deck[0]]); assert.equal(R.deck.length, D.cfg.minDeck); assert.ok(!S.can(R, D));
+  assert.throws(() => fork(atFork(['drill']), 'drill', [hero])); // 1장만 고르는 시설은 목록을 받지 않음
+});
 test('야영지 영입은 놓쳐도 적에게 가지 않음', () => {
   const R = atFork(['hire', 'barracks', 'drill']); fork(R, 'hire'); assert.equal(Q.runNow(R).offers.length, D.cfg.offers); const lost = [...R.lost]; take(R); assert.deepEqual(R.lost, lost);
 });
