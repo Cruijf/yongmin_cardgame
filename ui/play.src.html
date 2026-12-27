@@ -474,7 +474,7 @@ html,body{background:
 .ldshop{flex:1;overflow:auto;padding:10px 14px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.ldn{font:700 13px sans-serif;opacity:.85;text-align:center}.ldg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:min(96vw,760px)}.ldi{width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:#0004;border:2px solid #a8803e66;border-radius:12px;padding:10px 8px}.ldi.own{border-color:var(--gold)}.ldi .ldc .card{width:110px;height:154px}.ldi b{font:900 16px sans-serif;color:var(--gold)}.ldi small{font:600 12px/1.35 sans-serif;min-height:48px}.ldi em{font:900 13px sans-serif;font-style:normal;color:#9fe08a}.ldi button{font:900 13px sans-serif;padding:6px 12px;border-radius:10px;border:2px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer}
 .mhud2{display:flex;gap:8px;justify-content:center;margin:-4px 0 10px}
 .fac.lk{opacity:.5;filter:grayscale(.8)}
-.dg-g .card.unown{filter:brightness(.18) grayscale(1);}
+
 .dg-g .dec{position:relative;cursor:pointer}.dec .card{width:100%;height:auto;aspect-ratio:.71;transition:transform .12s}.dec:hover .card{transform:translateY(-4px);outline:2px solid var(--gold)}
 .dec.in .card{outline:3px solid #8fe08a;box-shadow:0 0 12px #8fe08a88}.dec .cst{position:absolute;right:-4px;top:-6px;width:22px;height:22px;border-radius:50%;font:900 13px/22px sans-serif;text-align:center;font-style:normal;color:#2a1800;background:#c0844a;border:2px solid #000a}
 .dec .cst.tS{background:#ffd84a}.dec .cst.tA{background:#d4dcec}.dec .spr{position:absolute;left:3px;bottom:3px;font:800 11px sans-serif;font-style:normal;background:#000c;color:#ffd36a;border-radius:6px;padding:0 5px}
@@ -2081,11 +2081,11 @@ function scr(title, tabs, cur, onTab) {
   d.querySelectorAll('.tabs button').forEach(b => b.onclick = () => onTab(+b.dataset.i));
   document.body.appendChild(d); hudMerit(); return d.querySelector('.body');
 }
-const DG_TABS = ['장수', '진형·상성', '날씨·지도자', '인연'];
+const DG_TABS = ['장수', '보물', '진형·상성', '날씨·지도자', '인연'];
 let dgF = 'all', dgT = 'all', dgCur = null;
 function dogam(tab = 0) {
   const body = scr('도감', DG_TABS, tab, dogam);
-  if (tab === 0) dgCards(body); else if (tab === 1) dgFormations(body); else if (tab === 2) dgWeather(body); else dgCombos(body);
+  [dgCards, dgRelics, dgFormations, dgWeather, dgCombos][tab](body);
 }
 function dgCards(body) {
   const own = c => SV && SV.own[c.id], cnt = fs => { const L = CARDS.filter(c => fs.includes(c.faction)); return [L.filter(own).length, L.length]; }, [oa, ta] = cnt(['wei', 'shu', 'wu', 'qun']);
@@ -2096,13 +2096,14 @@ function dgCards(body) {
     $('dgf').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.f) dgF = b.dataset.f; else dgT = b.dataset.t; draw(); });
     const g = $('dgg'); g.innerHTML = '';
     const list = CARDS.filter(c => (dgF === 'all' || c.faction === dgF) && (dgT === 'all' || c.tier === dgT)).sort(SORTF[cdSort]);
-    for (const [i, c] of list.entries()) { g.insertAdjacentHTML('beforeend', sortHead(list, i)); const k = cardEl(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
+    for (const [i, c] of list.entries()) { g.insertAdjacentHTML('beforeend', sortHead(list, i)); const k = dexCard(c, (c === dgCur ? 'cur' : '') + (SV && !SV.own[c.id] && dexMet(c) ? ' unown' : '')); k.onmouseenter = null; k.onclick = () => { dgCur = c; g.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); k.classList.add('cur'); dgDetail(c); }; g.appendChild(k); }
   };
   draw(); if (dgCur) dgDetail(dgCur);
 }
 function dgDetail(c) {
+  if (!dexMet(c)) return dexHidden(c);
   const r = $('dgr'), chips = chipsOf(c);
-  r.classList.add('show');
+  r.className = 'dg-r show';
   r.innerHTML = `<button class="bk" style="display:none">닫기</button><div class="big" style="background-image:${imgOf(c)}"></div><h3>${c.name} <small style="font-size:12px;opacity:.7">${FAC[c.faction]} · ${c.tier}급 · 전력 ${c.power}</small></h3>` +
     chips.map(x => `<div class="it"><b class="k ${x.cls}" style="font-size:11px;border-radius:6px;padding:1px 6px">${x.html}</b>${x.ds || ''}${x.fl ? `<span class="fl">${x.fl}</span>` : ''}</div>`).join('') + `<button class="bk" style="margin-top:8px;font:700 12px sans-serif;padding:5px 12px;border-radius:8px;border:1.5px solid #a8803e;background:#4a3318;color:#fff2c8;cursor:pointer" onclick="$('dgr').classList.remove('show')">닫기</button>`;
 }
@@ -2120,7 +2121,8 @@ function dgFormations(body) {
   <h3>진형 목록</h3><div class="fml">${FORMATIONS.map(f => `<div class="fmx"><span class="mg">${shapeHTML(f)}</span><div><b>${f.name}</b>${f.fac ? ` <small style="display:inline;color:var(--gold)">${FAC[f.fac]} 고유</small>` : ''} <s>×${bondMult(f.need) / 10} · ${FNAME[FTYPE[f.id]]}형</s><small>${f.desc}</small></div></div>`).join('')}</div></div>`;
 }
 function dgCombos(body) {
-  const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? cardEl(c, '').outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.join(' · ')}</p><p>${desc}</p></div></div>`;
+  const hide = n => { const c = CARDS.find(x => x.name === n); return c && !dexMet(c); };
+  const row = (name, who, desc, tag) => `<div class="cbr"><div class="cbf">${who.map(n => { const c = CARDS.find(x => x.name === n); return c ? dexCard(c).outerHTML : ''; }).join('')}</div><div><h4>${name} <small style="font-size:11px;opacity:.7">${tag}</small></h4><p>${who.map(n => hide(n) ? '?' : n).join(' · ')}</p><p>${who.reduce((t, n) => hide(n) ? t.replaceAll(n, '?') : t, desc)}</p></div></div>`;
   body.innerHTML = `<div class="pg"><h3>인연</h3><p>인연이 있는 장수들이 내 필드에 모이면 발동해요. 카드를 고르면 아래 바에 진행도가 나와요.</p><div class="cbl">${COMBOS.map(c => row(c.name, c.who, c.desc, c.onComplete ? '한 번 발동' : '유지')).join('')}</div>
   <h3>동료 인연</h3><p>정해진 인원이 모이면 그 장수들의 전력이 올라요. 오나라 장수는 1씩 더 올라요.</p><div class="cbl">${BONDS.map(z => row(z.name, z.who, `${z.who.length > z.k ? `${z.k}명 이상 모이면` : '모두 모이면'} 각자 +${z.bonus}`, '유지')).join('')}</div>
   <h3>남만 연합</h3><div class="cbl">${row('야수 소환', NAMAN, '맹획·축융·타사대왕·올돌골 중 2명이면 코끼리, 3명이면 호랑이도, 4명이면 독사까지 나타나요(전력 +2). 진형 칸은 쓰지 않아요.', '군웅')}</div></div>`;
