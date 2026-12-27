@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="c9d155d2d2">
+<meta name="jjg-ver" content="3ea7f90160">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -3336,8 +3336,8 @@ const tutFoe = (T, s, i) => (T.foe[i] ? legalMoves(s, 1).find(m => same(s, 1, T.
 
 
 const tipBonds = (s, p) => { // 켜진 인연 이름들(동료 인연 + 조합)
-  const P = s.players[p], names = new Set(units(P).filter(u => (u.home ?? u.owner) === p && u.owner === p && !u.card.alien).map(u => u.card.name));
-  return [...s.bonds.filter(z => z.who.filter(n => names.has(n)).length >= bondNeed(P.relics, z)).map(z => z.name), ...combosOf(P).filter(x => x.on).map(x => x.c.id)];
+  const P = s.players[p];
+  return [...s.bonds.filter(z => bondHave(P, z) >= bondNeed(P.relics, z)).map(z => z.name), ...combosOf(P).filter(x => x.on).map(x => x.c.id)];
 };
 const tipCtr = P => Object.values(P.broken || {}).filter(x => x === 'counter').length;
 /** 수를 두기 직전에 떠 두는 값. nextTip의 prev로 넘긴다 */
@@ -9675,7 +9675,7 @@ function render() {
       i.rand ? '' : ar(i.tot[0], i.tot[1], '내 합') + ar(i.tot[2], i.tot[3], '상대 합') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} 결속 ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 결속 파괴</span>` : m ? `<span class="pc dn">${nm} 결속 실패(상성)</span>` : ''; }).join('') +
       (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + ko + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.seal ? '<span class="pc up">지도자 봉쇄</span>' : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
-      (i.lead ? [] : i.wx).map(([r, w]) => `<span class="pc">${w ? WXKO[w] || '날씨' : '날씨 해제'}</span>`).join('')) +
+      (i.lead ? [] : [...new Set(i.wx.map(([r, w]) => (w ? WXKO[w] || '날씨' : '날씨 해제')))]).map(t => `<span class="pc">${t}</span>`).join('') + (i.dud ? '<span class="pc dn">바뀌는 것이 없어요</span>' : '')) +
       `<span class="pvb"><button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button></span>`;
   }
   const mp = S.players[ME].mulligans;
@@ -9806,6 +9806,7 @@ function setPv(mv) {
     info.hand = C.players[ME].hand.length - (S.players[ME].hand.length - (mv.type === 'play' ? 1 : 0));
     info.ohand = C.players[AI].hand.length - S.players[AI].hand.length; info.seal = !!C.players[AI].leader?.sealed && !S.players[AI].leader?.sealed;
     info.wx = [ME, AI].flatMap(q => ROWS.filter(r => C.weather[q][r] !== S.weather[q][r]).map(r => [r, C.weather[q][r]]));
+    info.dud = mv.type === 'play' && S.players[ME].hand.find(u => u.uid === mv.uid)?.card.type === 'weather' && !chg.size && !info.late && !info.wx.length;
   } else { info.winner = T.end.winner; info.scores = T.end.scores; }
   if (mv.type === 'leader') info.lead = leadNote(S, C, mv);
   pv = mv; pvInfo = info; render();
@@ -9855,12 +9856,13 @@ async function sweepFx({ real, last }) { // 떠나는 카드는 물러나고, �
       const why = ms ? '대기만성' + (n.power > u.power ? ` +${n.power - u.power}` : '') : u.card.sk === 'mangwik' ? '칠종칠금' : L.faction === 'qun' ? '할거' : w !== p && units(L).some(x => x.card.sk === 'changban') ? '장판파' : '잔류';
       keep.push([el, why, k]); continue;
     }
+    const cell = el.closest('.cell.alien'), far = !over && u.home != null && u.home !== p; if (cell) { cell.classList.remove('alien'); delete cell.dataset.al; }
     const back = !over && [0, 1].find(q => real.players[q].hand.some(x => x.uid === u.uid)), o = { duration: 460, easing: 'ease-in', fill: 'forwards' };
     if (!over && back !== undefined) { // 불사(내 손패로)·배신(상대 손패로)
       const k = back === u.owner && (u.card.kw || []).includes('bulsa') ? 'bulsa' : 'baesin', a = el.getBoundingClientRect(), b = $(back === ME ? 'hand' : 'ophand').getBoundingClientRect();
       tagOn(el, k === 'bulsa' ? '불사' : '배신', k);
       el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.12)', opacity: 1, offset: .5 }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.4)`, opacity: 0 }], { ...o, duration: 1300 });
-    } else el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate${POR.matches ? 'Y' : 'X'}(${p === ME ? 40 : -40}px) scale(.86)`, opacity: 0 }], o);
+    } else { if (far) tagOn(el, '귀환', 'baesin'); /* 뺏은 장수·상대 필드의 용병: 원래 주인 쪽으로 */ el.animate([{ transform: 'none', opacity: 1 }, { transform: `translate${POR.matches ? 'Y' : 'X'}(${(p === ME) !== far ? 40 : -40}px) scale(.86)`, opacity: 0 }], far ? { ...o, delay: 620, duration: 700 } : o); }
   }
   for (const [el, why, k] of keep) tagOn(el, why, k);
   SFX.play('sweep'); if (chips.length) SFX.play('combo');

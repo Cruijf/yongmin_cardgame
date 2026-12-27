@@ -1,9 +1,9 @@
 // 처음 만난 순간의 한 줄 안내. 문구·순서는 data/tips.json, 여기서는 뜨는 조건만 정한다(화면·저장은 부르는 쪽 몫)
-import { units, score, combosOf, bondNeed, leaderState } from './engine.js';
+import { units, score, combosOf, bondNeed, bondHave, leaderState } from './engine.js';
 
 const tipBonds = (s, p) => { // 켜진 인연 이름들(동료 인연 + 조합)
-  const P = s.players[p], names = new Set(units(P).filter(u => (u.home ?? u.owner) === p && u.owner === p && !u.card.alien).map(u => u.card.name));
-  return [...s.bonds.filter(z => z.who.filter(n => names.has(n)).length >= bondNeed(P.relics, z)).map(z => z.name), ...combosOf(P).filter(x => x.on).map(x => x.c.id)];
+  const P = s.players[p];
+  return [...s.bonds.filter(z => bondHave(P, z) >= bondNeed(P.relics, z)).map(z => z.name), ...combosOf(P).filter(x => x.on).map(x => x.c.id)];
 };
 const tipCtr = P => Object.values(P.broken || {}).filter(x => x === 'counter').length;
 /** 수를 두기 직전에 떠 두는 값. nextTip의 prev로 넘긴다 */
