@@ -1,17 +1,10 @@
-/* 군웅 야수: 자기를 부른 장수 카드에 비스듬히 겹쳐 있음 */
-.bst,.blk{position:absolute;inset:0;pointer-events:none;z-index:2}
-.bt{position:absolute;text-align:center}
-.bt i{display:block;width:100%;aspect-ratio:calc(1/var(--r));background:center/contain no-repeat;image-rendering:pixelated;transform-origin:50% 100%;transform:scaleX(var(--f)) rotate(calc(var(--t)*var(--f)));filter:drop-shadow(0 2px 0 #000a)}
-.bt b{position:absolute;left:0;right:0;bottom:-5px;font:900 14px/15px var(--ttl,sans-serif);color:#fff;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,0 2px #000}
-.bt.sh i{filter:brightness(0) drop-shadow(0 0 1px #ffe9b0) drop-shadow(0 0 1px #ffe9b0);opacity:.5}.bt.sh b{color:#e6d5ae}
-.bt.co i{opacity:.55}.bt.co b{color:#8ff08a}
-.bt.go i{opacity:.4;filter:grayscale(1)}.bt.go b{color:#ff8a7a}
-.bt.lk i{animation:btlk .9s steps(8)}@keyframes btlk{0%,100%{opacity:1}30%{opacity:.35}55%{opacity:1}75%{opacity:.6}}
-.bt.sh.lk i{animation-name:btsh}@keyframes btsh{0%,100%{opacity:.5}40%{opacity:1}}
-.bt u{position:absolute;background:#d9c096}
-.bt em{position:absolute;width:var(--z);height:var(--z);color:#ff6f86;box-shadow:calc(var(--z)*-1) calc(var(--z)*-1),var(--z) calc(var(--z)*-1),calc(var(--z)*-2) 0,calc(var(--z)*-1) 0,0 0 0 0,var(--z) 0,calc(var(--z)*2) 0,calc(var(--z)*-1) var(--z),0 var(--z),var(--z) var(--z),0 calc(var(--z)*2);background:currentColor}
-.bring{position:absolute;z-index:2;pointer-events:none;outline:3px solid #ffe08a}
-.blk s{position:absolute;outline:3px solid #b6ff9a;opacity:0;animation:blk 1.1s steps(8)}
+/* 군웅 야수: 장수 카드 그림 속, 장수 등 뒤에 서 있음(숫자·띠 .cov보다 아래) */
+.bsl{position:absolute;inset:0;z-index:2;pointer-events:none}
+.bsl>*{position:absolute;display:block}.bsl i>img{display:block;width:100%;height:100%}
+.bsl i>img,#bstfx img{transform-origin:50% 100%}
+.bsl b{transform:translateX(-50%)}.bsl b img{display:block;width:100%;height:auto}
+.cell.hasb{z-index:2}
+.bsl.sh i,.bsl.sh .s{opacity:.42;filter:brightness(0)}.bsl.co i{opacity:.55}.bsl.go i{opacity:.4;filter:grayscale(1)}
+#bstfx{position:absolute;inset:0;z-index:3;pointer-events:none}#bstfx i{position:absolute;display:block}#bstfx i img{display:block;width:100%;height:100%}#bstfx u{position:absolute;background:#d9c096}
+.card.blk::after{content:"";position:absolute;inset:0;z-index:4;outline:3px solid #b6ff9a;pointer-events:none;opacity:0;animation:blk 1.1s steps(8)}
 @keyframes blk{0%,100%{opacity:0}25%,60%{opacity:1}}
-@media(min-width:821px){.bt b{font-size:20px;line-height:21px}}
-@media(prefers-reduced-motion:reduce){.bt.lk i{animation:none}}

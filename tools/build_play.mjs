@@ -19,6 +19,13 @@ let img = execFileSync('python3', ['-I', '-c', py, path.join(root, 'assets/cards
 { // 야수 그림(선택): assets/beasts/beast_*.png 가 있으면 사용, 없으면 임시 SVG
   const bd = path.join(root, 'assets/beasts'), o = JSON.parse(img);
   if (fs.existsSync(bd)) for (const f of fs.readdirSync(bd)) if (/^beast_.*\.png$/.test(f)) o[f.slice(0, -4)] = 'data:image/png;base64,' + fs.readFileSync(path.join(bd, f)).toString('base64');
+  // 야수 앞에 설 남만 장수의 배경 없는 초상화(ui/fx/beast.js): cut_<카드 id>
+  const nm = JSON.parse(J('cards.json')).filter(c => /NAMAN = (\[.*?\])/.exec(engine)[1].includes(`'${c.name}'`)).map(c => c.id);
+  Object.assign(o, JSON.parse(execFileSync('python3', ['-I', '-c', `import sys,io,base64,json,os
+from PIL import Image
+o={}
+for i in sys.argv[2:]: b=io.BytesIO();Image.open(os.path.join(sys.argv[1],i+'.png')).convert('RGBA').save(b,'WEBP',lossless=True);o['cut_'+i]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+print(json.dumps(o))`, path.join(root, 'assets/portraits'), ...nm]).toString()));
   img = JSON.stringify(o);
 }
 const bgd = path.join(root, 'assets/bg'), bgo = {};

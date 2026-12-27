@@ -48,7 +48,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
   // 카드 그림 + 덧그림(전력·특성)을 한 장으로 합쳐 텍스처로. 같은 그림은 다시 만들지 않음
   const texs = new Map(), img = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
   function texOf(el) {
-    const cov = el.querySelector('.cov')?.src || '', wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse(), wo = el.querySelector('.wxo:not(.wxn):not(.old)'), key = (wa || bg.join('|')) + '#' + cov + (wo ? wo.dataset.k : '');
+    const cov = el.querySelector('.cov')?.src || '', bs = [...el.querySelectorAll('.bsl')].map(e => e._flat).filter(Boolean), wa = el.querySelector('img.wa')?.src, bg = [...el.style.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]).reverse().concat(bs), wo = el.querySelector('.wxo:not(.wxn):not(.old)'), key = (wa || bg.join('|')) + '#' + cov + (wo ? wo.dataset.k : '');
     let t = texs.get(key); if (t) { texs.delete(key); texs.set(key, t); return t; } t = { tex: null }; texs.set(key, t);
     const nm = el.querySelector('.wn')?.textContent, rg = el.querySelector('.wr')?.textContent;
     Promise.all([...(wa ? [wa] : bg), cov].map(u => u ? img(u) : null)).then(im => {
