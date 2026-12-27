@@ -6,7 +6,7 @@ const runRelicBox = R => (R.relics || []).length ? `<span class="rrel">${R.relic
 
 const RELFX = (() => {
   const shown = new WeakSet(); let g0 = -1, cur = 0, rects = null, was = null; // cur: 이미 보여 준 발동 기록 수
-  const mine = () => S?.players?.[ME]?.relics || [], calm = () => CALM.matches, mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+  const mine = () => S?.phase !== 'over' && S?.players?.[ME]?.relics || [], calm = () => CALM.matches, mid = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
   const state = () => { const P = S.players[ME], row = (ok, min) => ROWS.flatMap(r => { const a = P.board[r].filter(u => !isAlien(P, u) && ok(u)); return a.length >= min ? a.map(u => u.uid) : []; });

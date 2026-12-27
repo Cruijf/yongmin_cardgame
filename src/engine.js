@@ -360,13 +360,13 @@ const RELIC_DO = { // 효과. 실제로 바뀐 것이 있으면 기록에 남길
   draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },
 };
 /** 보물이 발동하는 유일한 입구. when: play(장수 배치) weather(날씨 부름) kill(적 파괴) lost(내 장수가 파괴됨) round(라운드 시작). 한 행동에 보물마다 한 번, 발동하면 s.relicLog에 { round, p, id, n 바뀐 수치, to:[대상 uid] }를 발동한 순서대로 남긴다 */
-function relicOn(s, p, when, u = null, round = s.round) {
+function relicOn(s, p, when, u = null) {
   const P = s.players[p];
   for (const id of P.relics || []) {
     const X = RELICS[id]; if (X?.when !== when || X.troop && u?.card.troop !== X.troop || X.round && (P.rel[id] || 0) >= X.round) continue;
     if (when !== 'round') { if (HIT.rel[p + id]) continue; HIT.rel[p + id] = true; }
     const L = s.relicLog ||= [], at = L.length, r = RELIC_DO[X.do](s, p, X, u); if (!r) continue;
-    P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
+    P.rel[id] = (P.rel[id] || 0) + 1; L.splice(at, 0, { round: s.round, p, id, ...r }); // 이 효과로 이어 발동한 보물보다 앞에 적음
   }
 }
 
@@ -683,9 +683,9 @@ function endRound(s) {
   if (s.lanes || s.grid) s.players.forEach((P, i) => { // 라운드 지급: 진 쪽이 한 장 더. 덱이 비면 사용한 더미를 섞어 다시 덱으로
     for (let k = w === i ? TUNE.redraw.win : TUNE.redraw.lose; k > 0 && P.hand.length < TUNE.redraw.max; k--) { if (!P.deck.length) shuf[i] = reshuffle(P, i, r) || shuf[i]; draw(P); }
   });
-  s.players.forEach((P, i) => relicOn(s, i, 'round', null, s.round + 1));
   s.dealt = { got: s.players.map((P, i) => P.hand.filter(u => !had[i].has(u.uid)).map(u => u.uid)), shuf }; // 화면 연출용: 이번 라운드 시작에 받은 카드(특성으로 받은 것 포함)
   s.round++; s.turn = w >= 0 ? w : s.first; qunAid(s); bossRound(s); scnRound(s);
+  s.players.forEach((P, i) => { const h = new Set(P.hand); relicOn(s, i, 'round'); s.dealt.got[i].push(...P.hand.filter(u => !h.has(u)).map(u => u.uid)); }); // 보스가 손패를 버리게 한 뒤에 센다
   if (s.lanes) s.terrain = rollTerrain(s.seed, s.round);
   if (s.reward) makeOffers(s, w);
   return s;

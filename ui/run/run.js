@@ -184,7 +184,7 @@ function runSaveFight() { // 내 차례가 온 시점의 전투를 저장
 function runEnd(w) {
   const db = RUN.db, R = db.run, st = runNow(R), F = R.feats, was = [...F.done], paid = F.paid, p = runDo(R, { t: 'fight', w: w === ME ? 0 : w === AI ? 1 : -1, feats: runFeatsOf(S) }, RUND);
   const got = F.done.filter(k => !was.includes(k)).map(k => RUN_FEATS[k].name), ft = got.length ? `<br><small>전공 달성: ${got.join(', ')}${F.paid && !paid && !R.end ? '<br>명성을 들은 장수가 찾아와요' : ''}</small>` : ''; runLeave(); db.fight = null;
-  const am = runAscMax(db, R.f, RUND); if (R.end) runArchive(db, R, Date.now()); const an = runAscMax(db, R.f, RUND); runSave(); runPay(p);
+  const am = runAscMax(db, R.f, RUND); if (R.end) runArchive(db, R, Date.now()); const an = runAscMax(db, R.f, RUND); if (an > am) delete RUN.asc[R.f]; runSave(); runPay(p);
   const food = runFood(R.food), html = R.end === 'clear' ? `👑 ${FAC[R.f]}, 천하통일!${an > am ? `<br><span class="rast open"><small>새 천명</small><b>${an}</b></span>` : ''}` : R.end ? `군량이 떨어졌어요<br><small>${R.wins}번 이기고 런이 끝났어요</small>`
     : w === ME ? `${st.boss ? `${FAC[st.f]} 정벌 완료!<br>` : ''}${R.wins}/${runLen()} ${food}${ft}` : `${food}<br><small>${w === AI ? '군량 1개를 잃었어요.' : '군량은 그대로예요.'} 같은 상대와 다시 싸워요</small>`;
   endScreen(w, { html: `<div class="rfin">${html}</div>`, bt: `<button class="bp" onclick="runHome()">${R.end ? '새 런' : w === ME ? '다음으로' : '다시 도전'}</button><button onclick="lobby()">로비로</button>`, rw: p });

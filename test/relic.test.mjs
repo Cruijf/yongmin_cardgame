@@ -52,6 +52,7 @@ test('화타의 약상자: 라운드마다 상대가 처음 파괴한 내 장수
 test('목우유마: 라운드를 시작할 때 손패가 3장 이하면 2장', () => {
   const run = (relics, n) => { const { s } = board(relics); s.players[0].hand.length = n; s.players[1].passed = true; const d = s.players[0].deck.length; apply(s, 0, { type: 'pass' }); assert.equal(s.round, 2); return d - s.players[0].deck.length; };
   assert.equal(run(['mokwoo'], 1), run([], 1) + 2); assert.equal(run(['mokwoo'], 6), run([], 6));
+  const { s } = board(['mokwoo']); s.boss = { p: 1, rule: 'dong' }; s.players[0].hand.length = 3; s.players[1].passed = true; const n = s.players[0].deck.length; apply(s, 0, { type: 'pass' }); const got = n - s.players[0].deck.length; assert.equal(s.relicLog?.length, 1); assert.equal(s.relicLog[0].round, 2); assert.equal(s.dealt.got[0].length, got); // 동탁이 버리게 한 뒤의 손패로 센다
 });
 test('보물 두 개씩 모든 쌍: 멈추지 않고, 카드가 사라지거나 늘지 않고, 저장했다 불러와도 같음', () => {
   let seed = 0; const count = s => s.players.reduce((t, P) => t + P.deck.length + P.hand.length + P.grave.length + Object.values(P.board).flat().length, 0);
