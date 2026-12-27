@@ -1135,7 +1135,7 @@ function peekLeader(p, full) {
   if (full && infoBig()) { peekLeader(p); clearTimeout(pkT); $('peek').classList.remove('show'); return infoOpen($('pkTxt').innerHTML); }
   const pk = $('peek'); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 7000);
   $('pkImg').style.backgroundImage = imgOf(CARDS.find(x => x.id === lcardOf(L))) || 'none'; $('pkImg').classList.remove('wcard'); $('pkImg').innerHTML = '';
-  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
+  const ARG = { hand: '손패 1장을 골라서 써요', none: '효과를 미리 보고 확정해요', target: '상대 장수를 골라서 써요', oprow: '상대 줄을 골라서 써요', myrow: '내 줄을 골라서 써요', weather: '날씨를 골라서 써요' };
   $('pkTxt').innerHTML = `<div class="pk-h"><i class="fc f-${P.faction}">${FAC[P.faction]}</i><b class="nm">${L.name}</b><span class="pw2 lead">지도</span></div>
     <div class="pk-grid"><div class="pk-row"><em class="pk-lab">상태</em><div class="pk-chs"><i class="pk-c ${L.used ? 'k-used' : 'k-hero'}" data-tt="${L.used ? '사용함' : '사용 가능'}" data-ds="${L.used ? '이번 판에서는 더 쓸 수 없어요.' : '한 판에 한 번, 내 차례에 쓸 수 있어요.'}">${L.used ? '사용함' : '사용 가능'}</i></div></div>
     <div class="pk-row"><em class="pk-lab">방법</em><div class="pk-chs"><i class="pk-c k-row">${ARG[L.arg] || ''}</i></div></div></div>
@@ -1370,11 +1370,11 @@ let skSel = null; // 발동 대상을 고르는 중 {uid, targets}
 function cellEl(p, r, c, hl, tag) {
   const P = S.players[p], d = document.createElement('div'); d.className = 'cell ' + (p === ME ? 'me' : 'ai'); const key = ROWS.indexOf(r) * 3 + c; d.dataset.k = key;
   const u = P.board[r].find(x => x.col === c);
-  if (skSel?.lead && p === skSel.side) { const h = skSel.hits[r]; d.classList.add(h ? 'ldrow' : 'ldno'); if (u && h?.includes(u.uid)) d.classList.add('tgt'); d.addEventListener('click', () => pickLeadRow(r)); }
+  if (skSel?.hits && p === skSel.side) { const h = skSel.hits[r]; d.classList.add(h ? 'ldrow' : 'ldno'); if (u && h?.includes(u.uid)) d.classList.add('tgt'); d.addEventListener('click', () => pickLeadRow(r)); }
   if (hl[p].has(key)) d.classList.add('bond', hl[p].get(key));
   if (p === ME && pvInfo?.fmCells?.has(key)) d.classList.add('fmpv'); if (pvInfo?.brkCells?.[p]?.has(key)) { d.classList.add('brkpv'); d.insertAdjacentHTML('beforeend', CRACK); }
   if (u) {
-    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets?.includes(u.uid)) setPv({ type: 'skill', uid: skSel.uid, target: u.uid }); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
+    const isNew = !seen.has(u.uid), k = cardEl(u, isNew ? 'new' : '', S, p); k.dataset.uid = u.uid; seen.add(u.uid); d.appendChild(k); k.addEventListener('click', () => { if (skSel) { if (skSel.targets?.includes(u.uid)) setPv(skSel.lead ? { type: 'leader', arg: u.uid } : { type: 'skill', uid: skSel.uid, target: u.uid }); else if (skSel.targets && skSel.lead && p === AI) deny(units(S.players[AI]).some(x => x.col === u.col && ROWS.indexOf(x.row) < ROWS.indexOf(u.row)) ? '앞 장수가 지키고 있어 닿지 않아요' : '더 깎이지 않아서 고를 수 없어요'); return; } if (!POR.matches && p === ME && k.querySelector('.actb.can.s-ready')) return clickSkill(u, skillState(S, p, u)); if (!POR.matches || mode !== 'play') return; infoUid = infoUid === u.uid ? null : u.uid; unitInfo(); });
     if (isNew && !busyDeal()) { if (FEEL.on) FEEL.land(u.uid, p); else setTimeout(() => slamImpact(k), 230); }
     if (skSel?.targets?.includes(u.uid)) d.classList.add('tgt'); if (skSel?.uid === u.uid) d.classList.add('casting');
     if (!pvInfo && skSel?.kills?.has(u.uid)) k.insertAdjacentHTML('beforeend', '<div class="pvchip kill">파괴</div>'); // 고르기 전에도 누가 파괴되는지 보임
@@ -1650,7 +1650,7 @@ function render() {
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
   if (mode === 'leader-hand' && !pvInfo) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
   if (!pvInfo && skSel?.wx) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">날씨를 고르세요</span>${wxPick()}<span class="pvb"><button onclick="pvCancel()">취소</button></span>`;
-  else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.side === ME ? '내' : '상대'} 줄을 고르세요</span><button onclick="pvCancel()">취소</button>`;
+  else if (!pvInfo && skSel?.lead) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">${skSel.targets ? '상대 장수를' : skSel.side === ME ? '내 줄을' : '상대 줄을'} 고르세요</span><button onclick="pvCancel()">취소</button>`;
   else if (!pvInfo && skSel) { const u = units(S.players[ME]).find(x => x.uid === skSel.uid); pb.innerHTML = `<span class="pt">${u ? skName(u.card, skillState(S, ME, u)?.run) : '발동'}</span><span class="pc">대상을 고르세요</span><button onclick="pvCancel()">취소</button>`; }
   if (pvInfo) {
     const i = pvInfo, ar = (a, b, lbl) => a === b ? '' : `<span class="pc ${b > a ? 'up' : 'dn'}">${lbl} ${a}→${b}</span>`;
@@ -1744,8 +1744,8 @@ function applyHints() {
   for (const [id, d] of R.board) { const el = $('grid').querySelector(`.cell.me [data-uid="${id}"]`); if (!el) continue; el.classList.add('synb'); const b = document.createElement('b'); b.className = 'sb up'; b.textContent = '+' + d; el.appendChild(b); }
   for (const [k, v] of R.cells) { const el = $('grid').querySelector(`.cell.me[data-k="${k}"]`); if (!el) continue; el.classList.add('hintc', v.done.length ? 'done' : 'adv'); const t = document.createElement('i'); t.className = 'ctag' + (v.done.length ? ' done' : ''); t.textContent = v.done.length ? '★ ' + v.done.join('·') : `${v.adv[0]} ${v.adv[1]}/${v.adv[2]}`; el.appendChild(t); }
 }
-// 줄을 고르는 지도자(제갈량·주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
-function pickLeadRow(r) { if (busy || !skSel?.lead) return; if (skSel.wx) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); setPv({ type: 'leader', arg: r }); } // 확정은 확정 버튼으로만
+// 줄을 고르는 지도자(주유·관우): 닿는 줄만 밝히고, 누르면 미리보기 → 확정
+function pickLeadRow(r) { if (busy || !skSel?.hits || skSel.wx) return; if (!skSel.hits[r]) return deny(skSel.side === ME ? '그 줄에는 효과를 받을 내 장수가 없어요' : '그 줄에는 닿는 장수가 없어요'); setPv({ type: 'leader', arg: r }); } // 확정은 확정 버튼으로만
 const wxPick = on => `<span class="pvwx">${['fire', 'flood', 'fog'].map(k => `<button class="wxb${k === on ? ' on' : ''}" onclick="setPv({ type: 'leader', arg: '${k}' })">${WXKO[k]}<small>${WXRNG[k]}</small></button>`).join('')}</span>`;
 /** 지도자 능력을 쓰면 무슨 일이 생기는지 한 줄 설명. b=지금, a=써 본 결과. 덱 순서나 무작위 결과처럼 플레이어가 모르는 것은 범위로만 알려 준다 */
 function leadNote(b, a, mv) {
@@ -1983,6 +1983,7 @@ $('bLeader').onclick = () => {
   if (L.arg === 'none') return setPv({ type: 'leader', arg: null });
   if (L.arg === 'hand') { mode = 'leader-hand'; sel = { arg: 'hand' }; return render(); }
   if (L.arg === 'weather') { skSel = { lead: true, wx: true, hits: {} }; return render(); }
+  if (st.targets) { skSel = { lead: true, side: AI, targets: st.targets, kills: killsOf(st.targets.map(arg => ({ type: 'leader', arg }))) }; return render(); }
   skSel = { lead: true, side: L.arg === 'oprow' ? AI : ME, hits: st.hits, kills: killsOf(Object.keys(st.hits).map(arg => ({ type: 'leader', arg }))) }; render();
 };
 async function mullDo() {
