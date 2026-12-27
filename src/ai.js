@@ -1,6 +1,7 @@
 // 규칙 기반 AI: 복제 상태에서 각 수의 점수차 변화를 평가한다.
 import { legalMoves, apply, margin, score, leaderState } from './engine.js';
 const diff = (s, p) => margin(s, p);
+const waitOf = moves => moves.find(m => m.type === 'wait'); // 할 수 있는 일이 없어 차례만 넘길 수 있는 상황. 패스보다 늘 낫다
 const cost = u => (u ? (u.card.power || 3) + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0) : 0);
 
 // 점수에 바로 안 잡히는 발동 효과의 값어치: 내 손패 +, 상대 손패 -, 상대 지도자 봉인, 상대 차례 건너뜀, 손패 공개
@@ -18,6 +19,7 @@ const isFinal = (s, p) => s.players[p].lives === 1 || (holdOf(s, p) > 0 && s.pla
 const leadAfter = (s, c, p) => { const h = c.history[s.history.length]; return h ? h.scores[p] - h.scores[1 - p] : score(c, p) - score(c, 1 - p); };
 export function chooseMove(s, p, opt = {}) {
   const me = s.players[p], op = s.players[1 - p], moves = legalMoves(s, p);
+  if (waitOf(moves)) return waitOf(moves);
   const base = diff(s, p), lead = s.grid ? score(s, p) - score(s, 1 - p) : base, margin = opt.margin ?? 6;
   const hold = holdOf(s, p), final = isFinal(s, p), oppLast = op.lives === 1;
   // 관우: 한 판에 한 번이라 줄에 장수가 모일 때까지 아낀다(마지막 라운드거나 상대가 패스했으면 바로)
@@ -68,6 +70,7 @@ function aiDeterminize(s, p) { // p가 모르는 정보(상대 손패·양쪽 �
 }
 function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카드, 앞서면 약한 카드, 크게 앞서면 패스
   const me = c.players[q], op = c.players[1 - q], mv = legalMoves(c, q), lead = c.grid ? score(c, q) - score(c, 1 - q) : margin(c, q);
+  if (waitOf(mv)) return waitOf(mv);
   const plays = mv.filter(m => m.type === 'play');
   const skills = mv.filter(m => m.type === 'skill');
   if (skills.length && Math.random() < (plays.length ? .4 : .8) && !(op.passed && lead > 0)) return skills[Math.floor(Math.random() * skills.length)];
@@ -80,6 +83,7 @@ function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카�
 export function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
   const me = s.players[p], moves = legalMoves(s, p), base = margin(s, p), cand = new Map(), op = s.players[1 - p], lead = score(s, p) - score(s, 1 - p), final = isFinal(s, p);
   if (final && op.passed && lead > holdOf(s, p)) return { type: 'pass' }; // 이미 이긴 마지막 라운드
+  if (waitOf(moves)) return waitOf(moves);
   for (const m of moves) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
@@ -113,6 +117,7 @@ function aiRollout(c, p, r0) {
 /** 쉬움: 카드를 거의 아무렇게나 낸다. 크게 앞서거나 상대가 패스한 뒤 앞서면 패스 */
 export function chooseMoveLoose(s, p, rnd = Math.random) {
   const plays = legalMoves(s, p).filter(m => m.type !== 'pass'), lead = score(s, p) - score(s, 1 - p);
+  if (waitOf(plays)) return waitOf(plays);
   if (!plays.length || (s.players[1 - p].passed && lead > holdOf(s, p)) || lead > 15 + holdOf(s, p)) return { type: 'pass' };
   const ids = [...new Set(plays.filter(m => m.type === 'play').map(m => m.uid))], k = ids[Math.floor(rnd() * ids.length)];
   const o = k && rnd() < .85 ? plays.filter(m => m.uid === k) : plays; return o[Math.floor(rnd() * o.length)];
@@ -123,7 +128,7 @@ const aiCopy = o => { // 빠른 복제: 카드 정의는 바뀌지 않으므로 
 };
 /** 어려움: 좋아 보이는 수 몇 개를 판 끝까지 여러 번 두어 보고 가장 많이 이기는 수를 고른다. ms가 지나면 그때까지의 결과로 정한다 */
 export function chooseMoveDeep(s, p, { rolls = 12, ms = 1200 } = {}) {
-  const t0 = performance.now(), base = chooseMove(s, p), moves = legalMoves(s, p), me = s.players[p]; if (moves.length <= 1) return base;
+  const t0 = performance.now(), base = chooseMove(s, p), moves = legalMoves(s, p), me = s.players[p]; if (moves.length <= 1 || base.type === 'wait') return base;
   const by = new Map(), lead = score(s, p) - score(s, 1 - p);
   for (const m of moves) {
     if (m.type === 'pass') continue; const c = aiCopy(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }

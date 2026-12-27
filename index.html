@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="28e6fd03c2">
+<meta name="jjg-ver" content="5eeb08a3b0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -2327,6 +2327,7 @@ function legalMoves(s, p) {
   if (P.leader && !P.leader.used) {
     { const st = leaderState(s, p); if (!st.why) (st.targets || st.picks || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
+  if (s.grid && m.length === 1 && !s.players[1 - p].passed) m.push({ type: 'wait' }); // 할 수 있는 일이 없을 때만: 라운드에서 빠지지 않고 이번 차례만 넘김(상대가 패스했으면 바뀔 일이 없어 패스만)
   return m;
 }
 
@@ -2360,8 +2361,10 @@ function apply(s, p, mv) {
   if (s.phase !== 'play' || s.turn !== p) throw new Error('차례가 아님');
   const P = s.players[p], O = s.players[1 - p];
   HIT = { s, p, n: 0, rel: {} };
-  if (s.grid) for (const u of units(P)) u.fresh = false; // 지난 차례까지 배치한 장수는 이제 발동 가능
+  if (mv.type === 'wait' && !legalMoves(s, p).some(m => m.type === 'wait')) throw new Error('넘길 수 없음');
+  s.waits = mv.type === 'wait' ? (s.waits || 0) + 1 : 0;
   if (mv.type === 'pass') P.passed = true;
+  else if (mv.type === 'wait'); // 차례만 넘김
   else if (mv.type === 'skill') useSkill(s, p, mv.uid, mv.target);
   else if (mv.type === 'leader') useLeader(s, p, mv.arg);
   else {
@@ -2382,6 +2385,8 @@ function apply(s, p, mv) {
   if (s.players.every(x => x.passed)) return endRound(s);
   s.turn = O.passed ? p : 1 - p;
   if (s.skip?.[1 - p] && !O.passed) { s.skip[1 - p] = false; s.turn = p; } // 장비 호통: 상대 차례 건너뜀
+  if (s.grid) for (const u of units(s.players[s.turn])) u.fresh = false; // 배치한 다음 내 차례가 오면 발동 가능
+  if (s.waits > 1 && legalMoves(s, s.turn).every(m => m.type === 'pass' || m.type === 'wait')) { s.waits = 0; return endRound(s); } // 둘 다 넘겼고 여전히 할 일이 없으면 더 바뀔 것이 없으니 라운드 종료
   return s;
 }
 
@@ -2622,6 +2627,7 @@ function comboTable() {
 // 규칙 기반 AI: 복제 상태에서 각 수의 점수차 변화를 평가한다.
 
 const diff = (s, p) => margin(s, p);
+const waitOf = moves => moves.find(m => m.type === 'wait'); // 할 수 있는 일이 없어 차례만 넘길 수 있는 상황. 패스보다 늘 낫다
 const cost = u => (u ? (u.card.power || 3) + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0) : 0);
 
 // 점수에 바로 안 잡히는 발동 효과의 값어치: 내 손패 +, 상대 손패 -, 상대 지도자 봉인, 상대 차례 건너뜀, 손패 공개
@@ -2639,6 +2645,7 @@ const isFinal = (s, p) => s.players[p].lives === 1 || (holdOf(s, p) > 0 && s.pla
 const leadAfter = (s, c, p) => { const h = c.history[s.history.length]; return h ? h.scores[p] - h.scores[1 - p] : score(c, p) - score(c, 1 - p); };
 function chooseMove(s, p, opt = {}) {
   const me = s.players[p], op = s.players[1 - p], moves = legalMoves(s, p);
+  if (waitOf(moves)) return waitOf(moves);
   const base = diff(s, p), lead = s.grid ? score(s, p) - score(s, 1 - p) : base, margin = opt.margin ?? 6;
   const hold = holdOf(s, p), final = isFinal(s, p), oppLast = op.lives === 1;
   // 관우: 한 판에 한 번이라 줄에 장수가 모일 때까지 아낀다(마지막 라운드거나 상대가 패스했으면 바로)
@@ -2689,6 +2696,7 @@ function aiDeterminize(s, p) { // p가 모르는 정보(상대 손패·양쪽 �
 }
 function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카드, 앞서면 약한 카드, 크게 앞서면 패스
   const me = c.players[q], op = c.players[1 - q], mv = legalMoves(c, q), lead = c.grid ? score(c, q) - score(c, 1 - q) : margin(c, q);
+  if (waitOf(mv)) return waitOf(mv);
   const plays = mv.filter(m => m.type === 'play');
   const skills = mv.filter(m => m.type === 'skill');
   if (skills.length && Math.random() < (plays.length ? .4 : .8) && !(op.passed && lead > 0)) return skills[Math.floor(Math.random() * skills.length)];
@@ -2701,6 +2709,7 @@ function aiFastMove(c, q) { // 롤아웃용 빠른 정책: 뒤지면 강한 카�
 function chooseMoveSearch(s, p, { rollouts = 8, top = 5 } = {}) {
   const me = s.players[p], moves = legalMoves(s, p), base = margin(s, p), cand = new Map(), op = s.players[1 - p], lead = score(s, p) - score(s, 1 - p), final = isFinal(s, p);
   if (final && op.passed && lead > holdOf(s, p)) return { type: 'pass' }; // 이미 이긴 마지막 라운드
+  if (waitOf(moves)) return waitOf(moves);
   for (const m of moves) {
     if (m.type === 'pass') continue;
     const c = structuredClone(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
@@ -2734,6 +2743,7 @@ function aiRollout(c, p, r0) {
 /** 쉬움: 카드를 거의 아무렇게나 낸다. 크게 앞서거나 상대가 패스한 뒤 앞서면 패스 */
 function chooseMoveLoose(s, p, rnd = Math.random) {
   const plays = legalMoves(s, p).filter(m => m.type !== 'pass'), lead = score(s, p) - score(s, 1 - p);
+  if (waitOf(plays)) return waitOf(plays);
   if (!plays.length || (s.players[1 - p].passed && lead > holdOf(s, p)) || lead > 15 + holdOf(s, p)) return { type: 'pass' };
   const ids = [...new Set(plays.filter(m => m.type === 'play').map(m => m.uid))], k = ids[Math.floor(rnd() * ids.length)];
   const o = k && rnd() < .85 ? plays.filter(m => m.uid === k) : plays; return o[Math.floor(rnd() * o.length)];
@@ -2744,7 +2754,7 @@ const aiCopy = o => { // 빠른 복제: 카드 정의는 바뀌지 않으므로 
 };
 /** 어려움: 좋아 보이는 수 몇 개를 판 끝까지 여러 번 두어 보고 가장 많이 이기는 수를 고른다. ms가 지나면 그때까지의 결과로 정한다 */
 function chooseMoveDeep(s, p, { rolls = 12, ms = 1200 } = {}) {
-  const t0 = performance.now(), base = chooseMove(s, p), moves = legalMoves(s, p), me = s.players[p]; if (moves.length <= 1) return base;
+  const t0 = performance.now(), base = chooseMove(s, p), moves = legalMoves(s, p), me = s.players[p]; if (moves.length <= 1 || base.type === 'wait') return base;
   const by = new Map(), lead = score(s, p) - score(s, 1 - p);
   for (const m of moves) {
     if (m.type === 'pass') continue; const c = aiCopy(s); if (m.type === 'leader') c.seed += 7919; try { apply(c, p, m); } catch { continue; }
@@ -8768,7 +8778,7 @@ document.addEventListener('mouseout', e => { if (e.target.closest?.('[data-tt]')
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') setTimeout(hideTip, 150); }, true));
 function log(t) { logs.unshift(t); $('log').innerHTML = logs.slice(0, 30).map(x => `<div>${x}</div>`).join(''); }
 function toast(t) { const d = document.createElement('div'); const ms = Math.max(1400, 500 + t.length * 90); d.className = t.length > 10 ? 'toast long' : 'toast'; d.textContent = t; d.style.animationDuration = ms + 'ms'; document.body.appendChild(d); setTimeout(() => d.remove(), ms + 100); }
-const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card, u && skillState(S, p, u)?.run)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
+const nm = (p, mv) => { if (mv.type === 'pass') return '패스'; if (mv.type === 'wait') return '차례 넘김'; if (mv.type === 'leader') return '지도자 ' + S.players[p].leader.name + ' 발동'; if (mv.type === 'skill') { const u = units(S.players[p]).find(x => x.uid === mv.uid); return `${u?.card.name} 발동: ${skName(u?.card, u && skillState(S, p, u)?.run)}`; } const u = [...S.players[p].hand].find(x => x.uid === mv.uid); return u ? `${u.card.name} → ${ROWKO[mv.row]}${mv.col != null ? ' ' + (mv.col + 1) + '번' : ''}` : ''; };
 
 // ── 효과 연출: 단계별 진행, 탭/클릭하면 다음 단계, 대상 강조 + 원인 설명 ──
 let fxResolve = null, fxSkip = false; const SPD = 1.8;
@@ -9263,7 +9273,7 @@ function render() {
   const L = S.players[ME].leader;
   $('bLeader').innerHTML = leaderPlate(L, mode !== 'mull' && myTurn); $('bLeader').className = 'fcl ' + faceCls(lcardOf(L)); $('bLeader').style.setProperty('--lbg', IMG[lcardOf(L)] ? `url(${IMG[lcardOf(L)]})` : 'none');
   $('bLeader').disabled = mode === 'mull' || !myTurn || L.used;
-  if ($('bPass').dataset.m !== String(POR.matches)) { $('bPass').dataset.m = POR.matches; $('bPass').innerHTML = passPlate(); }
+  const wt = myTurn && canWait(), pk = `${POR.matches}${wt}`; if ($('bPass').dataset.m !== pk) { $('bPass').dataset.m = pk; $('bPass').innerHTML = passPlate(wt); }
   $('bPass').disabled = !myTurn || mode === 'mull';
   document.body.classList.toggle('pvon', !!pvInfo); const pb = $('pvbar'); pb.classList.toggle('show', ((!!pvInfo || !!skSel) && mode === 'play' || mode === 'leader-hand') && !busy);
   if (mode === 'leader-hand' && !pvInfo) pb.innerHTML = `<span class="pt">${S.players[ME].leader.name}</span><span class="pc">버릴 손패를 고르세요</span><button onclick="pvCancel()">취소</button>`;
@@ -9433,7 +9443,7 @@ function clickHand(u) {
   render();
 }
 function sfxMove(mv, p) { // 한 수를 둔 순간의 소리: 패스·발동·사건 카드 종류·병종
-  if (mv.type === 'pass') return p === ME && SFX.play('pass'); if (mv.type === 'skill') return SFX.play('cast'); if (mv.type !== 'play') return;
+  if (mv.type === 'wait' || mv.type === 'pass') return p === ME && SFX.play('pass'); if (mv.type === 'skill') return SFX.play('cast'); if (mv.type !== 'play') return;
   const u = S.players.flatMap(P => units(P)).find(x => x.uid === mv.uid), c = u?.card || [...S.players[p].grave, ...S.players[p].hand].find(x => x.uid === mv.uid)?.card;
   if (c?.type === 'weather' || mv.row && !c) return SFX.play(c ? 'wx_' + c.kind : 'weather');
   SFX.play('place'); const g = gen; setTimeout(() => { if (g !== gen) return; SFX.play('troop' + c.troop); if (c.tier === 'S') SFX.play('heroS'); }, 260);
@@ -9503,12 +9513,14 @@ async function after0(before) {
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
     if (!pend && !wp && S.players[AI].passed) { await passFx(); if (g0 !== gen) return; }
+    if (mv.type === 'wait' && !pend) toast('상대 차례 넘김');
     if (S.round === r0) { await playSeq(b4, mv, AI); if (g0 !== gen) return; await BST.free(); if (g0 !== gen) return; await RELFX.run(b4); }
     if (g0 !== gen) return;
     if (pend) { await roundEnd(); if (g0 !== gen || S.phase === 'over') return; foe = false; }
   }
   if (TUT.on) { await TUT.late(); if (g0 !== gen) return; }
   render(); if (foe && S.turn === ME) SFX.play('myturn');
+  if (S.turn === ME && canWait()) toast('둘 곳이 없어요 · 넘기기');
 }
 async function roundEnd() {
   const g = gen, fin = pend, real = fin.real; pend = null;
@@ -10003,7 +10015,8 @@ function rewardPick() {
 }
 function overlay(html) { closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov'; o.innerHTML = `<div class="box">${html}</div>`; document.body.appendChild(o); }
 function closeOv() { $('ov')?.remove(); }
-$('bPass').onclick = () => doMove({ type: 'pass' });
+const canWait = () => mode === 'play' && legalMoves(S, ME).some(m => m.type === 'wait'); // 둘 곳도 쓸 능력도 없는 차례: 패스 버튼이 '넘기기'로 바뀜
+$('bPass').onclick = () => doMove({ type: canWait() ? 'wait' : 'pass' });
 $('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${RUN.on && RUN.db.fight ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
 let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 닫기 버튼으로 닫음. 길게 누른 뒤의 탭은 무시
@@ -10099,6 +10112,7 @@ document.addEventListener('wheel', e => { const r = PCW.matches && e.target.clos
 const PXTEXT = {
   '발동': ['11..11..11...111111111.', '111111..111..11........', '11..11..111..111111111.', '111111..11...111111111.', '111111..11.......11....', '............11111111111', '.111111111.............', '.....11111....1111111..', '.1111........11.....11.', '.111111111...111111111.', '.111111111....1111111..'],
   '패스': ['11111.1.11.......11....', '11111.1.11.......11....', '.1.1..1.11......111....', '.1.1..1.11.....11111...', '.1.1..1111....111.111..', '.1.1..1111...111...111.', '.1.1..1.11...11.....11.', '.1.1..1.11.............', '11111.1.11..11111111111', '11111.1.11..11111111111', '......1.11.............'],
+  '넘기기': ['11......11..111111..11..111111..11', '11...11111..111111..11..111111..11', '11...11111......11..11......11..11', '11......11......11..11......11..11', '1111111.11......11..11......11..11', '1111111.11.....111..11.....111..11', '...............11...11.....11...11', '.111111111....111...11....111...11', '.11.....11..1111....11..1111....11', '.111111111..111.....11..111.....11', '.111111111..........11..........11'],
   '능력 발동': ['.11.........111111..11.......11..11..11...111111111.', '.11.............111111.......111111..111..11........', '.111111111..111111..11.......11..11..111..111111111.', '.111111111..11....1111.......111111..11...111111111.', '............1111111111.......111111..11.......11....', '11111111111.1111111.11...................11111111111', '..............................111111111.............', '..1111111....111111111............11111....1111111..', '.11.....11...111111111........1111........11.....11.', '.111111111..........11........111111111...111111111.', '..1111111...........11........111111111....1111111..'],
   '능력': ['.11.........111111..11', '.11.............111111', '.111111111..111111..11', '.111111111..11....1111', '............1111111111', '11111111111.1111111.11', '......................', '..1111111....111111111', '.11.....11...111111111', '.111111111..........11', '..1111111...........11'],
   '사용함': ['..11....11....1111111......11...11.', '..11....11...11.....11..1111111111.', '..11....11...111111111....1111..111', '..11....11....1111111....11..11.111', '.1111...111...11...11....111111.11.', '.1111...111.11111111111...1111..11.', '.1111...11.........................', '111111..11....1111111....111111111.', '11..11..11...11.....11...11.....11.', '11..11..11...111111111...111111111.', '........11....1111111....111111111.'],
@@ -10106,6 +10120,7 @@ const PXTEXT = {
 /** 10x10 문양: 1=밝음 2=중간 3=어둠. [도트, 색 3개] */
 const PXICON = {
   skip: [['..........', '11...11.11', '121..12111', '1221.12211', '1222112221', '1222112221', '1221.12211', '121..12111', '11...11.11', '..........'], ['#fff6dc', '#e8d2a0', '#8a4a20']],
+  wait: [['1111111111', '.12222223.', '.12333323.', '..123323..', '...1223...', '...1223...', '..12..23..', '.12.33.23.', '.12333323.', '1111111111'], ['#fff6dc', '#e8d2a0', '#8a4a20']],
   swap: [['..1.......', '.121111111', '1222222223', '.123333333', '..3.......', '.......1..', '1111111211', '1222222223', '3333333233', '.......3..'], ['#fff4d0', '#ffd070', '#8a4a10']],
   eye: [['..........', '...1111...', '.11222211.', '1223113221', '1223113221', '.12233221.', '..112211..', '....11....', '..........', '..........'], ['#fff4ff', '#d8c4ff', '#4a2a90']],
   card: [['...1111111', '...1222223', '1111111123', '1222222123', '1221122123', '1212212123', '1212212123', '1221122133', '1222222133', '1333333...'], ['#fff6dc', '#e0b860', '#8a4a20']],
@@ -10143,7 +10158,7 @@ function leaderPlate(L, ready) {
 }
 
 /** 패스 버튼 안쪽: 점수 인장(둥근 빨강·파랑), 능력 띠(금)와 헷갈리지 않게 상아색 네모 패로 */
-const passPlate = () => { const [w, h] = POR.matches ? [60, 24] : [78, 30]; return `<img src="${pxPlate(w, h, 'ivory', 'skip', '패스')}" alt="패스" draggable="false">`; };
+const passPlate = wait => { const [w, h] = POR.matches ? [60, 24] : [78, 30]; return `<img src="${wait ? pxPlate(w, h, 'gold', 'wait', '넘기기') : pxPlate(w, h, 'ivory', 'skip', '패스')}" alt="${wait ? '차례 넘기기' : '패스'}" draggable="false">`; };
 
 /** 도트 아이콘(ui/skin/icons.json, 원본 tools/px_icons.mjs). 글 속 이모지는 도트 글꼴이 같은 그림으로 바꿔 준다 */
 const PXI = {"pal":{"k":"#2a1608","g":"#e8b040","G":"#ffe9a0","d":"#9a6418","r":"#d8402a","R":"#ff9a5a","m":"#7a1a12","w":"#fff6e0","s":"#c4cad8","S":"#707a90","b":"#4a86d8","B":"#b0d6ff","n":"#1f3f78","e":"#8a5a2c","E":"#cf9a58","v":"#4aa84a","V":"#b4ec8a","x":null},"icons":{"sound":{"ch":"🔊","rows":[".....k......","....kk...g..","...kGk....g.","kkkGgk.g..g.","kGGGgk..g..g","kGgggk..g..g","kGgggk..g..g","kgggdk..g..g","kkkgdk.g..g.","...kdk....g.","....kk...g..",".....k......"]},"mute":{"ch":"🔇","rows":[".....k......","....kk......","...ksk......","kkkssk.r...r","kssssk.rr.rr","ksSSSk..rrr.","ksSSSk..rrr.","kSSSSk.rr.rr","kkkSSk.r...r","...kSk......","....kk......",".....k......"]},"crown":{"ch":"👑","rows":["............",".....kk.....","....kGGk....","kk..kGgk..kk","kGk.kggk.kGk","kGgkGggdkGgk","kGggGrrdggdk","kGggrRrrggdk","kgggGrrdgddk",".kGggggggdk.",".kddddddddk.","..kkkkkkkk.."]},"medal":{"ch":"🎖","rows":[".kkkkkkkkkk.",".krRwwwwRrk.","..krRwwRrk..","...krwwrk...","....kkkk....","...kGGGgk...","..kGgwggdk..","..kGwwwgdk..","..kggwggdk..","..kgwgwddk..","...kgdddk...","....kkkk...."]},"ticket":{"ch":"🎫","rows":["............","............","kkkkkkkkkkkk","kGGGGkgGGGgk","kGrrGggGmmgk",".kRrGkgGGGk.",".kRrGggGmmk.","kGrrGkgGGGgk","kgggggkggddk","kkkkkkkkkkkk","............","............"]},"lock":{"ch":"🔒","rows":["....kkkk....","...kssssk...","..kskkkkSk..","..ksk..kSk..","..ksk..kSk..",".kkkkkkkkkk.",".kGGGGGGGgk.",".kGggkkggdk.",".kgggkkggdk.",".kggggkggdk.",".kgddddddkk.",".kkkkkkkkk.."]},"card":{"ch":"🃏","rows":["...kkkkkkkk.","...kEeeeeek.",".kkkkkkkkek.",".kwwwwwwkek.",".kwrwwwwkek.",".kwwrrwwkek.",".kwrRrrwkek.",".kwrrrrwkek.",".kwwrrwwkkk.",".kwwwwrwk...",".kwwwwwwk...",".kkkkkkkk..."]},"link":{"ch":"🔗","rows":["......kkkk..",".....kGGGgk.","....kGkkkgdk","....kGk..kgk","..kkkgkkkgdk",".kGGGkkGgdk.","kGkkkgkkkk..","kgk..kgk....","kgdkkkdk....",".kgdddk.....","..kkkk......","............"]},"hand":{"ch":"✋","rows":[".....kk.....","..kkkwwkkk..",".kwwkwwkwEk.",".kwwkwwkwEkk",".kwwkwwkwEkw",".kwwwwwwwEkw",".kwwwwwwwwEk",".kwwwwwwwwEk",".kEwwwwwwEEk","..kEwwwwEEk.","...krrrrrk..","...kkkkkkk.."]},"shield":{"ch":"🛡","rows":[".kkkkkkkkkk.",".kGGGGggggk.",".kGBBBbbbdk.",".kGBBwwbbdk.",".kGBwwwwbdk.",".kGbbwwbndk.",".kGbbwwbndk.",".kggbbbnddk.","..kgbbnndk..","...kgbndk...","....kgdk....",".....kk....."]},"book":{"ch":"📘","rows":["..kkkkkkkkk.",".kBbbbbbbnk.",".kBbGGGGbnk.",".kBbGggdbnk.",".kBbbbbbbnk.",".kBbbbbbbnk.",".kBbGGGGbnk.",".kBbbbbbbnk.",".kknnnnnnnk.",".kwwwwwwwsk.",".kkBbbbbbnk.","..kkkkkkkkk."]},"scroll":{"ch":"📜","rows":[".kkkkkkkkkk.","kErGGGGGGrek",".kkkkkkkkkk.","..kwwwwwwk..","..kweeeewk..","..kwwwwwwk..","..kweeeewk..","..kwwwwwwk..","..kweewwEk..",".kkkkkkkkkk.","kErGGGGGGrek",".kkkkkkkkkk."]},"warn":{"ch":"⚠","rows":[".....kk.....","....kGGk....","....kGgk....","...kGggdk...","...kGkkdk...","..kGgkkgdk..","..kGgkkgdk..",".kGggkkggdk.",".kGggggggdk.","kGgggkkgggdk","kgddddddddkk","kkkkkkkkkkk."]},"rice":{"ch":"🍚","rows":["............","....kkkk....","..kkwwwwkk..",".kwwwwwwwsk.",".kwwwwwwssk.","kkkkkkkkkkkk","kRrrrrrrrrmk","kRrGrGrGrrmk",".krrrrrrrmk.","..krrrrmmk..","...kGgddk...","...kkkkkk..."]},"fire":{"ch":"🔥","rows":[".....k......","....krk.....","....krRk....",".k.krRRk.k..","krkrRRrkkrk.","krrrRRrrrRk.","krRrRGRrRRk.","krRRGGGRRrk.","krRGGwGGRrk.",".krGwwwGrk..","..krGwGrk...","...kkkkk...."]},"tent":{"ch":"⛺","rows":[".....kk.....","....kGrrk...",".....krk....","....kEwk....","...kEwwek...","..kEwkkwek..","..kEwkkwek..",".kEwkmmkwek.",".kEwkmmkwek.","kEwkmmmmkwek","kEwkmmmmkwek","kkkkkkkkkkkk"]},"swords":{"ch":"⚔","rows":["kkk......kkk","ksSk....kswk","kSwsk..kswSk",".kSwskkswSk.","..kSwswwSk..","...kSwwSk...","...kswSwk...","kk.kwSkSwkkk","kgkwSkkSwkgk",".kggk..kggk.","kegkgkkgkgek","kkk.k..k.kkk"]},"lantern":{"ch":"🏮","rows":[".....kk.....","...kkggkk...","...kGgggk...","..krrrrrrk..",".kRRrRrrrmk.",".kRGrRrGrmk.",".kRGrRrGrmk.",".kRRrRrrrmk.","..krrrrrmk..","...kGgggk...","....kggk....",".....kd....."]},"check":{"ch":"✓✔","rows":["............","..........xx",".........xxx","........xxx.",".......xxx..","xx....xxx...","xxx..xxx....",".xxxxxx.....","..xxxx......","...xx.......","............","............"]},"cross":{"ch":"✕✖","rows":["............","xxx......xxx",".xxx....xxx.","..xxx..xxx..","...xxxxxx...","....xxxx....","....xxxx....","...xxxxxx...","..xxx..xxx..",".xxx....xxx.","xxx......xxx","............"]},"dots":{"ch":"⋯","rows":["............","............","............","............","............","xx...xx...xx","xx...xx...xx","............","............","............","............","............"]},"home":{"ch":"","rows":[".....kk.....","...kkrrkk...",".kkrrRRrrkk.","krrRRRRRRrrk","kkkkkkkkkkkk",".kGk.GG.kGk.","..kEEEEEEk..","..kEkkkkEk..","..kEkmmkek..","..kEkmmkek..",".kkkkmmkkkk.",".kkkkkkkkkk."]},"play":{"ch":"","rows":["kkk......kkk","kwwkkkkkkwwk","kwvvwEEwwEwk","kwvvvwEwrwwk","kwVvvwErrrwk","kwwvwwEwrwwk","kwewwEEwwewk","kwwewEwweewk","kwwweewewwwk","kEwwwEEwwEEk","kkkEkkkkEkkk","..kkk..kkk.."]},"deck":{"ch":"","rows":["..kkkkkkkk..","..kBbbbbnk..",".kkkkkkkkk..",".kRrrrrmkk..","kkkkkkkkkk..","kwwwwwwwsk..","kwGgggggsk..","kwggrrggsk..","kwggrrggsk..","kwggggddsk..","kwsssssssk..","kkkkkkkkkk.."]},"pack":{"ch":"","rows":[".kskskskskk.",".kGGGGGGGgk.",".kkkkkkkkkk.",".kRrrrrrrmk.",".kRrrGGrrmk.",".kRrGwGgrmk.",".kRrGGggrmk.",".kRrrggrrmk.",".kRrrrrrrmk.",".kkkkkkkkkk.",".kGgggggddk.",".kskskskskk."]},"dogam":{"ch":"","rows":["............",".kkkkkkkkkk.","kwwwwkkwwwsk","kwrrwskwwwsk","kwrrwskeeesk","kwwwwskwwwsk","kweeeskeeesk","kwwwwskwwwsk","kweewskeewsk","kwwwwskwwwsk","kGGGgkkgggdk","kkkkkkkkkkkk"]},"gate":{"ch":"","rows":["....kkkk....","..kkrrrrkk..","kkrrRRRRrrkk",".kkkkkkkkkk.","..kEkEEkEk..","kkkkkkkkkkkk","kGkGkGkGkGkk","kEEEEEEEEeek","kEEekkkkEeek","kEekmmmmkeek","kEekmmmmkeek","kkkkmmmmkkkk"]},"flag":{"ch":"","rows":[".kk.........",".kGkkkk.....",".kekrrRkkkk.",".kekrRRrrrk.",".kekrRrrrk..",".kekrrGrk...",".kekrGGrrk..",".kekrrrrrrk.",".kekkkkrrrkk",".kek...kkkk.",".kek........",".kkk........"]},"sack":{"ch":"","rows":["...kkkkkk...","...kEwwEk...","....krrk....","...kEEEek...","..kEwEEEek..",".kEwEEEEEek.","kEwEEEEEEeek","kEEEEwwEEeek","kEEEwEEwEeek","kEEEEwwEeeek",".keEEEEeeek.","..kkkkkkkk.."]}}};

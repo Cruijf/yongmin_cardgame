@@ -564,6 +564,7 @@ export function legalMoves(s, p) {
   if (P.leader && !P.leader.used) {
     { const st = leaderState(s, p); if (!st.why) (st.targets || st.picks || (st.hits ? Object.keys(st.hits) : LEADER_ARGS[P.leader.arg])).forEach(a => m.push({ type: 'leader', arg: a })); }
   }
+  if (s.grid && m.length === 1 && !s.players[1 - p].passed) m.push({ type: 'wait' }); // 할 수 있는 일이 없을 때만: 라운드에서 빠지지 않고 이번 차례만 넘김(상대가 패스했으면 바뀔 일이 없어 패스만)
   return m;
 }
 
@@ -597,8 +598,10 @@ export function apply(s, p, mv) {
   if (s.phase !== 'play' || s.turn !== p) throw new Error('차례가 아님');
   const P = s.players[p], O = s.players[1 - p];
   HIT = { s, p, n: 0, rel: {} };
-  if (s.grid) for (const u of units(P)) u.fresh = false; // 지난 차례까지 배치한 장수는 이제 발동 가능
+  if (mv.type === 'wait' && !legalMoves(s, p).some(m => m.type === 'wait')) throw new Error('넘길 수 없음');
+  s.waits = mv.type === 'wait' ? (s.waits || 0) + 1 : 0;
   if (mv.type === 'pass') P.passed = true;
+  else if (mv.type === 'wait'); // 차례만 넘김
   else if (mv.type === 'skill') useSkill(s, p, mv.uid, mv.target);
   else if (mv.type === 'leader') useLeader(s, p, mv.arg);
   else {
@@ -619,6 +622,8 @@ export function apply(s, p, mv) {
   if (s.players.every(x => x.passed)) return endRound(s);
   s.turn = O.passed ? p : 1 - p;
   if (s.skip?.[1 - p] && !O.passed) { s.skip[1 - p] = false; s.turn = p; } // 장비 호통: 상대 차례 건너뜀
+  if (s.grid) for (const u of units(s.players[s.turn])) u.fresh = false; // 배치한 다음 내 차례가 오면 발동 가능
+  if (s.waits > 1 && legalMoves(s, s.turn).every(m => m.type === 'pass' || m.type === 'wait')) { s.waits = 0; return endRound(s); } // 둘 다 넘겼고 여전히 할 일이 없으면 더 바뀔 것이 없으니 라운드 종료
   return s;
 }
 

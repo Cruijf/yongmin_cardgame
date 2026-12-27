@@ -4,7 +4,7 @@
 - `tools/build_cards.mjs` 짭국지 데이터 → `data/cards.json`(161장), `data/bonds.json`(26 결속)
 - 전선 모드: `newGame({ lanes: true })` 3전선·전선당 4장·병종 상성(창>기병>궁·연노>검·극>창)·후위 보호, `tools/sim_lanes.mjs`로 승률 확인
 - 진형 모드(플레이 샘플 기본): `newGame({ grid: true })` 3x3 칸(전·중·후열 × 3칸). 진형 14종은 칸마다 병종이 정해져 있고(`FORMATIONS`의 `shape`: i 보병·c 기병·a 궁노), 완성하면 결속되어 그 카드 합계에 배율(`TUNE.bond`: 3칸 ×1.2, 4칸 ×1.4, 5칸 ×1.6, 8칸 ×2)이 붙음. 한 번에 하나만 적용(`formationsOf`·`syncBonds`·`bondScore`), 상성에 막히거나 카드가 쓰러지면 깨지고 그 라운드에는 복구 불가. 같은 줄 앞 유닛이 뒤 유닛을 보호
-- 차례마다 배치·발동·지도자·패스 중 하나. 발동(`{type:'skill', uid, target}`, `skillState`)은 배치한 다음 내 차례부터 라운드마다 한 번, S·A급만
+- 차례마다 배치·발동·지도자·패스 중 하나. 할 수 있는 일이 없고 상대가 패스하지 않았으면 `{type:'wait'}`(차례만 넘김)도 가능, 둘이 잇따라 넘겨도 할 일이 없으면 라운드 종료. 발동(`{type:'skill', uid, target}`, `skillState`)은 배치한 다음 내 차례부터 라운드마다 한 번, S·A급만
 - `tools/render_cards.mjs` 짭국지 장수 스프라이트(Scale2x)로 카드 이미지 생성 → `assets/cards/<id>.png`(330x462), `_sheet.png`
 - `ui/play.src.html` + `tools/build_play.mjs` → `dist/play.html` 플레이 샘플(엔진·AI·카드 이미지 인라인 단일 HTML)
 
