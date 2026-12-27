@@ -609,7 +609,7 @@ export function apply(s, p, mv) {
     if (s.lanes && u.card.type !== 'weather') { const lane = mv.lane ?? 0; if (units(P).filter(x => x.lane === lane).length >= LANE_CAP) throw new Error('전선이 가득 참'); u.lane = lane; }
     P.hand.splice(i, 1); u.row = mv.row; if (s.grid) { u.fresh = true; u.used = false; }
     if (u.card.type === 'weather') { P.grave.push(u); applyWeather(s, p, u.card.kind); }
-    else if (hasKw(u, 'yongbyeong') && (mv.foe || !s.grid)) { u.owner = 1 - p; O.board[mv.row].push(u); draw(P); } // 용병: 상대 필드에 내면 1장 드로우(진형 모드에서는 내 필드에 놓으면 보통 장수처럼 인연·진형에 든다)
+    else if (hasKw(u, 'yongbyeong') && (mv.foe || !s.grid)) { u.owner = 1 - p; O.board[mv.row].push(u); draw(P, 2); } // 용병: 상대 필드에 내면 2장 드로우(진형 모드에서는 내 필드에 놓으면 보통 장수처럼 인연·진형에 든다)
     else { P.board[mv.row].push(u); onPlay(s, p, u); }
     if (u.card.type !== 'weather') P.plays = (P.plays || 0) + 1;
   }
