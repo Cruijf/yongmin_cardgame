@@ -158,7 +158,7 @@ export function unitPower(s, p, u, why = null) {
     + (u.card.sk === 'ally' ? Math.min(4, mates(P).filter(x => x !== u && x.card.faction === 'qun').length) : 0); // 원소 연합
   if (why) { why.rx += rx; why.sk += aura - rx - combo; }
   if (weatherHits(s, P, u)) return wxDown(u, u.power + bond + aura);
-  if (u.card.immune) return u.power + bond + aura;
+  if (u.card.immune) return Math.max(1, u.power + bond + aura);
   let v = u.power + bond + aura;
   const cheer = row.filter(x => x !== u && x.card.ability?.key === 'morale').length, snow = hasKw(u, 'nundeongi') ? Math.min(4, Math.max(0, (P.plays || 0))) : 0; // 눈덩이: 이번 판에 낸 카드 수 비례
   v += cheer + snow; const v0 = v;
@@ -200,8 +200,8 @@ const comboAura = (P, u) => { let b = 0; for (const { c, on } of combosOf(P)) if
 function comboFx(s, p, cb) {
   const P = s.players[p], O = s.players[1 - p]; (s.comboLog ||= []).push({ p, id: cb.id, round: s.round });
   if (cb.onComplete === 'diaochan') { const d = mates(P).find(u => u.card.name === '동탁'), l = mates(P).find(u => u.card.name === '여포'), c = mates(P).find(u => u.card.name === '초선'); if (d) kill(P, d); if (l) l.power += 6; if (c) c.power += 2; }
-  if (cb.onComplete === 'ganeon') dmg(O, pickBy(hurts(O, 'any'), 'max'), 3);
-  if (cb.onComplete === 'baegui') dmg(O, pickBy(hurts(O, 'any'), 'max'), 4);
+  if (cb.onComplete === 'ganeon') dmg(O, pickBy(s, hurts(O, 'any'), 'max'), 3);
+  if (cb.onComplete === 'baegui') dmg(O, pickBy(s, hurts(O, 'any'), 'max'), 4);
   if (cb.onComplete === 'eupcham') { const m = mates(P).find(u => u.card.name === '마속'); if (m) kill(P, m); for (const u of mates(P)) if (u.card.name === '제갈량' || u.card.name === '왕평') u.power += 3; }
   if (cb.onComplete === 'jeokbyeok') applyWeather(s, p, 'fire');
 }
@@ -334,19 +334,28 @@ const exposed = (Q, u) => Q.gridMode ? !ROWS.slice(0, ROWS.indexOf(u.row)).some(
 const normals = (P, row) => (row === 'any' ? units(P) : P.board[row]).filter(u => !u.card.immune);
 const foes = (Q, row) => normals(Q, row).filter(u => exposed(Q, u));
 const hurts = (Q, row) => (Q.gridMode && TUNE.hero.atk ? (row === 'any' ? units(Q) : Q.board[row]).filter(u => exposed(Q, u)) : foes(Q, row)); // 피해를 줄 수 있는 적(영웅 포함). 파괴·탈취는 foes
-const pickBy = (arr, how) => how === 'max' ? [...arr].sort((a, b) => b.power - a.power)[0] : [...arr].sort((a, b) => a.power - b.power)[0];
+// 필드의 장수는 언제나 화면에 보이는 전력으로 비교한다
+const seenPow = (s, u) => unitPower(s, s.players[0].board[u.row]?.includes(u) ? 0 : 1, u);
+const byShown = (s, arr) => arr.map(u => [u, seenPow(s, u)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); // 강한 순
+const pickBy = (s, arr, how) => { let o, b; for (const u of arr) { const v = seenPow(s, u); if (!o || (how === 'max' ? v > b : v < b)) { o = u; b = v; } } return o; };
 const kill = (P, u) => {
   P.board[u.row] = P.board[u.row].filter(x => x !== u); P.grave.push(u);
   if (HIT?.s.players[P.idx] !== P) return; const q = 1 - P.idx; // 보물: 상대의 행동으로 쓰러진 때만
   if (HIT.p === q) { relicOn(HIT.s, P.idx, 'lost', u); relicOn(HIT.s, q, 'kill', u); }
 };
-const dmg = (P, u, n, byFire, hero) => { if (!u) return; if (byFire && P.faction === 'wu' && u.row !== 'front') return; if (smash(P, u, n, undefined, hero)) return; u.power = Math.max(1, u.power - n); }; // hero: 영웅도 파괴(제갈량 지도자)
-// ── 파괴(진형 모드): 공격 수치가 상대의 보이는 전력보다 크면 깎는 대신 쓰러뜨린다. 영웅(S급)과 앞 장수가 지키는 뒷줄은 파괴되지 않는다 ──
-let HIT = null; // 지금 처리 중인 행동 {s, p, n: 이번 행동으로 파괴한 수, rel: 이번 행동에 발동한 보물}. apply가 시작할 때마다 새로 만든다
-function smash(P, u, n, v = unitPower(HIT.s, P.idx, u), hero = false) {
-  if (!HIT.s.grid || !TUNE.smash.on || n <= v || HIT.n >= TUNE.smash.per || u.card.immune && !hero || !exposed(P, u)) return false;
-  HIT.n++; kill(P, u); return true;
-}
+// ── 피해: 화면에 보이는 전력에서 적힌 숫자만큼 정확히 깎는다. 피해가 전력 이상이면 파괴(진형 모드). 영웅(S급)만 파괴되지 않고 1이 남는다 ──
+let HIT = null; // 지금 처리 중인 행동 {s, p, rel: 이번 행동에 발동한 보물}. apply가 시작할 때마다 새로 만든다
+const dmg = (P, us, n, byFire, hero) => { // us: 한 명 또는 한꺼번에 맞는 여러 명(모두 맞기 전 전력으로 판정). hero: 영웅도 파괴(제갈량 지도자)
+  const s = HIT.s, L = [us].flat().filter(u => u && !(byFire && P.faction === 'wu' && u.row !== 'front'));
+  const dead = L.filter(u => s.grid && TUNE.smash.on && (!u.card.immune || hero) && n >= seenPow(s, u));
+  for (const u of L) if (!dead.includes(u)) wear(s, u, n);
+  for (const u of dead) kill(P, u);
+};
+/** 날씨를 빼고 1 밑으로도 내려가는 실제 전력. 보너스로 버티는 장수는 u.power가 0 이하일 수 있다 */
+function rawPower(s, u) { const w = s.weather[u.row]; s.weather[u.row] = null; u.power += 99; const v = seenPow(s, u) - 99; u.power -= 99; s.weather[u.row] = w; return v; }
+const wear = (s, u, n) => { u.power -= Math.max(0, Math.min(n, rawPower(s, u) - 1)); }; // 파괴 없이 깎기만(최소 1)
+/** 보너스가 사라져 1 밑으로 내려간 장수는 1로 맞춘다(다음에 받는 +가 숫자 그대로 오르도록) */
+const floorPow = s => { for (const P of s.players) for (const u of units(P)) if (u.power < 1) { const v = rawPower(s, u); if (v < 1) u.power += 1 - v; } return s; };
 
 // ── 보물(연승 모드). 정의는 src/relic.js, 가진 보물은 P.relics(이름표만), 이번 라운드 발동 횟수는 P.rel ──
 const relicOf = (P, id) => (P.relics?.includes(id) ? RELICS[id] : null);
@@ -357,7 +366,7 @@ export function relicGain(s, p) {
 }
 const RELIC_DO = { // 효과. 실제로 바뀐 것이 있으면 기록에 남길 내용을 돌려준다
   bonus(s, p, X) { addBonus(s, p, X.n, '보물'); if (X.also) draw(s.players[p], X.also); return { n: X.n }; },
-  strike(s, p, X, u) { const O = s.players[1 - p], t = hurts(O, 'any').find(x => x.col === u.col); if (!t || t.power <= 1 && t.card.immune) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 맞은편(같은 세로줄 맨 앞) 적
+  strike(s, p, X, u) { const O = s.players[1 - p], t = hurts(O, 'any').find(x => x.col === u.col); if (!t || seenPow(s, t) <= 1 && t.card.immune) return null; dmg(O, t, X.n); return { n: -X.n, to: [t.uid] }; }, // 맞은편(같은 세로줄 맨 앞) 적
   back(s, p, X, u) { const P = s.players[p]; if (u.owner !== p || (u.home ?? p) !== p) return null; P.grave.splice(P.grave.indexOf(u), 1); u.power = u.card.power; u.row = null; delete u.col; u.used = u.fresh = false; P.hand.push(u); return { to: [u.uid] }; },
   draw(s, p, X) { const P = s.players[p], n = Math.min(X.n, P.deck.length); if (P.hand.length > X.max || !n) return null; draw(P, n); return { n, to: P.hand.slice(-n).map(x => x.uid) }; },
 };
@@ -377,10 +386,10 @@ function applyWeather(s, p, kind) {
   // 날씨는 상대 쪽에만 큰 피해를 준다(낸 사람 유닛은 면역). 한 장으로 판을 뒤집을 수 있음
   s.wsrc ||= { front: null, ranged: null, tactic: null };
   if (kind === 'clear') { s.weather = { front: null, ranged: null, tactic: null }; s.wsrc = { front: null, ranged: null, tactic: null }; normals(s.players[p], 'any').filter(u => !isAlien(s.players[p], u)).forEach(u => { u.power += 1; }); } // 동남풍: 해제 + 내 일반 유닛 +1
-  else if (kind === 'rain') { const O = s.players[1 - p]; (O.gridMode && TUNE.hero.atk ? units(O) : normals(O, 'any')).sort((a, b) => b.power - a.power).slice(0, 2).forEach(t => dmg(O, t, 4)); } // 폭우: 상대 최강 2장 -4
-  else { // 줄 날씨: 전력을 1로 낮추고, 원래 전력이 날씨의 공격력보다 낮던 가장 약한 1명은 파괴
+  else if (kind === 'rain') { const O = s.players[1 - p]; dmg(O, byShown(s, O.gridMode && TUNE.hero.atk ? units(O) : normals(O, 'any')).slice(0, 2), 4); } // 폭우: 상대 최강 2장 -4
+  else { // 줄 날씨: 전력을 1로 낮추고, 원래 전력이 TUNE.smash.wx 이하이던 가장 약한 1명은 파괴(영웅·앞 장수가 지키는 뒷줄 제외)
     const r = WEATHER_ROW[kind], O = s.players[1 - p], was = O.board[r].map(u => [u, unitPower(s, 1 - p, u)]).sort((a, b) => a[1] - b[1]); s.weather[r] = kind; s.wsrc[r] = p;
-    for (const [u, v] of was) if (weatherHits(s, O, u) && smash(O, u, TUNE.smash.wx, v)) break;
+    for (const [u, v] of was) if (s.grid && TUNE.smash.on && v <= TUNE.smash.wx && !u.card.immune && weatherHits(s, O, u) && exposed(O, u)) { kill(O, u); break; }
   }
 }
 
@@ -390,17 +399,17 @@ function runEffects(s, p, u, t0 = null, parts = null) {
   const orow = row === 'tactic' ? 'front' : row;
   const behind = score(s, p) < score(s, 1 - p);
   const { key, val } = (!parts || parts.ab) && c.ability || {};
-  const pick = (pool, how) => (t0 != null ? pool.find(x => x.uid === t0) : pickBy(pool, how));
+  const pick = (pool, how) => (t0 != null ? pool.find(x => x.uid === t0) : pickBy(s, pool, how));
   if (key === 'desperate' && behind) u.power += Math.ceil(val);
   if (key === 'vanguard') dmg(O, pick(hurts(O, orow), 'min'), Math.floor(val));
-  if (key === 'firestrike') hurts(O, orow).forEach(t => dmg(O, t, 1, true));
+  if (key === 'firestrike') dmg(O, hurts(O, orow), 1, true);
   if (key === 'breakthrough' && rowScore(s, 1 - p, orow) >= 10) { const t = pick(foes(O, orow), 'max'); if (t) kill(O, t); }
   const T = parts ? 0 : c.troop; // 병종 고유효과
-  if (T === 1) dmg(O, pickBy([...foes(O, 'ranged'), ...foes(O, 'tactic')], 'min'), 1); // 기병 돌격: 상대 후방 최약 -1
-  if (T === 2) dmg(O, pickBy(foes(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
-  if (T === 4) dmg(O, pickBy(foes(O, 'any'), 'max'), TUNE.crossbow.dmg); // 연노병 저격: 상대 최강 1장 -3
-  if (T === 5) dmg(O, pickBy(normals(O, 'any').filter(x => x.card.troop === 1), 'max'), TUNE.spear.hit); // 창병: 낼 때 상대 기병 1기 -2
-  if (T === 6) (s.grid && u.col != null ? normals(O, 'any').filter(t => t.col === u.col) : [...foes(O, 'ranged'), ...foes(O, 'tactic')]).forEach(t => dmg(O, t, TUNE.archer.col, true)); // 궁병 일제사격: 상대 같은 세로줄 전체 -1
+  if (T === 1) dmg(O, pickBy(s, [...foes(O, 'ranged'), ...foes(O, 'tactic')], 'min'), 1); // 기병 돌격: 상대 후방 최약 -1
+  if (T === 2) dmg(O, pickBy(s, foes(O, 'front'), 'max'), 2); // 극병 파쇄: 상대 전열 최강 -2
+  if (T === 4) dmg(O, pickBy(s, foes(O, 'any'), 'max'), TUNE.crossbow.dmg); // 연노병 저격: 상대 최강 1장 -3
+  if (T === 5) dmg(O, pickBy(s, normals(O, 'any').filter(x => x.card.troop === 1), 'max'), TUNE.spear.hit); // 창병: 낼 때 상대 기병 1기 -2
+  if (T === 6) dmg(O, s.grid && u.col != null ? normals(O, 'any').filter(t => t.col === u.col) : [...foes(O, 'ranged'), ...foes(O, 'tactic')], TUNE.archer.col, true); // 궁병 일제사격: 상대 같은 세로줄 전체 -1
   switch (!parts || parts.sk ? c.sk : null) { // S급 고유 스킬
     case 'inden': { const i = P.grave.findIndex(x => x.card.tier === 'B' && x.owner === p); if (i >= 0) { const [r] = P.grave.splice(i, 1); r.lane = u.lane; r.power = r.card.power; if (s.grid) { if (!place(P, r, allowedRows(r.card))) P.grave.push(r); } else { r.row = r.card.row[0]; P.board[r.row].push(r); } } break; }
     case 'roar': (s.skip ||= [false, false])[1 - p] = true; break;
@@ -409,21 +418,21 @@ function runEffects(s, p, u, t0 = null, parts = null) {
     case 'sinsan': { const top = P.deck.splice(0, 3).sort((a, b) => b.power - a.power); if (top.length) { P.hand.push(top.shift()); P.deck.push(...top); } break; }
     case 'dokssa': if (O.hand.length) O.grave.push(...O.hand.splice(Math.floor(rng(s.seed + u.uid)() * O.hand.length), 1)); break;
     case 'fireloop': applyWeather(s, p, 'fire'); break;
-    case 'goyuk': u.power = Math.max(1, u.power - 4); hurts(O, 'any').forEach(t => dmg(O, t, 1)); break;
+    case 'goyuk': wear(s, u, 4); dmg(O, hurts(O, 'any'), 1); break;
     case 'bijang': if (behind) u.power += 3; break;
-    case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
+    case 'pogjeong': for (const Q of [P, O]) { const t = pickBy(s, normals(Q, 'any').filter(x => x !== u), 'min'); if (t) kill(Q, t); } break;
     case 'igan': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (s.grid) { const e = emptyCols(P, t.row); if (!e.length) break; O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; t.col = e[0]; P.board[t.row].push(t); } else { O.board[t.row] = O.board[t.row].filter(x => x !== t); t.owner = p; P.board[t.row].push(t); } } break; }
     case 'huaxiong': dmg(O, pick(hurts(O, 'front'), 'max'), TUNE.sk.huaxiong); break;
     case 'chen': draw(P); if (O.hand.length) P.revealed.push(O.hand[0].uid); break;
     case 'first': if (units(P).length <= units(O).length) u.power += TUNE.sk.first; break;
     case 'yinping': if (O.board.ranged.length <= TUNE.sk.yinping.n) u.power += TUNE.sk.yinping.up; break;
-    case 'arrow': { const t = t0 != null ? foes(O, 'any').find(x => x.uid === t0) : foes(O, 'any').find(x => x.power <= 2); if (t) kill(O, t); break; }
-    case 'night': if (behind) hurts(O, 'any').forEach(t => dmg(O, t, 1)); break;
+    case 'arrow': { const t = t0 != null ? foes(O, 'any').find(x => x.uid === t0) : foes(O, 'any').find(x => seenPow(s, x) <= 2); if (t) kill(O, t); break; }
+    case 'night': if (behind) dmg(O, hurts(O, 'any'), 1); break;
     case 'hefei': u.power += Math.min(4, units(O).length); break;
     case 'baiyi': O.hand.slice(0, 3).forEach(x => P.revealed.push(x.uid)); draw(P); break;
     case 'berserk': u.power += Math.min(3, mates(P).length - 1); break;
     case 'ward': P.board[row].forEach(x => { if (x !== u && !x.card.immune && !isAlien(P, x)) x.power += 1; }); break;
-    case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (u.power >= t.power) kill(O, t); else u.power = Math.max(1, u.power - 2); } break; }
+    case 'duel': { const t = pick(foes(O, 'any'), 'max'); if (t) { if (seenPow(s, u) >= seenPow(s, t)) kill(O, t); else wear(s, u, 2); } break; }
     case 'prom': { const i = P.deck.findIndex(d => d.card.faction === 'wu' && d.card.type !== 'weather'); if (i >= 0) P.hand.push(...P.deck.splice(i, 1)); break; }
     case 'fireriver': if (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15) dmg(O, pick(hurts(O, 'any'), 'max'), 4); break;
     case 'supply': addBonus(s, p, TUNE.sk.supply, '군량'); break;
@@ -482,7 +491,7 @@ export function skillState(s, p, u) {
   }, aim = row => tg(foes(O, row), hid(row)), hitAt = row => tg(hurts(O, row), hid(row, true)), pain = hurts(O, 'any').length;
   const main = parts.sk ? ({
     igan: () => (any.length ? tg(any.filter(x => emptyCols(P, x.row).length), '적을 데려올 빈칸이 없어요') : aim('any')), duel: () => aim('any'), huaxiong: () => hitAt('front'),
-    arrow: () => (any.length ? tg(any.filter(x => x.power <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => { const a = [...hurts(O, 'ranged'), ...hurts(O, 'tactic')]; return tg(a, O.board.ranged.length + O.board.tactic.length ? '노릴 수 있는 적은 앞 장수가 지키고 있어요' : '상대 중열과 후열에 적이 없어요'); },
+    arrow: () => (any.length ? tg(any.filter(x => seenPow(s, x) <= 2), '노릴 수 있는 적 중 전력 2 이하가 없어요') : aim('any')), ambush: () => { const a = [...hurts(O, 'ranged'), ...hurts(O, 'tactic')]; return tg(a, O.board.ranged.length + O.board.tactic.length ? '노릴 수 있는 적은 앞 장수가 지키고 있어요' : '상대 중열과 후열에 적이 없어요'); },
     fireriver: () => (units(O).reduce((a, x) => a + unitPower(s, 1 - p, x), 0) >= 15 ? hitAt('any') : no('상대 전력 합이 15 이상이어야 해요')),
     bijang: () => ok(behind, '점수가 뒤질 때 쓸 수 있어요'), night: () => (behind ? ok(pain, hid('any', true)) : no('점수가 뒤질 때 쓸 수 있어요')), goyuk: () => ok(pain, hid('any', true)),
     first: () => ok(units(P).length <= units(O).length, '내 필드 장수가 상대보다 많지 않을 때 쓸 수 있어요'), yinping: () => ok(O.board.ranged.length <= TUNE.sk.yinping.n, '상대 중열이 2장 이하일 때 쓸 수 있어요'),
@@ -512,7 +521,7 @@ const leaderHit = L => ({ shu_zhuge: { n: 3, hero: !L.as }, qun_dongzhuo: { n: 4
 /** 고를 수 있는 상대 장수 uid[](보이는 전력이 높은 순). 앞 장수가 지키는 뒷줄과, 이미 1이라 더 깎이지도 파괴되지도 않는 장수는 뺀다 */
 function leaderTargets(s, p, H) {
   const O = s.players[1 - p], pw = u => unitPower(s, 1 - p, u);
-  return hurts(O, 'any').filter(u => u.power > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero) && pw(u) < H.n).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
+  return hurts(O, 'any').filter(u => pw(u) > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero)).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
 }
 /** 카드 1장을 고르는 지도자가 고를 수 있는 카드(적 AI가 먼저 볼 순서). 조조=버릴 내 손패, 사마의=상대 손패 3장, 곽가=덱 위 3장 */
 const cardWorth = u => (u.card.type === 'weather' ? 4 : u.card.power + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0));
@@ -522,7 +531,7 @@ function leaderHits(s, p, row) {
   const P = s.players[p], O = s.players[1 - p], L = P.leader;
   switch (L.as || L.id) {
     case 'wu_zhouyu': return O.faction === 'wu' && row !== 'front' ? [] : hurts(O, row); // 오나라 후열은 화공 면역(dmg)
-    case 'qun_lubu': return [pickBy(foes(O, row).filter(x => x.power <= 8), 'max')].filter(Boolean);
+    case 'qun_lubu': return [pickBy(s, foes(O, row).filter(x => seenPow(s, x) <= 8), 'max')].filter(Boolean);
     case 'shu_guanyu': return normals(P, row).filter(u => !isAlien(P, u));
     default: return [];
   }
@@ -583,12 +592,12 @@ function useLeader(s, p, arg) {
       if (s.grid) { u.fresh = true; u.used = false; place(P, u, allowedRows(u.card)); } else { u.row = u.card.row[0]; P.board[u.row].push(u); } break;
     }
     case 'shu_guanyu': normals(P, arg).filter(u => !isAlien(P, u)).forEach(u => u.power += 2); break;
-    case 'wu_zhouyu': hurts(O, arg).sort((a, b) => b.power - a.power).forEach(t => dmg(O, t, 2, true)); break; // 강한 순서: 파괴는 한 명뿐이라 가장 값진 쪽부터
+    case 'wu_zhouyu': dmg(O, hurts(O, arg), 2, true); break;
     case 'wu_sunquan': P.sunquan = true; break;
-    case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
+    case 'wu_luxun': if (units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) >= 15) { const t = pickBy(s, foes(O, 'any'), 'max'); if (t) kill(O, t); } break;
     case 'qun_yuanshao': addBonus(s, p, 5, '지도자'); break;
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
-    case 'qun_lubu': { const t = pickBy(foes(O, arg).filter(x => x.power <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
+    case 'qun_lubu': { const t = pickBy(s, foes(O, arg).filter(x => seenPow(s, x) <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
     case 'qun_menghuo': (P.summon ||= []).push({ id: 'beast_elephant', name: '코끼리', power: 5, summon: true }); break; // 남만왕(시나리오 전용)
     default: throw new Error('알 수 없는 지도자');
   }
@@ -597,7 +606,7 @@ function useLeader(s, p, arg) {
 export function apply(s, p, mv) {
   if (s.phase !== 'play' || s.turn !== p) throw new Error('차례가 아님');
   const P = s.players[p], O = s.players[1 - p];
-  HIT = { s, p, n: 0, rel: {} };
+  HIT = { s, p, rel: {} };
   if (mv.type === 'wait' && !legalMoves(s, p).some(m => m.type === 'wait')) throw new Error('넘길 수 없음');
   s.waits = mv.type === 'wait' ? (s.waits || 0) + 1 : 0;
   if (mv.type === 'pass') P.passed = true;
@@ -617,13 +626,13 @@ export function apply(s, p, mv) {
     if (u.card.type !== 'weather') P.plays = (P.plays || 0) + 1;
   }
   for (const x of mates(P)) if (hasKw(x, 'seongjang') && !(mv.type === 'play' && x.uid === mv.uid) && x.power < x.card.power + GROW_CAP.seongjang) x.power++; // 성장: 내 차례가 끝날 때마다 +1
-  syncBonds(s);
+  floorPow(s); syncBonds(s);
   if (!P.passed && P.hand.length === 0 && !(P.leader && !P.leader.used) && !(s.grid && mates(P).some(u => ['ready', 'wait', 'cond'].includes(skillState(s, p, u)?.state)))) P.passed = true; // 발동할 장수가 남아 있으면 자동 패스하지 않음
-  if (s.players.every(x => x.passed)) return endRound(s);
+  if (s.players.every(x => x.passed)) return floorPow(endRound(s));
   s.turn = O.passed ? p : 1 - p;
   if (s.skip?.[1 - p] && !O.passed) { s.skip[1 - p] = false; s.turn = p; } // 장비 호통: 상대 차례 건너뜀
   if (s.grid) for (const u of units(s.players[s.turn])) u.fresh = false; // 배치한 다음 내 차례가 오면 발동 가능
-  if (s.waits > 1 && legalMoves(s, s.turn).every(m => m.type === 'pass' || m.type === 'wait')) { s.waits = 0; return endRound(s); } // 둘 다 넘겼고 여전히 할 일이 없으면 더 바뀔 것이 없으니 라운드 종료
+  if (s.waits > 1 && legalMoves(s, s.turn).every(m => m.type === 'pass' || m.type === 'wait')) { s.waits = 0; return floorPow(endRound(s)); } // 둘 다 넘겼고 여전히 할 일이 없으면 더 바뀔 것이 없으니 라운드 종료
   return s;
 }
 
