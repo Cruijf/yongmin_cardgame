@@ -109,7 +109,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
 
   // ── 원래 카드 감추기·보이기 ── 화면을 다시 그려도(render) 유지되게 uid로 기억
   const veil = () => { for (const [uid, w] of hid) { const e = w === 'h' ? handEl(uid) : elOf(uid); if (e) e.style.visibility = 'hidden'; } };
-  const hide = (uid, w) => { hid.set(uid, w); veil(); }, show = uid => { const w = hid.get(uid); hid.delete(uid); for (const e of [handEl(uid), elOf(uid)]) if (e) e.style.visibility = ''; return w; };
+  const hide = (uid, w) => { hid.set(uid, w); veil(); }, show = uid => { const w = hid.get(uid); hid.delete(uid); for (const e of [isHeld(uid) ? null : handEl(uid), elOf(uid)]) if (e) e.style.visibility = ''; return w; }; // isHeld: 아직 공개 전인 새 손패는 그대로 숨김
   function reset() { mesh = []; parts = []; queue = []; from.clear(); for (const u of [...hid.keys()]) show(u); drag = null; shake = 0; document.body.classList.remove('fldrag'); if ($('app')) $('app').style.translate = ''; hold[0] = hold[1] = null; }
 
   // ── 점수 굴리기 ── 카드가 꽂히거나 배율이 붙는 순간에 맞춰 숫자가 올라감

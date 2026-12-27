@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="dff6367190">
+<meta name="jjg-ver" content="1abd3a0374">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -10547,7 +10547,7 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
 
   // ── 원래 카드 감추기·보이기 ── 화면을 다시 그려도(render) 유지되게 uid로 기억
   const veil = () => { for (const [uid, w] of hid) { const e = w === 'h' ? handEl(uid) : elOf(uid); if (e) e.style.visibility = 'hidden'; } };
-  const hide = (uid, w) => { hid.set(uid, w); veil(); }, show = uid => { const w = hid.get(uid); hid.delete(uid); for (const e of [handEl(uid), elOf(uid)]) if (e) e.style.visibility = ''; return w; };
+  const hide = (uid, w) => { hid.set(uid, w); veil(); }, show = uid => { const w = hid.get(uid); hid.delete(uid); for (const e of [isHeld(uid) ? null : handEl(uid), elOf(uid)]) if (e) e.style.visibility = ''; return w; }; // isHeld: 아직 공개 전인 새 손패는 그대로 숨김
   function reset() { mesh = []; parts = []; queue = []; from.clear(); for (const u of [...hid.keys()]) show(u); drag = null; shake = 0; document.body.classList.remove('fldrag'); if ($('app')) $('app').style.translate = ''; hold[0] = hold[1] = null; }
 
   // ── 점수 굴리기 ── 카드가 꽂히거나 배율이 붙는 순간에 맞춰 숫자가 올라감
