@@ -37,8 +37,8 @@ test('제갈연노 도면: 같은 줄 연노병·궁병 1명마다 +3, 병부: �
   const G = board(['jegal']), g = [4, 6].map((troop, c) => G.put(0, base({ troop }), 'ranged', c)); assert.equal(unitPower(G.s, 0, g[0]), 8); assert.equal(unitPower(G.s, 0, g[1]), 5); // 궁병은 세어 주기만 함
   const C = board([]), E = board(['byeongbu']), pw = x => { const u = [0, 1, 2].map(c => x.put(0, { ...base({ troop: 2, faction: 'qun' }), soldier: true }, 'ranged', c)); return unitPower(x.s, 0, u[1]); }; assert.equal(pw(E), pw(C) + 2);
 });
-test('백우선: 내가 날씨를 부를 때만 +6', () => {
-  const { s, hold } = board(['baekuseon']), h = hold(0, WX('fog')), n = s.players[0].hand.length; apply(s, 0, { type: 'play', uid: h.uid, row: h.card.row[0] }); assert.equal(s.bonus[0], 6); assert.equal(s.players[0].hand.length, n - 1);
+test('백우선: 내가 날씨를 부를 때만 +10', () => {
+  const { s, hold } = board(['baekuseon']), h = hold(0, WX('fog')), n = s.players[0].hand.length; apply(s, 0, { type: 'play', uid: h.uid, row: h.card.row[0] }); assert.equal(s.bonus[0], 10); assert.equal(s.players[0].hand.length, n - 1);
   const o = board(['baekuseon']); o.s.turn = 1; const k = o.hold(1, WX('fog')); apply(o.s, 1, { type: 'play', uid: k.uid, row: k.card.row[0] }); assert.equal(o.s.bonus[0], 0);
 });
 test('전국옥새: 켜진 인연마다 +3, 동료 인연은 2명이면 켜짐', () => {

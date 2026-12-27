@@ -11,7 +11,7 @@ export const RELICS = {
   jegal: { name: '제갈연노 도면', text: '연노병이 같은 줄의 다른 연노병·궁병 1명마다 전력 +3 (S급은 오르지 않아요)', when: 'always', k: 3, bow: true, like: c => c.troop === 4 || c.troop === 6 },
   byeongbu: { name: '병부', text: '같은 줄에 병사가 3명 이상이면 각각 전력 +2', when: 'always', min: 3, n: 2, like: c => !!c.soldier },
   eonwol: { name: '청룡언월도', text: '내 행동으로 적 장수를 파괴하면 이번 라운드 합계 +6', when: 'kill', do: 'bonus', n: 6, like: c => c.tier === 'S' ? ATK_SK.includes(c.sk) : c.tier === 'A' && ['vanguard', 'firestrike', 'breakthrough'].includes(c.ability?.key) },
-  baekuseon: { name: '백우선', text: '내가 날씨를 부르면 이번 라운드 합계 +6', when: 'weather', do: 'bonus', n: 6, like: c => ['fireloop', 'taiping'].includes(c.sk) },
+  baekuseon: { name: '백우선', text: '내가 날씨를 부르면 이번 라운드 합계 +10', when: 'weather', do: 'bonus', n: 10, like: c => ['fireloop', 'taiping'].includes(c.sk) },
   oksae: { name: '전국옥새', text: '동료 인연이 2명만 모여도 켜지고, 켜진 인연 하나마다 합계 +3', when: 'always', n: 3, need: 2, like: c => !!c.bond?.length },
   hwata: { name: '화타의 약상자', text: '라운드마다 처음 파괴된 내 장수가 손패로 돌아와요', when: 'lost', do: 'back', round: 1, like: () => false },
   uicheon: { name: '의천검', text: '내 필드의 검병 1명마다 합계 +2', when: 'always', n: 2, like: c => c.troop === 3 },
