@@ -1910,7 +1910,7 @@ async function roundEnd() {
   const hm = SCO && real.scn?.hold != null && h.winner !== ME ? (real.holdFail ? ` · 점수차 ${b - a}, 방어 실패` : ` · 점수차 ${Math.max(0, b - a)}, 방어 성공`) : '';
   if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
   log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); render(); await sleep(700); if (g !== gen) return;
-  { const w = whyOf(); (real.why ||= []).push(w); await roundPanel(h, w, (ln + hm).replace(/^ · /, '')); } if (g !== gen) return;
+  { const w = whyOf(); (real.why ||= []).push(w); await (window.OLDTALLY ? roundPanel(h, w, (ln + hm).replace(/^ · /, '')) : TALLY.run(h, (ln + hm).replace(/^ · /, ''))); } if (g !== gen) return;
   BST.leave(); await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
