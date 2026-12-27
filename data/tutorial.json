@@ -22,7 +22,7 @@
   "steps": [
     { "id": "place", "round": 1, "learn": "배치와 점수", "say": "*장료*를 맨 앞 *전열*로 끌어다 놓아요", "tap": "*장료*를 누르고 *전열* 칸을 눌러요", "done": "전력 *7*이 내 점수! *높은 쪽*이 이겨요", "do": { "type": "play", "name": "장료", "row": "front", "col": 0 }, "score": [7, 3] },
     { "id": "turn", "round": 1, "learn": "차례마다 하나", "say": "한 차례에 *하나씩*. 만총도 전열에!", "done": "이제 적의 차례예요", "do": { "type": "play", "name": "만총", "row": "front", "col": 1 }, "score": [13, 7] },
-    { "id": "skill", "round": 1, "learn": "발동", "say": "놓은 다음 차례부터 *발동*할 수 있어요", "done": "적이 많을수록 강해졌어요!", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
+    { "id": "skill", "round": 1, "learn": "발동", "say": "*장료*를 눌러 스킬을 봐요", "look": { "name": "합비 방어", "say": "적 1명마다 *+1* (최대 +4)" }, "then": "놓은 다음 차례부터 *발동*할 수 있어요", "done": "적이 *2명*이라 *+2!*", "do": { "type": "skill", "name": "장료" }, "score": [15, 8] },
     { "id": "pass", "round": 1, "learn": "패스와 손패", "say": "*크게 앞설 때 패스!* 이번 라운드는 더 못 놓아요", "done": "손패를 아끼고 *1라운드 승리!* 한 번 더!", "do": { "type": "pass" }, "score": [15, 10] },
     { "id": "form1", "round": 2, "learn": "진형 만들기", "say": "전열을 *보병 셋*으로 채우면 방진!", "do": { "type": "play", "name": "문빙", "row": "front", "col": 0 }, "score": [5, 3] },
     { "id": "form2", "round": 2, "learn": "진형 만들기", "say": "검병도 *보병*이에요. 바로 옆에!", "do": { "type": "play", "name": "검병", "row": "front", "col": 1 }, "score": [9, 7] },

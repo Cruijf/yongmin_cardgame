@@ -938,7 +938,7 @@ function layoutDesk() {
 })();
 layoutDesk(); matchMedia('(min-width:821px)').addEventListener('change', layoutDesk); POR.addEventListener('change', () => { layoutDesk(); if (S) render(); });
 // 돋보기: 판 위의 카드에 마우스를 올리면 크게 보여줘요(PC)
-function showZoom(el) {
+function showZoom(el) { if (TUT.on) return;
   if (!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
   let z = $('zoom'); if (!z) { z = document.createElement('div'); z.id = 'zoom'; document.body.appendChild(z); }
   const r = el.getBoundingClientRect(), W = Math.min(250, innerHeight * .42), H = W * 1.4;
@@ -1089,6 +1089,7 @@ function infoOpen(html) {
 function infoClose() { if (!infoOn) return; infoOn = false; $('pkw').classList.remove('on'); $('tip').style.display = 'none'; SFX.play('click'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') infoClose(); });
 function peek(c, full) {
+  if (full && TUT.on && TUT.peek(c)) return;
   if (full && infoBig()) { peek(c); clearTimeout(pkT); if (!pinnedCard()) $('peek').classList.remove('show'); return infoOpen(c.type === 'weather' ? $('pkTxt').innerHTML : PKALL); }
   const pk = $('peek'), pc = pinnedCard(); pk.classList.add('show'); pk.classList.toggle('full', !!full); clearTimeout(pkT); pinShown = !!pc; if (!(pc && !full)) pkT = setTimeout(() => pk.classList.remove('show'), full ? 30000 : 5000);
   $('pkImg').style.backgroundImage = imgOf(c) || 'none'; $('pkImg').classList.toggle('wcard', c.type === 'weather'); $('pkImg').innerHTML = c.type === 'weather' ? wxHTML(c) : '';
@@ -1671,7 +1672,7 @@ function render() {
   if (mode === 'mull' && mullReady) { const c = document.querySelectorAll('#grid .cell.me'), m = $('mull').style; if (POR.matches && c.length) { const a = c[0].getBoundingClientRect(), b = c[c.length - 1].getBoundingClientRect(); m.left = (a.left + b.right) / 2 + 'px'; m.top = (a.top + b.bottom) / 2 + 'px'; } else m.left = m.top = ''; } // 세로: 내 점수·능력 버튼을 가리지 않게 내 칸 위에
   $('mDo').textContent = '교체'; $('mDo').disabled = !mullSel.length;
   beastCheck(); BST.sync(); applyHints();
-  FEEL.sync(); TUT.sync(); RELFX.bar();
+  FEEL.sync(); TUT.sync(); TIP.sync(); RELFX.bar();
 }
 
 // ── 시너지 안내: 카드를 고르면(PC는 올려 두면) 어울리는 손패·필드·진형 칸을 표시 ──

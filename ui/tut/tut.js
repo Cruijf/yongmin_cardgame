@@ -3,7 +3,7 @@
 const TUTD = /*TUTD*/{};
 const TIPD = /*TIPD*/[]; // 처음 만난 순간의 한 줄 안내(data/tips.json). 조건은 src/tips.js의 nextTip
 const TUT = (() => {
-  let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null;
+  let on = false, i = 0, foe = 0, prev = null, el = null, tick = 0, last = '', said = 0, skipSay = null, seenSk = false;
   const step = () => TUTD.steps[i], tx = t => t.replace(/\*(.+?)\*/g, '<b>$1</b>'), face = () => `<i class="pface ${faceCls('wei_037')}"></i>`;
   const cd = (n, c = '') => { const x = [...CARDS, ...SOLDIERS.filter(s => s.faction === 'wei'), ...WEATHER].find(q => q.name === n); return `<i class="tc ${c}" style="background-image:${x && imgOf(x) || 'none'}"></i>`; };
   const row = k => ['문빙', '검병', '창병'].map((n, q) => q < k ? cd(n) : cd(n, q === k ? 'gh nx' : 'gh')).join('');
@@ -20,12 +20,21 @@ const TUT = (() => {
   const rect = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
   const cellOf = d => document.querySelector(`#grid .cell.me[data-k="${ROWS.indexOf(d.row) * 3 + d.col}"]`);
   const dragging = () => document.body.classList.contains('fldrag'), foeRow = r => { const L = [...document.querySelectorAll('#grid .cell.ai')].filter(e => (+e.dataset.k / 3 | 0) === ROWS.indexOf(r)).map(rect).filter(Boolean); if (!L.length) return null; const x = Math.min(...L.map(q => q.x)), y = Math.min(...L.map(q => q.y)); return { x, y, w: Math.max(...L.map(q => q.x + q.w)) - x, h: Math.max(...L.map(q => q.y + q.h)) - y }; };
+  const skEl = () => { const u = units(S.players[ME]).find(x => x.card.name === step().do.name); return u && elOf(u.uid); }, needLook = () => !!step().look && !seenSk;
+  /** 스킬 단계: 카드를 누르면 무슨 스킬인지 먼저 보여 줌. 닫으면 발동 차례 */
+  async function look() {
+    if (said) return; const s = step(), n = units(S.players[AI]).length; said = 1; SFX.play('pick'); el.classList.add('done', 'look'); el.classList.remove('hide', 'free'); const b = el.querySelector('.tbox');
+    b.innerHTML = `${cd(s.do.name, 'lkc')}<div class="lkt"><h3>${s.look.name}</h3><p>${tx(s.look.say)}</p><div class="tp">${units(S.players[AI]).slice(0, 4).map(u => `<i class="tc" style="background-image:${imgOf(u.card)}"></i>`).join('')}<u>▶</u><em class="up">+${Math.min(4, n)}</em></div></div><div class="tf"><em>카드를 ${matchMedia('(hover:hover)').matches ? '가리키면' : '길게 누르면'} 언제든 볼 수 있어요</em><button>알겠어요</button></div>`;
+    light([]); const w = Math.min(innerWidth - 24, 440); b.style.width = w + 'px'; b.style.left = (innerWidth - w) / 2 + 'px'; b.style.top = Math.max(50, (innerHeight - b.offsetHeight) * .4) + 'px'; b.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], 200);
+    const t0 = performance.now(); await new Promise(r => { skipSay = r; el.onclick = () => { if (performance.now() - t0 > 350) r(); }; }); skipSay = null; said = 0; last = ''; if (!el) return; seenSk = true; el.onclick = null; el.classList.remove('done', 'look'); SFX.play('click'); draw();
+  }
+  document.addEventListener('click', e => { if (on && !said && !busy && mode === 'play' && S.turn === ME && step().look && !seenSk && skEl()?.parentElement.contains(e.target)) { e.stopPropagation(); e.preventDefault(); look(); } }, true);
   /** 지금 밝힐 곳들. 마지막 것이 눌러야 할 곳 */
   const spots = () => {
     const d = step().do; if (!d) return [rect($('bPass'))]; const P = S.players[ME];
     if (d.type === 'pass') return [rect($('bPass'))];
     const ok = rect($('pvbar').querySelector('.pvb button'));
-    if (d.type === 'skill') { const u = units(P).find(x => x.card.name === d.name), c = u && elOf(u.uid); return pvInfo ? [rect(c), ok] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean).slice(-2); }
+    if (d.type === 'skill') { const c = skEl(); return pvInfo ? [rect(c), ok] : needLook() ? [rect(c)] : [rect(c), rect(c?.parentElement.querySelector('.actb'))].filter(Boolean); }
     const u = P.hand.find(x => x.card.name === d.name), h = u && rect(document.querySelector(`#hand .card[data-uid="${u.uid}"]`)), c = d.col != null ? rect(cellOf(d)) : null;
     if (pvInfo && !dragging()) return [c || h, ok]; // 눌러서 놓는 중: 임시로 놓인 칸과 확정
     const to = c || foeRow(d.row); if (dragging()) return [to]; if (sel?.uid === u?.uid && c) return [h, c];
@@ -34,13 +43,14 @@ const TUT = (() => {
   function draw() {
     if (!on || !el) return; const me = !busy && S.turn === ME && S.phase === 'play' && mode === 'play' && !document.querySelector('#ov,.sc');
     const show = said || me, low = innerWidth > innerHeight && innerHeight < 480; el.classList.toggle('low', low); el.classList.toggle('hide', !show && !low); if (!show) { last = ''; return; } if (said) return;
-    const s = step(), sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
-    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); if (!s.do) el.querySelector('.tfin').style.display = 'none'; place(sp);
+    const s = step(), sp = spots().filter(Boolean), dg = dragging(), byTap = !dg && (!FEEL.on || !!sel || !!pvInfo), mv = !byTap && !dg && s.do?.type === 'play', key = JSON.stringify([i, seenSk, !!pvInfo, dg, byTap, innerWidth, innerHeight, sp.map(r => [r.x | 0, r.y | 0, r.w | 0])]); if (key === last) return; last = key;
+    box(s, dg ? (pvInfo ? '손을 떼면 놓여요' : s.say) : pvInfo && s.do ? '*확정*을 눌러요' : s.look && seenSk ? s.then : byTap && s.tap || s.say, false); el.classList.toggle('free', !s.do); light(sp, mv, dg); if (!s.do) el.querySelector('.tfin').style.display = 'none'; place(sp);
   }
-  function light(sp, mv, dg) { // 두 점수는 늘 밝게
-    const m = 5, W = innerWidth, H = innerHeight; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp, ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
-    el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r ? '' : 'none'; if (r) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === sp.length - 1); });
-    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.y + r.h * .62) + 'px'; }
+  function light(sp, mv, dg) { // 두 점수는 늘 밝게. 테두리는 지금 누를 곳 하나에만(끌기는 집을 카드)
+    const m = 3, W = innerWidth, H = innerHeight, on1 = mv ? 0 : sp.length - 1; el.querySelector('.tdim').style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${[...sp.filter((r, k) => !sp.some((q, j) => j !== k && q.x <= r.x + 1 && q.y <= r.y + 1 && q.x + q.w >= r.x + r.w - 1 && q.y + q.h * 1.06 >= r.y + r.h)), ...[...document.querySelectorAll('.pm .tot')].map(rect).filter(Boolean)].map(r => `M${r.x - m} ${r.y - m}h${r.w + 2 * m}v${r.h + 2 * m}h${-r.w - 2 * m}Z`).join('')}")`;
+    el.querySelectorAll('.tring').forEach((e, k) => { const r = sp[k]; e.style.display = r && k === on1 ? '' : 'none'; if (r && k === on1) e.style.cssText = `left:${r.x - m}px;top:${r.y - m}px;width:${r.w + 2 * m}px;height:${r.h + 2 * m}px`; e.classList.toggle('go', k === on1); });
+    // 작은 버튼은 글자를 가리지 않게 손가락이 아래에서 가리킴
+    const f = el.querySelector('.tfin'), t = sp[sp.length - 1], r = dg ? null : mv ? sp[0] : t; f.classList.toggle('mv', !!mv); if (mv) { f.style.setProperty('--dx', t.x + t.w / 2 - r.x - r.w / 2 + 'px'); f.style.setProperty('--dy', t.y + t.h / 2 - r.y - r.h / 2 + 'px'); } f.style.display = r ? '' : 'none'; if (r) { f.style.left = Math.min(W - 44, r.x + r.w * .66) + 'px'; f.style.top = Math.min(H - 46, r.h < 44 ? r.y + r.h - 2 : r.y + r.h * .62) + 'px'; }
   }
   /** 말풍선: 세로는 밝힌 곳과 겹치지 않는 첫 자리, 가로는 적 앞줄 왼쪽(내 칸과 적 앞줄이 모두 보임) */
   function place(sp) {
@@ -59,6 +69,7 @@ const TUT = (() => {
     get on() { return on; }, get done() { try { return fin || !!localStorage.getItem(KEY); } catch (e) { return fin; } }, sync: draw, stop,
     /** 둘 수 있는 수인지. 아니면 짧게 막음 */
     ok(mv, quiet) { if (tutOk(S, step(), mv)) return true; if (!quiet && performance.now() - noAt > 1300) { noAt = performance.now(); deny(document.body.classList.contains('fldrag') ? '밝은 칸에 놓아요' : '밝은 곳을 눌러 보세요'); } return false; },
+    peek(c) { if (!on || !el || said || S.turn !== ME || !step().look || c.name !== step().do.name) return false; look(); return true; }, // 길게 눌러도 같은 설명
     hand: u => { const d = step().do; if (!d || d.type === 'play' && u.card.name === d.name) return true; TUT.ok({ type: 'none' }); return false; },
     miss() { if (on && step().do) { noAt = performance.now(); deny('밝은 칸에 놓아요'); } }, // 다른 칸에 끌어 놓았을 때
     took() { prev = { s: step(), k: i }; if (i < TUTD.steps.length - 1) i++; last = ''; draw(); },
@@ -67,7 +78,7 @@ const TUT = (() => {
     foe() { return tutFoe(TUTD, S, foe++) || { type: 'pass' }; },
     async start() {
       stop(); runLeave(); SCO = null; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove()); $('scb')?.remove(); SFX.play('click');
-      const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; render(); await vsIntro(); if (g !== gen) return;
+      const g = ++gen; battleReset(tutGame(TUTD, { cards: CARDS, soldiers: SOLDIERS, weather: WEATHER, leaders: LEADERS })); S.auto = [false, true]; mode = 'mull'; on = true; i = foe = 0; prev = null; seenSk = false; render(); await vsIntro(); if (g !== gen) return;
       fxSkip = false; if (!CALM.matches) await dealShow(g, true); if (g !== gen) return; dealSet.clear(); mode = 'play'; busy = false; make(); render(); await say({ id: 'intro', learn: TUTD.intro.learn, done: TUTD.intro.say }, -1); if (g !== gen) return; render(); tick = setInterval(draw, 350); // 카드가 움직이거나 화면이 바뀌면 밝힌 자리도 따라감
     },
     skip() { overlay('<h2>튜토리얼을 그만둘까요?</h2><div class="meta">게임 방법에서 언제든 다시 할 수 있어요.</div><div style="margin-top:10px"><button id="tq">그만두기</button> <button onclick="closeOv();TUT.sync()">계속하기</button></div>'); $('ov').classList.add('ovx'); $('tq').onclick = () => { finish(); lobby(); }; draw(); },
