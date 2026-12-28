@@ -52,3 +52,10 @@ button.actb.can:not(.s-wait,.s-used)::after{inset:-18px -14px -8px}
 .hwn{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px}.hwn span{display:flex;align-items:center;gap:8px}.hwn b{font-size:24px}
 @media(prefers-reduced-motion:no-preference){.hwc.dr{animation:hwdr 4s ease-out infinite}.hwc.dr.d2{animation-delay:.3s}.hwc.dr.d3{animation-delay:.6s}@keyframes hwdr{0%{transform:translateY(-22px);opacity:0}8%,92%{transform:none;opacity:1}100%{opacity:0}}
 .hwm{animation:hwmp 4s ease-out infinite both}@keyframes hwmp{0%,26%{transform:scale(0)}32%{transform:scale(1.4)}38%,94%{transform:none}100%{transform:scale(0)}}.hwbr{animation:hwbr 3s ease-in-out infinite}@keyframes hwbr{0%,45%{transform:none;opacity:1;filter:none}52%{transform:translateX(5px) rotate(4deg)}60%,90%{transform:none;opacity:.35;filter:grayscale(1)}}.hwr.fog .card{animation:hwfg 3s ease-in-out infinite alternate}@keyframes hwfg{0%,30%{filter:none}70%,100%{filter:grayscale(.9) brightness(.55)}}}
+/* ── 전투 화면 글자 ── 11px보다 작은 글자를 두지 않음. 날씨·정렬은 글자 대신 도트 아이콘 */
+.gh .bw{background:none!important;padding:0!important;margin-left:4px;line-height:0;vertical-align:-3px;display:inline-block}.gh .bw .pxi{width:16px;height:16px}.pk-h .wi{line-height:0;flex:none}.wi .pxi{width:24px;height:24px}
+#hsort{display:flex;align-items:center;gap:6px}#hsort .pxi{width:15px;height:15px}#hsort b{margin:0}
+.fmn{font-size:11px!important}.tile.gn small{font-size:11px!important}#fmpop .fb{font-size:12px!important}#fmp .mg u{font-size:11px!important}#synbar:not(:has(.sy)){background:none!important;border:0!important}
+.pk-sk small{font-size:12.5px!important}
+body:has(.ldhit) :is(#scb,#stk){opacity:.15;transition:opacity .2s}
+.mu{border-radius:2px!important}#fmpop .mm b.up{color:#7cf08a}#fmpop .mm b.dn{color:#ff8a7a}

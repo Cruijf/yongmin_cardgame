@@ -35,7 +35,7 @@ const CASTFX = (() => {
     /** 카드 하나가 맞음: 숫자를 찍거나 부숨 */
     s.land = (x, a = null, cs = X.cs) => {
       if (!x || s.done.has(x.uid)) return; s.done.add(x.uid); const h = s.hits.find(v => v.uid === x.uid), m = x.m, dx = a == null ? 0 : Math.cos(a), dy = a == null ? 1 : Math.sin(a), k = T.K();
-      if (h) { m.fl = .8; m.vx += dx * 700 * k; m.vy += dy * 700 * k; m.vr += rnd(-8, 8) * k; m.vtx += 7 * k; s.home(x, 260, 15); s.num(x, h.d, 'dmg'); return; }
+      if (h) { m.fl = .8; m.vx += dx * 700 * k; m.vy += dy * 700 * k; m.vr += rnd(-8, 8) * k; m.vtx += 7 * k; s.home(x, 260, 15); s.num(x, h.n ?? h.d, 'dmg'); return; }
       const d = document.createElement('div'); d.style.cssText = `position:fixed;left:${x.home.x - x.home.w / 2}px;top:${x.home.y - x.h / 2}px;width:${x.home.w}px;height:${x.h}px;background-size:cover;background-image:${imgOf(s.kills.find(v => v.uid === x.uid).c)}`; s.box.appendChild(d); T.drop(m); S1('kill'); S1('shatter'); shatter(d, innerWidth < 821 ? 6 : 10, [dx, dy]); d.style.visibility = 'hidden'; T.quake(12, .08); glow(x.home.x, x.home.y, x.h * 2.4, cs[1], .3, .6);
     };
     s.title = (t, y) => { const e = document.createElement('b'); e.className = 'skt'; e.textContent = t; const c = X.cs[1].map(v => v * 255 | 0), d = X.cs[2].map(v => v * 130 | 0); e.style.cssText = `--c:rgb(${c});--o:rgb(${d})`; s.box.appendChild(e); const w = e.offsetWidth / 2 + 8, x = X.src?.home.x ?? innerWidth / 2; e.style.left = clamp(x, w, innerWidth - w) + 'px'; e.style.top = clamp(y, POR.matches ? 46 : 100, innerHeight - 60) + 'px'; e.animate([{ transform: 'translate(-50%,-50%) scale(3) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-3deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) rotate(-3deg)', opacity: 1 }], { duration: 240, easing: 'ease-in' }); return e; };
@@ -145,7 +145,7 @@ const CASTFX = (() => {
   /** 한 수의 결과를 전후 필드에서 뽑음 */
   function diff(b4, after, p, mv, src) {
     const X = { p, mine: p === ME, uid: src, hits: [], buffs: [], kills: [], moved: [], born: [], target: mv.target };
-    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
+    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d, n: hitN(d, n, o) }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
   }
   const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return [0, 1].flatMap(q => ROWS.map(r => y[q][r] !== x[q][r] && y[q][r])).find(Boolean); };
   /** 발동·날씨 연출. 다 보여 준 카드 uid 모음을 돌려줌. null이면 연출하지 않음(예전 연출로) */

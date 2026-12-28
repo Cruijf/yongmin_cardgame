@@ -352,6 +352,66 @@ kEEEwEEwEeek
 kEEEEwwEeeek
 .keEEEEeeek.
 ..kkkkkkkk..`],
+  water: ['', `.....kk.....
+.....kk.....
+....kBbk....
+....kBbk....
+...kBbbbk...
+..kBbbbbbk..
+..kBbbbbbk..
+.kBwbbbbbnk.
+.kBwbbbbbnk.
+.kbbbbbbnnk.
+..kbbbbnnk..
+...kkkkkk...`],
+  fog: ['', `............
+...kkkkk....
+..kwwwwwkkk.
+.kwwwwwwwssk
+.ksssssssssk
+..kkkkkkkkk.
+.kwwwwwwwwk.
+kssssssssssk
+.kkkkkkkkkk.
+...kwwwwwwwk
+..ksssssssk.
+...kkkkkkk..`],
+  rain: ['', `....kkkk....
+..kkssssk...
+.kssssssskk.
+kssSSSsssssk
+kSSSSSSSSSSk
+.kkkkkkkkkk.
+..B..B..B...
+..b..b..b...
+.b..b..b....
+...B..B..B..
+...b..b..b..
+..b..b..b...`],
+  wind: ['', `......kkk...
+.....kVVVk..
+......kkkVk.
+kkkkkkkkkVk.
+kVVVVVVVVvk.
+kkkkkkkkkkkk
+kVVVVVVVVVVk
+kkkkkkkkkkVk
+kVVVVVVk.kVk
+kkkkkkVvkVvk
+....kVvk.kk.
+.....kk.....`],
+  sort: ['', `............
+...k....k...
+..kGk..kGk..
+.kGGGk.kGk..
+kGGGGGkkGk..
+.kkGkk.kGk..
+..kGk..kGk..
+..kGk.kkGkk.
+..kGkkGGGGGk
+..kGk.kGGGk.
+..kGk..kGk..
+...k....k...`],
 };
 const out = {}; let pua = 0xe100;
 for (const [n, [ch, r]] of Object.entries(I)) { const rows = r.split('\n').map(s => s.slice(0, 12).padEnd(12, '.')); if (rows.length !== 12) throw n; out[n] = { ch: ch || String.fromCodePoint(pua++), rows }; }
