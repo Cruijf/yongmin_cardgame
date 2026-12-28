@@ -1753,7 +1753,7 @@ function leadNote(b, a, mv) {
   const P = b.players[ME], O = b.players[AI], id = P.leader.as || P.leader.id;
   switch (id) {
     case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 ${Math.min(2, P.deck.length)}장 뽑기` } : { t: '덱이 비어 버리기만 해요', bad: true }; }
-    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장 보고 1장 버리기` };
+    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장 보고 1장 버리게 하기` };
     case 'wei_guojia': return { t: `덱 ${Math.min(3, P.deck.length)}장 보고 1장 가져오기` };
     case 'wu_sunquan': return P.lives <= 1 && O.lives <= 1 ? { t: '마지막 라운드라 효과가 없어요', bad: true } : { t: '다음 라운드부터 1장씩 더 뽑기' };
     case 'qun_yuanshao': return { t: '이번 라운드 +5' };

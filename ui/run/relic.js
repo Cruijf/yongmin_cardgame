@@ -10,7 +10,7 @@ const RELFX = (() => {
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
   const state = () => Object.fromEntries(mine().filter(k => RELICS[k].when === 'always').map(k => [k, relicGain(S, ME, k) || relicUnits(S, ME, k)])), size = v => (Array.isArray(v) ? v.length : v || 0); // 합계는 숫자, 전력은 오른 장수 uid[]
-  /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
+  /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 능력과 패스 사이 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
     if (g0 !== gen) { g0 = gen; cur = (S.relicLog || []).length; was = null; }
@@ -22,7 +22,10 @@ const RELFX = (() => {
   }
   function place(b, n) {
     const rc = $('rcol'), bd = $('stk')?.getBoundingClientRect(), css = o => { b.style.cssText = ''; for (const k in o) b.style.setProperty(k, o[k]); };
-    if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: (bd && bd.left < L - 14 ? bd.bottom + 6 : 12) + 'px' }); } // bd: 천명·군량 표시가 길면 그 아래로
+    if (rc && innerHeight <= 500) { // 가로로 눕힌 폰: 전장에 자리가 없어 오른쪽 칸의 능력과 패스 사이에(여섯 개까지 한 줄, 넘으면 두 줄)
+      const a = $('bLeader').getBoundingClientRect(), p = $('bPass').getBoundingClientRect(), col = n > 6 ? Math.ceil(n / 2) : n, z = n > 6 ? 16 : 20;
+      css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, left: (a.left + a.right) / 2 + 'px', top: (a.bottom + p.top) / 2 + 'px', transform: 'translate(-50%,-50%)' });
+    } else if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: (bd && bd.left < L - 14 ? bd.bottom + 6 : 12) + 'px' }); } // bd: 천명·군량 표시가 길면 그 아래로
     else if (POR.matches) { const q = ($('p' + ME).closest('.gside') || $('p' + ME)).getBoundingClientRect(), h = 42, top = Math.max(48, Math.min(q.top + 2, q.bottom - n * h)); css({ '--z': '30px', left: Math.max(2, (q.left - 38) / 2) + 'px', top: top + 'px' }); }
     else css({ '--z': '18px', 'grid-template-columns': `repeat(${n},auto)`, left: '8px', top: $('hand').getBoundingClientRect().top - 27 + 'px' });
   }

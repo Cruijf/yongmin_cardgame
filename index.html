@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="77b02e79c5">
+<meta name="jjg-ver" content="68047aaabc">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1636,7 +1636,7 @@ body.pvon #synbar{visibility:hidden}#hz{background:radial-gradient(ellipse at 50
 button.actb.can:not(.s-wait,.s-used){width:80%}
 #rcol #fmp .mg{grid-template-columns:repeat(3,15px)}#rcol #fmp .mg u{width:15px;height:15px;line-height:15px}
 /* 눕힌 폰: 세 줄이 모두 보이게 윗줄 글자를 덜어 내고, 카드 정보는 그림 대신 글을 보여 줌 */
-@media (max-height:500px){:root{--hh:84px;--ch:clamp(50px,calc((100vh - var(--hv) - 96px)/3),84px)}#ophand,#grid>:nth-child(-n+3){display:none!important}#grid{row-gap:4px!important}#board{padding-top:30px}#scb small{display:none}#hsort{position:fixed;right:64px;bottom:82px;padding:4px 10px}#pvbar{top:0!important;bottom:auto!important;min-height:0;padding:4px 6px;gap:4px}#pvbar .pc{font-size:12px;padding:2px 5px}#pvbar button{padding:4px 8px!important}#side #peek:has(#pkTxt *) .big{display:none!important}#mull{top:50%;padding:8px 14px}#pvbar .pt{display:none}#rcol #bLeader{margin:0}}
+@media (max-height:500px){:root{--hh:84px;--ch:clamp(50px,calc((100vh - var(--hv) - 96px)/3),84px)}#ophand,#grid>:nth-child(-n+3){display:none!important}#grid{row-gap:4px!important}#board{padding-top:30px}#scb small{display:none}#hsort{position:fixed;left:106px;right:auto;top:13px;bottom:auto;padding:4px 10px}#pvbar{top:0!important;bottom:auto!important;min-height:0;padding:4px 6px;gap:4px}#pvbar .pc{font-size:12px;padding:2px 5px}#pvbar button{padding:4px 8px!important}#side #peek:has(#pkTxt *) .big{display:none!important}#mull{top:50%;padding:8px 14px}#pvbar .pt{display:none}#rcol #bLeader{margin:0}}
 
 }
 @media(max-width:820px) and (orientation:portrait){
@@ -9798,7 +9798,7 @@ function leadNote(b, a, mv) {
   const P = b.players[ME], O = b.players[AI], id = P.leader.as || P.leader.id;
   switch (id) {
     case 'wei_caocao': { const u = P.hand.find(x => x.uid === mv.arg); return P.deck.length ? { t: `${josa(u.card.name, '을', '를')} 버리고 ${Math.min(2, P.deck.length)}장 뽑기` } : { t: '덱이 비어 버리기만 해요', bad: true }; }
-    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장 보고 1장 버리기` };
+    case 'wei_simayi': return { t: `상대 손패 ${Math.min(3, O.hand.length)}장 보고 1장 버리게 하기` };
     case 'wei_guojia': return { t: `덱 ${Math.min(3, P.deck.length)}장 보고 1장 가져오기` };
     case 'wu_sunquan': return P.lives <= 1 && O.lives <= 1 ? { t: '마지막 라운드라 효과가 없어요', bad: true } : { t: '다음 라운드부터 1장씩 더 뽑기' };
     case 'qun_yuanshao': return { t: '이번 라운드 +5' };
@@ -10373,7 +10373,7 @@ const RELFX = (() => {
   const slot = k => document.querySelector(`#relb [data-rel="${k}"]`);
   // 늘 적용되는 보물의 지금 상태. 새로 켜지거나 커질 때만 알림
   const state = () => Object.fromEntries(mine().filter(k => RELICS[k].when === 'always').map(k => [k, relicGain(S, ME, k) || relicUnits(S, ME, k)])), size = v => (Array.isArray(v) ? v.length : v || 0); // 합계는 숫자, 전력은 오른 장수 uid[]
-  /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 '내 손패' 글자 옆 */
+  /** 보물 줄: 내 지도자 옆. PC는 전장 오른쪽 위(3칸씩), 세로는 지도자 칸 왼쪽(세로 한 줄), 눕힌 폰은 능력과 패스 사이 */
   function bar() {
     const ks = mine(); let b = $('relb'); if (!ks.length) { b?.remove(); g0 = gen; cur = (S.relicLog || []).length; was = null; return; }
     if (g0 !== gen) { g0 = gen; cur = (S.relicLog || []).length; was = null; }
@@ -10385,7 +10385,10 @@ const RELFX = (() => {
   }
   function place(b, n) {
     const rc = $('rcol'), bd = $('stk')?.getBoundingClientRect(), css = o => { b.style.cssText = ''; for (const k in o) b.style.setProperty(k, o[k]); };
-    if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: (bd && bd.left < L - 14 ? bd.bottom + 6 : 12) + 'px' }); } // bd: 천명·군량 표시가 길면 그 아래로
+    if (rc && innerHeight <= 500) { // 가로로 눕힌 폰: 전장에 자리가 없어 오른쪽 칸의 능력과 패스 사이에(여섯 개까지 한 줄, 넘으면 두 줄)
+      const a = $('bLeader').getBoundingClientRect(), p = $('bPass').getBoundingClientRect(), col = n > 6 ? Math.ceil(n / 2) : n, z = n > 6 ? 16 : 20;
+      css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, left: (a.left + a.right) / 2 + 'px', top: (a.bottom + p.top) / 2 + 'px', transform: 'translate(-50%,-50%)' });
+    } else if (rc) { let r = 0; document.querySelectorAll('#grid .cell').forEach(e => { r = Math.max(r, e.getBoundingClientRect().right); }); const L = rc.getBoundingClientRect().left, w = L - r - 28, z = w >= 226 ? 64 : 32, col = Math.max(1, Math.min(3, Math.floor(w / (z + 12)))); css({ '--z': z + 'px', 'grid-template-columns': `repeat(${col},auto)`, right: innerWidth - L + 14 + 'px', top: (bd && bd.left < L - 14 ? bd.bottom + 6 : 12) + 'px' }); } // bd: 천명·군량 표시가 길면 그 아래로
     else if (POR.matches) { const q = ($('p' + ME).closest('.gside') || $('p' + ME)).getBoundingClientRect(), h = 42, top = Math.max(48, Math.min(q.top + 2, q.bottom - n * h)); css({ '--z': '30px', left: Math.max(2, (q.left - 38) / 2) + 'px', top: top + 'px' }); }
     else css({ '--z': '18px', 'grid-template-columns': `repeat(${n},auto)`, left: '8px', top: $('hand').getBoundingClientRect().top - 27 + 'px' });
   }
