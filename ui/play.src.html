@@ -1573,7 +1573,7 @@ const fmState = x => (x.bonded ? '결속 중' : x.broken ? '깨짐' : x.sub ? '�
 function fmSheet(on = !document.body.classList.contains('fmopen')) { document.body.classList.toggle('fmopen', on); document.querySelector('#fmp .fmb')?.setAttribute('aria-expanded', on); }
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('fmopen') && !e.target.closest('#fmp,#fmpop,#fmbg,#tut')) fmSheet(false); }, true);
 function renderFmd() { const el = $('fmp').lastChild; if (el) el.innerHTML = ''; }
-const LINE_TXT = { bangjin: '다음: 팔문금쇄진', jangsa: '다음: 어린진·원진', chuhaeng: '다음: 봉시진' };
+const LINE_TXT = { bangjin: '진형 확장: 팔문금쇄진', jangsa: '진형 확장: 어린진·원진', chuhaeng: '진형 확장: 봉시진' };
 function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   const f = x.f, t = FTYPE[f.id], g = fmGrid(f, !POR.matches, x.have), pr = fmPred(t, doneTypes(S.players[AI])), by = FNAME[Object.keys(FBEATS).find(a => FBEATS[a].includes(t))];
   const st = x.bonded ? '✔ 결속 중' : x.broken ? `${x.broken === 'counter' ? '상성에 깨짐' : '쓰러져서 깨짐'} · 다음 라운드부터 가능` : x.sub ? '더 큰 진형이 적용 중' : x.blocked ? '다른 병종이 막고 있어요' : `${x.have} / ${x.need}`;
