@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="c69e30b908">
+<meta name="jjg-ver" content="fc59264489">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9919,7 +9919,7 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); holdHand(had); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); if (RUN.on && pend) runSaveMid(); sfxMove(mv, AI); holdHand(had); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }
@@ -10210,6 +10210,7 @@ function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새
   const R = RUN.db.run, st = runNow(R), fight = RUN.db.fight; SCO = null; RUN.on = true; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   if (!fight) return openBattle(newGame(runSetup(R, RUND, BONDS)), `${st.n + 1}번째 전투 · ${FAC[st.f]}${st.boss ? ' · 보스전!' : st.elite ? ' · 정예전!' : ''}`, runBadge);
   gen++; battleReset(oldFight(JSON.parse(JSON.stringify(fight.S)))); bossShown = S.round; mode = 'play'; busy = false;
+  if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = S.history.at(-1).scores; render(); return runEnd(S.winner); } // 끝난 판의 결과 연출 중에 나갔던 전투: 바로 정산
   S.players.forEach(P => { if (P.leader) Object.assign(P.leader, LEADERS.find(l => l.id === P.leader.id)); }); // 옛 버전에서 저장한 전투도 지금 규칙·설명으로(썼는지·봉인됐는지는 그대로)
   S.players.forEach(P => ROWS.forEach(r => P.board[r].forEach(u => seen.add(u.uid)))); toast('이어서 싸워요'); runBadge(); render();
   if (fight.look) return doMove({ type: 'leader', look: true }); // 카드를 보고 나갔으면 고르기부터 이어서(본 뒤에 무르지 못하게)
@@ -10217,7 +10218,7 @@ function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새
 }
 /** 내 행동을 한 직후 저장: 결과를 보고 새로고침해도 무를 수 없다. look: 지도자 능력으로 카드를 보는 중 */
 function runSaveMid(look = false) {
-  const s = pend ? pend.real : S; if (s.phase !== 'play') return;
+  const s = pend ? pend.real : S; if (s.phase !== 'play' && s.phase !== 'over') return; // over: 결과 연출 도중에 나가도 승패가 그대로 남게
   RUN.db.fight = { key: runKey(RUN.db.run), S: JSON.parse(JSON.stringify(s)), ...(look ? { look } : {}) }; runSave();
 }
 function runSaveFight() { // 내 차례가 온 시점의 전투를 저장

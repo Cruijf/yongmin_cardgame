@@ -1891,7 +1891,7 @@ async function after0(before) {
     const r0 = S.round, al = RUN.on ? runAiLv() : SCO ? SCO.sc.enemy.ai : 0, lv = { r: SCN_AI[al][0], top: SCN_AI[al][1] }, mv = TUT.on ? TUT.foe() : LAB && RUN.on ? LAB.move() : lv.r ? chooseMoveSearch(S, AI, { rollouts: lv.r, top: lv.top }) : chooseMove(S, AI);
     if (mv.type === 'leader') { await leaderReveal(AI); if (g0 !== gen) return; await leaderPre(AI, mv); }
     if (g0 !== gen) return;
-    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); sfxMove(mv, AI); holdHand(had); render();
+    log('AI: ' + nm(AI, mv)); const b4 = snap(), wp = S.players[AI].passed, cb4 = comboOn(), had = handIds(); RELFX.pre(); BST.hold(); TIP.pre(); applyMain(AI, mv); if (RUN.on && pend) runSaveMid(); sfxMove(mv, AI); holdHand(had); render();
     if (mv.type === 'leader') { await leaderFx(AI, mv, b4); if (g0 !== gen) return; }
     castDone = null; if (S.round === r0) { castDone = await CASTFX.run(b4, mv, AI, castRun); if (g0 !== gen) return; }
     if (S.round === r0) { await comboFxUI(cb4, AI); if (g0 !== gen) return; }

@@ -185,6 +185,7 @@ function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새
   const R = RUN.db.run, st = runNow(R), fight = RUN.db.fight; SCO = null; RUN.on = true; document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   if (!fight) return openBattle(newGame(runSetup(R, RUND, BONDS)), `${st.n + 1}번째 전투 · ${FAC[st.f]}${st.boss ? ' · 보스전!' : st.elite ? ' · 정예전!' : ''}`, runBadge);
   gen++; battleReset(oldFight(JSON.parse(JSON.stringify(fight.S)))); bossShown = S.round; mode = 'play'; busy = false;
+  if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = S.history.at(-1).scores; render(); return runEnd(S.winner); } // 끝난 판의 결과 연출 중에 나갔던 전투: 바로 정산
   S.players.forEach(P => { if (P.leader) Object.assign(P.leader, LEADERS.find(l => l.id === P.leader.id)); }); // 옛 버전에서 저장한 전투도 지금 규칙·설명으로(썼는지·봉인됐는지는 그대로)
   S.players.forEach(P => ROWS.forEach(r => P.board[r].forEach(u => seen.add(u.uid)))); toast('이어서 싸워요'); runBadge(); render();
   if (fight.look) return doMove({ type: 'leader', look: true }); // 카드를 보고 나갔으면 고르기부터 이어서(본 뒤에 무르지 못하게)
@@ -192,7 +193,7 @@ function runBattle() { // 저장된 전투가 있으면 이어서, 없으면 새
 }
 /** 내 행동을 한 직후 저장: 결과를 보고 새로고침해도 무를 수 없다. look: 지도자 능력으로 카드를 보는 중 */
 function runSaveMid(look = false) {
-  const s = pend ? pend.real : S; if (s.phase !== 'play') return;
+  const s = pend ? pend.real : S; if (s.phase !== 'play' && s.phase !== 'over') return; // over: 결과 연출 도중에 나가도 승패가 그대로 남게
   RUN.db.fight = { key: runKey(RUN.db.run), S: JSON.parse(JSON.stringify(s)), ...(look ? { look } : {}) }; runSave();
 }
 function runSaveFight() { // 내 차례가 온 시점의 전투를 저장
