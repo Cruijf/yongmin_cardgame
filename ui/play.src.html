@@ -1910,9 +1910,10 @@ async function roundEnd() {
   const h = real.history[real.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
   const ln = h.lanes ? ` · 전선 ${h.lanes[ME]}:${h.lanes[AI]}` : '';
   const hm = SCO && real.scn?.hold != null && h.winner !== ME ? (real.holdFail ? ` · 점수차 ${b - a}, 방어 실패` : ` · 점수차 ${Math.max(0, b - a)}, 방어 성공`) : '';
-  if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
   log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); render(); await sleep(700); if (g !== gen) return;
-  { const w = whyOf(); (real.why ||= []).push(w); await roundPanel(h, w, (ln + hm).replace(/^ · /, '')); } if (g !== gen) return;
+  { const w = whyOf(); (real.why ||= []).push(w); const sub = (ln + hm).replace(/^ · /, ''), past = real.history.slice(0, -1);
+    const shown = await LDUEL.run({ round: h.round, scores: h.scores, winner: h.winner, hurt: [0, 1].map(p => past.filter(x => x.winner !== p).length), dead: [0, 1].map(p => real.phase === 'over' && real.winner !== p && h.winner !== p), sub: [sub, a === b && h.winner >= 0 && '동점은 위나라 승리'].filter(Boolean).join(' · ') }); // 두 지도자가 점수를 들고 부딪침
+    if (g !== gen) return; if (!shown) { if (h.winner >= 0) SFX.play(h.winner === ME ? 'win' : 'lose'); await roundPanel(h, w, sub); } } if (g !== gen) return;
   BST.leave(); await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요

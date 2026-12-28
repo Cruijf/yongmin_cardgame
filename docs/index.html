@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="f4e5be83a6">
+<meta name="jjg-ver" content="c69e30b908">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1311,6 +1311,15 @@ body.fldrag #pvbar .pvb{display:none}
 .wxs{right:5%;top:33%;width:27%;height:auto;aspect-ratio:1;z-index:4}.wxgo{position:fixed;z-index:1}
 .wxn{animation:wxin .42s steps(5) both}@keyframes wxin{from{opacity:0;clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
 .wxo.old{visibility:visible;animation:wxout .45s steps(5) both}@keyframes wxout{to{opacity:0;transform:translateX(40%)}}
+
+/* 일기토(duel.js) */
+.duk{background:#050208d9!important}.duel{position:absolute;inset:0;font-family:Galmuri11,Galmuri,sans-serif}
+.duel h2{position:absolute;left:50%;margin:0;transform:translateX(-50%);white-space:nowrap;font:400 clamp(44px,8vh,76px)/1 var(--f-title);color:#fff3c0;text-shadow:0 5px 0 #a8281c,5px 0 0 #a8281c,-5px 0 0 #a8281c,0 -5px 0 #a8281c,0 12px 0 #0009}
+.duc{position:absolute}.duc svg{position:absolute;inset:0;width:100%;height:100%;opacity:1!important}.duc path{fill:none;stroke:#fff;stroke-width:2.4;stroke-dasharray:1;animation:duc .2s linear both;filter:drop-shadow(0 0 3px #000)}@keyframes duc{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.duh{position:fixed;inset:0;z-index:98;cursor:pointer}
+/* 지도자 일기토(lduel.js) */
+.ldhit{position:fixed;inset:0;z-index:98;cursor:pointer}.ldr h2{font-size:min(13vw,11vh,88px)}.ldr.l h2{color:#d8dcea;text-shadow:0 5px 0 #34405e,5px 0 0 #34405e,-5px 0 0 #34405e,0 -5px 0 #34405e,0 12px 0 #0009}.ldr.w h2{text-shadow:0 5px 0 #a8641c,5px 0 0 #a8641c,-5px 0 0 #a8641c,0 -5px 0 #a8641c,0 12px 0 #0009}
+.ldr p{position:absolute;left:0;right:0;margin:0;text-align:center;font:400 18px/1.3 Galmuri11,Galmuri,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #000}
 
 /* 장수팩 오픈(ui/fx/pack.js) */
 .pko{position:fixed;inset:0;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:40;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#17100a}
@@ -3676,7 +3685,7 @@ const SCN = [
     "반장"
    ],
    "ai": 2,
-   "handicap": -4
+   "handicap": -10
   },
   "rules": {
    "note": "장료 필수 출전, 전력 +2",
@@ -9850,7 +9859,7 @@ let castDone = null; // 방금 스킬·날씨 연출(CASTFX)로 이미 보여 �
 let pend = null, castRun = null; // castRun: 방금 발동에서 실제로 쓰인 부분 {sk, ab, kws}(조건이 안 맞은 능력은 빠짐)
 function applyMain(p, mv) {
   castRun = mv.type === 'skill' ? skillState(S, p, units(S.players[p]).find(u => u.uid === mv.uid))?.run : null; if (castRun) castRun.seal = !!S.players[1 - p].leader && !S.players[1 - p].leader.used; // 순욱: 봉쇄했는지, 이미 써서 1장 뽑았는지
-  const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
+  DUEL.keep(mv); const real = S; let last = null; HOOK.end = s => { last = structuredClone(s); };
   try { apply(real, p, mv); } finally { HOOK.end = null; }
   dexSee(last || real);
   if (last) { last.phase = 'end'; pend = { real, last }; S = last; }
@@ -9929,9 +9938,10 @@ async function roundEnd() {
   const h = real.history[real.history.length - 1], [a, b] = [h.scores[ME], h.scores[AI]];
   const ln = h.lanes ? ` · 전선 ${h.lanes[ME]}:${h.lanes[AI]}` : '';
   const hm = SCO && real.scn?.hold != null && h.winner !== ME ? (real.holdFail ? ` · 점수차 ${b - a}, 방어 실패` : ` · 점수차 ${Math.max(0, b - a)}, 방어 성공`) : '';
-  if (h.winner === ME) SFX.play('win'); else if (h.winner === AI) SFX.play('lose');
   log(`— ${h.round}라운드 합 ${a}:${b}${ln} —`); render(); await sleep(700); if (g !== gen) return;
-  { const w = whyOf(); (real.why ||= []).push(w); await roundPanel(h, w, (ln + hm).replace(/^ · /, '')); } if (g !== gen) return;
+  { const w = whyOf(); (real.why ||= []).push(w); const sub = (ln + hm).replace(/^ · /, ''), past = real.history.slice(0, -1);
+    const shown = await LDUEL.run({ round: h.round, scores: h.scores, winner: h.winner, hurt: [0, 1].map(p => past.filter(x => x.winner !== p).length), dead: [0, 1].map(p => real.phase === 'over' && real.winner !== p && h.winner !== p), sub: [sub, a === b && h.winner >= 0 && '동점은 위나라 승리'].filter(Boolean).join(' · ') }); // 두 지도자가 점수를 들고 부딪침
+    if (g !== gen) return; if (!shown) { if (h.winner >= 0) SFX.play(h.winner === ME ? 'win' : 'lose'); await roundPanel(h, w, sub); } } if (g !== gen) return;
   BST.leave(); await sweepFx(fin); if (g !== gen) return;
   S = real; seen.clear(); carry.forEach(x => seen.add(x));
   if (S.phase === 'over') { S.players.forEach(P => ROWS.forEach(r => { P.board[r] = []; })); S.fin = h.scores; } // 판이 끝나면 필드를 비우고 마지막 점수만 남겨요
@@ -9989,7 +9999,7 @@ const RUND = { cards: CARDS, get soldiers() { return SOLDIERS; }, weather: WEATH
   "minDeck": 10, "lostMax": 3, "feats": {"n": 3, "need": 2, "rate": "fame"},
   "sites": {"barracks": {"n": 2}, "drill": {"power": 3, "max": 6}, "hire": {"rate": "normal"}, "inn": {"rate": "normal"}, "depot": {"food": 1}},
   "forks": {"road": {"keep": true, "from": ["hire", "barracks", "drill"]}, "camp": {"keep": true, "from": ["hire", "barracks", "drill"]}},
-  "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": -2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
+  "nations": {"wei": {"foe": 8, "lord": "wei_caocao", "boss": "cao", "starter": ["조인", "만총", "조휴", "조진", "문빙", "곽회"]}, "shu": {"foe": -3, "lord": "shu_liubei", "boss": "liu", "starter": ["손건", "미축", "간옹", "유봉", "오반", "주창"]}, "wu": {"foe": 2, "lord": "wu_sunquan", "boss": "sun", "starter": ["주치", "주태", "서성", "주연", "제갈각", "감택"]}, "qun": {"foe": -1, "lord": "qun_dongzhuo", "boss": "dong", "starter": ["국의", "원담", "순우경", "고람", "황조", "포신"]}},
   "acts": [
     [
       {"t": "fight", "cap": 24, "hc": -2, "pay": {"merit": 20}, "win": [{"t": "fork", "at": "road"}]},
@@ -11221,8 +11231,118 @@ void main(){float a=1.,ad=1.;if(m==0)ad=.7;else if(m==1){a=max(0.,1.-length(v));
     r.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (drag) end(false); lv = +b.dataset.f; try { localStorage.setItem(KEY, lv); } catch (_) { } if (!lv) { reset(); if (S && $('p0 .tot')) render(); } up(); if (lv && boot()) { const c = mid(b.getBoundingClientRect()); SFX.play('smack'); shake += 9 * K(); burst(c.x, c.y, 22, 380, 90); } else if (lv) toast('이 기기에서는 손맛 연출을 쓸 수 없어요'); up(); }; up(); }
   return { get on() { return act(); }, get level() { return lv; }, get dragging() { return !!drag; }, land: (uid, p) => { queue.push({ uid, p }); }, sync, grab, bond, crash, tap, expect, clash, rally, wave,
     /** 스킬·날씨 연출(ui/fx/skills.js)이 쓰는 도구 */
-    kit: { GL, boot, stage, pops, ring, glow, burst, shards, slash, icons, jolt, buzz, wake, drop, rnd, clamp, mid, totEl, motes, K, add: q => { parts.push({ vx: 0, vy: 0, g: 0, d: 0, a: 1, k: 0, ...q }); if (parts.length > 900) parts.splice(0, parts.length - 900); wake(); }, quake: (n, st = 0) => { shake += n * K(); if (st) stop = st * K(); wake(); }, top: m => { mesh = [...mesh.filter(z => z !== m), m]; } },
+    kit: { GL, boot, stage, tex: texOf, pops, ring, glow, burst, shards, slash, icons, jolt, buzz, wake, drop, rnd, clamp, mid, totEl, motes, K, add: q => { parts.push({ vx: 0, vy: 0, g: 0, d: 0, a: 1, k: 0, ...q }); if (parts.length > 900) parts.splice(0, parts.length - 900); wake(); }, quake: (n, st = 0) => { shake += n * K(); if (st) stop = st * K(); wake(); }, top: m => { mesh = [...mesh.filter(z => z !== m), m]; } },
     lift(mv) { if (!act() || mv.type !== 'play' || from.has(mv.uid)) return; const e = handEl(mv.uid); if (!e) return; const b = mid(e.getBoundingClientRect()); if (b.w) from.set(mv.uid, { x: b.x, y: b.y, w: b.w, s: 1, r: 0, ty: 0 }); } };
+})();
+// ── 일기토 ── 두 장수가 화면 가운데로 나와 세 번 맞부딪치고, 전력이 낮은 쪽이 금 가며 깨짐. 같으면 둘 다 튕겨 나와 제자리로
+// 규칙은 모르고 보여 주기만 함: DUEL.run({ a, t, av, tv, broke, kept }) a=건 쪽 uid, t=받은 쪽 uid, av·tv=겨루는 전력, broke(uid)=깨진 순간(무대를 정리하기 전에 판에서 뺄 때), kept=수를 두기 전 카드들
+// 게임에서는 수를 둔 뒤 판을 다시 그리고 나서 연출이 도니, applyMain이 keep(mv)으로 두기 전 카드 모습(그때의 전력 숫자)을 챙겨 두고 CASTFX가 cast(uid)로 보여 줌
+// 한 번 누르면 마지막 충돌로 건너뜀
+const DUEL = (() => {
+  const T = FEEL.kit, { rnd, add } = T, C = [[1, .95, .75], [1, .62, .2], [.85, .12, .08]], W1 = [1, 1, 1];
+  const uOf = uid => [0, 1].flatMap(p => units(S.players[p])).find(u => u.uid === uid), S1 = (...a) => SFX.play(...a);
+  let held = null;
+  function keep(mv) {
+    held = null; const u = mv.type === 'skill' && uOf(mv.uid); if (!u || u.card.sk !== 'bijang') return;
+    held = new Map(); document.querySelectorAll('#board .card[data-uid]').forEach(el => { const r = el.getBoundingClientRect(), v = uOf(+el.dataset.uid); if (v && r.width) held.set(v.uid, { el, card: v.card, mine: units(S.players[ME]).includes(v), b: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: el.offsetWidth, h: r.height } }); });
+  }
+  /** 방금 끝난 일기토를 보여 주고, 이미 보여 준 카드 uid 모음을 돌려줌. 못 하면 null */
+  async function cast(uid) { const D = S.duel, k = held; held = null; if (!D || D.uid !== uid || !k?.has(uid) || !k.has(D.foe)) return null; const ok = await run({ a: uid, t: D.foe, av: D.pow[0], tv: D.pow[1], kept: k }); return ok ? new Set([uid, D.foe]) : null; }
+  async function run({ a, t, av, tv, broke, kept }) {
+    if (!FEEL.on) return false; const gone = kept ? [a, t].filter(u => !uOf(u)) : [], old = kept && new Map([a, t].map(u => [u, T.tex(kept.get(u).el)])); const s = await T.stage([a, t], gone.length ? gone.map(u => ({ uid: u, el: kept.get(u).el, b: kept.get(u).b })) : null); if (!s) return false; if (old) for (const [u, x] of old) if (s.get(u)) s.get(u).m.t = x; const A = s.get(a), B = s.get(t); if (!A || !B) { s.end(); return false; }
+    const k = T.K(), mineA = (kept?.get(a).mine) ?? units(S.players[ME]).some(u => u.uid === a), aL = POR.matches ? mineA : A.home.x < B.home.x, [L, R] = aL ? [A, B] : [B, A], /* 화면에서 있던 쪽에 섬. 세로 화면은 내가 왼쪽 */ lose = av === tv ? null : av > tv ? B : A, win = lose && (lose === A ? B : A), W = innerWidth, H = innerHeight;
+    const w = Math.min(W * .36, H * .34, 250), h = w * 1.4, cx = W / 2, cy = H * (POR.matches ? .44 : .5), ok = () => s.ok(), t0 = performance.now(), out = () => { veil.remove(); hit.remove(); s.end(); return true; };
+    let skip = false, tap = null; const hit = document.createElement('div'), wait = async ms => { if (!skip) await Promise.race([sleep(ms), new Promise(r => { tap = r; })]); return ok(); }; hit.className = 'duh'; hit.onclick = () => { if (performance.now() - t0 > 500) { skip = true; tap?.(); } }; document.body.appendChild(hit);
+    const veil = document.createElement('i'); veil.className = 'skdk duk'; document.body.appendChild(veil);
+    const ui = document.createElement('div'); ui.className = 'duel'; ui.innerHTML = `<h2 style="top:${cy - h * .5 - Math.min(92, H * .13)}px">일기토</h2>`; s.box.appendChild(ui); ui.firstChild.animate([{ transform: 'translateX(-50%) scale(3.4) rotate(-9deg)', opacity: 0 }, { transform: 'translateX(-50%) scale(.9) rotate(2deg)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)' }], { duration: 300, easing: 'ease-in' });
+    // 1. 가운데로 나와 마주 섬
+    const at = (x, d, o = {}) => { x.m.to = { x: cx + d, y: cy + (o.y || 0), w, s: o.s || 1, lift: o.lift ?? .9, gold: o.gold ?? .3 }; }; for (const x of [L, R]) { x.m.gc = x === L ? [.45, .72, 1] : [1, .42, .3]; x.m.st = 150; x.m.da = 19; } S1('whoosh'); S1('gong'); at(L, -w * .78); at(R, w * .78); L.m.tr = -.05; R.m.tr = .05; if (!await wait(430)) return out();
+    S1('thud'); if (!await wait(330)) return out();
+    // 2. 세 번 맞부딪침: 갈수록 멀리 물러났다가 더 세게
+    for (let i = 0; i < 3; i++) { if (skip) i = 2;
+      const p = [.6, .85, 1.5][i], last = i === 2, bk = Math.min(w * [.98, 1.05, 1.25][i], W / 2 - w * .5), y = [-.07, .07, 0][i] * h; for (const [x, d] of [[L, -1], [R, 1]]) { x.m.st = 260; x.m.da = 21; x.m.tr = d * [.13, -.13, .2][i]; at(x, d * bk, { y: d * y, s: last ? 1.12 : 1.04, lift: 1.2, gold: last ? .5 : .3 }); } if (last) S1('rise', .32); if (!await wait([190, 170, 340][i])) return out();
+      for (const [x, d] of [[L, -1], [R, 1]]) { x.m.st = 2900; x.m.da = 66; x.m.tr = d * -.07; at(x, d * w * .46, { y: d * y * .4, s: 1.08, gold: .4 }); } S1('charge'); if (!await wait(95)) return out();
+      if (last) { if (skip) for (const [x, d] of [[L, -1], [R, 1]]) Object.assign(x.m, { x: cx + d * w * .46, y: cy, w, s: 1.08, r: 0 }); skip = false; hit.remove(); } const a0 = rnd(-.5, .5) + 1.57; T.quake(16 * p, .08 * p); T.buzz(last ? [40, 30, 60] : 22); S1('a_slam', p); S1(last ? 'smack' : 'slash'); if (last) S1('multi', 1); T.glow(cx, cy, h * 1.7 * p, W1, .1, .75); T.glow(cx, cy, h * 2.2 * p, C[1], .28, .4); T.ring(cx, cy, h * 1.9 * p, W1, .26); T.ring(cx, cy, h * 1.3 * p, C[1], .4);
+      for (const [r, l] of [[a0, 2.6], [a0 + .8, 1.7], [a0 - .9, 1.9]]) add({ x: cx, y: cy, r, z: 16 * p, len: h * l * p / (16 * p), c: W1, l: .16, k: 1 }); T.shards(cx, cy, 0, 16 * p, 900, C); T.shards(cx, cy, 3.14, 16 * p, 900, C); T.burst(cx, cy, 26 * p, 620, 120, 0, C);
+      L.m.fl = R.m.fl = .22; if (last) break;
+      for (const [x, d] of [[L, -1], [R, 1]]) { x.m.vx += d * 900 * k; x.m.vr += d * 5 * k; x.m.vty += d * 6 * k; } if (!await wait(90)) return out();
+    }
+    // 3. 약한 쪽에 금이 가고, 한 박자 뒤에 깨짐
+    if (!lose) { S1('guard'); for (const [x, d] of [[L, -1], [R, 1]]) { x.m.st = 90; x.m.da = 13; x.m.vx += d * 1500 * k; x.m.vr += d * 9 * k; at(x, d * w * .95); x.m.tr = 0; } if (!await wait(620)) return out(); }
+    else {
+      const d = lose === L ? -1 : 1, lx = cx + d * w * .5, cr = document.createElement('div'); lose.m.st = win.m.st = 700; lose.m.da = win.m.da = 44; at(lose, d * w * .5, { gold: 0, lift: .5 }); at(win, -d * w * .5, { s: 1.1, gold: .45 }); lose.m.tr = d * .06; win.m.tr = 0; if (!await wait(70)) return out();
+      cr.className = 'duc'; cr.innerHTML = CRACK; cr.style.cssText = `left:${lx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;rotate:${d * .06}rad`; ui.appendChild(cr); S1('crack'); if (!await wait(330)) return out();
+      const c = kept ? kept.get(lose.uid).card : uOf(lose.uid).card, e = document.createElement('div'); e.style.cssText = `position:fixed;left:${lx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;background-size:cover;background-image:${imgOf(c)}`; s.box.appendChild(e); cr.remove(); T.drop(lose.m); S1('kill'); S1('shatter'); shatter(e, 12, [d, -.1]); e.remove();
+      T.quake(26, .11); T.buzz([30, 20, 70]); T.glow(lx, cy, h * 2.6, C[1], .35, .7); T.ring(lx, cy, h * 2.6, C[0], .42); T.shards(lx, cy, d > 0 ? 0 : 3.14, 34, 980, C);
+      win.m.st = 260; win.m.da = 17; win.m.vs += 4 * k; win.m.to = { x: cx - d * w * .16, y: cy, w, s: 1.3, lift: 1.2, gold: .5 }; if (!await wait(720)) return out(); broke?.(lose.uid);
+    }
+    // 4. 남은 장수는 제자리로
+    ui.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }); veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); for (const x of lose ? [win] : [L, R]) { x.m.st = 300; x.m.da = 27; x.m.tr = 0; x.m.to = { x: x.home.x, y: x.home.y, w: x.home.w }; } S1('whoosh'); await wait(330); S1('land'); return out();
+  }
+  return { run, keep, cast };
+})();
+// ── 지도자 일기토 ── 라운드가 끝나면 두 지도자가 최종 점수를 들고 나와 한 번 크게 부딪치고, 진 쪽이 밀려나거나 깨지면서 결과가 뜸(모양은 duel.css)
+// LDUEL.run({ round, scores, winner, hurt, dead, sub }) scores·hurt·dead=[선수 0, 선수 1], hurt=이미 진 라운드 수(흉터), dead=이 라운드로 판에서 진 쪽(산산조각, 아니면 금이 가며 제자리로 튕겨 나감), sub=결과 아래 한 줄
+// 연출을 못 하면(손맛 끔, 그림 없음) false를 돌려주니 결과판(roundPanel)을 대신 띄울 것. 승패 소리도 여기서 냄
+// 누르면: 부딪치기 전에는 부딪치는 순간으로 건너뛰고, 결과가 뜬 뒤에는 닫힘
+const LDUEL = (() => {
+  const T = FEEL.kit, { rnd, add } = T, C = [[1, .95, .75], [1, .62, .2], [.85, .12, .08]], W1 = [1, 1, 1], S1 = (...a) => SFX.play(...a);
+  const CR = [...CRACK.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), SCAR = ['M100 40L82 34L70 14L74 0', 'M82 34L86 54L100 62', 'M70 14L56 6'], load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+  const cssUrl = v => /url\("?([^")]+)"?\)/.exec(v)?.[1], root = n => cssUrl(getComputedStyle(document.documentElement).getPropertyValue(n)) || cssUrl(getComputedStyle(document.body).getPropertyValue(n));
+  /** 들고 나오는 지도자의 모습. 게임에 있는 그림만 씀. n=금(0 없음, 1 지난 라운드의 흉터, 2 방금 금이 감, 3 산산조각 직전)
+   * 지도자 칸(나라 풍경·금테·초상화)과 그 아래의 동그란 점수판. left=화면 왼쪽에 서는지(마주 보게) */
+  async function face(p, score, n, left) {
+    const P = S.players[p], id = P.leader && lcardOf(P.leader); if (!id || !IMG[id]) return null; const seal = await load(cssUrl(getComputedStyle(document.querySelector(`#p${p} .tot`)).backgroundImage)); if (!seal) return null;
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; const sx = 165, sy = 358, sz = 172;
+    const el = document.querySelector(`#p${p}`), [bg, fr, fc] = await Promise.all([cssUrl(getComputedStyle(el).getPropertyValue('--pnw')) || root('--bg-pnw_' + P.faction), root('--sk-frame'), FACES[left ? id : id + '_l'] || FACES[id]].map(u => u ? load(u) : null)); if (!fc) return null;
+    x.fillStyle = getComputedStyle(el).getPropertyValue('--fd') || '#241a12'; x.fillRect(6, 6, 318, 450); if (bg) { const h = 330 * bg.height / bg.width; x.drawImage(bg, 6, Math.min(6, (462 - h) * .6), 318, Math.max(h, 450)); }
+    const g = x.createLinearGradient(0, 300, 0, 420); g.addColorStop(0, '#0a081000'); g.addColorStop(1, '#0a0810c8'); x.fillStyle = g; x.fillRect(6, 300, 318, 156);
+    const z = Math.min(296 / fc.width, 316 / fc.height), fw = fc.width * z, fh = fc.height * z; x.drawImage(fc, 165 - fw / 2, 356 - fh, fw, fh);
+    if (fr) { const a = 10, b = 40, W = fr.width, H = fr.height; for (const [u, U, dx, dw] of [[0, a, 0, b], [a, W - 2 * a, b, 330 - 2 * b], [W - a, a, 330 - b, b]]) for (const [v, V, dy, dh] of [[0, a, 0, b], [a, H - 2 * a, b, 462 - 2 * b], [H - a, a, 462 - b, b]]) if (u !== a || v !== a) x.drawImage(fr, u, v, U, V, dx, dy, dw, dh); }
+    x.drawImage(seal, sx - sz / 2, sy - sz / 2, sz, sz); const t = String(score), fs = Math.round(sz * (t.length > 2 ? .34 : .42)); await document.fonts.load(`800 ${fs}px PX`, '0'); x.font = `800 ${fs}px PX,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const m = x.measureText(t), y = sy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - 2; x.fillStyle = '#0009'; x.fillText(t, sx, y + 5); x.fillStyle = '#fff6e0'; x.fillText(t, sx, y);
+    if (n) { x.save(); x.scale(3.3, 3.3); x.lineJoin = 'miter'; for (const [w, s] of [[4.4, '#1a0d08'], [1.7, '#fff']]) { x.lineWidth = w; x.strokeStyle = s; (n > 2 ? CR : n > 1 ? CR.slice(0, 4) : SCAR).forEach(d => x.stroke(new Path2D(d))); } x.restore(); }
+    const e = document.createElement('div'); e.className = 'tS'; e.style.backgroundImage = `url(${c.toDataURL()})`; return e;
+  }
+  async function run({ round, scores, winner, hurt = [0, 0], dead = [false, false], sub = '' }) {
+    if (!FEEL.on) return false;
+    const pos = p => { const r = [`#p${p} .ld`, p === ME && '#bLeader'].map(q => q && document.querySelector(q)?.getBoundingClientRect()).find(r => r?.width); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(r.width, 80) } : { x: innerWidth / 2, y: p === ME ? innerHeight : 0, w: 60 }; };
+    // 화면에서 왼쪽에 있는 지도자가 왼쪽에 섬. 세로 화면처럼 위아래로 있으면 내가 왼쪽
+    const hx = [0, 1].map(p => pos(p).x), li = Math.abs(hx[0] - hx[1]) > 80 ? (hx[0] < hx[1] ? 0 : 1) : ME;
+    const g = gen, el = await Promise.all([0, 1].map(p => face(p, scores[p], Math.min(1, hurt[p]), p === li))), bad = await Promise.all([0, 1].map(p => winner === p ? null : face(p, scores[p], dead[p] ? 3 : 2, p === li))); if (g !== gen || !el[0] || !el[1]) return false;
+    const s = await T.stage([], [0, 1].map(p => ({ uid: 'ld' + p, el: el[p], b: pos(p) }))); if (!s) return false; const X = [0, 1].map(p => s.get('ld' + p)); bad.forEach((e, p) => { if (e) X[p].bad = T.tex(e); });
+    const L = X[li], R = X[1 - li], lose = [0, 1].filter(p => winner !== p).map(p => X[p]), win = winner >= 0 ? X[winner] : null, sd = x => x === L ? -1 : 1;
+    const k = T.K(), W = innerWidth, H = innerHeight, w = Math.min(W * .37, H * .34, 270), h = w * 1.4, cx = W / 2, cy = H * (POR.matches ? .47 : .5), over = dead[0] || dead[1];
+    const veil = document.createElement('i'), hit = document.createElement('div'); veil.className = 'skdk duk'; hit.className = 'ldhit'; document.body.append(veil, hit);
+    let skip = false, tap = null; const t0 = performance.now(), ok = () => s.ok(), wait = async ms => { if (!skip) await Promise.race([sleep(ms), new Promise(r => { tap = r; })]); return ok(); }, out = () => { veil.remove(); hit.remove(); s.end(); return true; };
+    hit.onclick = () => { if (performance.now() - t0 < 300) return; skip = true; tap?.(); };
+    const at = (x, d, o = {}) => { x.m.to = { x: cx + d, y: cy + (o.y || 0), w, s: o.s || 1, lift: o.lift ?? .9, gold: o.gold ?? .3 }; }, both = f => { f(L, -1); f(R, 1); };
+    // 1. 각자 자리에서 나와 마주 섬 → 물러났다가
+    both((x, d) => { x.m.gc = x === X[ME] ? [.45, .72, 1] : [1, .42, .3]; x.m.st = 170; x.m.da = 20; x.m.tr = d * .05; at(x, d * w * .72); }); S1('whoosh'); S1('gong'); if (!await wait(480)) return out();
+    both((x, d) => { x.m.st = 240; x.m.da = 22; x.m.tr = d * .2; at(x, d * Math.min(w * 1.2, W / 2 - w * .5), { s: 1.1, lift: 1.2, gold: .5 }); }); S1('rise', .3); if (!await wait(240)) return out();
+    both((x, d) => { x.m.st = 2900; x.m.da = 66; x.m.tr = d * -.07; at(x, d * w * .47, { s: 1.08, gold: .4 }); }); S1('charge'); if (!await wait(95)) return out();
+    // 2. 한 번 크게 부딪침
+    if (skip) both((x, d) => { Object.assign(x.m, { x: cx + d * w * .47, y: cy, w, s: 1.08, r: 0 }); }); skip = false;
+    T.quake(26, .13); T.buzz([40, 30, 60]); S1('a_slam', 1.5); S1('smack'); T.glow(cx, cy, h * 2.6, W1, .1, .8); T.glow(cx, cy, h * 3.2, C[1], .3, .45); T.ring(cx, cy, h * 2.8, W1, .28); T.ring(cx, cy, h * 1.9, C[1], .42);
+    const a0 = 1.57 + rnd(-.4, .4); for (const [r, l] of [[a0, 3.6], [a0 + .8, 2.4], [a0 - .9, 2.7]]) add({ x: cx, y: cy, r, z: 24, len: h * l / 24, c: W1, l: .17, k: 1 }); for (const r of [0, 3.14]) T.shards(cx, cy, r, 24, 950, C); L.m.fl = R.m.fl = .22;
+    for (const x of lose) if (x.bad) x.m.t = x.bad; S1('crack'); if (!await wait(210)) return out();
+    // 3. 진 쪽: 산산조각 또는 제자리로 튕겨 나감
+    for (const x of lose) {
+      const d = sd(x), lx = cx + d * w * .47;
+      const i = x === X[0] ? 0 : 1;
+      if (dead[i]) { const e = document.createElement('div'); e.style.cssText = `position:fixed;left:${lx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;background-size:cover;background-image:${bad[i].style.backgroundImage}`; s.box.appendChild(e); T.drop(x.m); shatter(e, 16, [d, -.1]); e.remove(); T.glow(lx, cy, h * 2.6, C[1], .35, .7); T.ring(lx, cy, h * 2.6, C[0], .42); T.shards(lx, cy, d > 0 ? 0 : 3.14, 34, 980, C); }
+      else { x.m.st = 95; x.m.da = 15; x.m.vr += d * 13 * k; x.m.tr = d * .32; x.m.to = { x: x.home.x, y: x.home.y, w: x.home.w, s: 1, lift: .3, gold: 0 }; T.shards(lx, cy, d > 0 ? 0 : 3.14, 14, 700, C); }
+    }
+    if (over) { S1('kill'); S1('shatter'); T.quake(30, .1); T.buzz([30, 20, 70]); } else { S1('brk'); T.quake(12); }
+    // 4. 이긴 지도자가 앞으로, 결과 글자
+    if (win) { T.top(win.m); win.m.st = 260; win.m.da = 17; win.m.vs += 4 * k; win.m.tr = 0; win.m.to = { x: cx, y: cy, w, s: 1.16, lift: 1.2, gold: .55 }; } if (!await wait(150)) return out();
+    const won = winner === ME, ui = document.createElement('div'); ui.className = 'duel ldr ' + (winner < 0 ? 't' : won ? 'w' : 'l');
+    ui.innerHTML = `<h2 style="top:${win ? cy - h * .58 - Math.min(100, H * .13) : cy - 40}px">${round}라운드 ${winner < 0 ? '무승부' : won ? '승리' : '패배'}</h2>${sub ? `<p style="top:${win ? cy + h * .58 + 16 : cy + 24}px">${sub}</p>` : ''}`; s.box.appendChild(ui);
+    ui.firstChild.animate([{ transform: 'translateX(-50%) scale(3.2) rotate(-7deg)', opacity: 0 }, { transform: 'translateX(-50%) scale(.92) rotate(1deg)', opacity: 1, offset: .6 }, { transform: 'translateX(-50%)' }], { duration: 280, easing: 'ease-in' });
+    S1(winner < 0 ? 'guard' : won ? 'win' : 'lose'); if (!await wait(over ? 1500 : 1100)) return out();
+    // 5. 남은 카드는 지도자 칸으로
+    for (const e of [ui, veil]) e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); if (win) { win.m.st = 300; win.m.da = 27; win.m.to = { x: win.home.x, y: win.home.y, w: win.home.w }; S1('whoosh'); } skip = false; await wait(230); return out();
+  }
+  return { run };
 })();
 // ── 환경 설정: 게임 초기화 ──
 // 진행 기록(jjg_*)을 모두 지우고 처음 켠 상태로 다시 시작함. 소리·손맛·정렬처럼 기기에 맞춘 설정만 남김.
@@ -11813,6 +11933,7 @@ const CASTFX = (() => {
   async function run(b4, mv, p, runs) {
     if (!FEEL.on || !['skill', 'play', 'leader'].includes(mv.type)) return null; const wc = b4.wc?.get(mv.uid), after = snap(), kind = wc ? wc.kind : mv.type !== 'play' && wxKind(b4.wx, after.wx); if (mv.type !== 'skill' && !kind) return null;
     const c = mv.type === 'skill' ? b4.get(mv.uid)?.c : null, r = c && runs, key = r ? (r.sk ? c.sk : r.ab ? c.ability.key : r.kws[0]) : null; if (mv.type === 'skill' && !SKFX[key]) return null;
+    if (key === 'bijang') { const L = await DUEL.cast(mv.uid); if (L) return L; } // 여포: 카드 두 장이 가운데로 나와 부딪침(못 하면 아래의 공통 연출)
     const D = SKFX[key], X = diff(b4, after, p, mv, c ? mv.uid : null); X.cs = PAL[c ? D.c : WXC[kind]]; if (kind === 'clear') X.wet = WXV.held().map(o => o.uid).filter(u => u != null && !X.buffs.some(h => h.uid === u) && after.has(u)); if (mv.type === 'skill' && mv.target != null && !X.hits.some(h => h.uid === mv.target) && !X.kills.some(h => h.uid === mv.target)) X.moved.length || X.hits.push({ uid: mv.target, d: 0 }); // 일기토에서 진 경우에도 상대를 무대에 올림
     const zero = X.hits.filter(h => !h.d).map(h => h.uid), fx = $('fx'), bn = $('fxb'); fxSkip = false; fx.classList.add('on'); document.querySelectorAll('.landfx').forEach(e => e.remove());
     let veil = null; const s = X.s = await open(X), off = () => { veil?.remove(); s?.end(); fx.classList.remove('on'); bn.classList.remove('on'); }; if (!s) { off(); return null; } zero.forEach(u => s.done.add(u)); if (zero.length) s.tg = s.tg.filter(x => !zero.includes(x.uid)); X.src = c ? s.get(mv.uid) : null; X.h = X.src?.h || (document.querySelector('#grid .cell')?.offsetHeight || 110); if (c && !X.src) { off(); return null; }
