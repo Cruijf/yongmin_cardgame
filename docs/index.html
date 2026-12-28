@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="68047aaabc">
+<meta name="jjg-ver" content="470638c72a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -9238,8 +9238,6 @@ function lostOf(o, n, faction) {
   return was.length === 1 ? was[0][1] : '받던 효과';
 }
 function snap(st = S) { const m = new Map(); for (const p of [0, 1]) for (const r of ROWS) for (const u of st.players[p].board[r]) m.set(u.uid, { v: unitPower(st, p, u), p, c: u.card, r, col: u.col, rx: reactOf(st, p, u), pw: u.power, wet: weatherHits(st, st.players[p], u), ...gainsOf(st, p, u) }); m.wc = new Map(st.players.flatMap(P => P.hand).filter(u => u.card.type === 'weather').map(u => [u.uid, u.card])); m.wx = JSON.stringify(st.weather); m.bd = bondSnap(st); return m; }
-/** 맞은 카드 위의 숫자. 날씨가 새로 걸린 카드는 깎인 양 대신 결과(→1). o=맞은 뒤, was=맞기 전(snap의 항목) */
-const hitN = (d, o, was) => o?.wet && !was?.wet ? '→' + o.v : d;
 const elOf = uid => document.querySelector(`#board .card[data-uid="${uid}"]`);
 function chip(el, txt, col, icon) { // 효과 이름표: 아이콘 + 이름, 튀어나오듯 등장 + 빛무리
   const b = el.getBoundingClientRect(), d = document.createElement('div');
@@ -9382,7 +9380,7 @@ async function playSeq(before, mv, p) {
     const el = elOf(h.uid); if (!el) continue; unspot(); if (att) spot(att); spot(el);
     el.animate([{ transform: 'translateX(0) scale(1.25)' }, { transform: 'translateX(-7px) scale(1.25)', filter: 'brightness(2.2)' }, { transform: 'translateX(7px) scale(1.25)' }, { transform: 'translateX(0) scale(1.25)' }], { duration: 620 });
     const lbl = (h.o.p === p ? '자해 ' : '') + dmgLab;
-    SFX.play('hit'); const n = hitN(h.d, h.o, h.was); floatNum(el, n, '#ff6a5a'); chip(el, `${n} · ${lbl}`, '#ff6a5a', '✖'); await tick(900);
+    SFX.play('hit'); floatNum(el, h.d, '#ff6a5a'); chip(el, `${h.d} · ${lbl}`, '#ff6a5a', '✖'); await tick(900);
   }
   for (const k of kills) {
     unspot(); if (att) spot(att);
@@ -9433,7 +9431,7 @@ function cellEl(p, r, c, hl, tag) {
     const sb = skillBtn(p, u); if (sb) k.appendChild(sb);
     if (!exposed(P, u)) d.classList.add('guard');
     if (isAlien(P, u)) { d.classList.add('alien'); d.dataset.al = u.card.alien && u.home === p ? (p === ME ? '투항' : '용병') : (u.card.kw || []).includes('yongbyeong') ? '용병' : '포로'; }
-    const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '파괴' : ch.k === 'steal' ? '탈취' : ch.to != null ? '→' + ch.to : (ch.k === 'react' ? RXN[ch.rx.k] + ' ' : '') + (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
+    const ch = pvInfo?.chg.get(u.uid); if (ch) { k.classList.add('pv-' + ch.k); const e = document.createElement('div'); e.className = 'pvchip ' + ch.k; e.textContent = ch.k === 'kill' ? '파괴' : ch.k === 'steal' ? '탈취' : (ch.k === 'react' ? RXN[ch.rx.k] + ' ' : '') + (ch.d > 0 ? '+' : '') + ch.d; k.appendChild(e); }
   } else if (p === AI && thrM.has(key) && !sel?.foe) { d.classList.add('thr'); d.title = '상대가 여기를 채우면 ' + thrM.get(key).join('·') + ' 완성'; const t = document.createElement('i'); t.className = 'thn'; { const L = thrM.get(key); t.textContent = POR.matches ? L[0] + (L.length > 1 ? `+${L.length - 1}` : '') : '⚠ ' + L.slice(0, 2).join('·'); } d.appendChild(t); }
   else if ((p === ME || sel?.foe) && mode === 'play' && sel?.rows?.includes(r) && busy === false && sel.uid) {
     const foe = p === AI ? { foe: true } : {}; // 용병은 상대 빈칸에도
@@ -9626,15 +9624,15 @@ function fmPop(x) { // 진형 전용 툴팁: 보드 위에 크게 표시
   const st = x.bonded ? '✔ 결속 중' : x.broken ? `${x.broken === 'counter' ? '상성에 깨짐' : '쓰러져서 깨짐'} · 다음 라운드부터 가능` : x.sub ? '더 큰 진형이 적용 중' : x.blocked ? '다른 병종이 막고 있어요' : `${x.have} / ${x.need}`;
   $('fmpop').innerHTML = `<button class="x" onclick="fmClose()">✕</button><h3>${f.name} <em class="fb at">결속 ×${x.mult / 10}</em></h3>
     <div class="pp"><div class="shp"><i>전열</i><i>중열</i><i>후열</i>${g}</div><div class="pd"><p>${f.desc}${f.vars.length > 1 ? ' (좌우 반대도 가능)' : ''}</p><p class="st ${x.bonded ? 'ok' : ''}">${st}</p>${LINE_TXT[f.id] ? `<p class="lnk">${LINE_TXT[f.id]}</p>` : ''}</div></div>
-    <div class="mm"><span class="mu up">${FNAME[FBEATS[t][0]]}형을 이겨요</span> <span class="mu dn">${by}형에 져요</span> ${x.broken || x.bonded ? '' : pr > 0 ? '<b class="up">완성하면 상대 결속 파괴!</b>' : pr < 0 ? '<b class="dn">지금은 상대 진형에 막혀요</b>' : ''}</div>`;
+    <div class="mm"><span class="mu up">${FNAME[FBEATS[t][0]]}형에 강함</span> <span class="mu dn">${by}형에 약함</span> ${x.broken || x.bonded ? '' : pr > 0 ? '<b class="up">완성하면 상대 결속 파괴!</b>' : pr < 0 ? '<b class="dn">지금은 상대 진형에 막혀요</b>' : ''}</div>`;
   $('fmpop').classList.add('show'); $('fmbg').classList.add('show');
 }
 function fmClose() { $('fmpop').classList.remove('show'); $('fmbg').classList.remove('show'); }
-const leadTxt = d => `<span class="pc ld2 ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `${d} 앞섬` : d < 0 ? `${-d} 뒤짐` : '동점'}</span>`; // 미리보기의 결론: 이 수를 두면
+const leadTxt = d => `<span class="pc ld2 ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? `${d}점 앞섬` : d < 0 ? `${-d}점 뒤짐` : '동점'}</span>`; // 미리보기의 결론: 이 수를 두면
 function leadChip() { // 패스 판단 도우미: 지금 점수차와, 상대가 패스했으면 이기려면 몇 점 더 필요한지
   const d = score(S, ME) - score(S, AI), O = S.players[AI];
-  if (O.passed) return d > 0 ? `<div class="ldd up">이기는 중</div>` : `<div class="ldd dn">${1 - d} 부족</div>`;
-  return `<div class="ldd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? d + ' 앞섬' : d < 0 ? -d + ' 뒤짐' : '동점'}</div>`;
+  if (O.passed) return d > 0 ? `<div class="ldd up">이기는 중</div>` : `<div class="ldd dn">${1 - d}점 부족</div>`;
+  return `<div class="ldd ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? d + '점 앞섬' : d < 0 ? -d + '점 뒤짐' : '동점'}</div>`;
 }
 // 세로 모드: 보드 장수를 누르면 상대 지도자 카드 자리에 그 장수의 전력 구성을 보여줘요(다시 누르면 닫힘)
 let infoUid = null;
@@ -9649,7 +9647,7 @@ function unitInfo() {
   const wd = wet && c.immune ? v - (u.power + bd + (rx?.n || 0) + wy.sk) : 0; // 영웅은 날씨로 정해진 만큼만 깎임
   const adds = hit ? [['인연', u.power < 1 ? bd : 0], ['날씨', v - u.power - (u.power < 1 ? bd : 0)]] : [['날씨', wd], ['인연', bd], [rx ? RXN[rx.k] : '', rx?.n || 0], ['응원', wy.cheer], ['특성', wy.trait], ['능력', v - wd - u.power - bd - (rx?.n || 0) - wy.cheer - wy.trait]];
   const ab = chipsOf(c).filter(x => x.sec === '능력').map(x => x.tt), d = document.createElement('div'); d.className = 'uinf ' + (p === ME ? 'me' : 'ai');
-  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ...adds].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : k === '날씨' && hit ? '→1' : sg(n)}</em></p>`).join('')}${inB ? `<p><span>${F_OF(bs.id).name}</span><em class="up">×${bs.mult}</em></p>` : ''}${ab.length ? `<small>★ ${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
+  d.innerHTML = `<b>${c.name}</b><strong class="${v > c.power ? 'up' : v < c.power ? 'dn' : ''}">${v}</strong>${[['기본', c.power], ['변화', u.power - c.power], ...adds].filter(([k, n]) => k === '기본' || n).map(([k, n]) => `<p><span>${k}</span><em class="${k === '기본' ? '' : n > 0 ? 'up' : 'dn'}">${k === '기본' ? n : sg(n)}</em></p>`).join('')}${inB ? `<p><span>${F_OF(bs.id).name}</span><em class="up">×${bs.mult}</em></p>` : ''}${ab.length ? `<small>★ ${ab.join(' · ')}</small>` : ''}<u>자세히</u>`;
   d.onclick = () => { infoUid = null; unitInfo(); }; d.querySelector('u').onclick = e => { e.stopPropagation(); peek(c, true); };
   sd.appendChild(d); sd.classList.add('hasinf'); document.querySelector(`#grid [data-uid="${infoUid}"]`)?.classList.add('isel');
 }
@@ -9709,7 +9707,7 @@ function render() {
       i.rand ? '' : ar(i.tot[0], i.tot[1], '나') + ar(i.tot[2], i.tot[3], '상대') + leadTxt(i.tot[1] - i.tot[3]) +
       i.bev.map(e => { const m = e.q === ME, nm = F_OF(e.id).name; return e.t === 'form' ? `<span class="pc ${m ? 'up' : 'dn'}">${m ? '' : '상대 '}${nm} ×${bondMult(F_OF(e.id).need) / 10}</span>` : e.t === 'break' ? `<span class="pc ${m ? 'dn' : 'up'}">${m ? '내' : '상대'} ${nm} 깨짐</span>` : m ? `<span class="pc dn">${nm} 상성에 막힘</span>` : ''; }).join('') +
       (i.late ? `<span class="pc">${i.late[0]} 날씨가 걷히면 ${i.late[1]}</span>` : '') + ko + (i.hand > 0 && !i.lead ? `<span class="pc up">뽑기 ${i.hand}</span>` : '') + (i.seal ? '<span class="pc up">지도자 봉쇄</span>' : '') + (i.ohand < 0 ? `<span class="pc up">상대 손패 ${i.ohand}</span>` : '') +
-      (i.lead || i.wxc ? [] : [...new Set(i.wx.map(([r, w]) => (w ? WXKO[w] || '날씨' : '날씨 해제')))]).map(t => `<span class="pc">${t}</span>`).join('') + (i.dud ? '<span class="pc dn">변화 없음</span>' : '')) +
+      (i.lead ? [] : [...new Set(i.wx.map(([r, w]) => (w ? WXKO[w] || '날씨' : '날씨 해제')))]).map(t => `<span class="pc">${t}</span>`).join('') + (i.dud ? '<span class="pc dn">변화 없음</span>' : '')) +
       `<span class="pvb"><button onclick="pvConfirm()">확정</button><button onclick="pvCancel()">취소</button></span>`;
   }
   const mp = S.players[ME].mulligans;
@@ -9823,8 +9821,8 @@ function setPv(mv) {
   const T = trySim(mv.look ? { ...mv, arg: leaderState(S, ME).picks[0] } : mv); // look: 무엇을 고를지는 확정한 뒤에 정하므로 손패 수 변화만 미리 보여 줌
   if (!T) { pv = null; pvInfo = null; return render(); } SFX.play('aim');
   const C = T.C, ended = !!T.end, b = snap(S), a = snap(C), chg = new Map(); let kills = 0, steals = 0;
-  for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, to: n.wet && !o.wet ? n.v : null, rx: n.rx }); }
-  const info = { wxc: b.wc.has(mv.uid), chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv, duel: mv.type === 'skill' && C.duel?.uid === mv.uid && C.duel.foe === mv.target ? C.duel : null };
+  for (const [uid, o] of b) { const n = a.get(uid); if (!n) { chg.set(uid, { k: 'kill' }); kills++; } else if (n.p !== o.p) { chg.set(uid, { k: 'steal' }); steals++; } else if (n.v !== o.v) chg.set(uid, { k: n.v < o.v ? 'dn' : n.p !== ME && n.rx && n.rx.n > (o.rx?.n || 0) ? 'react' : 'up', d: n.v - o.v, rx: n.rx }); }
+  const info = { chg, kills, steals, ended, ghost: a.get(mv.uid)?.v, mv, duel: mv.type === 'skill' && C.duel?.uid === mv.uid && C.duel.foe === mv.target ? C.duel : null };
   if (!ended) { const was = new Map(units(S.players[AI]).map(u => [u.uid, u.power])), low = units(C.players[AI]).map(u => [u, u.power - (was.get(u.uid) ?? u.power)]).filter(([u, d]) => d < 0 && !chg.has(u.uid)); if (low.length) info.late = [low[0][0].card.name + (low.length > 1 ? ` 외 ${low.length - 1}명` : ''), Math.min(...low.map(x => x[1]))]; } // 날씨로 이미 1이라 보이는 전력은 그대로인 피해
   if (!ended) {
     info.beast = [0, 1].map(q => beastsOf(C.players[q])); info.bev = bondEvents(b.bd, a.bd, ME); info.fmCells = new Set(); info.brkCells = [new Set(), new Set()];
@@ -11823,7 +11821,7 @@ const CASTFX = (() => {
     /** 카드 하나가 맞음: 숫자를 찍거나 부숨 */
     s.land = (x, a = null, cs = X.cs) => {
       if (!x || s.done.has(x.uid)) return; s.done.add(x.uid); const h = s.hits.find(v => v.uid === x.uid), m = x.m, dx = a == null ? 0 : Math.cos(a), dy = a == null ? 1 : Math.sin(a), k = T.K();
-      if (h) { m.fl = .8; m.vx += dx * 700 * k; m.vy += dy * 700 * k; m.vr += rnd(-8, 8) * k; m.vtx += 7 * k; s.home(x, 260, 15); s.num(x, h.n ?? h.d, 'dmg'); return; }
+      if (h) { m.fl = .8; m.vx += dx * 700 * k; m.vy += dy * 700 * k; m.vr += rnd(-8, 8) * k; m.vtx += 7 * k; s.home(x, 260, 15); s.num(x, h.d, 'dmg'); return; }
       const d = document.createElement('div'); d.style.cssText = `position:fixed;left:${x.home.x - x.home.w / 2}px;top:${x.home.y - x.h / 2}px;width:${x.home.w}px;height:${x.h}px;background-size:cover;background-image:${imgOf(s.kills.find(v => v.uid === x.uid).c)}`; s.box.appendChild(d); T.drop(m); S1('kill'); S1('shatter'); shatter(d, innerWidth < 821 ? 6 : 10, [dx, dy]); d.style.visibility = 'hidden'; T.quake(12, .08); glow(x.home.x, x.home.y, x.h * 2.4, cs[1], .3, .6);
     };
     s.title = (t, y) => { const e = document.createElement('b'); e.className = 'skt'; e.textContent = t; const c = X.cs[1].map(v => v * 255 | 0), d = X.cs[2].map(v => v * 130 | 0); e.style.cssText = `--c:rgb(${c});--o:rgb(${d})`; s.box.appendChild(e); const w = e.offsetWidth / 2 + 8, x = X.src?.home.x ?? innerWidth / 2; e.style.left = clamp(x, w, innerWidth - w) + 'px'; e.style.top = clamp(y, POR.matches ? 46 : 100, innerHeight - 60) + 'px'; e.animate([{ transform: 'translate(-50%,-50%) scale(3) rotate(-8deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(-3deg)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) rotate(-3deg)', opacity: 1 }], { duration: 240, easing: 'ease-in' }); return e; };
@@ -11933,7 +11931,7 @@ const CASTFX = (() => {
   /** 한 수의 결과를 전후 필드에서 뽑음 */
   function diff(b4, after, p, mv, src) {
     const X = { p, mine: p === ME, uid: src, hits: [], buffs: [], kills: [], moved: [], born: [], target: mv.target };
-    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d, n: hitN(d, n, o) }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
+    for (const [uid, o] of b4) { const n = after.get(uid); if (!n) X.kills.push({ ...o, uid }); else if (n.p !== o.p) X.moved.push({ ...o, uid }); else { const d = n.v - o.v; if (d < 0) { if (!lostOf(o, n, S.players[n.p].faction)) X.hits.push({ uid, d }); } /* 받던 효과만 사라진 카드는 이어지는 playSeq가 보여 줌 */ else if (d > 0 && n.p === p) X.buffs.push({ uid, d }); } } for (const uid of after.keys()) if (!b4.has(uid)) X.born.push(uid); return X;
   }
   const wxKind = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b); return [0, 1].flatMap(q => ROWS.map(r => y[q][r] !== x[q][r] && y[q][r])).find(Boolean); };
   /** 발동·날씨 연출. 다 보여 준 카드 uid 모음을 돌려줌. null이면 연출하지 않음(예전 연출로) */
