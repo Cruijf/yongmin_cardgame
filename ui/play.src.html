@@ -2565,7 +2565,6 @@ function scnEnd(w) {
   if (ex.length) o.querySelector('.erw')?.insertAdjacentHTML('beforeend', ex.map(x => `<b>${x}</b>`).join(''));
   const nx = res.clear && sc.next ? sc.next : null, last = res.clear && !sc.next;
   const can = SV.merit >= PACK_PRICE || SV.tickets > 0, pk = res.clear && can && sc.step === 3 && sc.nation === 'wei' && !Object.keys(SV.pity).length; // 위 3을 깨고 아직 팩을 연 적이 없으면 장수팩으로 안내
-  if (rw?.merit || cm) o.querySelector('.erw')?.insertAdjacentHTML('afterend', `<div class="epk${can ? ' can' : ''}"><i></i><span><u style="width:${Math.min(100, SV.merit / PACK_PRICE * 100)}%"></u></span><b>${can ? '장수팩 열 수 있어요!' : `${SV.merit}/${PACK_PRICE}`}</b></div>`);
   if (pk) o.querySelector('.ebt').innerHTML = `<button class="bp" onclick="lobby();lobbyGo('pack')">장수팩 열기</button><button onclick="scnBrief('${nx}')">다음 전투</button><button onclick="lobby()">로비로</button>`; else
   o.querySelector('.ebt').innerHTML = `${nx ? `<button class="bp" onclick="scnBrief('${nx}')">다음 전투</button>` : res.clear ? '' : `<button class="bp" onclick="scnStart('${sc.id}')">다시 도전</button>`}<button onclick="SCO=null;scnHome('${sc.nation}')">${last ? `${FAC[sc.nation]} 완주! 목록으로` : '시나리오 목록'}</button><button onclick="lobby()">로비로</button>`;
 }
