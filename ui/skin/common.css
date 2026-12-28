@@ -55,7 +55,7 @@ button.actb.can:not(.s-wait,.s-used)::after{inset:-18px -14px -8px}
 /* ── 전투 화면 글자 ── 11px보다 작은 글자를 두지 않음. 날씨·정렬은 글자 대신 도트 아이콘 */
 .gh .bw{background:none!important;padding:0!important;margin-left:4px;line-height:0;vertical-align:-3px;display:inline-block}.gh .bw .pxi{width:16px;height:16px}.pk-h .wi{line-height:0;flex:none}.wi .pxi{width:24px;height:24px}
 #hsort{display:flex;align-items:center;gap:6px}#hsort .pxi{width:15px;height:15px}#hsort b{margin:0}
-.fmn{font-size:11px!important}.tile.gn small{font-size:11px!important}#fmpop .fb{font-size:12px!important}#fmp .mg u{font-size:11px!important}#synbar:not(:has(.sy)){background:none!important;border:0!important}
+.fmn{font-size:11px!important}.tile.gn small{font-size:11px!important;white-space:nowrap;letter-spacing:-.05em}#fmpop .fb{font-size:12px!important}#fmp .mg u{font-size:11px!important}#synbar:not(:has(.sy)){background:none!important;border:0!important}
 .pk-sk small{font-size:12.5px!important}
 body:has(.ldhit) :is(#scb,#stk){opacity:.15;transition:opacity .2s}
 .mu{border-radius:2px!important}#fmpop .mm b.up{color:#7cf08a}#fmpop .mm b.dn{color:#ff8a7a}
