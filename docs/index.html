@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="a1414fbe40">
+<meta name="jjg-ver" content="a3ce232769">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -1646,6 +1646,8 @@ button.actb.can:not(.s-wait,.s-used){width:80%}
 @media (max-height:500px){.endv .et{font-size:78px!important;margin:0!important;line-height:1.05}.endv .er{font-size:15px;padding:3px 8px}.endv .er em{padding:1px 6px}.endv .ebt button{padding:9px 20px}.endv .ebox{gap:6px}}
 
 .pct.wld{grid-column:1/-1}
+/* 눕힌 폰 로비: 줄이 늘어 작은 글과 아이콘을 뺌 */
+@media(max-height:500px){.pcr .pct:not(.wld) small{display:none}.pcs{gap:4px!important;grid-template-columns:repeat(4,auto)!important}.pcs button{padding:4px 0!important;font-size:13px!important;gap:1px!important;letter-spacing:-.04em}.pcs button i,.pcs button svg,.pcs button img{display:none}}
 
 }
 @media(max-width:820px) and (orientation:portrait){
@@ -10608,7 +10610,7 @@ function worldEnd() {
   const { key, spec } = WLD, ok = worldWon(spec, S), hold = spec.kind === 'def' && S.winner !== ME;
   try { localStorage.setItem(WRKEY, JSON.stringify({ key, ok })); } catch (e) { } worldKeep(null); $('scb')?.remove();
   endScreen(ok ? ME : AI, { html: '', bt: '<button class="bp" onclick="worldBack()">천하로</button>' });
-  const t = $('ov').querySelector('.et'); if (hold) t.textContent = ok ? '방어 성공' : '방어 실패'; $('ov').querySelector('.esub').textContent = SCO.sc.title;
+  const t = $('ov').querySelector('.et'); if (hold) { t.innerHTML = [...(ok ? '방어성공' : '방어실패')].map((c, i) => `<span style="--i:${i}">${c}</span>`).join(''); t.style.setProperty('--n', 4.4); } $('ov').querySelector('.esub').textContent = SCO.sc.title;
 }
 function worldBack() { SFX.play('click'); const k = WLD, r = JSON.parse(localStorage.getItem(WRKEY) || 'null'); gen++; closeOv(); SCO = null; WLD = null; worldArt(null); BGM.stop(); setBg(''); const f = worldFrame(); if (!f) return worldHome(); f.hidden = false; f.focus(); if (r && k) worldSay({ jjg: 'res', key: k.key, ok: r.ok }); }
 

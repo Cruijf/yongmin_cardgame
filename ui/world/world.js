@@ -40,6 +40,6 @@ function worldEnd() {
   const { key, spec } = WLD, ok = worldWon(spec, S), hold = spec.kind === 'def' && S.winner !== ME;
   try { localStorage.setItem(WRKEY, JSON.stringify({ key, ok })); } catch (e) { } worldKeep(null); $('scb')?.remove();
   endScreen(ok ? ME : AI, { html: '', bt: '<button class="bp" onclick="worldBack()">천하로</button>' });
-  const t = $('ov').querySelector('.et'); if (hold) t.textContent = ok ? '방어 성공' : '방어 실패'; $('ov').querySelector('.esub').textContent = SCO.sc.title;
+  const t = $('ov').querySelector('.et'); if (hold) { t.innerHTML = [...(ok ? '방어성공' : '방어실패')].map((c, i) => `<span style="--i:${i}">${c}</span>`).join(''); t.style.setProperty('--n', 4.4); } $('ov').querySelector('.esub').textContent = SCO.sc.title;
 }
 function worldBack() { SFX.play('click'); const k = WLD, r = JSON.parse(localStorage.getItem(WRKEY) || 'null'); gen++; closeOv(); SCO = null; WLD = null; worldArt(null); BGM.stop(); setBg(''); const f = worldFrame(); if (!f) return worldHome(); f.hidden = false; f.focus(); if (r && k) worldSay({ jjg: 'res', key: k.key, ok: r.ok }); }

@@ -138,3 +138,5 @@ button.actb.can:not(.s-wait,.s-used){width:80%}
 @media (max-height:500px){.endv .et{font-size:78px!important;margin:0!important;line-height:1.05}.endv .er{font-size:15px;padding:3px 8px}.endv .er em{padding:1px 6px}.endv .ebt button{padding:9px 20px}.endv .ebox{gap:6px}}
 
 .pct.wld{grid-column:1/-1}
+/* 눕힌 폰 로비: 줄이 늘어 작은 글과 아이콘을 뺌 */
+@media(max-height:500px){.pcr .pct:not(.wld) small{display:none}.pcs{gap:4px!important;grid-template-columns:repeat(4,auto)!important}.pcs button{padding:4px 0!important;font-size:13px!important;gap:1px!important;letter-spacing:-.04em}.pcs button i,.pcs button svg,.pcs button img{display:none}}
