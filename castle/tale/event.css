@@ -11,6 +11,7 @@
 .ev-c{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 7vh);display:flex;justify-content:center;gap:12px}.ev-c .bt{position:static;font-size:21px;min-height:56px;min-width:138px}
 .ev h1{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 7vh);margin:0;text-align:center;font:400 clamp(52px,min(19vw,17vh),128px)/1 px,sans-serif;color:#ffe08a;-webkit-text-stroke:.04em #ffe08a;text-shadow:0 .05em 0 #1a0c0a,.05em 0 0 #1a0c0a,-.05em 0 0 #1a0c0a,0 -.05em 0 #1a0c0a,.05em .05em 0 #1a0c0a,-.05em .05em 0 #1a0c0a,0 .1em 0 #1a0c0a;pointer-events:none;animation:evt .28s cubic-bezier(.3,0,.2,1) both}@keyframes evt{from{transform:scale(2.4);opacity:0}}
 
-.ev h1.long{font-size:clamp(44px,min(14.5vw,17vh),120px)}.ev-k i>img{transition:filter .8s}.ev-k i.fade>img{filter:grayscale(1) brightness(.85)}
+.ev h1.long{font-size:clamp(44px,min(14.5vw,17vh),120px)}
+.ev h1.xl{font-size:clamp(38px,min(12.4vw,16vh),108px)}.ev-k i>img{transition:filter .8s}.ev-k i.fade>img{filter:grayscale(1) brightness(.85)}
 @media(min-aspect-ratio:1/1){.ev-p{top:calc(env(safe-area-inset-top) + 20px)}}
 @media(prefers-reduced-motion:reduce){.ev *{animation:none!important;transition:none!important}}
