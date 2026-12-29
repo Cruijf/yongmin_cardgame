@@ -1,10 +1,10 @@
 // 큰 그림을 끌고 확대해서 보는 창. 그림은 늘려 보여 주고, 이름표는 글자 크기를 지킨 채 자리만 따라감
 const VIEW = (el, W, H, onTap, onMove) => {
-  const cv = el.querySelector('canvas'), lb = el.querySelector('.lbs'), way = el.querySelector('.way'); let z = 1, x = 0, y = 0, raf = 0, dragged = false, lz = 0; const pts = new Map(); let last = null;
+  const cv = el.querySelector('canvas'), lb = el.querySelector('.lbs'), way = el.querySelector('.way'), npc = el.querySelector('.npc'); let z = 1, x = 0, y = 0, raf = 0, dragged = false, lz = 0; const pts = new Map(); let last = null;
   const size = () => [el.clientWidth, el.clientHeight], min = () => Math.max(size()[0] / W, size()[1] / H, .5), max = () => Math.max(3, min());
   // 화면 밖으로 그림이 끝나지 않게 묶음
   const put = () => { raf = 0; const [w, h] = size(); z = Math.max(min(), Math.min(max(), z)); x = Math.min(0, Math.max(w - W * z, x)); y = Math.min(0, Math.max(h - H * z, y));
-    const t = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`; cv.style.transform = t + ` scale(${z})`; if (way) way.style.transform = t + ` scale(${z})`; lb.style.transform = t; if (lz !== z) { lz = z; lb.style.setProperty('--z', z); el.classList.toggle('far', z < .95); } onMove?.(-x / z / W, -y / z / H, w / z / W, h / z / H); };
+    const t = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`; cv.style.transform = t + ` scale(${z})`; for (const e of [way, npc]) if (e) e.style.transform = t + ` scale(${z})`; lb.style.transform = t; if (lz !== z) { lz = z; lb.style.setProperty('--z', z); el.classList.toggle('far', z < .95); } onMove?.(-x / z / W, -y / z / H, w / z / W, h / z / H); };
   const go = () => { raf ||= requestAnimationFrame(put); };
   const zoom = (n, a = size()[0] / 2, b = size()[1] / 2) => { n = Math.max(min(), Math.min(max(), n)); x = a - (a - x) * n / z; y = b - (b - y) * n / z; z = n; go(); };
   const at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
