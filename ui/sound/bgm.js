@@ -18,6 +18,8 @@ const BGM = (() => {
   const go = (delay = 0) => SFX.onReady(() => sync(delay));
   return {
     scene(id, delay) { const key = id === 'battle' ? battle() : id; if (key === want) return; want = key; clearTimeout(tm); tm = setTimeout(go, 0, delay); }, // 한순간에 여러 번 바뀌면 마지막 장면만
+    /** 천하 모드처럼 다른 창이 음악을 트는 동안 멈춤. scene()을 부르면 다시 켜짐 */
+    stop() { want = null; clearTimeout(tm); if (cur) { const t = cur.v.context.currentTime; cur.v.gain.cancelScheduledValues(t); cur.v.gain.setTargetAtTime(0, t, .2); cur.s.stop(t + 1.5); cur = null; } },
     wake: () => go(), get now() { return cur?.key; }
   };
 })();

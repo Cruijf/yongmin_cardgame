@@ -11,3 +11,7 @@ test('곡 해시가 실제 파일과 같음', () => {
   assert.deepEqual(Object.keys(V.bgm), Object.keys(JSON.parse(R('assets/bgm/list.json'))));
   for (const [k, h] of Object.entries(V.bgm)) assert.equal(createHash('sha1').update(R(`assets/bgm/${k}.mp3`)).digest('hex').slice(0, 10), h);
 });
+test('천하 모드 파일 해시가 실제 파일과 같음', () => {
+  assert.ok(Object.keys(V.castle).length > 40);
+  for (const [f, h] of Object.entries(V.castle)) assert.equal(createHash('sha1').update(R(f)).digest('hex').slice(0, 10), h, f);
+});

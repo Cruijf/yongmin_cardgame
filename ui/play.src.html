@@ -1955,6 +1955,7 @@ function endScreen(w, st, rw0) {
   document.body.appendChild(o);
 }
 /*RUNUI_JS*/
+/*WORLD_JS*/
 function rewardPick() {
   return new Promise(res => {
     const offs = S.offers[ME], loser = h => h?.winner !== ME, h = S.history[S.history.length - 1];
@@ -1975,7 +1976,7 @@ function overlay(html) { closeOv(); const o = document.createElement('div'); o.c
 function closeOv() { $('ov')?.remove(); }
 const canWait = () => mode === 'play' && legalMoves(S, ME).some(m => m.type === 'wait'); // 둘 곳도 쓸 능력도 없는 차례: 패스 버튼이 '넘기기'로 바뀜
 $('bPass').onclick = () => doMove({ type: canWait() ? 'wait' : 'pass' });
-$('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${(RUN.on ? RUN.db.fight : SCO && scnFight()) ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
+$('bExit').onclick = () => { if (TUT.on) return TUT.skip(); overlay(`<h2>로비로 나갈까요?</h2><div class="meta">${(RUN.on ? RUN.db.fight : SCO?.world ? worldSaved() : SCO && scnFight()) ? '이번 전투는 내 차례부터 이어서 할 수 있어요.' : '진행 중인 판은 사라져요.'}</div><div style="margin-top:10px"><button onclick="lobby()">나가기</button> <button onclick="closeOv()">계속하기</button></div>`); $('ov').classList.add('ovx'); };
 $('bLeader').onmouseenter = () => peekLeader(ME);
 let lpFired = false; // 지도자 길게 누르기(터치): 정보창을 띄우고, 닫기 버튼으로 닫음. 길게 누른 뒤의 탭은 무시
 function lpLeader(el, p) {
@@ -2025,11 +2026,12 @@ function menu() {
 let gen = 0;
 const LOBBYFACE = ['wei_037', 'shu_039', 'wu_011', 'qun_126'];
 function lobby() {
-  svLoad(); gen++; pend = null; infoClose(); TUT.stop(); TIP.off(); packClose(); runLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
+  svLoad(); gen++; pend = null; infoClose(); TUT.stop(); TIP.off(); packClose(); runLeave(); worldLeave(); SCO = null; BGM.scene('menu'); setBg(''); $('scb')?.remove(); closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   const d = document.createElement('div'); d.id = 'lobby';
   d.innerHTML = `<div class="fan">${LOBBYFACE.map(id => `<i style="background-image:url(${IMG[id]})"></i>`).join('')}</div>
   <div class="ttl"><h1>짭국지 카드전</h1><div class="sub">도트 영웅들의 진형 대결</div></div>
   <div class="mhud"></div><div class="mn">${!SV && !TUT.done ? `<button class="pri" onclick="TUT.start()">튜토리얼 시작</button><button onclick="lobbyGo('go')">바로 시작하기</button>` : `${lobbyCont()}<button class="pri" onclick="lobbyGo('go')">${SV ? scnFight() ? '전투 이어하기' : '출전하기' : '초기팩 받기'}</button>`}
+  <button class="lpk" onclick="lobbyGo('world')"><span><b>천하 모드</b><small>${worldTx()}</small></span><u>${worldHas() ? '이어하기' : '시작'}</u></button>
   <div class="lt2"><button onclick="lobbyGo('streak')"><b>연승 모드</b><small>${runLobbyTx()}</small></button><button onclick="lobbyGo('how')"><b>게임 방법</b><small>3분 안내</small></button></div>
   ${SV ? `${labOpen() ? `<button class="pclab" onclick="lobbyGo('lab')">난이도 시험 모드</button>` : ''}<button class="lpk" onclick="lobbyGo('pack')"><span><b>${SV.merit >= PACK_PRICE || SV.tickets ? '장수팩을 열 수 있어요' : '장수팩'}</b><small>공훈 ${SV.merit}${SV.tickets ? ` · 팩권 ${SV.tickets}장` : ''}</small></span><u>열기</u></button>` : ''}</div>
   ${navBar('home')}${pcLobby()}`;
@@ -2052,6 +2054,7 @@ function lobbyGo(k) {
   if (k === 'go') { const x = lobbyNext(); SFX.play('click'); if (x?.mid) return scnResume(); scnHome(x?.f); if (x?.sc) scnBrief(x.sc.id); return; }
   if (k === 'play') { runLeave(); scnHome(); }
   else if (k === 'streak') { SCO = null; $('lobby')?.remove(); runHome(); }
+  else if (k === 'world') { SFX.play('click'); worldHome(); }
   else if (k === 'deck') deckEdit();
   else if (k === 'pack') packHome();
   else if (k === 'dogam') dogam();
@@ -2476,7 +2479,7 @@ let SCO = null; // 진행 중인 시나리오 {sc}
 const SCNFKEY = 'jjg_scnf';
 /** 도중에 나간 시나리오 전투 {id, S, look} 또는 null */
 function scnFight() { let f = null; try { f = JSON.parse(localStorage.getItem(SCNFKEY)); } catch (e) { } return SV && f?.S?.players && SCN.some(s => s.id === f.id) ? f : null; }
-function scnKeep(f) { try { if (f) localStorage.setItem(SCNFKEY, JSON.stringify(f)); else localStorage.removeItem(SCNFKEY); } catch (e) { console.warn('scn save', e.message); } }
+function scnKeep(f) { if (SCO?.world) return worldKeep(f); try { if (f) localStorage.setItem(SCNFKEY, JSON.stringify(f)); else localStorage.removeItem(SCNFKEY); } catch (e) { console.warn('scn save', e.message); } }
 /** 내 행동 직후(look: 지도자 능력으로 카드를 보는 중). 끝난 판도 저장해서 결과 연출 중에 나가도 승패가 남음 */
 function fightMid(look = false) {
   if (RUN.on) return runSaveMid(look); const s = pend ? pend.real : S;
@@ -2550,6 +2553,7 @@ async function scnStart(id) {
   dealHand(gen, () => { toast(`${yrs(sc)} ${sc.title}`); scnBadge(); });
 }
 function scnEnd(w) {
+  if (SCO.world) return worldEnd();
   const sc = SCO.sc, pg = scProg(sc.nation), res = scnResult(sc, S), rw = scnReward(sc, res, pg); $('scb')?.remove(); scnKeep(null);
   let unlock = false;
   if (res.clear) {

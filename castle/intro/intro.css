@@ -1,0 +1,25 @@
+/* 영웅 집결 인트로: 글자와 초상화. 그림은 intro.js의 캔버스 */
+.intro { position: fixed; inset: 0; overflow: hidden; background: #080b1c; color: #fff6dc; font-family: px, sans-serif; user-select: none; -webkit-user-select: none; --u: min(1vw, .62vh); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro img { image-rendering: pixelated; }
+.year { position: absolute; top: calc(env(safe-area-inset-top) + 5vh); left: 0; right: 0; text-align: center; font: 700 clamp(40px, 9vh, 76px)/1 pxb, px, sans-serif; text-shadow: 0 4px 0 #0a0d20, 4px 0 0 #0a0d20, -4px 0 0 #0a0d20, 0 -4px 0 #0a0d20; }
+.year small { font-size: .45em; margin-left: .15em; }
+.lord { position: absolute; left: 0; right: 0; bottom: 0; height: 42vh; visibility: hidden; }
+.lord.on { visibility: visible; }
+.lord i { position: absolute; left: 0; right: 0; bottom: 0; height: 21vh; background: var(--c); border-top: 4px solid #fff6dc; box-shadow: 0 -4px 0 #0a0d20; }
+.lord img { position: absolute; bottom: 0; height: 39vh; }
+.lord div { position: absolute; bottom: 5.5vh; font: 400 clamp(52px, 11.5vh, 100px)/1 px, sans-serif; -webkit-text-stroke: .04em #fff6dc; text-shadow: 0 0.05em 0 #1a0c0a, 0.05em 0 0 #1a0c0a, -0.05em 0 0 #1a0c0a, 0 -0.05em 0 #1a0c0a, 0.05em 0.05em 0 #1a0c0a, -0.05em 0.05em 0 #1a0c0a, 0 0.1em 0 #1a0c0a; }
+.lord img[src*=sunquan] { margin-left: -3.5vh; }
+.lord.l img { left: max(-6vw, 50% - 62vh); } .lord.l div { right: max(7vw, 50% - 48vh); }
+.lord.r img { right: max(-6vw, 50% - 62vh); } .lord.r div { left: max(7vw, 50% - 48vh); }
+.lord.on i { animation: inUp .16s steps(4) both; } .lord.l.on img { animation: inL .24s cubic-bezier(.2, .9, .3, 1) both; } .lord.r.on img { animation: inR .24s cubic-bezier(.2, .9, .3, 1) both; } .lord.on div { animation: pop .2s .1s cubic-bezier(.2, .9, .3, 1.3) both; }
+.lord.off { transform: translateY(105%); transition: transform .16s ease-in; }
+.cds { position: absolute; inset: 0; isolation: isolate; } .cds u { position: absolute; inset: 0; background: #0a0d20; opacity: 0; }
+.cds canvas { z-index: 200; pointer-events: none; image-rendering: pixelated; } .cds u { inset: -20px; }
+.cds i { position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.4); visibility: hidden; will-change: transform; filter: drop-shadow(0 3px 0 #0a0d2090); }
+.cds i img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; } .cds i.fr img:last-child, .cds i:not(.fr) img:first-child:not(:last-child) { visibility: hidden; }
+.intro h1 { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 8vh); margin: 0; text-align: center; font: 400 clamp(60px, min(20vw, 20vh), 144px)/1 px, sans-serif; color: #ffe08a; -webkit-text-stroke: .04em #ffe08a; text-shadow: 0 0.05em 0 #1a0c0a, 0.05em 0 0 #1a0c0a, -0.05em 0 0 #1a0c0a, 0 -0.05em 0 #1a0c0a, 0.05em 0.05em 0 #1a0c0a, -0.05em 0.05em 0 #1a0c0a, 0 0.1em 0 #1a0c0a; visibility: hidden; }
+.fin h1 { visibility: visible; z-index: 3; } .fin h1 { animation: slam .28s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes inUp { from { transform: translateY(100%); } } @keyframes inL { from { transform: translateX(-90%); } } @keyframes inR { from { transform: translateX(90%); } } @keyframes pop { from { transform: scale(1.7); opacity: 0; } } @keyframes slam { from { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .intro * { animation: none !important; transition: none !important; } }
+@media (min-aspect-ratio: 1/1) { .intro h1 { top: 7vh; } }

@@ -1,0 +1,42 @@
+// 마을 소리: 외부 파일 없이 합성. 바탕(사람들·물결·풀벌레)은 처음 한 번만 만들어 반복 재생하고, 새소리·망치 같은 짧은 소리만 가끔 얹음. 음량은 효과음을 따름
+// AMBIENT.start({hour, pop, lv, busy, fest, season, weather, drought, map}) 상태가 바뀔 때마다 다시 불러도 됨 / stop() / pause(bool)
+const AMBIENT = (() => {
+  let G = null, st = null, held = false, tm = 0, last = 0, asked = 0; const bed = {}, R = 22050, rnd = (a, b) => a + Math.random() * (b - a);
+  // ── 바탕 소리 ── 끝과 처음이 이어지게 나머지 칸으로 돌려 씀
+  const nap = () => new Promise(r => setTimeout(r)), loop = async (sec, f) => { const n = R * sec | 0, d = new Float32Array(n); await f(d, n); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) d[i] /= m || 1; return d; };
+  const hiss = (d, n, lp, hp, g) => { let a = 0, b = 0; const e = R * .4 | 0, t = new Float32Array(n + e); for (let i = 0; i < n + e; i++) { a += (Math.random() * 2 - 1 - a) * lp; b += (a - b) * hp; t[i] = a - b; } for (let i = 0; i < n; i++) { const k = i < e ? i / e : 1; d[i] += (t[i] * Math.sqrt(k) + (i < e ? t[n + i] * Math.sqrt(1 - k) : 0)) * g(i / n); } };
+  const MAKE = {
+    crowd: () => loop(11, async (d, n) => { // 뜻 없는 말소리 여럿이 멀리서 겹침
+      for (let v = 0; v < 9; v++) { const f0 = v % 3 ? rnd(170, 260) : rnd(100, 150); let t = rnd(0, 2); while (t < 11) { const w = 3 + Math.random() * 5 | 0, g = rnd(.25, 1) * (v < 3 ? 1 : .5); for (let s = 0; s < w; s++) { const len = rnd(.1, .2), F1 = rnd(320, 720), F2 = rnd(900, 1900), p = f0 * rnd(.88, 1.14), N = len * R | 0, o = t * R | 0, H = Math.min(9, 2400 / p | 0), A = []; for (let h = 1; h <= H; h++) A.push((Math.exp(-(((h * p - F1) / 150) ** 2)) + .45 * Math.exp(-(((h * p - F2) / 220) ** 2)) + .05) / Math.sqrt(h));
+        for (let i = 0; i < N; i++) { const e = Math.sin(Math.PI * i / N) ** 1.3 * g, x = i / R * 6.28318 * p * (1 - .05 * i / N); let q = 0; for (let h = 0; h < H; h++) q += A[h] * Math.sin(x * (h + 1)); d[(o + i) % n] += q * e; } t += len * rnd(.85, 1.2); } t += rnd(.5, 2.6); } await nap(); } // 한 목소리씩 나눠 만들어 화면이 멈칫하지 않게
+      hiss(d, n, .12, .02, () => .5); }),
+    water: () => loop(9, (d, n) => hiss(d, n, .09, .004, x => .45 + .55 * Math.sin(Math.PI * 3 * x) ** 2)),
+    night: () => loop(7, (d, n) => { for (const [f, gap, g] of [[4100, .62, 1], [4650, .87, .5], [3500, 1.31, .4]]) for (let t = 0; t < 7 - gap * .6; t += gap) for (let k = 0; k < 4; k++) { const o = (t + k * .045) * R | 0, N = .03 * R | 0; for (let i = 0; i < N; i++) d[(o + i) % n] += Math.sin(i / R * 6.28318 * f) * Math.sin(Math.PI * i / N) * g; } }),
+    rain: () => loop(8, (d, n) => { hiss(d, n, .55, .12, () => .5); hiss(d, n, .16, .03, x => .35 + .15 * Math.sin(Math.PI * 4 * x) ** 2); for (let k = 0; k < 260; k++) { const o = Math.random() * n | 0, f = rnd(900, 2600), N = .018 * R | 0; for (let i = 0; i < N; i++) d[(o + i) % n] += Math.sin(i / R * 6.28318 * f) * (1 - i / N) ** 2 * .22; } }), // 빗줄기와 처마 물방울
+    wind: () => loop(11, (d, n) => { hiss(d, n, .05, .012, x => .25 + .75 * Math.sin(Math.PI * 2 * x) ** 2 * (.6 + .4 * Math.sin(Math.PI * 5 * x) ** 2)); hiss(d, n, .2, .16, x => .22 * Math.sin(Math.PI * 2 * x) ** 4); }),
+    cicada: () => loop(9, (d, n) => { for (const [f, m, ph, g] of [[4150, 88, 0, 1], [4720, 104, .37, .6], [3850, 71, .7, .45]]) for (let i = 0; i < n; i++) { const t = i / R, x = (t / 9 + ph) % 1, e = Math.sin(Math.PI * x * 2) ** 2 * (.7 + .3 * Math.sin(6.28318 * 3 * t)); d[i] += Math.sin(6.28318 * f * t) * (.5 + .5 * Math.sin(6.28318 * m * t)) ** 2 * e * g; } }) };
+  const LV = { crowd: .07, water: .09, night: .022, rain: .1, wind: .085, cicada: .012 };
+  const level = (k, v) => { const a = SFX.init(); if (!a || !G) return; let b = bed[k]; const t = a.currentTime; if (!b) { if (!v) return; b = bed[k] = { s: null, v: a.createGain(), want: v }; b.v.gain.value = 0; b.v.connect(G); b.wait = MAKE[k]().then(d => { b.B = a.createBuffer(1, d.length, R); b.B.copyToChannel(d, 0); level(k, b.want); }); return; } b.want = v; if (!b.B) return;
+    if (v && !b.s) { b.s = a.createBufferSource(); b.s.buffer = b.B; b.s.loop = true; b.s.connect(b.v); b.s.start(0, rnd(0, 5)); } b.v.gain.cancelScheduledValues(t); b.v.gain.setTargetAtTime(v * LV[k], t, .8); if (!v && b.s) { b.s.stop(t + 4); b.s = null; } };
+  // ── 가끔 나는 소리 ──
+  const tone = (f, d, g, t0 = 0, f2, type = 'sine', at = .01) => { const a = SFX.init(), t = a.currentTime + t0, o = a.createOscillator(), v = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + at); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(G); o.start(t); o.stop(t + d + .02); };
+  const one = {
+    bird: () => { const f = rnd(2300, 3400), n = 2 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) tone(f * rnd(.92, 1.1), .09, .05, i * .13, f * rnd(1.1, 1.35)); },
+    cock: () => [[620, .16, 0, 760], [820, .2, .19, 900], [980, .75, .42, 640]].forEach(([f, d, t, e]) => { tone(f, d, .035, t, e, 'sawtooth', .03); tone(f * 2, d, .012, t, e * 2, 'triangle', .03); }),
+    hen: () => { for (let i = 0; i < 3; i++) tone(rnd(480, 560), .07, .022, i * rnd(.16, .22), 380, 'sawtooth'); },
+    dog: () => { for (let i = 0; i < 2; i++) { tone(420, .11, .04, i * .26, 210, 'sawtooth'); tone(300, .1, .03, i * .26, 160, 'square'); } },
+    hammer: () => { const f = rnd(.94, 1.06); tone(900 * f, .05, .08, 0, 500, 'triangle', .002); tone(210 * f, .09, .15, 0, 120, 'triangle', .002); },
+    drill: () => { tone(125, .22, .13, 0, 60); tone(330, .16, .03, .02, 240, 'sawtooth', .02); },
+    owl: () => { tone(390, .28, .035, 0, 370, 'sine', .06); tone(390, .5, .035, .42, 350, 'sine', .08); },
+    crow: () => { for (let i = 0; i < 2 + Math.random() * 2; i++) { tone(620, .24, .022, i * .42, 470, 'sawtooth', .03); tone(655, .22, .014, i * .42, 480, 'square', .03); } },
+    bell: () => [1, 2.02, 2.74].forEach((k, i) => tone(196 * k, 2.6 / (1 + i * .5), .05 / (1 + i), 0, null, 'sine', .01)),
+    // 축제: 북 장단과 피리 한 마디
+    party: () => { [0, .33, .5, .83, 1, 1.33, 1.5, 1.67].forEach((t, i) => tone(i % 4 ? 170 : 105, .16, i % 4 ? .07 : .14, t, 55)); const S = [587, 659, 784, 880, 1047, 1175]; let i = Math.random() * 4 | 0; [0, .33, .5, .83, 1, 1.33].forEach((t, k) => { i = Math.max(0, Math.min(5, i + [-1, 1, 1, 2, -2][Math.random() * 5 | 0])); tone(S[i], k === 5 ? .6 : .3, .032, t, null, 'triangle', .04); }); } };
+  const hush = () => !st || held || document.hidden || SFX.muted || !SFX.vol('s') || !G;
+  const beat = () => { tm = setTimeout(beat, st?.fest && !st.map ? 2000 : rnd(3500, 8000)); if (hush() || st.map) return; if (st.fest) return one.party(); const h = st.hour, L = h >= 20 || h < 5 ? ['owl', 'owl', 'dog', '', ''] : h < 7 ? ['cock', 'bird', 'bird'] : ['bird', 'bird', 'bird', 'hen', 'dog', st.lv?.shrine ? 'bell' : 'bird'], wet = st.weather === 'rain' || st.weather === 'snow'; if (st.drought > .5) L.splice(0, 9, 'crow', '', 'dog', '', ''); else if (wet) L.splice(0, 9, '', '', '', st.lv?.shrine ? 'bell' : ''); else if (st.season === 'winter') L.push('crow', '', ''); one[L[Math.random() * L.length | 0]]?.(); };
+  const mix = () => { if (!G) return; const off = !st || held, h = st?.hour ?? 12, n = h >= 20 || h < 5, m = st?.map; level('crowd', off || m ? 0 : (n ? .12 : .35 + Math.min(.65, (st.pop || 100) / 1600)) * (st.fest ? 1.5 : 1) * (1 - .55 * (st?.drought || 0)) * (st?.weather === 'rain' ? .6 : 1)); level('water', off ? 0 : m ? .5 : .3 + (st.lv?.port ? .25 : 0)); const wx = !off && !m && st?.weather, dr = !off && !m && st?.drought || 0, sn = !off && !m && st?.season; level('night', off || !n || m || wx === 'rain' || sn === 'winter' ? 0 : 1); level('rain', wx === 'rain' ? 1 : 0); level('wind', Math.max(dr * .9, wx === 'snow' ? .7 : sn === 'winter' ? .45 : sn === 'autumn' && !n ? .25 : 0)); level('cicada', sn === 'summer' && wx === 'clear' && !n ? 1 : 0); };
+  if (typeof FOLK !== 'undefined') FOLK.on(k => { const t = performance.now(); if (hush() || st.map || t - last < 260) return; last = t; one[k]?.(); });
+  return {
+    start(s) { st = s; if (!asked) asked = 1, SFX.onReady(() => { const a = SFX.init(); G = a.createGain(); G.connect(SFX.fx()); mix(); }); else mix(); if (!tm) tm = setTimeout(beat, 2500); },
+    stop() { st = null; clearTimeout(tm); tm = 0; mix(); }, pause(b) { held = !!b; mix(); }, make: MAKE, one, get names() { return Object.keys(one); } };
+})();
