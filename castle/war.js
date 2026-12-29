@@ -27,7 +27,7 @@ const WAR = (() => {
   // 적의 차례: EVERY턴마다. 침공은 끝난 뒤 GAP턴을 쉬고 WARN턴 전에 예고하며 내 땅이 SAFE곳을 넘어야 시작. 연합은 ALLY[도시 수, 세력 수], 두 번 막으면 풀리고 REST턴 뒤 다시
   const FOE = { EVERY: 3, WARN: 2, GAP: 5, SAFE: 5, ALLY: [[25, 3], [15, 2]], HOLD: 2, REST: 6, ARMY: 8, UNION: 12, HERO: 10, GUEST: 4, YIELD: 6 };
   const make = (heroes, bonds, castle, C) => {
-    castle.geo.trait = TRAIT; castle.geo.home = LIVE; castle.geo.water = WATER; castle.geo.next = NEXT;
+    castle.geo.trait = TRAIT; castle.geo.home = LIVE; castle.geo.land = landOf; castle.geo.water = WATER; castle.geo.next = NEXT;
     const by = Object.fromEntries(heroes.map(h => [h.n, h])), H = Object.fromEntries(heroes.map(h => [h.id, h])), names = Object.keys(CITY);
     /** 새 천하. at: 장수가 있는 도시, side: 장수를 거느린 세력(없으면 재야) */
     const fresh = me => { const own = {}, at = {}, side = {}, put = (n, c, l) => { const h = by[n]; if (!h || at[h.id]) return; at[h.id] = c; if (l) side[h.id] = l; };
@@ -40,8 +40,8 @@ const WAR = (() => {
     const reach = w => names.filter(c => !mine(w, c) && NEXT[c].some(n => mine(w, n))), tired = (w, id) => (w.rest[id] || 0) > w.turn;
     const leave = (s, id) => C.leave(s, id); // 도시를 떠나면 마을 일도 그만둠
     const move = (s, ids, to) => { const w = s.w; ids = ids.filter(i => !tired(w, i) && s.trip?.id !== i); ids.forEach(i => { leave(s, i); w.at[i] = to; if (!C.worked(castle.view(s.root, to), 'post')) w.rest[i] = w.turn + 1; }); return ids.length; };
-    const food = (s, n = 1, from) => Math.round(C.hours(s, 'f', ARMY.find(a => n <= a[0])[1]) * (from && C.worked(castle.view(s.root, from), 'base') ? .5 : 1) * (1 - (from ? C.gov(castle.view(s.root, from), 'march') : 0)) * (1 - C.court(s, 'gen'))), rankFor = w => count(w) >= 25 ? 2 : count(w) >= 10 ? 1 : 0;
-    const march = (s, n, from) => C.pay(s, { f: food(s, n, from) });
+    const food = (s, n = 1, from) => s.free ? 0 : Math.round(C.hours(s, 'f', ARMY.find(a => n <= a[0])[1]) * (from && C.worked(castle.view(s.root, from), 'base') ? .5 : 1) * (1 - (from ? C.gov(castle.view(s.root, from), 'march') : 0)) * (1 - C.court(s, 'gen')) * (1 - C.sight(s, 'w'))), rankFor = w => count(w) >= 25 ? 2 : count(w) >= 10 ? 1 : 0;
+    const march = (s, n, from) => { const ok = C.pay(s, { f: food(s, n, from) }); if (ok) s.free = 0; return ok; };
     const pass = s => { s.w.turn++; }; // 한 턴 쉬기: 출진할 장수가 없어 막히는 일을 막음
     /** 거느릴 수 있는 장수: 10 + 도시 수 */
     const room = (w, l = w.me) => FOE.HERO + count(w, l), full = w => own(w).length >= room(w), men = (w, l) => heroes.filter(h => w.side[h.id] === l);
@@ -62,7 +62,7 @@ const WAR = (() => {
       const pool = wild(w, to), was = pool.filter(h => foes.includes(h)), r = pool.filter(h => !foes.includes(h)); return { gone: l && !left.length ? l : '', pick: [...r.slice(0, 2), ...was, ...r.slice(2)].slice(0, 3) }; };
     /** 작위 {n 이름, next 다음 작위까지 [이름, 도시 수], from 지금 작위의 도시 수} */
     const title = w => { const n = count(w), i = RANKS.findIndex(r => n >= r[0]), r = RANKS[i], up = RANKS[(i < 0 ? RANKS.length : i) - 1]; return { n: !r ? w.me : `${i ? REALM[w.me]?.[3 - i] || r[1] : r[1]} ${w.me}`, next: up && [up[1], up[0]], from: r?.[0] || 0 }; };
-    const bond = (w, h) => bonds.some(b => b.who.includes(h.n) && b.who.some(n => n !== h.n && by[n] && w.side[by[n].id] === w.me)), price = (s, h) => Math.round(C.hours(s, 'g', PRICE[h.r]) * (bond(s.w, h) ? .5 : 1));
+    const bond = (w, h) => bonds.some(b => b.who.includes(h.n) && b.who.some(n => n !== h.n && by[n] && w.side[by[n].id] === w.me)), price = (s, h) => Math.round(C.hours(s, 'g', PRICE[h.r]) * (bond(s.w, h) ? .5 : 1) * (1 - C.sight(s, 'h')));
     const hire = (s, h, c = s.w.at[h.id]) => { const p = price(s, h); if (s.g < p || full(s.w)) return false; s.g -= p; s.w.side[h.id] = s.w.me; s.w.at[h.id] = c; return true; };
     /** 주막에서 만날 장수: 보낸 장수의 인연이 먼저, 그다음 내 땅의 재야 */
     const meet = s => { const w = s.w, x = H[s.trip.id], p = heroes.filter(h => !w.side[h.id] && mine(w, w.at[h.id])); return p.find(h => bonds.some(b => b.who.includes(h.n) && b.who.includes(x.n))) || p[(s.trip.from / 1000 | 0) % (p.length || 1)] || null; };
