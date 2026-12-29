@@ -37,7 +37,7 @@ const SFX = (() => {
     // 조작
     tap: () => { tone(740, .045, 'triangle', .13); noise(.02, .06, 3200, 0, 'bandpass', null, 2); },
     back: () => { tone(560, .05, 'triangle', .12); tone(420, .07, 'triangle', .11, .045); },
-    click: () => { tone(620, .05, 'square', .05); tone(930, .05, 'triangle', .08, .02); },
+    click: () => S.tap() /* 누르기는 전투와 내정이 같은 소리 */,
     deny: () => { tone(196, .09, 'square', .07); tone(165, .14, 'square', .07, .09); },
     pick: () => { noise(.05, .16, 3000, 0, 'highpass'); tone(587, .07, 'triangle', .13, .01, 740); },
     unpick: () => { noise(.05, .12, 2200, 0, 'highpass'); tone(587, .08, 'triangle', .1, .01, 440); },

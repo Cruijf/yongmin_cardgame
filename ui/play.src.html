@@ -250,11 +250,16 @@ body:has(#fx.on) #board{isolation:auto}.spot{position:relative;z-index:7;box-sha
 html,body{background:
   radial-gradient(ellipse at 50% 42%,#0000 28%,#000c 100%),
   linear-gradient(#0003,#0005),
-  var(--bgimg,none) center/cover no-repeat,
   linear-gradient(#5e3f22,#2a1b0d)}
 #board{isolation:isolate}#board::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--floor,none) center/cover;opacity:.5;-webkit-mask:radial-gradient(ellipse at 50% 50%,#000 55%,#0000 98%);mask:radial-gradient(ellipse at 50% 50%,#000 55%,#0000 98%);pointer-events:none}
 #lobby{background:linear-gradient(#0008,#0004 40%,#000a),var(--lobbyimg,none) center/cover no-repeat,radial-gradient(ellipse at 50% 30%,#4a3420 0,#22160c 55%,#0e0a06 100%)}
-.endv.win{background:radial-gradient(ellipse at 50% 45%,#0003,#000c),var(--winimg,none) center/cover no-repeat,#000}.endv.lose{background:radial-gradient(ellipse at 50% 45%,#0004,#000d),var(--loseimg,none) center/cover no-repeat,#000}
+.endv.win,.endv.lose{background:#14100c;isolation:isolate}
+/* 전장: 공격하는 도시의 마을 그림. 점이 뭉개지지 않게 정수 배로만 확대(tools/city_bg/make.py) */
+#cbg,.endv.win::before,.endv.lose::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;image-rendering:pixelated;background:var(--shade),var(--roof,none) center/auto max(700px,100dvh) no-repeat,var(--city,none) center/auto max(700px,100dvh) no-repeat}
+#cbg{--roof:none;--shade:radial-gradient(ellipse at 50% 46%,#0a0806a0 25%,#0a08066a 70%,#0a0806a8)}.boss #cbg{--shade:radial-gradient(ellipse at 50% 46%,#12040490 25%,#4a08087a 75%,#200404b8)}
+.endv.win::before{--shade:radial-gradient(ellipse at 50% 46%,#18100466 20%,#0c080299 85%)}.endv.lose::before{--roof:none;--shade:radial-gradient(ellipse at 50% 46%,#3a0806b0,#160202e0)}
+@media(min-width:821px) and (min-height:501px){#cbg,.endv.win::before,.endv.lose::before{background-size:auto,2240px 1400px,2240px 1400px}}
+@media(min-width:2241px),(min-height:1401px){#cbg,.endv.win::before,.endv.lose::before{background-size:auto,3360px 2100px,3360px 2100px}}
 #side{background:#0004;border-right:3px solid #2a1a0a;box-shadow:inset -10px 0 20px #0006;min-height:0;overflow:hidden}
 .pl{background:linear-gradient(#37291a,#22180f);border:2px solid #7a5a2c;box-shadow:0 3px 0 #000a,inset 0 0 0 1px #ffffff10}
 #board{justify-content:flex-start;align-items:center;gap:10px;padding:10px 14px 8px;overflow:hidden auto}
@@ -854,6 +859,7 @@ button.actb::after{content:"";position:absolute;inset:-8px -10px}
 /* ══ 스킨(ui/skin): common + pc(가로) / m(세로) ══ */
 /*PCSKIN_CSS*/
 </style></head><body>
+<div id="cbg" hidden aria-hidden="true"></div>
 <div id="app">
   <div id="side">
     <div class="pl" id="p1"></div>
@@ -1533,8 +1539,9 @@ const BART = {
   beast_tiger: '<ellipse cx="50" cy="54" rx="32" ry="18" fill="#e8923a"/><circle cx="26" cy="42" r="14" fill="#f0a24a"/><path d="M20 30l4 8M30 28l-2 9M44 40l2 12M56 38l2 14M68 42l1 12" stroke="#2a1a0a" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="40" r="2.5" fill="#222"/><path d="M80 50q14-8 12 8" stroke="#e8923a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="36" y="64" width="7" height="14" rx="3" fill="#d8822a"/><rect x="64" y="64" width="7" height="14" rx="3" fill="#d8822a"/>',
   beast_snake: '<path d="M18 74q18 6 28-8t24-4q14 2 10-16q-4-12-16-8" stroke="#4aa85a" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M18 74q18 6 28-8t24-4q14 2 10-16q-4-12-16-8" stroke="#2a6a36" stroke-width="3" stroke-dasharray="2 9" fill="none" stroke-linecap="round"/><circle cx="62" cy="38" r="8" fill="#5ac06a"/><circle cx="60" cy="36" r="2" fill="#111"/><path d="M68 40l8 3M68 40l7 6" stroke="#e8443a" stroke-width="2"/>'
 };
-function setBg(k) { document.documentElement.style.setProperty('--bgimg', BG[k] ? `url(${BG[k]})` : 'none'); }
-(() => { const r = document.documentElement.style; if (BG.card_back) r.setProperty('--cback', `url(${BG.card_back})`); for (const [k, v] of [['lobbyimg', 'lobby'], ['winimg', 'win'], ['loseimg', 'lose'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
+// 전장 배경: 상대 나라의 도시. 이기면 지붕을 내 나라 색으로 덮음(roof_땅_나라)
+function setBg(land, me, boss) { const r = document.documentElement, u = k => BG[k] ? `url(${BG[k]})` : 'none'; r.style.setProperty('--city', u('city_' + land)); r.style.setProperty('--roof', u(`roof_${land}_${me}`)); r.classList.toggle('boss', !!boss); if ($('cbg')) $('cbg').hidden = !land; }
+(() => { const r = document.documentElement.style; if (BG.card_back) r.setProperty('--cback', `url(${BG.card_back})`); for (const [k, v] of [['lobbyimg', 'lobby'], ['floor', 'floor']]) if (BG[v]) r.setProperty('--' + k, `url(${BG[v]})`); })();
 let fmSel = null;
 function renderFmp() {
   const el = $('fmp'); el.innerHTML = '<div class="fmr"></div><div class="fmd"></div>'; const row = el.firstChild, L = formationsOf(S.players[ME]);
@@ -2536,7 +2543,7 @@ function scnBadge() {
 async function scnStart(id) {
   const sc = SCN.find(s => s.id === id); gen++; runLeave(); SCO = { sc }; scnKeep(null); myF = sc.nation; closeOv(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   S = newGame(scnSetup(sc, scData(), Date.now() % 1e9)); S.auto = [false, true]; bossShown = 0;
-  setBg(S.boss ? 'boss' : myF); BGM.scene('battle');
+  setBg(S.players[1 - ME].faction, myF, S.boss); BGM.scene('battle');
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; mode = 'mull'; beastSeen = [0, 0];
   mullSel = []; mullReady = false; dealSet.clear();
   { const g = gen; await vsIntro(); if (g !== gen) return; busy = false; }
@@ -2598,7 +2605,7 @@ async function start(f) {
   await openBattle(newGame({ decks: [fullDeck(myF, myDeck(myF, leads[0].name)), fullDeck(opF, oppDeck(opF, leads[1].name, Math.max(40, deckCost(myDeck(myF)))))], factions: facs, leaders: leads, bonds: BONDS, seed: Date.now() % 1e9, grid: true, reward: true, pool: facs.map(f => CARDS.filter(c => c.faction === f && (c.tier !== 'S' || PORT.includes(c.id)))), auto: [false, true] }), `${FAC[myF]} vs ${FAC[opF]}`);
 }
 function battleReset(state) { // 새 전투 화면 준비(이전 전투의 임시 상태를 모두 비움)
-  S = state; myF = S.players[ME].faction; bossShown = 0; setBg(S.boss ? 'boss' : myF); BGM.scene('battle');
+  S = state; myF = S.players[ME].faction; bossShown = 0; setBg(S.players[1 - ME].faction, myF, S.boss); BGM.scene('battle');
   logs = []; seen.clear(); carry.clear(); pend = null; sel = null; skSel = null; busy = true; beastSeen = [0, 0];
   closeOv(); mullSel = []; mullReady = false; dealSet.clear();
 }
