@@ -127,7 +127,7 @@ const bondBonus = (s, P, u) => {
 /** 오나라 장강: 중열과 후열은 화공을 받지 않는다 */
 const fireSafe = (P, row) => P.faction === 'wu' && row !== 'front';
 /** 모든 날씨(폭우 포함)를 받지 않는 장수: 면역 능력, 내 필드의 태평요술(장각)·팔진도(제갈량, 후열만) */
-const wxSafe = (P, u) => u.card.ability?.key === 'ironwall' || !isAlien(P, u) && mates(P).some(x => x.card.sk === 'taiping' || x.card.sk === 'palgin' && u.row === 'tactic');
+const wxSafe = (P, u) => u.card.ability?.key === 'ironwall' || P.wxoff && !isAlien(P, u) || !isAlien(P, u) && mates(P).some(x => x.card.sk === 'taiping' || x.card.sk === 'palgin' && u.row === 'tactic');
 function weatherHits(s, P, u) {
   const k = s.weather[P.idx][u.row];
   if (!k || u.card.immune && !(P.gridMode && TUNE.hero.wx) || wxSafe(P, u)) return false;
@@ -469,6 +469,11 @@ const unseen = (P, O) => O.hand.filter(x => !P.revealed.includes(x.uid)), showHa
 const isGeneral = (d, fac) => d.card.type !== 'weather' && !d.card.soldier && (!fac || d.card.faction === fac);
 /** 유비의 인덕으로 되살릴 수 있는 카드: 내 병사나 B급이고 놓을 칸이 있어야 한다 */
 const canInden = (s, p, x) => (x.card.tier === 'B' || x.card.soldier) && x.owner === p && (!s.grid || allowedRows(x.card).some(r => emptyCols(s.players[p], r).length));
+/** 파기: 공개된 상대 카드 중 가장 강한 1장(없으면 무작위)을 버림 */
+function discard(P, O, rr) {
+  const known = O.hand.filter(x => P.revealed.includes(x.uid)).sort((a, b) => b.power - a.power || (b.card.tier === 'S') - (a.card.tier === 'S')), t = known[0] || O.hand[Math.floor(rr() * O.hand.length)];
+  O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); P.revealed = P.revealed.filter(x => x !== t.uid);
+}
 /** 카드의 능동 효과. t: 고른 대상 uid(없으면 자동), parts: 발동할 부분(생략하면 전부 = 진형 모드가 아닐 때의 등장 효과) */
 function runEffects(s, p, u, t0 = null, parts = null) {
   const P = s.players[p], O = s.players[1 - p], c = u.card, row = u.row;
@@ -525,11 +530,7 @@ function runEffects(s, p, u, t0 = null, parts = null) {
   }
   const kwOn = k => hasKw(u, k) && (!parts || parts.kws.includes(k)), rr = rng(s.seed + u.uid * 31 + s.round);
   if (kwOn('jeongchal')) unseen(P, O).sort(() => rr() - .5).slice(0, 2).forEach(x => P.revealed.push(x.uid)); // 정찰: 상대 손패 2장 공개
-  if (kwOn('pagi') && O.hand.length) { // 파기: 공개된 상대 카드 중 가장 강한 1장(없으면 무작위)을 버림
-    const known = O.hand.filter(x => P.revealed.includes(x.uid)).sort((a, b) => b.power - a.power || (b.card.tier === 'S') - (a.card.tier === 'S'));
-    const t = known[0] || O.hand[Math.floor(rr() * O.hand.length)];
-    O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); P.revealed = P.revealed.filter(x => x !== t.uid);
-  }
+  if (kwOn('pagi') && O.hand.length) discard(P, O, rr);
   if (kwOn('gyoche') && O.hand.length) { // 교체: 상대 손패 2장(공개된 카드 우선)을 버리고 덱에서 새로 뽑음 — 운에 따라 더 좋은 카드가 올 수도
     const n = Math.min(2, O.hand.length, O.deck.length), order = [...O.hand].sort((a, b) => (P.revealed.includes(b.uid) - P.revealed.includes(a.uid)) || rr() - .5);
     for (const t of order.slice(0, n)) { O.hand.splice(O.hand.indexOf(t), 1); O.grave.push(t); P.revealed = P.revealed.filter(x => x !== t.uid); }
@@ -598,11 +599,12 @@ function useSkill(s, p, uid, target) {
 
 
 /** 상대 장수 1명을 직접 골라 치는 지도자. n: 깎는 전력, hero: 영웅(S급)도 파괴. as로 빌려 쓰는 시나리오 지도자는 영웅을 파괴하지 못한다 */
-const leaderHit = L => ({ shu_zhuge: { n: 3, hero: !L.as }, qun_dongzhuo: { n: 4, hero: false } })[L.as || L.id] || null;
+const leaderHit = L => ({ shu_zhuge: { n: 3, hero: !L.as }, qun_dongzhuo: { n: 4, hero: false }, sk_ambush: { n: 4, hero: false, back: true }, sk_arrow: { weak: 2 } })[L.as || L.id] || null; // sk_: 천하 모드에서 재야 장수가 지도자일 때 자기 스킬(back 중열·후열만, weak 전력이 이 이하인 일반 장수를 파괴)
 /** 고를 수 있는 상대 장수 uid[](보이는 전력이 높은 순). 앞 장수가 지키는 뒷줄과, 이미 1이라 더 깎이지도 파괴되지도 않는 장수는 뺀다 */
 function leaderTargets(s, p, H) {
   const O = s.players[1 - p], pw = u => unitPower(s, 1 - p, u);
-  return hurts(O, 'any').filter(u => pw(u) > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero)).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
+  if (H.weak) return foes(O, 'any').filter(u => seenPow(s, u) <= H.weak).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
+  return hurts(O, 'any').filter(u => (!H.back || u.row !== 'front') && (pw(u) > 1 || s.grid && TUNE.smash.on && (!u.card.immune || H.hero))).sort((a, b) => pw(b) - pw(a)).map(u => u.uid);
 }
 /** 카드 1장을 고르는 지도자가 고를 수 있는 카드(적 AI가 먼저 볼 순서). 조조=버릴 내 손패, 사마의=상대 손패 3장, 곽가=덱 위 3장 */
 const cardWorth = u => (u.card.type === 'weather' ? 4 : u.card.power + (u.card.tier === 'S' ? 4 : u.card.tier === 'A' ? 1 : 0));
@@ -630,6 +632,12 @@ export function leaderState(s, p) {
     switch (L.as || L.id) {
       case 'wu_luxun': return units(O).reduce((a, u) => a + unitPower(s, 1 - p, u), 0) < 15 ? no(false, '상대 필드 합이 15 이상이어야 쓸 수 있어요') : no(foes(O, 'any').length, far);
       case 'wu_sunquan': return no(P.lives > 1 || O.lives > 1, '마지막 라운드라서 더 뽑을 기회가 없어요');
+      case 'sk_night': return score(s, p) >= score(s, 1 - p) ? no(false, '점수가 뒤질 때 쓸 수 있어요') : no(hurts(O, 'any').length, far);
+      case 'sk_goyuk': return no(hurts(O, 'any').length, far);
+      case 'sk_hefei': return no(units(O).length, '상대 필드에 장수가 없어요');
+      case 'sk_dingjun': return no(units(O).some(x => x.card.tier === 'S'), '상대 필드에 영웅이 없어요');
+      case 'sk_cavalry': return no(units(P).some(x => x.card.troop === 1), '내 필드에 기병이 없어요');
+      case 'sk_pagi': return no(O.hand.length, '상대 손패가 없어요');
       default: return no(true);
     }
   }
@@ -664,7 +672,7 @@ function useLeader(s, p, arg) {
   if (!L || L.used) throw new Error('지도자 사용 불가');
   const st = leaderState(s, p); if (st.why || st.hits && !st.hits[arg] || st.targets && !st.targets.includes(arg) || st.picks && !st.picks.includes(arg)) throw new Error(st.why || '효과를 받을 장수가 없음'); // 헛되이 써서 사라지지 않게
   L.used = true;
-  const H = leaderHit(L); if (H) { dmg(O, units(O).find(u => u.uid === arg), H.n, false, H.hero); return; }
+  const H = leaderHit(L); if (H) { const t = units(O).find(u => u.uid === arg); if (H.weak) kill(O, t); else dmg(O, t, H.n, false, H.hero); return; }
   switch (L.as || L.id) { // as: 시나리오 전용 적 지도자는 기존 지도자 효과를 빌려 씀
     case 'wei_caocao': P.grave.push(...P.hand.splice(P.hand.findIndex(u => u.uid === arg), 1)); draw(P, 2); break;
     case 'wei_simayi': O.hand.slice(0, 3).forEach(u => { if (u.uid !== arg && !P.revealed.includes(u.uid)) P.revealed.push(u.uid); }); O.grave.push(...O.hand.splice(O.hand.findIndex(u => u.uid === arg), 1)); P.revealed = P.revealed.filter(x => x !== arg); break; // 3장을 보고 1장을 버리게 함
@@ -681,6 +689,16 @@ function useLeader(s, p, arg) {
     case 'qun_zhangjiao': applyWeather(s, p, arg); break;
     case 'qun_lubu': { const t = pickBy(s, foes(O, arg).filter(x => seenPow(s, x) <= 8), 'max'); if (t) kill(O, t); break; } // 천하무쌍(시나리오 전용)
     case 'qun_menghuo': (P.summon ||= []).push({ id: 'beast_elephant', name: '코끼리', power: 5, summon: true }); break; // 남만왕(시나리오 전용)
+    // 천하 모드: 재야 장수가 지도자로 나와 자기 스킬을 씀. 자신이 오르는 스킬은 라운드 합계로
+    case 'sk_hefei': addBonus(s, p, Math.min(4, units(O).length), '지도자'); break;
+    case 'sk_dingjun': addBonus(s, p, 4, '지도자'); break;
+    case 'sk_goyuk': addBonus(s, p, -TUNE.sk.goyuk, '지도자'); dmg(O, hurts(O, 'any'), 1); break;
+    case 'sk_cavalry': addBonus(s, p, Math.min(6, 2 * units(P).filter(x => x.card.troop === 1).length), '지도자'); break;
+    case 'sk_tiger': (P.summon ||= []).push({ ...BEAST_DEF[1], summon: true }); break;
+    case 'sk_night': dmg(O, hurts(O, 'any'), 1); break;
+    case 'sk_baiyi': showHand(P, O, 3); draw(P); break;
+    case 'sk_pagi': discard(P, O, rng(s.seed + s.round * 31 + p)); break;
+    case 'sk_ironwall': P.wxoff = true; break;
     default: throw new Error('알 수 없는 지도자');
   }
 }
@@ -772,7 +790,7 @@ function endRound(s) {
   s.players.forEach((P, i) => { // 양쪽 필드를 모두 치운 뒤
     for (const u of P.grave.filter(x => x.owner === i && hasKw(x, 'bulsa'))) { P.grave.splice(P.grave.indexOf(u), 1); renew(u); u.row = null; P.hand.push(u); } // 불사: 묘지에서 손패로 복귀
     for (const u of [...units(P), ...P.hand, ...P.grave]) { if (u.used) u.used = false; if (u.fresh) u.fresh = false; } // 발동은 라운드마다 한 번
-    P.bond = null; P.broken = {}; P.passed = false; P.summon = null; if (P.relics) P.rel = {};
+    P.bond = null; P.broken = {}; P.passed = false; P.summon = null; P.wxoff = false; if (P.relics) P.rel = {};
   });
   s.weather = [noWeather(), noWeather()]; s.bonus = [0, 0]; s.bonusWhy = null; s.skip = [false, false]; s.passer = null; syncBonds(s);
   if (s.scn?.hold != null && w === 1 && b - a > s.scn.hold) { s.phase = 'over'; s.winner = 1; s.holdFail = true; return s; } // 방어전: 점수차 한도를 넘기면 즉시 실패

@@ -891,7 +891,7 @@ const SKKO = { yi: '의리: 유비·장비가 필드에 있으면 내 전열 전
 const TKO = { 1: '기병: 진형의 기병 칸을 채워요', 2: '극병: 전열에 서면 +1. 진형의 보병 칸을 채워요', 3: '검병: 같은 줄 아군 보병 1명당 +1, 최대 +2. 진형의 보병 칸을 채워요', 4: '연노병: 같은 줄의 다른 연노병 1명당 +1, 최대 +2. 진형의 궁노 칸을 채워요', 5: '창병: 기병 대응으로 상대 기병 1기당 +2, 최대 +4. 진형의 보병 칸을 채워요', 6: '궁병: 바로 앞칸에 아군이 있으면 +1. 진형의 궁노 칸을 채워요' };
 const PASSIVE = { wei: '동점 승리: 합계가 같으면 위가 이겨요 · 군단: 같은 열에 위 장수 3장이면 일반 장수 +3', shu: '인덕: 라운드에 이기고 손패가 3장 이하면 1장 뽑기 · 연노 강화: 같은 열에 연노병이 2장 이상이면 일반 연노병 +1', wu: '장강: 중·후열은 화공·수공 날씨 면역 · 수전: 후열에 장수가 2장 이상이면 일반 장수 +1 · 인연 보너스 +1 · 손씨 혈연: 손견·손책·손권 서로 +1', qun: '할거: 라운드가 끝나도 장수 1장이 남아요 · 경기병: 일반 기병 +2' };
 const WXKO = { fire: '화공', flood: '수공', fog: '안개' };
-const lcardOf = L => (CARDS.find(c => c.name === L.name && c.faction === L.faction) || {}).id; // 지도자를 나타내는 장수 카드
+const lcardOf = L => (CARDS.find(c => (L.pic ? c.name === L.pic : c.name === L.name && c.faction === L.faction)) || {}).id; // 지도자를 나타내는 장수 카드
 const pickLeader = f => { const a = LEADERS.filter(l => l.faction === f && !l.scenarioOnly); return a[Math.floor(Math.random() * a.length)]; }; // 지도자는 진영 선택 시 무작위
 const PIN = { qun: ['qun_161'] }; // 샘플 덱에 꼭 넣을 장수
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -2214,7 +2214,7 @@ const dexMet = c => !!(SV && c.id in SV.own || dexLoad().c[c.id]), dexGot = id =
 /** 전투에서 본 장수: 내 손패·양쪽 필드·공개된 적 손패·두 지도자 */
 function dexSee(st) {
   const ids = [...st.players.flatMap(units), ...st.players[ME].hand, ...st.players[AI].hand.filter(u => st.players[ME].revealed.includes(u.uid))].filter(u => !u.card.soldier && CID[u.card.id] && u.card.type !== 'weather').map(u => u.card.id);
-  dexNote({ cards: [...ids, ...st.players.map(P => P.leader && lcardOf(P.leader)).filter(Boolean)] });
+  dexNote({ cards: [...ids, ...st.players.map(P => P.leader && !P.leader.pic && lcardOf(P.leader)).filter(Boolean)] });
 }
 function svSave() { localStorage.setItem('jjg_save', JSON.stringify(SV)); hudMerit(); }
 const owned = f => ALLC.filter(c => !c.soldier && SV.own[c.id] && (!f || c.faction === f));

@@ -5,7 +5,8 @@ const LFX = {
   wei_caocao: ['cards', '#6ab4ff'], wei_simayi: ['bolt', '#b27aff'], wei_guojia: ['snow', '#a8e4ff'],
   shu_liubei: ['petal', '#ff9ec0'], shu_zhuge: ['wind', '#8ff0d0'], shu_guanyu: ['slash', '#58e08a'],
   wu_zhouyu: ['fire', '#ff7a2a'], wu_sunquan: ['wave', '#58b8ff'], wu_luxun: ['fire', '#ffb02a'],
-  qun_dongzhuo: ['slash', '#ff4a3a'], qun_yuanshao: ['rays', '#ffd84a'], qun_zhangjiao: ['bolt', '#ffe45a'], qun_lubu: ['slash', '#ff5ad0'], qun_menghuo: ['petal', '#9ade4a']
+  qun_dongzhuo: ['slash', '#ff4a3a'], qun_yuanshao: ['rays', '#ffd84a'], qun_zhangjiao: ['bolt', '#ffe45a'], qun_lubu: ['slash', '#ff5ad0'], qun_menghuo: ['petal', '#9ade4a'],
+  sk_hefei: ['rays', '#6ab4ff'], sk_arrow: ['wind', '#ffd84a'], sk_ambush: ['slash', '#8ff0d0'], sk_night: ['slash', '#b27aff'], sk_baiyi: ['wave', '#d8f2ff'], sk_dingjun: ['slash', '#ffb02a'], sk_goyuk: ['fire', '#ff7a2a'], sk_pagi: ['cards', '#8ff0d0'], sk_ironwall: ['rays', '#9ab8c8'], sk_cavalry: ['wind', '#ffd84a'], sk_tiger: ['petal', '#e8923a']
 };
 const lfxOf = L => LFX[L.id] || LFX[L.as] || ['rays', '#ffd84a'];
 /** 효과 종류별 그리기: g=캔버스, t=초, W·H=크기, r(i,k)=고정 난수, c=색 */
@@ -160,8 +161,13 @@ async function leaderFx(p, mv, b4, had) {
     if (e) e.style.visibility = 'hidden'; return showCards([u.card], { from: deckEl(p), to: () => e, label: '부활', land: () => { SFX.play('revive'); if (e) { e.style.visibility = ''; ring(e, '#ff9ec0'); sparks(e, '#ff9ec0'); } } });
   }
   if (id === 'qun_zhangjiao') { const c = WEATHER.find(w => w.kind === mv.arg); if (c) SFX.play('wx_' + c.kind); return c && showCards([c], { from: deckEl(p), to: () => $('grid'), label: c.name + ' 발동' }); }
+  if (id === 'sk_hefei' || id === 'sk_dingjun' || id === 'sk_cavalry') return sayFx(`${mine ? '내' : '상대'} 합계 +${S.bonusWhy?.[p]?.지도자 || 4}`);
+  if (id === 'sk_ironwall') return sayFx('날씨 면역');
+  if (id === 'sk_baiyi') return mine ? undefined : showCards([null], { from: deckEl(p), to: opHandEl, label: '내 손패 3장을 보고 1장을 얻어요' });
+  if (id === 'sk_pagi') { const u = O.grave[O.grave.length - 1]; return u && showCards([u.card], { from: mine ? opHandEl() : $('hand'), label: mine ? '상대가 버린 카드' : '상대가 내 손패에서 버리게 한 카드', red: true, face: true }); }
   if (id === 'qun_yuanshao') return sayFx(`${mine ? '내' : '상대'} 합계 +5`);
   if (id === 'wu_sunquan') return sayFx('매 라운드 시작마다 +1장');
+  if (id === 'sk_tiger') return sayFx('호랑이 소환 +4');
   if (id === 'qun_menghuo') return sayFx('코끼리 소환 +5');
   const now = snap(); if ([...b4].every(([k, o]) => now.get(k)?.v === o.v)) return sayFx('효과를 받은 장수가 없어요', true);
 }
