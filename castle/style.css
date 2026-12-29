@@ -149,3 +149,4 @@ button.res{grid-template-columns:20px auto 1fr;gap:0 4px}button.res i{width:20px
 .way polyline.tw{stroke:#ffd24a;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;opacity:.9}
 /* 적끼리의 전쟁 */
 #city>.iv.fe{background:#0006}
+#toast{white-space:pre;text-align:center;line-height:1.5}

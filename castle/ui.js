@@ -39,7 +39,7 @@ const shape = k => { const F = CASTLE.FORM[k]; return `<span class="fm">${[...(F
 const trait = c => { const k = CASTLE.traitOf(c), F = CASTLE.FORM[k]; return k === 'g' ? { i: 'gold', n: '금 산지' } : k === 'f' ? { i: 'rice', n: '곡창' } : F.t ? { i: 'swords', n: CASTLE.TROOP[F.t] + ' 명산지', k } : { i: 'flag', n: F.n + ' 터', k }; };
 const repIn = n => R.rep.find(r => r.c === n && R.city[n]?.gov === r.by);
 const dryIn = n => R.dry?.c.includes(n);
-let tt = 0; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 1800); }, deny = t => { SFX.play('deny'); if (t) toast(t); };
+let tt = 0; const toast = (t, ms = 1800) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), ms); }, deny = t => { SFX.play('deny'); if (t) toast(t); };
 
 // ── 두 화면: 천하 지도와 마을
 const lord = n => WAR.LORD[n], cap = () => V.cap(R.w), here = () => V.inCity(st.w, st.name), short = innerWidth < 600;
@@ -251,10 +251,11 @@ async function result(ok) { const { from, war: to, ids } = form, w = st.w; must 
   if (r.gone) setTimeout(() => toast(r.gone + ' 세력이 무너졌어요'), 60); if (!must) turned(1); }
 function hireBox() { const fu = V.full(st.w); box(`<h2>${form.to} 점령</h2><p>${fu ? `장수 자리가 찼어요 ${V.own(st.w).length}/${V.room(st.w)}` : '한 명을 등용할 수 있어요'}</p><div class="op3">${form.hire.map(h => { const p = V.price(st, h); return `<button class="opt${st.g < p || fu ? ' no' : ''}" data-hire="${h.id}">${face(h, 'big')}<b>${h.n}</b><span>${h.r}급 ${CASTLE.TROOP[h.t]}</span><span class="${st.g < p ? 'lk' : ''}">${ico('gold')}${num(p)}</span>${V.bond(st.w, h) ? '<em>인연 반값</em>' : ''}</button>`; }).join('')}</div><button class="skb wd" id="skip">그냥 보내기</button>`, '등용', 'bk'); }
 // 한 턴이 지난 뒤: 적이 움직이고, 예고한 때가 되면 쳐들어옴
+const EVO = ['ally', 'plan', 'off', 'split', 'fall', 'war', 'hold']; // 알림 순서: 내게 오는 일부터
 const EV = { ally: e => e.who.join('·') + ' 연합', plan: e => `${e.by.join('·')} 침공 ${e.to} ${inv(e.to)}턴`, war: e => `${josa(e.by, '이', '가')} ${e.vs}의 ${josa(e.to, '을', '를')} 공격`, fall: e => `${josa(e.by, '이', '가')} ${josa(e.to, '을', '를')} 빼앗음${e.gone ? `. ${e.vs} 세력이 무너졌어요` : ''}`, hold: e => `${josa(e.vs, '이', '가')} ${josa(e.to, '을', '를')} 지킴`, off: () => '침공이 사라졌어요', split: () => '연합이 풀렸어요' };
 /** 통일하면 그 판은 끝. 새 천하로만 이어짐 */
 function overBox() { const o = V.over(st); if (!o) return false; const again = !!st.w.shown; st.w.shown = 1; must = true; open = null; form = {}; save(); BGM.hush?.(false); if (!again) SFX.play('conquer'); box(`<div class="ov1">${cardOf(BYN[R.w.me], 'big')}<h2>천하 통일</h2><b>${R.w.me}</b><div class="ov2"><span><b>${o.turn}</b>턴</span><span><b>${o.days}</b>일</span><span><b>${o.men}</b>장수</span></div></div><button class="skb gold wd" id="anew">새 천하</button>`, '천하 통일', 'bk'); return true; }
-function turned(wait) { if (V.over(st)) { save(); refresh(); return overBox(); } const ev = V.after(st).filter(e => EV[e.k]); save(); refresh(); if (ev.length) setTimeout(() => { toast(ev.map(e => EV[e.k](e)).join(' · ')); if (ev.some(e => e.k === 'plan' || e.k === 'ally')) SFX.play('gong'); }, wait ? 1500 : 60); const p = V.due(R.w); if (p) defendBox(p); }
+function turned(wait) { if (V.over(st)) { save(); refresh(); return overBox(); } const ev = V.after(st).filter(e => EV[e.k]); save(); refresh(); if (ev.length) setTimeout(() => { const L = [...ev].sort((a, b) => EVO.indexOf(a.k) - EVO.indexOf(b.k)).slice(0, 4); toast(L.map(e => EV[e.k](e)).join('\n'), 1400 + 700 * L.length); if (ev.some(e => e.k === 'plan' || e.k === 'ally')) SFX.play('gong'); }, wait ? 1500 : 60); const p = V.due(R.w); if (p) defendBox(p); }
 async function defendBox(p) { must = true; open = null; form = { def: 1 }; if (scene !== 'map') to('map'); shutCity(); mapV.look(...LAND.pt(p.to), Math.max(mapV.z, 1)); SFX.play('march'); return guardFight(p); }
 async function guardFight(p) { must = false; close(); must = true; if (GAME) return battle('def', { to: p.to });
   await fight(p.to, V.guard(R.w, p.to), nat(), V.army(R.w, p), lord(p.by[0]).nat || 'qun', 'def', `<p>${p.by.join('·')} ${V.army(R.w, p).length}명</p>`); }
