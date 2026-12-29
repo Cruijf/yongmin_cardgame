@@ -17,9 +17,9 @@ const INTRO = (() => {
   // ── 그림 준비 ── 낮 땅·밤 땅, 성은 땅 그림과 다른 점만 오려 솟아오르게 함
   const cvs = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   function prep(o) {
-    const w = LAND.IW, h = LAND.IH; land = cvs(w, h); land.getContext('2d').drawImage(o.img, 0, 0); day = cvs(w, h); LAND.draw(day, o, o.img);
+    const w = LAND.IW, h = LAND.IH; land = cvs(w, h); land.getContext('2d').drawImage(o.img, 0, 0); day = cvs(w, h); LAND.draw(day, o, o.img); const solo = cvs(w, h); LAND.draw(solo, { ...o, only: L.map(l => WAR.LORD[l.n].city[0]) }, o.img);
     dark = cvs(w, h); const d = dark.getContext('2d'); d.drawImage(land, 0, 0); d.globalCompositeOperation = 'multiply'; d.fillStyle = '#27345f'; d.fillRect(0, 0, w, h);
-    const A = land.getContext('2d').getImageData(0, 0, w, h).data, D = day.getContext('2d').getImageData(0, 0, w, h).data;
+    const A = land.getContext('2d').getImageData(0, 0, w, h).data, D = solo.getContext('2d').getImageData(0, 0, w, h).data;
     cast = L.map(l => WAR.LORD[l.n].city.map((c, i) => { const [x, y] = LAND.pt(c).map(Math.round), s = cvs(72, 84), g = s.getContext('2d'), m = g.createImageData(72, 84); for (let b = 0; b < 84; b++) for (let a = 0; a < 72; a++) { const X = x - 36 + a, Y = y - 60 + b, p = (Y * w + X) * 4; if (X < 0 || Y < 0 || X >= w || Y >= h || A[p] === D[p] && A[p + 1] === D[p + 1] && A[p + 2] === D[p + 2]) continue; const q = (b * 72 + a) * 4; m.data[q] = D[p]; m.data[q + 1] = D[p + 1]; m.data[q + 2] = D[p + 2]; m.data[q + 3] = 255; } g.putImageData(m, 0, 0); return { s, x, y, i }; }));
     stars = Array.from({ length: 520 }, () => [Math.random() * 1700 - 280, SKY - 420 + Math.random() * 830, Math.random()]);
     ridge = [0, 1, 2].map(k => { const a = []; let v = 0; for (let x = -300; x < 1440; x += 3) { v += (VOX.noise(x, k, 3) - .5) * 5 - v * .035; a.push([x, v + Math.sin(x / (60 + k * 37) + k * 2) * (13 - k * 3)]); } return a; }); }
