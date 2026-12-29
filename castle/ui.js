@@ -1,7 +1,7 @@
 {
 const $ = (q, r = document) => r.querySelector(q), GAME = parent !== window && new URLSearchParams(location.search).has('game'), KEY = GAME ? 'jjg_castle' : 'jjg_castle_sample', MIN = 6e4, HR = 36e5, B = CASTLE.B;
 const H = Object.fromEntries(HEROES.map(h => [h.id, h])), BYN = Object.fromEntries(HEROES.map(h => [h.n, h])), C = CASTLE.make(H, BONDS), V = WAR.make(HEROES, BONDS, CASTLE, C);
-const calm = matchMedia('(prefers-reduced-motion:reduce)'), folk = (k, ...a) => { if (['start', 'stop', 'pause'].includes(k)) { TALK[k](...(k === 'start' ? [$('#town .lbs'), a[1]] : a)); if (k === 'start') SKY.start($('#town'), a[1]); if (k === 'stop') SKY.stop(); } return FOLK[k]?.(...a); }, amb = (k, ...a) => typeof AMBIENT !== 'undefined' && AMBIENT[k]?.(...a);
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), folk = (k, ...a) => { if (['start', 'stop', 'pause'].includes(k)) { TALK[k](...(k === 'start' ? [$('#town .lbs'), a[1]] : a)); if (k === 'start') SKY.start($('#town'), a[1]); if (k === 'stop') SKY.stop(); } return FOLK[k]?.(...a); }, roam = (k, ...a) => typeof ROAM !== 'undefined' ? ROAM[k](...a) : 0, amb = (k, ...a) => typeof AMBIENT !== 'undefined' && AMBIENT[k]?.(...a);
 const land = new Image(), faces = new Image(); land.src = 'land.webp'; faces.src = 'faces.webp';
 let R = null, st = null, off = 0, scene = 'map', open = null, tab = '', pick = [], shown = { g: 0, f: 0 }, city = null, form = {};
 const now = () => Date.now() + off, save = () => STORE.setItem(KEY, JSON.stringify({ st: R, off, bg: nat() })), nat = () => WAR.LORD[R.w.me].nat;
@@ -43,7 +43,7 @@ let tt = 0; const toast = t => { const e = $('#toast'); e.textContent = t; e.cla
 
 // ── 두 화면: 천하 지도와 마을
 const lord = n => WAR.LORD[n], cap = () => V.cap(R.w), here = () => V.inCity(st.w, st.name), short = innerWidth < 600;
-const mapV = VIEW($('#map'), LAND.IW, LAND.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; let n = LAND.at?.(x, y), d = 34 / z; if (!n) for (const c in WAR.CITY) { const p = LAND.pt(c), q = Math.hypot(p[0] - x, p[1] - 6 - y); if (q < d) { d = q; n = c; } } n ? choose(n) : shut(); return true; }, (x, y, w, h) => { const s = $('#mini s').style; s.left = x * 100 + '%'; s.top = y * 100 + '%'; s.width = w * 100 + '%'; s.height = h * 100 + '%'; });
+const mapV = VIEW($('#map'), LAND.IW, LAND.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; let n = LAND.at?.(x, y), d = 34 / z; if (!n) for (const c in WAR.CITY) { const p = LAND.pt(c), q = Math.hypot(p[0] - x, p[1] - 6 - y); if (q < d) { d = q; n = c; } } n ? choose(n) : shut(); return true; }, (x, y, w, h) => { roam('view', x, y, w, h); const s = $('#mini s').style; s.left = x * 100 + '%'; s.top = y * 100 + '%'; s.width = w * 100 + '%'; s.height = h * 100 + '%'; });
 const townV = VIEW($('#town'), TOWN.IW, TOWN.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; const b = TOWN.at ? TOWN.at(x, y) : near(x, y); if (b) enter(b); else if (TALK.tap(x, y, 16 / z)) { SFX.play('tap'); return true; } return !!b; });
 const near = (x, y) => { let r = null, q = 1; for (const b in TOWN.LOT) { const s = TOWN.spot(b), d = Math.max(Math.abs(x - s.x) / s.h, Math.abs(y - s.y + s.h * .4) / (s.h * .9)); if (d < q) { q = d; r = b; } } return r; };
 TOWN.mount($('#town canvas'));
@@ -51,7 +51,7 @@ TINT.load('cards.webp', () => { if (st?.w && !must && !busy) refresh(); });
 const wide = () => innerWidth >= 1000 ? 2 : 1, HOME = [TOWN.IW / 2, TOWN.IH / 2 - 4];
 let drawnMap = '', placed = '';
 function drawMap() {
-  const w = st.w, sn = C.sky(st).season, own = JSON.stringify([w.own, w.me, sn]); if (own !== drawnMap) { drawnMap = own; LAND.draw($('#map canvas'), w, land, sn); LAND.mini($('#mini canvas'), w); }
+  const w = st.w, sn = C.sky(st).season, own = JSON.stringify([w.own, w.me, sn]); if (own !== drawnMap) { drawnMap = own; LAND.draw($('#map canvas'), w, land, sn); LAND.mini($('#mini canvas'), w); } roam('set', { w: { ...w, foe: { plan: V.foe(w).plan } }, season: sn, night: (h => h < 6 || h > 19)(new Date(now()).getHours()), calm: calm.matches }); if (scene === 'map') roam('start', $('#map .npc'));
   const reach = V.reach(w); $('#map .lbs').innerHTML = Object.keys(WAR.CITY).map(n => { const [x, y] = LAND.pt(n), o = w.own[n], me = o === w.me, c = o ? lord(o).c : '#cbb58a'; const k = n === cap() ? 'cap' : me ? 'me' : reach.includes(n) ? 're' : '';
     return `<button class="ct ${k}${o ? '' : ' em'}${city === n ? ' on' : ''}" data-c="${n}" style="--x:${x};--y:${y};--c:${c}" aria-label="${n} ${o || '빈 땅'}">${inv(n) ? `<em class="iv">${ico('flag')}${inv(n)}</em>` : ''}${o && w.at[BYN[o].id] === n ? mug(BYN[o], 'ld') : ''}<b>${ico(trait(n).i, 'mi')}${n}${me && V.inCity(w, n).length ? `<small>${ico('gen', 'mi')}${V.inCity(w, n).length}</small>` : ''}</b>${me && dryIn(n) ? ico('sun', 'mi') : ''}${me && repIn(n) ? ico('say', 'mi') : ''}${me && R.city[n] ? (c => c.jobs.length ? ico('hammer', 'mi') : '')(sat(n)) : ''}</button>`; }).join('');
   roads();
@@ -72,7 +72,7 @@ const ASKAT = i => { const s = TOWN.spot('store'), r = TOWN.spot('market'); retu
 const FO = () => ({ pop: st.pop, mood: st.mood, lv: st.lv, trip: st.trip, fest: st.fest > st.t, hour: new Date(now()).getHours(), drill: st.drill, busy: st.jobs.map(j => j.b), nat: nat(), asks: st.asks, calm: calm.matches, tax: st.tax, eat: st.eat, front: WAR.NEXT[st.name].some(n => R.w.own[n] && R.w.own[n] !== R.w.me), ...(({ season, weather, drought }) => ({ season, weather, drought }))(C.sky(st)) });
 function to(s, first, n) {
   if (scene === s && !first && !n) return; const was = st.name, from = first ? '' : scene; if (s === 'town') lastT = n || was; if (n && n !== was || s === 'map') folk('stop'); at(s === 'town' ? n || was : cap()); scene = s; document.body.dataset.s = s; shutCity(); $('#map').hidden = s !== 'map'; $('#town').hidden = s !== 'town'; document.querySelectorAll('#map,#town').forEach(e => e.getAnimations().forEach(a => a.cancel()));
-  if (s === 'town') { drawTown(); townV.look(...HOME, wide()); folk('start', $('#town canvas'), FO()); } else { drawMap(); mapV.look(...LAND.pt(first ? cap() : was), wide() > 1 ? 1.5 : 1); } amb(s === 'town' ? 'start' : 'stop', st && FO());
+  if (s === 'town') { roam('stop'); drawTown(); townV.look(...HOME, wide()); folk('start', $('#town canvas'), FO()); } else { drawMap(); mapV.look(...LAND.pt(first ? cap() : was), wide() > 1 ? 1.5 : 1); } amb(s === 'town' ? 'start' : 'stop', st && FO());
   if (from && !calm.matches) from === s ? $('#town').animate([{ opacity: .2 }, { opacity: 1 }], 200) : dive(s, s === 'town' ? st.name : was); bars(); tick(); }
 // 지도에서 도시로 파고들고, 도시에서 지도의 그 자리로 물러남. 두 화면이 한 곳임을 보여 줌
 let lastT = ''; function dive(s, n) { const M = $('#map'), T = $('#town'), [w, h] = [$('main').clientWidth, $('main').clientHeight]; M.hidden = T.hidden = false; const r = $('main').getBoundingClientRect(), p = mapV.screen(...LAND.pt(n)), o = [Math.max(0, Math.min(w, p[0] - r.left)), Math.max(0, Math.min(h, p[1] - r.top))], at = o.map(v => v + 'px').join(' '), far = { clipPath: `circle(18px at ${at})`, transform: 'scale(.35)' }, on = { clipPath: `circle(${Math.hypot(w, h)}px at ${at})`, transform: 'none' }, big = { transform: 'scale(1.7)' }, no = { transform: 'none' }, t = { duration: 340, easing: 'cubic-bezier(.4,0,.3,1)' };
@@ -116,9 +116,9 @@ function harvest(k, whole) {
   setTimeout(roll, calm.matches ? 0 : 560); refresh(); }
 
 // ── 창
-const show = () => { const o = $('#ov'); if (o.hidden) { o.hidden = false; $('#sheet').focus({ preventScroll: true }); folk('pause', true); } }, box = (html, label, c = '') => { const s = $('#sheet'), y = s.scrollTop, p = $('.pick', s)?.scrollTop || 0; s.className = c; $('#ov').className = c === 'bt' ? 'bt' : ''; s.setAttribute('aria-label', label); s.innerHTML = html; s.scrollTop = y; if ($('.pick', s)) $('.pick', s).scrollTop = p; show(); };
+const show = () => { const o = $('#ov'); if (o.hidden) { o.hidden = false; $('#sheet').focus({ preventScroll: true }); folk('pause', true); roam('pause', true); } }, box = (html, label, c = '') => { const s = $('#sheet'), y = s.scrollTop, p = $('.pick', s)?.scrollTop || 0; s.className = c; $('#ov').className = c === 'bt' ? 'bt' : ''; s.setAttribute('aria-label', label); s.innerHTML = html; s.scrollTop = y; if ($('.pick', s)) $('.pick', s).scrollTop = p; show(); };
 let must = false; // 고르기 전에는 닫히지 않는 창
-function close() { if (must) return; const b = open; open = null; $('#ov').hidden = true; folk('pause', false); if (b && scene === 'town') $(`[data-b=${b}]`)?.focus({ preventScroll: true }); }
+function close() { if (must) return; const b = open; open = null; $('#ov').hidden = true; folk('pause', false); roam('pause', false); if (b && scene === 'town') $(`[data-b=${b}]`)?.focus({ preventScroll: true }); }
 const head = (n, l = '', img = '') => `<div class="hd">${img}<h2>${n}</h2>${l}<button class="skb sq x" aria-label="닫기">✕</button></div>`;
 const cost = (c, m) => `${c.g ? `<span class="${st.g < c.g ? 'lk' : ''}">${ico('gold')}${num(c.g)}</span>` : ''}${c.f ? `<span class="${st.f < c.f ? 'lk' : ''}">${ico('rice')}${num(c.f)}</span>` : ''}${m ? `<span>${ico('hammer')}${dur(m)}</span>` : ''}`;
 const meter = (v, m, k = '') => `<span class="mt ${k}"><u style="width:${Math.min(100, v / m * 100)}%"></u></span>`, wait = (k, t) => `<div class="wt">${t}<b data-t="${k}">${left(st[k])}</b>${meter(now() - st[k].from, st[k].end - st[k].from)}</div>`;
