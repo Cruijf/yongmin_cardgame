@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>내 성 플레이 샘플</title>
 <meta name="claude:search" content="도트풍 삼국지 내정 플레이 샘플. 비스듬히 내려다본 천하 지도에서 도시를 골라 출진·이동·등용하고, 수도로 들어가 건물 10곳을 짓고 장수를 배치하며 세금·교역·연구·훈련·축제를 고른다. 시간을 빨리 보내는 시험용 버튼이 있다.">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="intro/intro.css"></head><body data-s="map">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="intro/intro.css"><link rel="stylesheet" href="tale/event.css"></head><body data-s="map">
 <header><button class="res" id="rg" data-get="g" aria-label="금 거두기"><i data-i="gold"></i><b>0</b><small></small><span class="gt"><u></u><em></em></span></button><button class="res" id="rf" data-get="f" aria-label="군량 거두기"><i data-i="rice"></i><b>0</b><small></small><span class="gt"><u></u><em></em></span></button><div class="res sm" id="rm"><i data-i="heart"></i><b>0</b></div><button id="menu" class="skb sq" aria-label="메뉴"><u></u><u></u><u></u></button></header>
 <main><div class="view" id="map"><canvas></canvas><svg class="way" aria-hidden="true"></svg><canvas class="npc"></canvas><div class="lbs"></div></div><div class="view" id="town" hidden><canvas></canvas><div class="lbs"></div></div>
 <div id="info"></div>
@@ -17,5 +17,5 @@
 // 저장소가 막힌 곳에서도 멈추지 않게 감쌈
 const STORE = (() => { const m = {}; return { getItem(k) { try { return localStorage.getItem(k); } catch (e) { return m[k] ?? null; } }, setItem(k, v) { m[k] = v; try { localStorage.setItem(k, v); } catch (e) { } }, removeItem(k) { delete m[k]; try { localStorage.removeItem(k); } catch (e) { } } }; })();
 </script>
-<script src="data.js"></script><script src="tint.js"></script><script src="castle.js"></script><script src="war.js"></script><script src="art.js"></script><script src="voxel.js"></script><script src="models.js"></script><script src="folkart.js"></script><script src="town.js"></script><script src="land.js"></script><script src="folk.js"></script><script src="roam.js"></script><script src="talk.js"></script><script src="sky.js"></script><script src="sound.js"></script><script src="ambient.js"></script><script src="intro/intro.js"></script><script src="view.js"></script><script src="ui.js"></script>
+<script src="data.js"></script><script src="tint.js"></script><script src="castle.js"></script><script src="war.js"></script><script src="tale.js"></script><script src="art.js"></script><script src="voxel.js"></script><script src="models.js"></script><script src="folkart.js"></script><script src="town.js"></script><script src="land.js"></script><script src="folk.js"></script><script src="roam.js"></script><script src="talk.js"></script><script src="sky.js"></script><script src="sound.js"></script><script src="ambient.js"></script><script src="intro/intro.js"></script><script src="view.js"></script><script src="ui.js"></script>
 </body></html>

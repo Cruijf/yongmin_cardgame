@@ -27,7 +27,7 @@ const WAR = (() => {
   // 내 땅이 BIG곳부터 적이 거세짐: 등용은 한 번에 HELP명, 전선으로 FILL명까지 고르게 나오고, 땅은 GROW곳까지 넓히고, 침공은 FAST턴만 쉼. TWO곳부터는 두 세력이 두 곳을 노리고 둘째는 한 턴 뒤에 옴
   // BACK턴 안에 빼앗긴 도시는 되찾으러 먼저 옴. 도시를 HURT곳 잃은 세력은 병사 진급이 한 단계 높음(버티기). RANK: 적 병사가 정예, 근위가 되는 내 땅 수
   // 적의 차례: EVERY턴마다. 침공은 끝난 뒤 GAP턴을 쉬고 WARN턴 전에 예고하며 내 땅이 SAFE곳을 넘어야 시작. 연합은 ALLY[도시 수, 세력 수], 두 번 막으면 풀리고 REST턴 뒤 다시
-  const FOE = { EVERY: 3, WARN: 2, GAP: 5, SAFE: 5, ALLY: [[25, 3], [15, 2]], HOLD: 2, REST: 6, ARMY: 8, UNION: 12, HERO: 10, GUEST: 4, YIELD: 6,
+  const FOE = { EVERY: 3, WARN: 2, GAP: 5, SAFE: 5, ALLY: [[25, 3], [15, 2]], HOLD: 2, REST: 6, ARMY: 8, UNION: 12, HERO: 10, GUEST: 4, YIELD: 6, KEEP: 40,
     BIG: 10, FAST: 3, TWO: 15, RANK: [10, 18], BACK: 9, HELP: 2, FILL: 3, HURT: 2, GROW: 2 };
   // 적끼리의 전쟁: AT턴부터, 한꺼번에 MAX곳. 나선 장수는 LEN턴 동안 떠난 도시를 비움. 이기면 WON턴, 지면 LOST턴 쉬고, 도시가 BIG곳이면 더 치지 않음. DEF: 지키는 쪽의 이점, 수도는 CAP곳 이하로 몰린 세력만
   const FEUD = { AT: 9, MAX: 2, LEN: 3, WON: 9, LOST: 6, BIG: 9, ARMY: 6, DEF: 1.15, CAP: 2 };
@@ -52,6 +52,16 @@ const WAR = (() => {
     const room = (w, l = w.me) => FOE.HERO + count(w, l), full = w => own(w).length >= room(w), men = (w, l) => heroes.filter(h => w.side[h.id] === l);
     const dismiss = (s, id) => { const w = s.w; if (H[id].n === w.me || s.trip?.id === id) return false; leave(s, id); delete w.side[id]; return true; };
     const lose = (s, ids) => { ids.forEach(i => { s.w.rest[i] = s.w.turn + 2; }); s.w.turn++; };
+    // ── 역사 이벤트(tale.js)가 바꾸는 것 ──
+    /** 제갈량은 유비가 삼고초려로만 얻음. 다른 적은 KEEP턴까지 등용하지 못함. l: 등용하려는 적(없으면 나) */
+    const kept = (w, h, l) => h.n === '제갈량' && (l ? l !== '유비' && w.turn < FOE.KEEP : w.me === '유비' && !w.tale?.done.hut);
+    /** 출진할 때 만나는 수비 장수. w.half {l 세력, c 도시, at 턴까지}면 절반 */
+    const foes = (w, c) => { const L = inCity(w, c), x = w.half; return x && w.own[c] === x.l && (!x.c || x.c === c) && (!x.at || w.turn <= x.at) ? L.slice(0, Math.ceil(L.length / 2)) : L; };
+    const strip = (s, id) => { const w = s.w; leave(s, id); if (s.trip?.id === id) s.trip = null; foe(w).wars.forEach(x => { x.ids = x.ids.filter(i => i !== id); }); };
+    /** 소멸: 이 판에서 사라짐 */
+    const kill = (s, id) => { strip(s, id); delete s.w.side[id]; delete s.w.at[id]; delete s.w.rest[id]; }, join = (s, id, c = cap(s.w), l = s.w.me) => { strip(s, id); s.w.side[id] = l; s.w.at[id] = c; delete s.w.rest[id]; };
+    /** 예고된 침공을 싸움 없이 물리침 */
+    const repel = (s, p) => { const f = foe(s.w); if (p === f.plan) return defend(s, true); f.more = null; return { to: p.to, by: p.by }; };
     /** 얻은 도시의 처음 레벨: 빈 땅 1, 작은 군웅 2, 큰 세력 3, 그 수도 4 */
     const worth = (l, c) => !l ? 1 : LORD[l].s ? 2 : LORD[l].city[0] === c ? 4 : 3;
     /** 이미 가진 도시에 마을을 만들고 수도 이름을 맞춤 */
@@ -62,24 +72,24 @@ const WAR = (() => {
     /** 이김: 도시를 얻고 출진한 장수가 들어감. 적 지도자는 남은 도시로 물러나고, 세력이 사라지면 모두 재야 → 등용 후보 최대 3명 */
     /** 41곳을 모두 얻으면 그 판은 끝. 처음 부를 때의 기록을 남김 */
     const over = s => { const w = s.w, R = s.root; return count(w) < 41 ? null : w.over ??= { turn: w.turn, days: Math.floor((s.t - R.y0) / 864e5) + 1, men: own(w).length }; };
-    const win = (s, ids, to) => { const w = s.w, l = w.own[to], foes = l ? inCity(w, to, l) : []; if (l && !LORD[l].s) { const f = foe(w); f.took[to] = [l, w.turn]; f.hurt[l] = (f.hurt[l] || 0) + 1; } w.own[to] = w.me; ids.forEach(i => { leave(s, i); w.at[i] = to; }); w.turn++; castle.settle(s.root, to, worth(l, to), s.t);
+    const win = (s, ids, to, free) => { const w = s.w, l = w.own[to], foes = l ? inCity(w, to, l) : []; if (w.half?.l === l) w.half = null; if (l && !LORD[l].s) { const f = foe(w); f.took[to] = [l, w.turn]; f.hurt[l] = (f.hurt[l] || 0) + 1; } w.own[to] = w.me; ids.forEach(i => { leave(s, i); w.at[i] = to; }); if (!free) w.turn++; castle.settle(s.root, to, worth(l, to), s.t);
       const left = l ? names.filter(c => w.own[c] === l) : []; retreat(w, l, to, foes); if (l && !left.length) heroes.forEach(h => { if (w.side[h.id] === l) delete w.side[h.id]; }); mend(w);
-      const pool = wild(w, to), was = pool.filter(h => foes.includes(h)), r = pool.filter(h => !foes.includes(h)); return { gone: l && !left.length ? l : '', pick: [...r.slice(0, 2), ...was, ...r.slice(2)].slice(0, 3) }; };
+      const pool = wild(w, to).filter(h => !kept(w, h)), was = pool.filter(h => foes.includes(h)), r = pool.filter(h => !foes.includes(h)); return { gone: l && !left.length ? l : '', pick: [...r.slice(0, 2), ...was, ...r.slice(2)].slice(0, 3) }; };
     /** 작위 {n 이름, next 다음 작위까지 [이름, 도시 수], from 지금 작위의 도시 수} */
     const title = w => { const n = count(w), i = RANKS.findIndex(r => n >= r[0]), r = RANKS[i], up = RANKS[(i < 0 ? RANKS.length : i) - 1]; return { n: !r ? w.me : `${i ? REALM[w.me]?.[3 - i] || r[1] : r[1]} ${w.me}`, next: up && [up[1], up[0]], from: r?.[0] || 0 }; };
     const bond = (w, h) => bonds.some(b => b.who.includes(h.n) && b.who.some(n => n !== h.n && by[n] && w.side[by[n].id] === w.me)), price = (s, h) => Math.round(C.hours(s, 'g', PRICE[h.r]) * (bond(s.w, h) ? .5 : 1) * (1 - C.sight(s, 'h')));
     const hire = (s, h, c = s.w.at[h.id]) => { const p = price(s, h); if (s.g < p || full(s.w)) return false; s.g -= p; s.w.side[h.id] = s.w.me; s.w.at[h.id] = c; return true; };
     /** 주막에서 만날 장수: 보낸 장수의 인연이 먼저, 그다음 내 땅의 재야 */
-    const meet = s => { const w = s.w, x = H[s.trip.id], p = heroes.filter(h => !w.side[h.id] && mine(w, w.at[h.id])); return p.find(h => bonds.some(b => b.who.includes(h.n) && b.who.includes(x.n))) || p[(s.trip.from / 1000 | 0) % (p.length || 1)] || null; };
+    const meet = s => { const w = s.w, x = H[s.trip.id], p = heroes.filter(h => !w.side[h.id] && mine(w, w.at[h.id]) && !kept(w, h)); return p.find(h => bonds.some(b => b.who.includes(h.n) && b.who.includes(x.n))) || p[(s.trip.from / 1000 | 0) % (p.length || 1)] || null; };
     /** 전력: 카드로 나오는 장수(군주는 지도자라 뺌)의 등급 점수와 병종마다의 진급 점수 */
     const might = (L, l, rank) => L.filter(h => h.n !== l).reduce((a, h) => a + SURE.T[h.r], SURE.BASE + rank);
     /** 출진의 두 전력. ok면 카드 배틀 없이 맡길 수 있음. 적 수도는 늘 직접 싸움 */
-    const sure = (s, ids, to) => { const w = s.w, l = w.own[to], L = ids.map(i => H[i]), me = might(L, w.me, Object.values(s.rank).reduce((a, b) => a + b, 0)), en = might(l ? inCity(w, to, l) : [], l, 6 * rankFor(w, l)), no = !!l && LORD[l].city[0] === to; return { me, foe: en, no, ok: !no && L.filter(h => h.n !== w.me).length >= SURE.MIN && me >= en * SURE.X }; };
+    const sure = (s, ids, to) => { const w = s.w, l = w.own[to], L = ids.map(i => H[i]), me = might(L, w.me, Object.values(s.rank).reduce((a, b) => a + b, 0)), en = might(l ? foes(w, to) : [], l, 6 * rankFor(w, l)), no = !!l && LORD[l].city[0] === to; return { me, foe: en, no, ok: !no && L.filter(h => h.n !== w.me).length >= SURE.MIN && me >= en * SURE.X }; };
     // ── 적의 차례 ──
     const foe = w => { const f = w.foe ??= { plan: null, ally: null, allyAt: 0, done: w.turn }; f.wars ??= []; f.cool ??= {}; f.more ??= null; f.took ??= {}; f.hurt ??= {}; return f; }, plans = w => { const f = foe(w); return [f.plan, f.more].filter(Boolean); }, gap = w => count(w) >= FOE.BIG ? FOE.FAST : FOE.GAP, lords = w => Object.keys(LORD).filter(l => l !== w.me && count(w, l)), edge = (w, l, o) => names.filter(c => w.own[c] === l && NEXT[c].some(n => o(n)));
     const allies = (w, l) => { const a = foe(w).ally; return a && a.who.includes(l) ? a.who : [l]; };
     /** 쳐들어올 장수: 그 도시와 이웃한 자기 도시에서, 연합이면 함께하는 세력에서도 */
-    const army = (w, p) => { const L = p.by.flatMap(l => men(w, l).filter(h => !away(w, h.id)).filter(h => l !== p.by[0] || w.at[h.id] === p.from || NEXT[p.from].includes(w.at[h.id])).sort((a, b) => (w.at[b.id] === p.from) - (w.at[a.id] === p.from) || 'SAB'.indexOf(a.r) - 'SAB'.indexOf(b.r)).slice(0, p.by.length > 1 ? Math.ceil(FOE.UNION / p.by.length) : FOE.ARMY)); return L; };
+    const army = (w, p) => { const L = p.by.flatMap(l => men(w, l).filter(h => !away(w, h.id)).filter(h => l !== p.by[0] || w.at[h.id] === p.from || NEXT[p.from].includes(w.at[h.id])).sort((a, b) => (w.at[b.id] === p.from) - (w.at[a.id] === p.from) || 'SAB'.indexOf(a.r) - 'SAB'.indexOf(b.r)).slice(0, p.by.length > 1 ? Math.ceil(FOE.UNION / p.by.length) : FOE.ARMY)); return p.half ? L.slice(0, Math.ceil(L.length / 2)) : L; };
     const guard = (w, c) => inCity(w, c).filter(h => !tired(w, h.id));
     const luck = (w, n) => hash((w.seed | 0) + w.turn * 131 + n.charCodeAt(0) * 7 + (n.charCodeAt(1) | 0)); // 판마다 다른 운
     /** 떠난 도시나 칠 도시의 주인이 바뀐 전쟁을 거둠. 돌아갈 곳을 잃은 장수는 남은 도시로, 없으면 재야 */
@@ -98,7 +108,7 @@ const WAR = (() => {
     /** 적 세력들이 한 번 움직임. 알릴 일을 돌려줌 */
     const act = s => { const w = s.w, f = foe(w), ev = [], T = w.turn, big = count(w) >= FOE.BIG; w.seed ??= Math.floor(s.root.y0 / 1000) % 1e9; const near = lords(w).filter(l => edge(w, l, n => mine(w, n)).length);
       for (const l of lords(w)) { // 등용: 자기 땅의 재야 한 명. 인연 먼저, 다음은 등급
-        for (let k = big && !LORD[l].s ? FOE.HELP : 1; k-- && men(w, l).length < room(w, l);) { const names2 = men(w, l).map(h => h.n), b = h => bonds.some(b => b.who.includes(h.n) && b.who.some(n => names2.includes(n))), x = heroes.filter(h => !w.side[h.id] && w.own[w.at[h.id]] === l).sort((a, z) => b(z) - b(a) || 'SAB'.indexOf(a.r) - 'SAB'.indexOf(z.r))[0]; if (x) w.side[x.id] = l; else break; }
+        for (let k = big && !LORD[l].s ? FOE.HELP : 1; k-- && men(w, l).length < room(w, l);) { const names2 = men(w, l).map(h => h.n), b = h => bonds.some(b => b.who.includes(h.n) && b.who.some(n => names2.includes(n))), x = heroes.filter(h => !w.side[h.id] && w.own[w.at[h.id]] === l && !kept(w, h, l)).sort((a, z) => b(z) - b(a) || 'SAB'.indexOf(a.r) - 'SAB'.indexOf(z.r))[0]; if (x) w.side[x.id] = l; else break; }
         // 이동: 안쪽 도시의 장수 둘까지 나와 맞닿은 도시 가운데 장수가 적은 곳으로
         const E = edge(w, l, n => mine(w, n)).sort((a, z) => inCity(w, a).length - inCity(w, z).length)[0]; if (big && !LORD[l].s) spread(w, l); else if (E) men(w, l).filter(h => h.n !== l && !away(w, h.id) && !NEXT[w.at[h.id]].some(n => mine(w, n))).slice(0, 2).forEach(h => { w.at[h.id] = E; }); }
       const L = lords(w).filter(l => !LORD[l].s); // 넓히기: 한 세력만, 빈 땅이나 작은 군웅
@@ -127,7 +137,7 @@ const WAR = (() => {
       if (ok) { if (f.ally && !f.plan && p.by.some(l => f.ally.who.includes(l)) && ++f.ally.held >= FOE.HOLD) { const weak = f.ally.who.filter(l => count(w, l) <= FOE.YIELD).sort((a, z) => count(w, a) - count(w, z))[0]; f.ally = null; f.allyAt = w.turn + FOE.REST; r.split = true;
         if (weak) { r.yield = weak; names.filter(c => w.own[c] === weak).forEach(c => { w.own[c] = w.me; castle.settle(s.root, c, worth(weak, c), s.t); }); men(w, weak).forEach(h => delete w.side[h.id]); mend(w); } } return r; }
       const back = NEXT[p.to].find(n => mine(w, n)) || cap(w); inCity(w, p.to).forEach(h => { leave(s, h.id); w.at[h.id] = back; w.rest[h.id] = w.turn + 1; }); w.own[p.to] = p.by[0]; castle.lose(s.root, p.to); if (f.hurt[p.by[0]]) f.hurt[p.by[0]]--; A.filter(h => w.side[h.id] === p.by[0] && h.n !== p.by[0]).slice(0, 4).forEach(h => { w.at[h.id] = p.to; }); return r; };
-    return { plans, away, title, room, full, men, dismiss, foe, army, guard, sure, after, due, defend, H, by, fresh, cap, mine, count, own, inCity, wild, linked, reach, tired, move, food, rankFor, march, pass, lose, win, over, bond, price, hire, meet, worth, found };
+    return { kept, foes, kill, join, repel, plans, away, title, room, full, men, dismiss, foe, army, guard, sure, after, due, defend, H, by, fresh, cap, mine, count, own, inCity, wild, linked, reach, tired, move, food, rankFor, march, pass, lose, win, over, bond, price, hire, meet, worth, found };
   };
   return { CITY, ROAD, NEXT, LORD, START, PLAY, HOME, LIVE, TRAIT, ARMY, FOE, FEUD, landOf, dry, make };
 })();
