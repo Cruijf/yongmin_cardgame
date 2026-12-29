@@ -10,6 +10,9 @@ function worldHome() {
   gen++; pend = null; runLeave(); SCO = null; BGM.stop(); document.querySelectorAll('.sc,#lobby').forEach(e => e.remove());
   if (worldFrame()) return; const f = document.createElement('iframe'); f.id = 'world'; f.title = '천하 모드'; f.allow = 'autoplay'; f.src = 'castle/index.html?game=1'; document.body.append(f); f.focus();
 }
+/** 천하 모드의 장수 정보 창이 부름: 전력, 능력, 인연 조건 */
+function worldHero(id) { const c = CID[id]; if (!c) return null; const cut = t => { const [n, d] = sp(t); return { n, d }; };
+  return { p: c.power, ab: [c.sk && SKKO[c.sk], c.ability && ABKO[c.ability.key], ...(c.kw || []).map(k => KWKO[k])].filter(Boolean).map(cut), bond: Object.fromEntries([...BONDS, ...XBONDS].map(z => [z.name, { k: z.k, b: z.bonus }])) }; }
 /** 창을 닫음(로비로 나갈 때) */
 function worldLeave() { WLD = null; worldFrame()?.remove(); worldArt(null); }
 const worldSay = m => worldFrame()?.contentWindow?.postMessage(m, location.origin);

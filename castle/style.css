@@ -131,3 +131,13 @@ button.res{grid-template-columns:20px auto 1fr;gap:0 4px}button.res i{width:20px
 @media(max-width:380px){button.res b{font-size:15px}button.res small{font-size:11px}header{gap:3px;padding:8px 4px}#menu{width:40px}}
 .full .gt em{color:#fff!important;text-shadow:0 1px 0 #5a1610}
 #info:empty{display:none}
+/* 전력 비교와 맡기기 */
+.pw{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:14px;color:#cbb58a;white-space:nowrap}.pw b{color:var(--gold2);font-size:17px}.pw .mt{background:#7a2018}.up:has(#auto){display:flex;gap:8px}.up:has(#auto) #auto{flex:0 0 32%}
+/* 장수 정보 창 */
+[data-who]{cursor:pointer}button,.kc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#who{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:rgba(10,5,2,.62)}
+.wb{position:relative;box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:10px;padding:16px;background:#2a1a10;border:2px solid #c9a24e;box-shadow:0 0 0 3px #1c0f08,0 10px 30px #000;color:#f6e7c4;font-size:15px}
+.wb .xx{position:absolute;right:6px;top:6px;width:40px;height:40px;background:none;border:0;color:#f6e7c4;font-size:20px;cursor:pointer}
+.wt{display:flex;gap:14px;align-items:center}.wt .kc{width:112px;flex:none;cursor:default}.wt h2{margin:0 36px 6px 0;font-size:24px;color:#ffe27a}.wt p{margin:3px 0;line-height:1.35}.wt .gS{color:#ffd24a}.wt .gA{color:#d7a6ff}.wt .gB{color:#9fd0ff}
+.wl{overflow:auto;min-height:0;display:grid;gap:6px}.wl>div{padding:7px 9px;background:rgba(0,0,0,.28);line-height:1.4}.wl b{display:block;color:#ffcf7a}.wl .hb b{color:#ff9d8a}.wl i{display:inline;width:auto;height:auto;font-style:normal;opacity:.55}.wl i.on{opacity:1;color:#ffe27a;font-weight:700}
+@media(max-height:420px){.wt .kc{width:78px}.wb{width:min(620px,100%);gap:6px;padding:10px 14px}}
