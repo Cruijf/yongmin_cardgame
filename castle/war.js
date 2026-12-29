@@ -53,8 +53,8 @@ const WAR = (() => {
     const dismiss = (s, id) => { const w = s.w; if (H[id].n === w.me || s.trip?.id === id) return false; leave(s, id); delete w.side[id]; return true; };
     const lose = (s, ids) => { ids.forEach(i => { s.w.rest[i] = s.w.turn + 2; }); s.w.turn++; };
     // ── 역사 이벤트(tale.js)가 바꾸는 것 ──
-    /** 제갈량은 유비가 삼고초려로만 얻음. 다른 적은 KEEP턴까지 등용하지 못함(내가 유비면 마속도). l: 등용하려는 적(없으면 나) */
-    const kept = (w, h, l) => h.n === '마속' && w.me === '유비' && !!l && w.turn < FOE.KEEP || h.n === '제갈량' && (l ? l !== '유비' && w.turn < FOE.KEEP : w.me === '유비' && !w.tale?.done.hut);
+    /** 제갈량은 유비가 삼고초려로만 얻음. 다른 적은 KEEP턴까지 등용하지 못함(내가 유비면 마속, 서서, 방통도). l: 등용하려는 적(없으면 나) */
+    const kept = (w, h, l) => ['마속', '서서', '방통'].includes(h.n) && w.me === '유비' && !!l && w.turn < FOE.KEEP || h.n === '제갈량' && (l ? l !== '유비' && w.turn < FOE.KEEP : w.me === '유비' && !w.tale?.done.hut);
     /** 출진할 때 만나는 수비 장수. w.half {l 세력, c 도시, at 턴까지}면 절반 */
     const foes = (w, c) => { const L = inCity(w, c), x = w.half; return x && w.own[c] === x.l && (!x.c || x.c === c) && (!x.at || w.turn <= x.at) ? L.slice(0, Math.ceil(L.length / 2)) : L; };
     const strip = (s, id) => { const w = s.w; leave(s, id); if (s.trip?.id === id) s.trip = null; foe(w).wars.forEach(x => { x.ids = x.ids.filter(i => i !== id); }); };
