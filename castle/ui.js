@@ -14,7 +14,7 @@ const dur = m => { const s = Math.ceil(m * 60 - 1e-6), h = Math.floor(s / 3600),
 const at = n => { st = CASTLE.view(R, n); }, sat = n => CASTLE.view(R, n), mine = () => CASTLE.all(R), sumOf = k => mine().reduce((a, c) => a + c.acc[k], 0);
 const MORE = { heart: ['............', '..kkk..kkk..', '.kRRrkkrrmk.', 'kRwRrrrrrrmk', 'kRRrrrrrrrmk', 'krrrrrrrrrmk', '.krrrrrrrmk.', '..krrrrrmk..', '...krrrmk...', '....krmk....', '.....kk.....', '............'],
   man: ['....kkkk....', '...kEEEEk...', '...kwwwEk...', '...kwwwEk...', '....kEEk....', '..kkbBbbkk..', '.kbBbbbbbnk.', '.kbBbbbbbnk.', '.kbbbbbbnnk.', '..kkkkkkkk..', '............', '............'],
-  map: ['............', 'kkk..kkk..kk', 'kGgkkGgdkkgk', 'kGvggGgdggrk', 'kGvggGvdgrgk', 'kGgvgGgvgggk', 'kGggvGggvgrk', 'kGggvGgdggrk', 'kGgkkGgdkkgk', 'kkk..kkk..kk', '............', '............'],
+  gen: ['............', '....kkkk....', '...kkkkkk...', '...kkkkkk...', '...kkkkkk...', '....kkkk....', '............', '..kkkkkkkk..', '.kkkkkkkkkk.', '.kkkkkkkkkk.', '.kkkkkkkkkk.', '............'],
   lock: ['....kkkk....', '...kssSSk...', '..ksk..kSk..', '..ksk..kSk..', '.kkkkkkkkkk.', '.kGggggggdk.', '.kGggkkggdk.', '.kGggkkggdk.', '.kGgggggddk.', '.kkkkkkkkkk.', '............', '............'],
   sun: ['.....kk.....', '.k...kGk..k.', '..k.kkkk.k..', '...kGGGGk...', '..kGwwGGgk..', 'kkkGwGGggkkk', 'kGkGGGGggkGk', '..kGGGgggk..', '...kggggk...', '..k.kkkk.k..', '.k..kGk...k.', '.....k......'],
   foot: ['............', '......kk....', '......kGk...', '......kGGk..', 'kkkkkkkGGGk.', 'kGGGGGGGGggk', 'kgggggggggdk', 'kkkkkkkggdk.', '......kgdk..', '......kdk...', '......kk....', '............'],
@@ -42,7 +42,7 @@ let tt = 0; const toast = t => { const e = $('#toast'); e.textContent = t; e.cla
 
 // ── 두 화면: 천하 지도와 마을
 const lord = n => WAR.LORD[n], cap = () => V.cap(R.w), here = () => V.inCity(st.w, st.name), short = innerWidth < 600;
-const mapV = VIEW($('#map'), LAND.IW, LAND.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; let n = LAND.at?.(x, y), d = 34 / z; if (!n) for (const c in WAR.CITY) { const p = LAND.pt(c), q = Math.hypot(p[0] - x, p[1] - 6 - y); if (q < d) { d = q; n = c; } } n ? choose(n) : shut(); return true; });
+const mapV = VIEW($('#map'), LAND.IW, LAND.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; let n = LAND.at?.(x, y), d = 34 / z; if (!n) for (const c in WAR.CITY) { const p = LAND.pt(c), q = Math.hypot(p[0] - x, p[1] - 6 - y); if (q < d) { d = q; n = c; } } n ? choose(n) : shut(); return true; }, (x, y, w, h) => { const s = $('#mini s').style; s.left = x * 100 + '%'; s.top = y * 100 + '%'; s.width = w * 100 + '%'; s.height = h * 100 + '%'; });
 const townV = VIEW($('#town'), TOWN.IW, TOWN.IH, (x, y, z, e) => { if (e.target.closest('button')) return false; const b = TOWN.at ? TOWN.at(x, y) : near(x, y); if (b) enter(b); else if (TALK.tap(x, y, 16 / z)) { SFX.play('tap'); return true; } return !!b; });
 const near = (x, y) => { let r = null, q = 1; for (const b in TOWN.LOT) { const s = TOWN.spot(b), d = Math.max(Math.abs(x - s.x) / s.h, Math.abs(y - s.y + s.h * .4) / (s.h * .9)); if (d < q) { q = d; r = b; } } return r; };
 TOWN.mount($('#town canvas'));
@@ -50,9 +50,9 @@ TINT.load('cards.webp', () => { if (st?.w && !must && !busy) refresh(); });
 const wide = () => innerWidth >= 1000 ? 2 : 1, HOME = [TOWN.IW / 2, TOWN.IH / 2 - 4];
 let drawnMap = '', placed = '';
 function drawMap() {
-  const w = st.w, sn = C.sky(st).season, own = JSON.stringify([w.own, w.me, sn]); if (own !== drawnMap) { drawnMap = own; LAND.draw($('#map canvas'), w, land, sn); }
+  const w = st.w, sn = C.sky(st).season, own = JSON.stringify([w.own, w.me, sn]); if (own !== drawnMap) { drawnMap = own; LAND.draw($('#map canvas'), w, land, sn); LAND.mini($('#mini canvas'), w); }
   const reach = V.reach(w); $('#map .lbs').innerHTML = Object.keys(WAR.CITY).map(n => { const [x, y] = LAND.pt(n), o = w.own[n], me = o === w.me, c = o ? lord(o).c : '#cbb58a'; const k = n === cap() ? 'cap' : me ? 'me' : reach.includes(n) ? 're' : '';
-    return `<button class="ct ${k}${o ? '' : ' em'}${city === n ? ' on' : ''}" data-c="${n}" style="--x:${x};--y:${y};--c:${c}" aria-label="${n} ${o || '빈 땅'}">${inv(n) ? `<em class="iv">${ico('flag')}${inv(n)}</em>` : ''}${k === 'cap' ? ico('home') : ''}<b>${n}</b>${ico(trait(n).i, 'mi')}${me && dryIn(n) ? ico('sun', 'mi') : ''}${me && R.city[n] ? (c => c.jobs.length ? ico('hammer', 'mi') : '')(sat(n)) : ''}</button>`; }).join('');
+    return `<button class="ct ${k}${o ? '' : ' em'}${city === n ? ' on' : ''}" data-c="${n}" style="--x:${x};--y:${y};--c:${c}" aria-label="${n} ${o || '빈 땅'}">${inv(n) ? `<em class="iv">${ico('flag')}${inv(n)}</em>` : ''}${o && w.at[BYN[o].id] === n ? mug(BYN[o], 'ld') : ''}<b>${ico(trait(n).i, 'mi')}${n}${me && V.inCity(w, n).length ? `<small>${ico('gen', 'mi')}${V.inCity(w, n).length}</small>` : ''}</b>${me && dryIn(n) ? ico('sun', 'mi') : ''}${me && R.city[n] ? (c => c.jobs.length ? ico('hammer', 'mi') : '')(sat(n)) : ''}</button>`; }).join('');
   roads();
 }
 // 고른 도시로 갈 수 있는 길
@@ -69,20 +69,35 @@ function drawTown() {
 const ASKAT = i => { const s = TOWN.spot('store'), r = TOWN.spot('market'); return [(s.x + r.x) / 2 + (i ? 44 : -4), (s.y + r.y) / 2 + (i ? 20 : 12)]; };
 const FO = () => ({ pop: st.pop, mood: st.mood, lv: st.lv, trip: st.trip, fest: st.fest > st.t, hour: new Date(now()).getHours(), drill: st.drill, busy: st.jobs.map(j => j.b), nat: nat(), asks: st.asks, calm: calm.matches, tax: st.tax, eat: st.eat, front: WAR.NEXT[st.name].some(n => R.w.own[n] && R.w.own[n] !== R.w.me), ...(({ season, weather, drought }) => ({ season, weather, drought }))(C.sky(st)) });
 function to(s, first, n) {
-  if (scene === s && !first && !n) return; const was = st.name; if (n && n !== was || s === 'map') folk('stop'); at(s === 'town' ? n || was : cap()); scene = s; document.body.dataset.s = s; shutCity(); $('#map').hidden = s !== 'map'; $('#town').hidden = s !== 'town';
+  if (scene === s && !first && !n) return; const was = st.name, from = first ? '' : scene; if (s === 'town') lastT = n || was; if (n && n !== was || s === 'map') folk('stop'); at(s === 'town' ? n || was : cap()); scene = s; document.body.dataset.s = s; shutCity(); $('#map').hidden = s !== 'map'; $('#town').hidden = s !== 'town'; document.querySelectorAll('#map,#town').forEach(e => e.getAnimations().forEach(a => a.cancel()));
   if (s === 'town') { drawTown(); townV.look(...HOME, wide()); folk('start', $('#town canvas'), FO()); } else { drawMap(); mapV.look(...LAND.pt(first ? cap() : was), wide() > 1 ? 1.5 : 1); } amb(s === 'town' ? 'start' : 'stop', st && FO());
-  if (!first && !calm.matches) $('main').animate([{ opacity: .2 }, { opacity: 1 }], 220); bars(); tick(); }
+  if (from && !calm.matches) from === s ? $('#town').animate([{ opacity: .2 }, { opacity: 1 }], 200) : dive(s, s === 'town' ? st.name : was); bars(); tick(); }
+// 지도에서 도시로 파고들고, 도시에서 지도의 그 자리로 물러남. 두 화면이 한 곳임을 보여 줌
+let lastT = ''; function dive(s, n) { const M = $('#map'), T = $('#town'), [w, h] = [$('main').clientWidth, $('main').clientHeight]; M.hidden = T.hidden = false; const r = $('main').getBoundingClientRect(), p = mapV.screen(...LAND.pt(n)), o = [Math.max(0, Math.min(w, p[0] - r.left)), Math.max(0, Math.min(h, p[1] - r.top))], at = o.map(v => v + 'px').join(' '), far = { clipPath: `circle(18px at ${at})`, transform: 'scale(.35)' }, on = { clipPath: `circle(${Math.hypot(w, h)}px at ${at})`, transform: 'none' }, big = { transform: 'scale(1.7)' }, no = { transform: 'none' }, t = { duration: 340, easing: 'cubic-bezier(.4,0,.3,1)' };
+  M.style.transformOrigin = T.style.transformOrigin = at; M.animate(s === 'town' ? [no, big] : [big, no], t); T.animate(s === 'town' ? [far, on] : [on, far], t).finished.then(() => { M.style.transformOrigin = ''; M.hidden = scene !== 'map'; T.hidden = scene !== 'town'; }, () => { }); }
 const refresh = () => { if (scene === 'town') { drawTown(); folk('start', $('#town canvas'), FO()); amb('start', FO()); } else drawMap(); bars(); if (open) sheet(); if (city) cityBox(); tick(); };
-// 마을에서 옆 도시로 바로 넘기기
-const towns = () => [cap(), ...Object.keys(R.city).filter(c => c !== cap() && V.mine(R.w, c))], hop = k => { const L = towns(), n = L[(L.indexOf(st.name) + k + L.length) % L.length]; SFX.play('tap'); to('town', 0, n); };
-function bars() { const w = st.w, n = V.count(w); $('#hop').hidden = scene !== 'town'; $('#hop b').innerHTML = `${st.main ? ico('home') : ''}${st.name}`; $('#go').innerHTML = scene === 'town' ? ico('map') + '천하' : ico('home') + '내 성'; $('#won').innerHTML = `${ico('flag')}<b>${n}</b><small>/ 41</small><span>${C.sky(st).name} ${w.turn}턴</span>`; $('#men').innerHTML = `${ico('man')}<span>장수</span><b>${V.own(w).length}</b>`; }
+// 내 도시 줄: 지도에서는 그 도시를 비추고(한 번 더 누르면 들어감), 마을에서는 바로 옮겨 감
+const towns = () => [cap(), ...Object.keys(R.city).filter(c => c !== cap() && V.mine(R.w, c))], go = n => { if (scene === 'town' ? n === st.name : n === city) return scene === 'map' && (SFX.play('tap'), to('town', 0, n)); if (scene === 'map') return choose(n); SFX.play('tap'); to('town', 0, n); };
+let lit = '';
+function bars() { const w = st.w, n = V.count(w), here = scene === 'town' ? st.name : city, L = towns();
+  $('#info').innerHTML = scene === 'town' ? `<b>${st.name}</b>${LV(st.lv.hall)}<span>${ico(trait(st.name).i)}${trait(st.name).n}</span>` : `${ico('flag')}<b>${n}</b><small>/ 41</small><span>${C.sky(st).name} ${w.turn}턴</span>`;
+  $('#strip').innerHTML = L.map(c => { const v = sat(c); return `<button data-go="${c}" class="${c === cap() ? 'cap' : ''}${inv(c) ? ' iv' : ''}" aria-pressed="${c === here}">${inv(c) ? ico('flag') + inv(c) : c === cap() ? ico('home') : ''}<b>${c}</b>${v.jobs.length ? ico('hammer') : ''}${dryIn(c) ? ico('sun') : ''}</button>`; }).join('');
+  if (here && lit !== here) $(`#strip [data-go="${here}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); lit = here;
+  $('#tmap i').style.backgroundImage = `url(${SCROLL})`; $('#ttown i').style.backgroundImage = `url(${pic('hall')})`; $('#tmap').setAttribute('aria-pressed', scene === 'map'); $('#ttown').setAttribute('aria-pressed', scene === 'town'); $('#men').innerHTML = `${mug(BYN[w.me])}<span>장수 ${V.own(w).length}</span>`; miniAt(); }
+const miniAt = () => { const s = $('#mini s'); if (scene !== 'town') { s.className = ''; return mapV.put(); } const [x, y] = LAND.pt(st.name); s.className = 'at'; s.style.cssText = `left:${x / LAND.IW * 100}%;top:${y / LAND.IH * 100}%`; };
+
+// 소리·처음부터·로비로는 여기에 모음
+function menuBox() { open = null; form = {}; box(`${head('메뉴')}<button class="skb wd" id="snd">${ico(SFX.muted ? 'mute' : 'sound')}소리 ${SFX.muted ? '꺼짐' : '켜짐'}</button><button class="skb wd" id="re">${ico('turn')}처음부터</button>${GAME ? `<button class="skb gold wd" id="out">로비로</button>` : ''}`, '메뉴', 'bs'); }
+// 천하 버튼의 그림: 펼친 두루마리 지도
+const SCROLL = (() => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 26; c.height = 22; const P = (k, a, b, w, h) => { x.fillStyle = k; x.fillRect(a, b, w, h); }; P('#1c0f08', 3, 3, 20, 16); P('#ead2a0', 4, 4, 18, 14); P('#7fae4c', 5, 5, 11, 12); P('#6b963e', 5, 12, 9, 5); P('#5b86b8', 16, 5, 5, 12); P('#5b86b8', 14, 13, 2, 4); P('#5b86b8', 5, 9, 4, 1); P('#5b86b8', 8, 10, 5, 1); P('#5b86b8', 12, 11, 4, 1); P('#f2f2ea', 6, 6, 3, 2); P('#a89c84', 5, 8, 5, 1);
+  for (const a of [0, 22]) { P('#1c0f08', a, 1, 4, 20); P('#c08a3c', a + 1, 2, 2, 18); P('#ffe2a0', a + 1, 2, 1, 18); P('#a8281c', a + 1, 1, 2, 2); P('#a8281c', a + 1, 19, 2, 2); } P('#1c0f08', 12, 2, 1, 9); P('#d8402a', 13, 2, 5, 4); P('#ff8a5a', 13, 2, 5, 1); return c.toDataURL(); })();
 
 // 1초마다: 숫자와 막대만 바꿈
 const set = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 function tick() {
   for (const [k, id, b] of [['g', '#rg', 'market'], ['f', '#rf', 'farm']]) { set($(id + ' b'), num(shown[k])); set($(id + ' small'), innerWidth > 620 ? num(mine().reduce((a, c) => a + C.rate(c, b), 0)) + '/시간' : ''); } set($('#rm b'), String(Math.round(st.mood)));
   // 아래 버튼은 모든 도시의 것을 모아 보여 줌. 막대는 가장 많이 찬 도시 기준
-  const L = mine(); for (const k of ['g', 'f']) { const e = $(`#take [data-get=${k}]`), p = Math.max(...L.map(c => c.m[k] / C.cap(c))), full = p >= .9999; e.classList.toggle('full', full); set($('b', e), num(sumOf(k))); set($('.tm', e), `${L.length}곳 모두`); $('.bar u', e).style.width = Math.min(100, p * 100) + '%'; }
+  const L = mine(); for (const k of ['g', 'f']) { const e = $(`header [data-get=${k}]`), p = Math.max(...L.map(c => c.m[k] / C.cap(c))), full = p >= .9999; e.classList.toggle('full', full); e.classList.toggle('rdy', sumOf(k) >= 1); set($('em', e), '+' + num(sumOf(k))); $('.gt u', e).style.width = Math.min(100, p * 100) + '%'; }
   document.querySelectorAll('[data-j]').forEach(e => { const j = st.jobs.find(j => j.b === e.dataset.j); if (j) { set($('.lf', e), left(j)); $('u', e).style.width = Math.min(100, (now() - j.from) / (j.end - j.from) * 100) + '%'; } });
   if (scene === 'town') document.querySelectorAll('[data-u]').forEach(e => { const b = e.dataset.u, t = st.jobs.some(j => j.b === b) ? null : b === 'market' && st.acc.g >= 1 ? ['gold', num(st.acc.g)] : b === 'farm' && st.acc.f >= 1 ? ['rice', num(st.acc.f)] : b === 'inn' && st.trip ? st.trip.end <= st.t ? ['say', '돌아왔어요'] : ['foot', left(st.trip)] : b === 'camp' && st.drill ? ['swords', left(st.drill)] : b === 'school' && st.lab ? ['up', left(st.lab)] : b === 'shrine' && st.fest > st.t ? ['heart', '축제'] : null;
     e.hidden = !t; if (t) { if (e.dataset.k !== t[0]) { e.dataset.k = t[0]; e.innerHTML = ico(t[0]) + '<span></span>'; } set(e.lastChild, t[1]); } });
@@ -92,7 +107,7 @@ let rid = 0; const roll = (d = 500) => { cancelAnimationFrame(rid); const a = { 
 
 /** 금(g)과 군량(f)을 따로 거둠 */
 function harvest(k, whole) {
-  C.step(R, now()); const sp = TOWN.spot(k === 'g' ? 'market' : 'farm'), at = townV.screen(sp.x, sp.y - sp.h * .5); if (!(whole ? C.takeAll(R, k) : C.take(st, k))) return deny(k === 'g' ? '아직 쌓인 금이 없어요' : '아직 쌓인 군량이 없어요');
+  C.step(R, now()); const sp = TOWN.spot(k === 'g' ? 'market' : 'farm'), at = scene === 'map' ? mapV.screen(...LAND.pt(cap())) : townV.screen(sp.x, sp.y - sp.h * .5); if (!(whole ? C.takeAll(R, k) : C.take(st, k))) return deny(k === 'g' ? '아직 쌓인 금이 없어요' : '아직 쌓인 군량이 없어요');
   SFX.play('coin'); save(); if (!calm.matches) { const pic = k === 'g' ? 'gold' : 'rice', to = $(k === 'g' ? '#rg' : '#rf').getBoundingClientRect(), box = $('main').getBoundingClientRect(), a = [Math.max(20, Math.min(innerWidth - 20, at[0])), Math.max(box.top, Math.min(box.bottom, at[1]))];
     for (let i = 0; i < 7; i++) { const e = document.createElement('i'); e.className = 'fly'; e.style.cssText = `background-image:url(${IC[pic]});left:${a[0] - 12}px;top:${a[1]}px`; document.body.append(e); const x = to.left + 20 - a[0], y = to.top + 22 - a[1], q = (Math.random() - .5) * 110;
       e.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${q}px,${-20 - Math.random() * 40}px)`, offset: .35 }, { transform: `translate(${x}px,${y}px) scale(.7)`, opacity: 1 }], { duration: 620 + i * 45, easing: 'ease-in', fill: 'both' }).finished.then(() => e.remove(), () => e.remove()); } }
@@ -151,14 +166,14 @@ function dryBox() { const d = R.dry; if (!d) return close(); const D = CASTLE.DR
   box(`<div class="qa">${ico('sun', 'bigi')}<h2>가뭄</h2></div><p>${d.c.join('·')} <b data-t="dry">${left(d)}</b></p><div class="${d.a == null ? 'op3' : 'op1'}">${D.a.map((o, i) => { if (d.a != null && d.a !== i) return ''; const c = d.a == null ? C.reliefCost(st, i) : 0, v = Math.round(D.cut * o.r * 100); return `<button class="opt${st.f < c ? ' no' : ''}${d.a === i ? ' on' : ''}" data-rel="${i}"><b>${o.n}</b>${c ? `<span class="${st.f < c ? 'lk' : ''}">${ico('rice')}${num(c)}</span>` : ''}<span>군량 생산 ${v ? '−' + v + '%' : '그대로'}</span><span>${ico('heart')}${sg(o.r === 1 ? D.m : o.up)}</span></button>`; }).join('')}</div><button class="skb wd x">닫기</button>`, '가뭄', 'bk'); }
 
 // ── 천하 지도의 도시 정보
-const shutCity = () => { city = null; $('#city').hidden = true; document.body.classList.remove('ci'); }, shut = () => { if (city) { shutCity(); drawMap(); } };
-function choose(n) { SFX.play('tap'); if (n === cap()) return to('town', 0, n); city = n; drawMap(); cityBox(); aim(n); }
+const shutCity = () => { city = null; $('#city').hidden = true; document.body.classList.remove('ci'); }, shut = () => { if (city) { shutCity(); drawMap(); bars(); } };
+function choose(n) { SFX.play('tap'); city = n; drawMap(); cityBox(); bars(); aim(n); }
 function aim(n) { const side = innerWidth > innerHeight && innerHeight < 520, bx = $('#city'); const west = side && LAND.pt(n)[0] > LAND.IW / 2; bx.classList.toggle('west', west); // 눕힌 폰: 창을 도시 반대쪽에
   mapV.look(...LAND.pt(n), Math.max(mapV.z, 1), side ? 0 : -bx.offsetHeight / 2, !calm.matches, side ? (west ? 1 : -1) * bx.offsetWidth / 2 : 0); }
 const row = (L, n = 8) => L.length ? `<div class="fr">${L.slice(0, n).map(h => face(h, V.tired(st.w, h.id) && st.w.side[h.id] === st.w.me ? 'zz' : '')).join('')}${L.length > n ? `<span class="mo">+${L.length - n}</span>` : ''}</div>` : '';
 function cityBox() {
   const w = st.w, n = city, o = w.own[n], me = o === w.me, L = V.inCity(w, n), wild = V.wild(w, n), ok = V.reach(w).includes(n), c = me && sat(n), sp = c && C.spec(c);
-  $('#city').innerHTML = `<div class="hd"><span class="fl" style="--c:${o ? lord(o).c : '#cbb58a'}"></span><h2>${n}</h2>${me ? LV(c.lv.hall) : ''}<span class="ow">${o || '빈 땅'}</span><button class="skb sq x2" aria-label="닫기">✕</button></div><div class="tr">${ico(trait(n).i)}${trait(n).n}${V.foe(w).ally?.who.includes(o) ? '<span class="nw">연합</span>' : ''}</div>${inv(n) ? (p => `<div class="iv">${p.by.map(l => mug(BYN[l])).join('')}<b>${p.by.join('·')}</b><span>${V.army(w, p).length}명</span><span>${ico('flag')}${inv(n)}턴</span></div>`)(V.foe(w).plan) : ''}
+  $('#city').innerHTML = `<div class="hd">${o ? `<span class="ldw" style="--c:${lord(o).c}">${mug(BYN[o], 'ld')}</span>` : ''}<h2>${n}</h2>${me ? LV(c.lv.hall) : ''}<span class="ow">${o || '빈 땅'}</span><button class="skb sq x2" aria-label="닫기">✕</button></div><div class="tr">${ico(trait(n).i)}${trait(n).n}${V.foe(w).ally?.who.includes(o) ? '<span class="nw">연합</span>' : ''}</div>${inv(n) ? (p => `<div class="iv">${p.by.map(l => mug(BYN[l])).join('')}<b>${p.by.join('·')}</b><span>${V.army(w, p).length}명</span><span>${ico('flag')}${inv(n)}턴</span></div>`)(V.foe(w).plan) : ''}
 ${o ? row(L) || `<p>${me ? '장수가 없어요' : '병사만 지켜요'}</p>` : row(wild) || '<p>지키는 사람이 없어요</p>'}${me ? `<div class="ef">${ico('gold')}${num(C.rate(c, 'market'))} ${ico('rice')}${num(C.rate(c, 'farm'))}/시간${sp ? `<span class="nw">${B[sp].n} 도시</span>` : ''}${c.work ? `<span class="nw">${CASTLE.WORK[c.work.k].n}</span>` : ''}${c.jobs[0] ? `<span class="nw">${ico('hammer')}${B[c.jobs[0].b].n}</span>` : ''}${wild.length ? `<span class="nw">재야 ${wild.length}명</span>` : ''}</div>${dryIn(n) ? `<button class="skb wd" data-dry="1">${ico('sun')}가뭄 <span data-t="dry">${left(R.dry)}</span></button>` : ''}
 <div class="two"><button class="skb" id="call">${ico('foot')}장수 부르기</button><button class="skb gold" data-in="${n}">${ico('home')}들어가기</button></div>` : ok ? `<button class="skb gold wd" id="war">${ico('swords')}출진</button>` : '<div class="hint">맞닿은 내 땅이 있어야 출진해요</div>'}`;
   $('#city').hidden = false; document.body.classList.add('ci'); }
@@ -261,9 +276,10 @@ addEventListener('click', e => {
   if (t.id === 'ov' || q('.x')) return must || (SFX.play('back'), close()); if (q('.x2')) return SFX.play('back'), shut();
   if (x = d('take')) { harvest(x, 1); return sumOf('g') >= 1 || sumOf('f') >= 1 ? welcome(...wel) : close(); } if (x = d('get')) return harvest(x, 1);
   if ((x = q('.bub')) && 'market farm'.includes(x.dataset.u)) return harvest(x.dataset.u === 'market' ? 'g' : 'f');
-  if (q('#go')) return SFX.play('tap'), scene === 'map' ? to('town', 0, cap()) : to('map'); if (q('#men,#mens')) return menBox();
+  if (q('#tmap')) return SFX.play('tap'), to('map'); if (q('#ttown')) return scene === 'town' ? 0 : (SFX.play('tap'), to('town', 0, city && V.mine(R.w, city) ? city : V.mine(R.w, lastT) ? lastT : cap())); if (q('#menu')) return SFX.play('tap'), menuBox(); if (q('#men,#mens')) return menBox();
   if (x = d('z')) return (scene === 'map' ? mapV : townV).step(+x); if (q('#spin')) { TOWN.turn(1); SFX.play('tap'); return drawTown(); }
-  if (x = d('in')) { SFX.play('tap'); return to('town', 0, x); } if (x = d('hop')) return hop(+x);
+  if (x = d('in')) { SFX.play('tap'); return to('town', 0, x); } if (x = d('go')) return go(x);
+  if (q('#mini')) { SFX.play('tap'); if (scene !== 'map') return to('map'); const r = $('#mini').getBoundingClientRect(); return e.detail ? mapV.look((e.clientX - r.left) / r.width * LAND.IW, (e.clientY - r.top) / r.height * LAND.IH, mapV.z, 0, !calm.matches) : 0; }
   if (x = d('ask')) return askBox(+x); if (x = d('ans')) { advance(); const r = C.answer(st, form.ask, +x); if (!r) return deny('모자라요'); SFX.play('coin'); save(); roll(); close(); return refresh(); }
   if (x = d('c')) return choose(x); if (x = d('b')) return enter(x);
   if (x = d('tab')) { tab = x; SFX.play('tap'); return sheet(); }
@@ -292,11 +308,10 @@ addEventListener('click', e => {
   if (x = d('def')) return defended(x === '1'); if (x = d('free')) return freeBox(x); if (x = d('freed')) { V.dismiss(st, x); SFX.play('back'); save(); refresh(); return menBox(); }
   if (x = d('h')) { if (must) return; close(); SFX.play('tap'); off += x * HR; return advance(x * 60); }
   if (q('#re')) { if (must) return; SFX.play('tap'); open = null; return box('<h2>처음부터 할까요?</h2><p>지금 성은 사라져요</p><div class="two"><button class="skb x">취소</button><button class="skb gold" id="yes">처음부터</button></div>', '처음부터', 'bk'); } if (q('#yes')) { form = {}; return start(); }
-  if (q('#snd')) { SFX.toggle(); return snd(); }
+  if (q('#snd')) { SFX.toggle(); return menuBox(); }
 });
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { mapV.put(); townV.put(); if (st?.w) tick(); }, 120); }); addEventListener('keydown', e => { if (e.key === 'Escape') $('#ov').hidden ? shut() : close(); });
-const snd = () => { $('#snd').innerHTML = ico(SFX.muted ? 'mute' : 'sound'); };
-document.querySelectorAll('i[data-i]').forEach(e => { e.style.backgroundImage = `url(${IC[e.dataset.i]})`; }); $('#spin').innerHTML = ico('turn'); snd(); BGM.scene('menu');
+document.querySelectorAll('i[data-i]').forEach(e => { e.style.backgroundImage = `url(${IC[e.dataset.i]})`; }); $('#spin').innerHTML = ico('turn'); BGM.scene('menu');
 Promise.all([land.decode(), faces.decode(), document.fonts.ready]).catch(() => { }).then(() => {
   let o = null; try { o = JSON.parse(STORE.getItem(KEY)); R = CASTLE.load(o?.st); off = o?.off || 0; if (R?.w) V.found(R, R.city[R.main].t); if (R) at(R.main); } catch (e) { R = st = null; }
   if (st?.w) { shown = { g: st.g, f: st.f }; to('map', 1); advance(); if (GAME && mid()) { } else if (st.w.offer) { must = true; form = { hire: st.w.offer.ids.map(i => H[i]), to: st.w.offer.to }; hireBox(); } else if (!must && !overBox() && V.due(R.w)) defendBox(V.due(R.w)); } else { form = { keep: !!st }; if (!R) { R = CASTLE.fresh(now()); at(R.main); } start(); }
