@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="bc3ed64760">
+<meta name="jjg-ver" content="7907e7e3de">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -257,7 +257,7 @@ html,body{background:
 /* 전장: 공격하는 도시의 마을 그림. 점이 뭉개지지 않게 정수 배로만 확대(tools/city_bg/make.py) */
 #cbg,.endv.win::before,.endv.lose::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;image-rendering:pixelated;background:var(--shade),var(--roof,none) center/auto max(700px,100dvh) no-repeat,var(--city,none) center/auto max(700px,100dvh) no-repeat}
 #cbg{--roof:none;--shade:radial-gradient(ellipse at 50% 46%,#0a0806a0 25%,#0a08066a 70%,#0a0806a8)}.boss #cbg{--shade:radial-gradient(ellipse at 50% 46%,#12040490 25%,#4a08087a 75%,#200404b8)}
-.endv.win::before{--shade:radial-gradient(ellipse at 50% 46%,#18100466 20%,#0c080299 85%)}.endv.lose::before{--roof:none;--shade:radial-gradient(ellipse at 50% 46%,#3a0806b0,#160202e0)}
+.endv.win::before{--shade:radial-gradient(ellipse at 50% 46%,#18100466 20%,#0c080299 85%)}.endv.lose::before{--roof:none;--shade:radial-gradient(ellipse at 50% 46%,#3a080688,#160202c8)}
 @media(min-width:821px) and (min-height:501px){#cbg,.endv.win::before,.endv.lose::before{background-size:auto,2240px 1400px,2240px 1400px}}
 @media(min-width:2241px),(min-height:1401px){#cbg,.endv.win::before,.endv.lose::before{background-size:auto,3360px 2100px,3360px 2100px}}
 #side{background:#0004;border-right:3px solid #2a1a0a;box-shadow:inset -10px 0 20px #0006;min-height:0;overflow:hidden}
