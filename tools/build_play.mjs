@@ -34,7 +34,8 @@ const bgj = JSON.stringify(bgo);
 // 연승 보물 그림: { 보물 id: png dataURL } (tools/relic_icons.py가 그림)
 const rld = path.join(root, 'assets/relics'), rlj = JSON.stringify(Object.fromEntries(fs.readdirSync(rld).filter(f => f.endsWith('.png')).map(f => [f.slice(0, -4), 'data:image/png;base64,' + fs.readFileSync(path.join(rld, f)).toString('base64')])));
 // 지도자 도트 초상화(투명 배경): PC 화면에서 크게 씀. { 장수 카드 id: webp dataURL, id_l: 왼쪽을 보는 반전 그림, id_o: 로비 전용 처음 그림(assets/portraits_lobby) }
-const lids = [...new Set(JSON.parse(J('leaders.json')).map(l => JSON.parse(J('cards.json')).find(c => c.name === l.name && c.faction === l.faction)?.id).filter(Boolean))];
+const { LOCALS } = await import('../src/world.js'), WFACE = [...LOCALS.map(l => l.face), ...JSON.parse(J('cards.json')).filter(c => ['유봉', '위연', '감녕', '여몽', '황충', '황개'].includes(c.name)).map(c => c.id)]; // 천하 모드의 빈 땅 지도자(지역 세력 우두머리와 재야 장수)
+const lids = [...new Set(JSON.parse(J('leaders.json')).map(l => JSON.parse(J('cards.json')).find(c => c.name === l.name && c.faction === l.faction)?.id).filter(Boolean)), ...WFACE];
 const faces = execFileSync('python3', ['-I', '-c', `import sys,io,base64,json,os
 from PIL import Image,ImageOps
 o={}

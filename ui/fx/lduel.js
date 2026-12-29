@@ -9,7 +9,7 @@ const LDUEL = (() => {
   /** 들고 나오는 지도자의 모습. 게임에 있는 그림만 씀. n=금(0 없음, 1 지난 라운드의 흉터, 2 방금 금이 감, 3 산산조각 직전)
    * 지도자 칸(나라 풍경·금테·초상화)과 그 아래의 동그란 점수판. left=화면 왼쪽에 서는지(마주 보게) */
   async function face(p, score, n, left) {
-    const P = S.players[p], id = P.leader && lcardOf(P.leader); if (!id || !IMG[id]) return null; const seal = await load(cssUrl(getComputedStyle(document.querySelector(`#p${p} .tot`)).backgroundImage)); if (!seal) return null;
+    const P = S.players[p], id = P.leader && lcardOf(P.leader); if (!id || !IMG[id] && !FACES[id]) return null; const seal = await load(cssUrl(getComputedStyle(document.querySelector(`#p${p} .tot`)).backgroundImage)); if (!seal) return null;
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 330; c.height = 462; x.imageSmoothingEnabled = false; const sx = 165, sy = 358, sz = 172;
     const el = document.querySelector(`#p${p}`), [bg, fr, fc] = await Promise.all([cssUrl(getComputedStyle(el).getPropertyValue('--pnw')) || root('--bg-pnw_' + P.faction), root('--sk-frame'), FACES[left ? id : id + '_l'] || FACES[id]].map(u => u ? load(u) : null)); if (!fc) return null;
     x.fillStyle = getComputedStyle(el).getPropertyValue('--fd') || '#241a12'; x.fillRect(6, 6, 318, 450); if (bg) { const h = 330 * bg.height / bg.width; x.drawImage(bg, 6, Math.min(6, (462 - h) * .6), 318, Math.max(h, 450)); }

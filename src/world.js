@@ -9,12 +9,12 @@ const SKILL = {
   hefei: ['none', '합비 방어: 상대 장수 수만큼 이번 라운드 합계 상승 (최대 +4)'], arrow: ['target', '신사: 상대 전력 2 이하 일반 장수 1명 파괴'], ambush: ['target', '자오곡 기책: 상대 중열이나 후열 장수 1명 -4'],
   night: ['none', '백기야습: 지고 있을 때 상대 장수 전체 -1'], baiyi: ['none', '백의도강: 상대 손패 3장 공개, 1장 뽑기'], dingjun: ['none', '노장의 일격: 상대 필드에 영웅(S급)이 있으면 이번 라운드 합계 +4'],
   goyuk: ['none', '고육지계: 이번 라운드 내 합계 -2, 앞에 나온 상대 장수 모두 -1'], pagi: ['none', '파기: 상대 손패 1장을 버리게 함'], ironwall: ['none', '면역: 이번 라운드 내 장수 모두 날씨를 받지 않음'] };
-/** 지역 세력의 우두머리. 등용할 수 없는 지도자 전용이고, pic은 제 그림이 오기 전까지 빌려 쓰는 장수 카드 */
+/** 지역 세력의 우두머리. 등용할 수 없는 지도자 전용. face는 assets/portraits의 초상화(장수 카드는 없음) */
 export const LOCALS = [
-  { id: 'w_guanhai', name: '관해', arg: 'none', text: '황건적: 이번 라운드 내 합계 +5', as: 'qun_yuanshao', pic: '장각' },
-  { id: 'w_kebineng', name: '가비능', arg: 'none', text: '유목민: 내 필드 기병 1장마다 이번 라운드 합계 +2 (최대 +6)', as: 'sk_cavalry', pic: '마등' },
-  { id: 'w_mulu', name: '목록대왕', arg: 'none', text: '남만: 이번 라운드 내 쪽에 야수(코끼리 5) 소환', as: 'qun_menghuo', pic: '타사대왕' },
-  { id: 'w_yanbaihu', name: '엄백호', arg: 'none', text: '산월: 이번 라운드 내 쪽에 야수(호랑이 4) 소환', as: 'sk_tiger', pic: '반장' }].map(l => ({ ...l, faction: 'qun', scenarioOnly: true }));
+  { id: 'w_guanhai', name: '관해', arg: 'none', text: '황건적: 이번 라운드 내 합계 +5', as: 'qun_yuanshao', face: 'qun_201' },
+  { id: 'w_kebineng', name: '가비능', arg: 'none', text: '유목민: 내 필드 기병 1장마다 이번 라운드 합계 +2 (최대 +6)', as: 'sk_cavalry', face: 'qun_204' },
+  { id: 'w_mulu', name: '목록대왕', arg: 'none', text: '남만: 이번 라운드 내 쪽에 야수(코끼리 5) 소환', as: 'qun_menghuo', face: 'qun_203' },
+  { id: 'w_yanbaihu', name: '엄백호', arg: 'none', text: '산월: 이번 라운드 내 쪽에 야수(호랑이 4) 소환', as: 'sk_tiger', face: 'qun_202' }].map(l => ({ ...l, faction: 'qun', scenarioOnly: true }));
 export function wildLeader(c) {
   const k = [c.sk, ...(c.kw || []), c.ability?.key].find(x => SKILL[x]), [arg, text] = SKILL[k] || ['target', '선제공격: 상대 장수 1명 -3, 전력이 3 이하면 파괴 (S급은 파괴 불가)'];
   return { id: 'w_' + c.id, name: c.name, faction: c.faction, arg, text, as: k ? 'sk_' + k : 'shu_zhuge', scenarioOnly: true };

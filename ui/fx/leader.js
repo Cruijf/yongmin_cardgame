@@ -22,11 +22,11 @@ const LFXDRAW = {
   cards(g, t, W, H, r, c) { for (let i = 0; i < 26; i++) { const q = i / 26 * Math.PI * 2 + t * 2.2, R = W * (.12 + r(i, 1) * .42), x = W * .5 + Math.cos(q) * R, y = H * .5 + Math.sin(q) * R * .36, s = 15 + r(i, 2) * 17, f = Math.cos(t * 6 + i); g.save(); g.translate(x, y); g.rotate(q); g.scale(f, 1); g.globalAlpha = .75; g.fillStyle = i % 3 ? c : '#ffe08a'; g.fillRect(-s * .36, -s * .5, s * .72, s); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(-s * .36, -s * .5, s * .72, s); g.restore(); } }
 };
 async function leaderReveal(p) {
-  const g0 = gen, L = S.players[p].leader, c = CARDS.find(x => x.id === lcardOf(L)); if (!L || !c) return;
+  const g0 = gen, L = S.players[p].leader, c = L && lcOf(L); if (!L || !c) return;
   const [kind, col] = lfxOf(L), face = faceCls(c.id), side = p === ME ? 1 : -1;
   SFX.play('leader'); SFX.play('l_' + kind); fxSkip = false; const fx = $('fx'); fx.classList.add('on');
   const d = document.createElement('div'); d.className = 'lcut ' + (p === ME ? 'me' : 'ai'); d.style.setProperty('--lc', col);
-  d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${p === ME ? '' : 'fcl '}${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b>${L.name}</b><span>${L.text}</span></div>`;
+  d.innerHTML = `<div class="bd"></div><canvas></canvas><div class="ln"></div><div class="fc ${p === ME ? '' : 'fcl '}${face || 'ph'}"${face ? '' : ` style="background-image:${imgOf(c) || 'none'}"`}></div><div class="tx"><b${L.name.length > 3 ? ' style="zoom:.72"' : ''}>${L.name}</b><span>${L.text}</span></div>`;
   document.body.appendChild(d);
   const q = s => d.querySelector(s), ez = 'cubic-bezier(.16,.9,.3,1)';
   q('.bd').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'both' });
