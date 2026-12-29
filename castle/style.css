@@ -125,3 +125,8 @@ nav [aria-pressed=true]{background:linear-gradient(#6e1c14,#3a100b);color:#fff0c
 @media(min-width:821px) and (min-height:521px){#mini{width:150px}.bd .nm{white-space:nowrap}}
 @media(orientation:landscape) and (max-height:520px){button.res,.res.sm,header .sq{height:44px;min-height:44px}button.res{padding:2px 7px}.gt{height:16px}.gt em{line-height:16px;font-size:13px}footer{gap:0;padding:0;align-items:center}#strip{flex:1;padding:4px 8px}#strip button{height:40px}nav{flex:none;width:min(400px,50vw);border-top:0;border-left:2px solid #6a4a22}nav button{height:48px}nav i{height:28px;width:33px}#ttown i{height:32px;width:36px}nav .fc{width:32px;height:32px}#mini{width:76px}.ci #info{display:none}}
 @media(max-width:380px){button.res{padding:3px 5px 4px}nav button{gap:5px;font-size:16px}}
+/* 가진 양/한도 */
+button.res{grid-template-columns:20px auto 1fr;gap:0 4px}button.res i{width:20px;height:20px}button.res small{margin:0;font-size:13px}.res.max b,.res.max small{color:#ff9f8a}
+@media(max-width:480px){header{gap:4px;padding:8px 6px}button.res{padding:3px 4px 4px;grid-template-columns:16px auto 1fr;gap:0 2px}button.res i{width:16px;height:16px}button.res b{font-size:16px;letter-spacing:-.04em}button.res small{font-size:12px;letter-spacing:-.05em}.res.sm{padding:0 5px;gap:3px}.res.sm i{width:18px;height:18px}.res.sm b{font-size:16px}}
+@media(max-width:380px){button.res b{font-size:15px}button.res small{font-size:11px}header{gap:3px;padding:8px 4px}#menu{width:40px}}
+.full .gt em{color:#fff!important;text-shadow:0 1px 0 #5a1610}

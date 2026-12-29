@@ -55,6 +55,10 @@ const CASTLE = (() => {
   const slots = l => l >= 7 ? 3 : l >= 4 ? 2 : l ? 1 : 0;
   const bondsIn = (ids, H, bonds) => { const ns = ids.map(i => H[i].n); return bonds.filter(b => b.who.filter(w => ns.includes(w)).length > 1); };
   const hash = n => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return ((x ^ x >>> 16) >>> 0) / 2 ** 32; };
+  /** 금·군량 각각의 한도: 내 도시 수로 정해짐. room: 더 받을 수 있는 양(이미 넘었으면 0) */
+  const limit = R => Math.round(15 * Object.keys(R.city).length ** 1.5) * 100, room = (s, k) => Math.max(0, Math.floor(limit(s.root || s) - s[k])), TOP = .8; // TOP: '몇 시간치' 값은 한도의 80%까지
+  /** 받을 양을 한도에 맞춤. 줄었으면 cut */
+  const clip = (s, x) => { for (const k of ['g', 'f']) if (x[k] > room(s, k)) { x[k] = room(s, k); x.cut = 1; } return x; };
   const make = (H, bonds) => {
     const tech = (s, k) => s.tech[k] || 0;
     const heroUp = (s, b, h) => ((b === 'camp' ? s.drill?.t === h.t : B[b].t.includes(h.t)) ? .2 : .1) * PAY[s.pay].e;
@@ -74,7 +78,7 @@ const CASTLE = (() => {
     /* 장수·민심·세금을 뺀 생산. 전국 몇 시간치로 매기는 값의 기준 */
     const plain = (s, b, l = s.lv[b], x = 0) => prod(l) * (s.main ? 1 : SAT.prod) * (1 + x + .08 * tech(s, b === 'farm' ? 'crop' : 'coin') + s.pop / 4000) * (traitOf(s.name) === (b === 'farm' ? 'f' : 'g') ? RICH : 1) * (b === 'farm' && worked(s, 'farm') ? 2 : 1);
     const base = (s, b, l) => plain(s, b, l, bonus(s, b)) * (.7 + s.mood / 200);
-    const hours = (s, k, h) => Math.round(all(s.root).reduce((a, c) => a + plain(c, k === 'g' ? 'market' : 'farm'), 0) * h / 10) * 10;
+    const hours = (s, k, h) => Math.min(TOP * limit(s.root), Math.round(all(s.root).reduce((a, c) => a + plain(c, k === 'g' ? 'market' : 'farm'), 0) * h / 10) * 10);
     /** 철에 따른 농장 생산. 값의 기준(hours)에는 넣지 않음 */
     const crop = s => SEASON[(Math.floor((s.t - s.root.y0) / (DAY * HR)) % 4 + 4) % 4].f;
     const rate = (s, b, l) => base(s, b, l) * (b === 'market' ? TAX[s.tax].g * (1 - wage(s)) : EAT[s.eat].f * crop(s) * (1 - DRY.cut * harm(s)));
@@ -99,7 +103,7 @@ const CASTLE = (() => {
       pile(s, now);
       while (s.askAt <= now) { if (s.asks.length < 2) { const ks = Object.keys(ASK).filter(k => !s.asks.some(a => a.k === k)); s.asks.push({ k: ks[hash(Math.round(s.askAt / 1000)) * ks.length | 0], id: s.askAt }); } else { s.askAt = now + 90 * MIN; break; } s.askAt += 90 * MIN; } };
     const pay = (s, c) => { if (s.g < (c.g || 0) || s.f < (c.f || 0)) return false; s.g -= c.g || 0; s.f -= c.f || 0; return true; };
-    const poor = (s, c) => s.g < (c.g || 0) || s.f < (c.f || 0) ? { k: 'poor', g: s.g < (c.g || 0), f: s.f < (c.f || 0) } : null;
+    const poor = (s, c) => s.g < (c.g || 0) || s.f < (c.f || 0) ? { k: 'poor', g: s.g < (c.g || 0), f: s.f < (c.f || 0), over: Math.max(c.g || 0, c.f || 0) > limit(s.root) } : null;
     /** 수도는 10곳 모두. 다른 도시는 기본 다섯 곳과 특화 건물 하나(water: 나루터를 지을 수 있는 곳) */
     const spec = s => SPEC.find(k => s.lv[k] || s.jobs.some(j => j.b === k)), fit = (s, b) => s.main || BASE.includes(b) || (spec(s) ? spec(s) === b : b !== 'port' || !!geo.water.includes(s.name)), at = (s, b) => s.main || BASE.includes(b) ? B[b].at : SAT.at;
     const open = (s, b) => fit(s, b) && s.lv.hall >= at(s, b);
@@ -111,15 +115,15 @@ const CASTLE = (() => {
     const build = (s, b) => { if (why(s, b) || !pay(s, cost(s, b))) return false; s.jobs.push({ b, from: s.t, end: s.t + time(s, b) * MIN }); return true; };
     /** k: 'g' 금 또는 'f' 군량. 하나씩 거두고 거둔 양을 돌려줌 */
     const takeAll = (R, k) => all(R).reduce((a, c) => a + take(c, k), 0);
-    const take = (s, k) => { const n = Math.floor(s.acc[k]); if (n) { s[k] += n; s.acc[k] = 0; s.m[k] = 0; } return n; };
+    const take = (s, k) => { const a = s.acc[k], all = Math.floor(a), n = Math.min(all, room(s, k)); if (n) { s[k] += n; if (n === all) s.acc[k] = s.m[k] = 0; else { s.acc[k] = a - n; s.m[k] *= 1 - n / a; } } return n; }; // 한도에 걸린 몫은 창고에 그대로
     const where = (s, id) => { if (s.trip?.id === id) return 'trip'; for (const c of all(s.root)) for (const b of KEYS) if (c.on[b].includes(id)) return b; };
     const leave = (s, id) => all(s.root).forEach(c => { for (const b of KEYS) if (c.on[b].includes(id)) c.on[b] = c.on[b].filter(i => i !== id); });
     /** 배치·해제. 자리가 없으면 맨 앞 장수와 바꿈 */
     const put = (s, b, id) => { const w = where(s, id); if (w === 'trip' || !slots(s.lv[b])) return 'no'; const mine = s.on[b].includes(id); leave(s, id); if (mine) return 'off'; if (s.on[b].length >= slots(s.lv[b])) s.on[b].shift(); s.on[b].push(id); return 'on'; };
     // 주막: 장수를 보내고, 돌아오면 셋 중 하나를 고름
-    const tripGain = (s, h, id) => { const k = .5 * h * (1 + .15 * (top(s, 'inn') - 1) + .05 * sum(s, 'inn')) * (B.inn.t.includes(H[id].t) ? 1.2 : 1); return [{ g: Math.round(prod(cap0(s).lv.market) * k) }, { f: Math.round(prod(cap0(s).lv.farm) * k) }, { m: Math.round(6 + 2 * h) }]; };
+    const tripGain = (s, h, id) => { const k = .5 * h * (1 + .15 * (top(s, 'inn') - 1) + .05 * sum(s, 'inn')) * (B.inn.t.includes(H[id].t) ? 1.2 : 1); return [clip(s, { g: Math.round(prod(cap0(s).lv.market) * k) }), clip(s, { f: Math.round(prod(cap0(s).lv.farm) * k) }), { m: Math.round(6 + 2 * h) }]; };
     const send = (s, id, h) => { if (s.trip || !s.lv.inn) return false; leave(s, id); s.trip = { id, h, from: s.t, end: s.t + h * HR }; return true; };
-    const gain = (s, x) => { s.g = Math.max(0, s.g + (x.g || 0)); s.f = Math.max(0, s.f + (x.f || 0)); s.mood = Math.max(0, Math.min(100, s.mood + (x.m || 0))); s.pop += x.p || 0; };
+    const gain = (s, x) => { clip(s, x); s.g = Math.max(0, s.g + (x.g || 0)); s.f = Math.max(0, s.f + (x.f || 0)); s.mood = Math.max(0, Math.min(100, s.mood + (x.m || 0))); s.pop += x.p || 0; };
     /** i=2이고 만난 장수가 있으면 화면이 등용(WAR.hire)을 먼저 처리하고 'hero'를 넘김 */
     const back = (s, i) => { if (!s.trip || s.trip.end > s.t) return null; const x = i === 'hero' ? {} : tripGain(s, s.trip.h, s.trip.id)[i]; gain(s, x); s.trip = null; return x; };
     // 훈련소·태학
@@ -132,7 +136,7 @@ const CASTLE = (() => {
     /** 지금의 계절·날씨·가뭄. 날씨는 도시마다 다르고, 가뭄이면 늘 맑음 */
     const sky = s => { const R = s.root, d = Math.floor((s.t - R.y0) / (DAY * HR)), i = (d % 4 + 4) % 4, S = SEASON[i], w = Math.floor(s.t / (4 * HR)), n = [...s.name].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), drought = harm(s); return { season: S.k, name: S.n, year: Math.floor(d / 4) + 1, drought, weather: !s.dry?.c.includes(s.name) && hash(w ^ n) < S.rain ? i === 3 ? 'snow' : 'rain' : 'clear' }; };
     /** 구휼: i번째 답을 고르는 값과 고르기 */
-    const reliefCost = (s, i) => Math.round(s.dry.c.reduce((a, n) => a + plain(view(s.root, n), 'farm'), 0) * DRY.a[i].c * (s.dry.end - s.t) / (DRY.len * HR) / 10) * 10;
+    const reliefCost = (s, i) => Math.min(TOP * limit(s.root), Math.round(s.dry.c.reduce((a, n) => a + plain(view(s.root, n), 'farm'), 0) * DRY.a[i].c * (s.dry.end - s.t) / (DRY.len * HR) / 10) * 10);
     const relief = (s, i) => { if (!s.dry || s.dry.a != null || !pay(s, { f: reliefCost(s, i) })) return false; s.dry.a = i; s.dry.c.forEach(n => gain(view(s.root, n), { m: DRY.a[i].up })); return true; };
     const drillOf = (s, t) => { const r = RANK[s.rank[t] + 1]; if (!r) return null; return { ...r, r: s.rank[t] + 1, min: r.m / (1 + pace(s, 'camp') + .1 * tech(s, 'drill')), no: s.drill ? { k: 'busy' } : r.at > 1 && !holds(s, 't' + t) ? { k: 'land' } : top(s, 'camp') < r.at ? { k: 'lv', at: r.at } : poor(s, { f: r.c }) }; };
     const drill = (s, t) => { const d = drillOf(s, t); if (!d || d.no || !pay(s, { f: d.c })) return false; s.drill = { t, from: s.t, end: s.t + d.min * MIN }; return true; };
@@ -141,13 +145,15 @@ const CASTLE = (() => {
     // 나루터: 군량 시세가 4시간마다 바뀜. 한 시세에 사고팔 수 있는 양이 정해져 있음
     const block = s => Math.floor(s.t / (4 * HR)), priceAt = k => Math.round((.6 + .8 * hash(k)) * 100) / 100, price = s => priceAt(block(s));
     const dealMax = s => Math.round(300 * 1.6 ** (top(s, 'port') - 1) * (1 + mans(s, 'port') + .1 * sum(s, 'port')) / 10) * 10, dealLeft = s => dealMax(s) - (s.deal.k === block(s) ? s.deal.n : 0);
-    const deal = (s, buy, n) => { n = Math.min(n, dealLeft(s), buy ? Math.floor(s.g / price(s)) : Math.floor(s.f)); if (n < 1) return 0; const c = Math.round(n * price(s)); if (buy) { s.g -= c; s.f += n; } else { s.f -= n; s.g += Math.round(c * .95); } if (s.deal.k !== block(s)) s.deal = { k: block(s), n: 0 }; s.deal.n += n; return n; };
+    /** 한도 때문에 사고팔 수 있는 양 */
+    const dealRoom = (s, buy) => buy ? room(s, 'f') : Math.floor((room(s, 'g') + .5) / (price(s) * .95));
+    const deal = (s, buy, n) => { n = Math.min(n, dealLeft(s), dealRoom(s, buy), buy ? Math.floor(s.g / price(s)) : Math.floor(s.f)); if (n < 1) return 0; const c = Math.round(n * price(s)); if (buy) { s.g -= c; s.f += n; } else { s.f -= n; s.g += Math.min(room(s, 'g'), Math.round(c * .95)); } if (s.deal.k !== block(s)) s.deal = { k: block(s), n: 0 }; s.deal.n += n; return n; };
     // 사당: 축제
     const festCost = s => Math.round(prod(s.lv.farm) * (s.main ? 1 : SAT.cost)), party = s => { if (s.fest > s.t || !s.lv.shrine || !pay(s, { f: festCost(s) })) return false; gain(s, { m: 18 + 2 * s.lv.shrine }); s.fest = s.t + 8 * HR; return true; };
     // 주민 부탁
-    const askGain = (s, k, i) => { const x = { ...ASK[k][i ? 'b' : 'a'][1] }; if (x.g) x.g = Math.round(prod(s.lv.market) * x.g); if (x.f) x.f = Math.round(prod(s.lv.farm) * x.f); return x; };
+    const askGain = (s, k, i) => { const x = { ...ASK[k][i ? 'b' : 'a'][1] }; if (x.g) x.g = Math.round(prod(s.lv.market) * x.g); if (x.f) x.f = Math.round(prod(s.lv.farm) * x.f); return clip(s, x); };
     const answer = (s, id, i) => { const a = s.asks.find(a => a.id === id); if (!a) return null; const x = askGain(s, a.k, i); if (s.g + (x.g || 0) < 0 || s.f + (x.f || 0) < 0) return null; gain(s, x); s.asks.splice(s.asks.indexOf(a), 1); return x; };
-    return { sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, deal, festCost, party, askGain, answer };
+    return { sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, dealRoom, deal, festCost, party, askGain, answer };
   };
-  return { MAX, B, KEYS, CORE, FORM, WORK, PAY, EAT, DRY, SEASON, geo, traitOf, BASE, SPEC, SAT, view, all, settle, lose, TAX, TECH, RANK, TROOP, ASK, fresh, load, prod, slots, bondsIn, make };
+  return { MAX, B, KEYS, CORE, FORM, WORK, PAY, EAT, DRY, SEASON, geo, traitOf, BASE, SPEC, SAT, view, all, settle, lose, TAX, TECH, RANK, TROOP, ASK, fresh, load, limit, room, prod, slots, bondsIn, make };
 })();

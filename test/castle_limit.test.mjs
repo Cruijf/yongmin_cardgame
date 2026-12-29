@@ -1,0 +1,10 @@
+// 도시 수에 따른 금·군량 한도
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const D = new URL('../castle/', import.meta.url), { HEROES, BONDS, CASTLE, WAR } = new Function(['data', 'castle', 'war'].map(f => fs.readFileSync(new URL(f + '.js', D), 'utf8')).join('\n') + ';return{HEROES,BONDS,CASTLE,WAR}')();
+const H = Object.fromEntries(HEROES.map(h => [h.id, h])), C = CASTLE.make(H, BONDS), V = WAR.make(HEROES, BONDS, CASTLE, C), HR = 36e5;
+const mk = () => { const R = CASTLE.fresh(0); R.w = V.fresh('유비'); V.found(R, 0); return [R, CASTLE.view(R)]; };
+test('한도 = 1500 × 도시 수^1.5', () => { const at = n => CASTLE.limit({ city: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 0])) }); assert.deepEqual([3, 5, 10, 20, 30].map(at), [7800, 16800, 47400, 134200, 246500]); });
+test('거두면 한도까지만 받고, 남은 몫과 시간은 창고에 남음', () => { const [R, s] = mk(); C.step(R, 8 * HR); const a = s.acc.g, m = s.m.g; s.g = 7800 - 100; assert.equal(C.take(s, 'g'), 100); assert.equal(s.g, 7800); assert.ok(Math.abs(s.acc.g - (a - 100)) < 1e-6); assert.ok(Math.abs(s.m.g / m - s.acc.g / a) < 1e-9); assert.equal(C.takeAll(R, 'g'), 0); s.g = 0; assert.ok(C.takeAll(R, 'g') > 0); assert.equal(s.m.g, 0); });
+test('한도를 넘게 가진 재화는 깎지 않고 더 받지 못함', () => { const [R, s] = mk(); C.step(R, 5 * HR); R.g = R.f = 20000; assert.equal(C.takeAll(R, 'f'), 0); assert.equal(C.deal(s, 1, 100), 0); assert.equal(C.askGain(s, 'crop', 0).f, 0); assert.equal(C.answer(s, s.asks[0]?.id, 0) === undefined, false); assert.ok(R.f <= 20000 && R.f > 19000); assert.ok(C.pay(s, { f: 500 })); });
+test('탐색과 교역도 한도까지만', () => { const [R, s] = mk(); s.lv.inn = 5; s.lv.port = 5; const id = V.own(R.w)[0].id; R.g = 7790; const x = C.tripGain(s, 8, id)[0]; assert.equal(x.g, 10); assert.equal(x.cut, 1); R.f = 5000; C.deal(s, 0, 500); assert.ok(R.g <= 7800); R.g = 5000; R.f = 7700; assert.equal(C.deal(s, 1, 500), 100); assert.equal(R.f, 7800); });
+test('몇 시간치로 매기는 값은 한도의 80%까지', () => { const [R, s] = mk(); for (const c of CASTLE.all(R)) for (const k in c.lv) c.lv[k] = 10; assert.equal(C.hours(s, 'g', 12), 6240); assert.ok(V.food(s, 8) <= 6240); });
