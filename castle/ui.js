@@ -222,7 +222,7 @@ function taken(ok) { const f = st.w.fight; if (!f) return; delete st.w.fight; bu
 if (GAME) { document.body.classList.add('game'); addEventListener('message', e => { if (e.source === parent && e.origin === location.origin && e.data?.jjg === 'res' && st?.w?.fight?.key === e.data.key) taken(e.data.ok); }); }
 async function result(ok) { const { from, war: to, ids } = form, w = st.w; must = false; close(); busy = true;
   if (!ok) { V.lose(st, ids); save(); SFX.play('lose'); await CLASH.leave(false); if (!calm.matches) (await CLASH.flag([...LAND.way(from, to)].reverse(), 1)).remove(); BGM.hush(false); busy = false; toast('물러났어요. 장수들이 한 턴 쉬어요'); turned(1); city = to; refresh(); return aim(to); }
-  const r = V.win(st, ids, to); save(); SFX.play('conquer'); await CLASH.leave(true, true); BGM.hush(false); busy = false; city = to; refresh(); aim(to); CLASH.clean();
+  const r = V.win(st, ids, to); if (r.pick.length) w.offer = { ids: r.pick.map(h => h.id), to }; save(); SFX.play('conquer'); await CLASH.leave(true, true); BGM.hush(false); busy = false; city = to; refresh(); aim(to); CLASH.clean();
   if (r.pick.length) { must = true; form = { hire: r.pick, to }; hireBox(); } else toast(josa(to, '을', '를') + ' 얻었어요');
   if (r.gone) setTimeout(() => toast(r.gone + ' 세력이 무너졌어요'), 60); if (!must) turned(1); }
 function hireBox() { const fu = V.full(st.w); box(`<h2>${form.to} 점령</h2><p>${fu ? `장수 자리가 찼어요 ${V.own(st.w).length}/${V.room(st.w)}` : '한 명을 등용할 수 있어요'}</p><div class="op3">${form.hire.map(h => { const p = V.price(st, h); return `<button class="opt${st.g < p || fu ? ' no' : ''}" data-hire="${h.id}">${face(h, 'big')}<b>${h.n}</b><span>${h.r}급 ${CASTLE.TROOP[h.t]}</span><span class="${st.g < p ? 'lk' : ''}">${ico('gold')}${num(p)}</span>${V.bond(st.w, h) ? '<em>인연 반값</em>' : ''}</button>`; }).join('')}</div><button class="skb wd" id="skip">그냥 보내기</button>`, '등용', 'bk'); }
@@ -286,7 +286,7 @@ addEventListener('click', e => {
   if (q('#move')) { if (!pick.length) return deny(); const n = V.move(st, pick, form.to); SFX.play('hoof'); toast(n + '명이 옮겼어요'); save(); close(); return refresh(); }
   if (q('#rest')) { V.pass(st); SFX.play('tap'); toast(st.w.turn + '턴이 됐어요'); turned(1); if (must) return; if (form.war) { const f = form.from; form = {}; bars(); return warBox(f); } bars(); return callBox(form.to); }
   if (q('#march')) { if (!pick.length) return deny(); return march(); } if (x = d('res')) return result(x === '1');
-  if (x = d('hire')) { if (!V.hire(st, H[x], form.to)) return deny(V.full(st.w) ? '장수 자리가 찼어요' : '금이 모자라요'); must = false; SFX.play('formation'); toast(josa(H[x].n, '이', '가') + ' 함께해요'); save(); roll(); close(); return turned(1); } if (q('#skip')) { must = false; close(); return turned(); }
+  if (x = d('hire')) { if (!V.hire(st, H[x], form.to)) return deny(V.full(st.w) ? '장수 자리가 찼어요' : '금이 모자라요'); must = false; delete st.w.offer; SFX.play('formation'); toast(josa(H[x].n, '이', '가') + ' 함께해요'); save(); roll(); close(); return turned(1); } if (q('#skip')) { must = false; delete st.w.offer; save(); close(); return turned(); }
   if (q('#out')) { SFX.play('back'); save(); return say({ jjg: 'lobby' }); } if (q('#again')) { must = false; close(); const f = st.w.fight; return battle(f.kind, f); }
   if (q('#anew')) { SFX.play('tap'); must = false; form = {}; return start(); }
   if (x = d('def')) return defended(x === '1'); if (x = d('free')) return freeBox(x); if (x = d('freed')) { V.dismiss(st, x); SFX.play('back'); save(); refresh(); return menBox(); }
@@ -299,6 +299,6 @@ const snd = () => { $('#snd').innerHTML = ico(SFX.muted ? 'mute' : 'sound'); };
 document.querySelectorAll('i[data-i]').forEach(e => { e.style.backgroundImage = `url(${IC[e.dataset.i]})`; }); $('#spin').innerHTML = ico('turn'); snd(); BGM.scene('menu');
 Promise.all([land.decode(), faces.decode(), document.fonts.ready]).catch(() => { }).then(() => {
   let o = null; try { o = JSON.parse(STORE.getItem(KEY)); R = CASTLE.load(o?.st); off = o?.off || 0; if (R?.w) V.found(R, R.city[R.main].t); if (R) at(R.main); } catch (e) { R = st = null; }
-  if (st?.w) { shown = { g: st.g, f: st.f }; to('map', 1); advance(); if (GAME && mid()) { } else if (!must && !overBox() && V.due(R.w)) defendBox(V.due(R.w)); } else { form = { keep: !!st }; if (!R) { R = CASTLE.fresh(now()); at(R.main); } start(); }
+  if (st?.w) { shown = { g: st.g, f: st.f }; to('map', 1); advance(); if (GAME && mid()) { } else if (st.w.offer) { must = true; form = { hire: st.w.offer.ids.map(i => H[i]), to: st.w.offer.to }; hireBox(); } else if (!must && !overBox() && V.due(R.w)) defendBox(V.due(R.w)); } else { form = { keep: !!st }; if (!R) { R = CASTLE.fresh(now()); at(R.main); } start(); }
   setInterval(() => { if (!document.hidden && st.w && !busy) advance(); }, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden && st.w && !busy) advance(); }); });
 }

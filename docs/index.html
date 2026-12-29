@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>짭국지 카드전</title>
-<meta name="jjg-ver" content="a3ce232769">
+<meta name="jjg-ver" content="1a3710e0cc">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon/icon-180.png"><link rel="icon" href="assets/icon/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="짭국지"><meta name="theme-color" content="#120c07">
 <meta name="claude:search" content="삼국지 장수 도트 카드로 AI와 겨루는 궨트식 카드 대결 게임 샘플. 위·촉·오·군웅 중 진영을 골라 3x3 진형 칸에 카드를 내 진형 시너지를 만들며 3판 2선승으로 겨룬다. 어두운 나무 테이블 위에 도트 초상화 카드가 놓인 화면.">
@@ -11480,7 +11480,7 @@ function resetGame() {
 {
   const p = $('sndp'), r = document.createElement('div'); r.className = 'grst'; p.appendChild(r);
   const ask = on => {
-    r.innerHTML = on ? '<p role="alert"><b>정말 초기화할까요?</b>모은 장수와 덱, 공훈, 시나리오·연승 기록이 모두 사라지고 되돌릴 수 없어요.</p><div><button data-r="no">취소</button><button data-r="ok" class="dg">모두 지우기</button></div>' : '<button data-r="ask">게임 초기화</button>';
+    r.innerHTML = on ? '<p role="alert"><b>정말 초기화할까요?</b>모은 장수와 덱, 공훈, 시나리오·연승·천하 기록이 모두 사라지고 되돌릴 수 없어요.</p><div><button data-r="no">취소</button><button data-r="ok" class="dg">모두 지우기</button></div>' : '<button data-r="ask">게임 초기화</button>';
     if (on) { p.scrollTop = p.scrollHeight; r.querySelector('[data-r=no]').focus(); }
   };
   r.onclick = e => { const k = e.target.closest('button')?.dataset.r; if (k === 'ok') resetGame(); else if (k) ask(k === 'ask'); };
@@ -11530,7 +11530,7 @@ const OFF = (() => {
     q('[data-g]').onclick = async () => {
       let o; try { o = await decode(t.value); } catch (e) { q('.oe').textContent = t.value.trim() ? '코드가 올바르지 않아요. 처음부터 끝까지 복사했는지 확인해 주세요' : '기록 코드를 먼저 붙여 넣어 주세요'; return; }
       const go = () => { try { apply(o); } catch (e) { return toast('저장 공간이 부족해서 가져오지 못했어요'); } reloadClean(); };
-      if (!localStorage.getItem('jjg_save') && !localStorage.getItem('jjg_run')) return go();
+      if (!['jjg_save', 'jjg_run', 'jjg_castle'].some(k => localStorage.getItem(k))) return go();
       const c = box(`<h3>지금 기록을 바꿀까요?</h3><p>이 기기의 기록은 사라지고 되돌릴 수 없어요.</p><dl><dt>지금 기록</dt><dd></dd><dt>가져올 기록</dt><dd></dd></dl><div class="ob"><button data-x>취소</button><button class="dg" data-k>바꾸기</button></div>`);
       const d = el.querySelectorAll('dd'); d[0].textContent = about(localStorage.getItem('jjg_save')); d[1].textContent = about(o.jjg_save); c('[data-k]').onclick = go;
     };

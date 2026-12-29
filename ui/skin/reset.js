@@ -14,7 +14,7 @@ function resetGame() {
 {
   const p = $('sndp'), r = document.createElement('div'); r.className = 'grst'; p.appendChild(r);
   const ask = on => {
-    r.innerHTML = on ? '<p role="alert"><b>정말 초기화할까요?</b>모은 장수와 덱, 공훈, 시나리오·연승 기록이 모두 사라지고 되돌릴 수 없어요.</p><div><button data-r="no">취소</button><button data-r="ok" class="dg">모두 지우기</button></div>' : '<button data-r="ask">게임 초기화</button>';
+    r.innerHTML = on ? '<p role="alert"><b>정말 초기화할까요?</b>모은 장수와 덱, 공훈, 시나리오·연승·천하 기록이 모두 사라지고 되돌릴 수 없어요.</p><div><button data-r="no">취소</button><button data-r="ok" class="dg">모두 지우기</button></div>' : '<button data-r="ask">게임 초기화</button>';
     if (on) { p.scrollTop = p.scrollHeight; r.querySelector('[data-r=no]').focus(); }
   };
   r.onclick = e => { const k = e.target.closest('button')?.dataset.r; if (k === 'ok') resetGame(); else if (k) ask(k === 'ask'); };
