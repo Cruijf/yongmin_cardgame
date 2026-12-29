@@ -33,24 +33,29 @@ const CASTLE = (() => {
   for (const t in TROOP) FORM['t' + t] = { n: TROOP[t] + ' 진형', t: +t, lv: 3, h: 6, m: 300 };
   // 큰 공사: 수도가 아닌 도시마다 하나만. 값은 전국 금·군량 h시간치씩
   const WORK = { farm: { n: '둔전', d: '군량 2배' }, post: { n: '역참', d: '이동 후 안 쉼' }, base: { n: '군영', d: '출진 군량 절반' } }, WK = { h: 2, m: 240 };
-  const geo = { trait: {}, water: [], next: {} }, RICH = 2; // 지도 정보(WAR가 채움). 재화 도시는 그 재화 생산 2배
+  // 직책. 태수는 수도가 아닌 도시마다 한 명: 병종이 효과의 종류, 등급이 크기, 고향이면 더함. 조정은 수도의 네 자리: at 도시 수에 열리고 t 병종이 맞으면 더함. 급여는 일하는 장수의 두 배
+  const GOV = { V: { S: .25, A: .2, B: .15 }, HOME: .1, T: { 1: ['march', '출진 군량'], 2: ['cap', '쌓이는 시간'], 3: ['f', '군량 생산'], 4: ['build', '공사 속도'], 5: ['pop', '인구 한도'], 6: ['g', '금 생산'] } };
+  const COURT = { V: { S: .15, A: .1, B: .05 }, FIT: .05, BOND: .05, K: { sage: { n: '군사', at: 0, t: 4 }, gen: { n: '대장군', at: 5, t: 1 }, cens: { n: '어사대부', at: 5, t: 5 }, prem: { n: '승상', at: 10, t: 3 } } };
+  // 방침: 태수가 스스로 올리는 순서. 금고가 한도의 KEEP 아래로 내려가는 공사는 하지 않음
+  const PLAN = [{ n: '직접', d: '내가 올림' }, { n: '금', d: '시장부터', o: ['market', 'hall', 'farm', 'store', 'home'] }, { n: '군량', d: '농장부터', o: ['farm', 'hall', 'market', 'store', 'home'] }, { n: '고르게', d: '낮은 곳부터' }], KEEP = .3;
+  const geo = { home: {}, trait: {}, water: [], next: {} }, RICH = 2; // 지도 정보(WAR가 채움). 재화 도시는 그 재화 생산 2배
   const traitOf = c => geo.trait[c], formOfCity = c => { const k = traitOf(c); return FORM[k] ? k : null; };
   const zero = v => Object.fromEntries(KEYS.map(k => [k, v(k)]));
   /** 저장 형태: 나라 전체(금·군량·연구·병사·탐색) + 도시마다 따로(건물·공사·쌓인 것·인구·민심). main이 수도 */
-  const LOCAL = ['t', 'acc', 'm', 'lv', 'on', 'jobs', 'pop', 'mood', 'tax', 'fest', 'asks', 'askAt', 'work', 'eat'], BASE = ['hall', 'market', 'farm', 'store', 'home'], SPEC = ['inn', 'camp', 'port', 'school', 'shrine'], NOASK = 9e15;
+  const LOCAL = ['t', 'acc', 'm', 'lv', 'on', 'jobs', 'pop', 'mood', 'tax', 'fest', 'asks', 'askAt', 'work', 'eat', 'gov', 'plan'], BASE = ['hall', 'market', 'farm', 'store', 'home'], SPEC = ['inn', 'camp', 'port', 'school', 'shrine'], NOASK = 9e15;
   const SAT = { prod: .2, cost: .5, time: .5, at: 3 };            // 수도가 아닌 도시: 생산·짓는 값·공사 시간 배수, 특화 건물이 열리는 관청 레벨
-  const town = (now, l = 0) => ({ t: now, acc: { g: 0, f: 0 }, m: { g: 0, f: 0 }, lv: zero(k => l ? (k === 'home' ? (l > 1 ? l - 1 : 0) : SPEC.includes(k) ? 0 : l) : B[k].at > 1 ? 0 : 1), on: zero(() => []), jobs: [], pop: l ? 40 + 60 * l : 100, mood: 60, tax: 1, fest: 0, asks: [], askAt: l ? NOASK : now + 3 * MIN, eat: 1 });
-  const fresh = (now, main = '수도') => ({ v: 3, g: 500, f: 500, pack: 0, trip: null, rank: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, drill: null, tech: {}, form: {}, lab: null, deal: { k: 0, n: 0 }, pay: 1, dry: null, y0: now, dryAt: now + (DAY + DRY.at) * HR, main, city: { [main]: town(now) } });
+  const town = (now, l = 0) => ({ t: now, acc: { g: 0, f: 0 }, m: { g: 0, f: 0 }, lv: zero(k => l ? (k === 'home' ? (l > 1 ? l - 1 : 0) : SPEC.includes(k) ? 0 : l) : B[k].at > 1 ? 0 : 1), on: zero(() => []), jobs: [], pop: l ? 40 + 60 * l : 100, mood: 60, tax: 1, fest: 0, asks: [], askAt: l ? NOASK : now + 3 * MIN, eat: 1, gov: null, plan: 0 });
+  const fresh = (now, main = '수도') => ({ v: 3, g: 500, f: 500, pack: 0, trip: null, rank: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, drill: null, tech: {}, form: {}, lab: null, deal: { k: 0, n: 0 }, pay: 1, dry: null, y0: now, dryAt: now + (DAY + DRY.at) * HR, court: {}, main, city: { [main]: town(now) } });
   /** 옛 저장을 이어 받음. v1: 네 건물, v2: 수도 하나 */
-  const load = (o, main = '수도') => { if (o?.v === 3) { o.form ??= {}; o.pay ??= 1; o.dry ??= null; const cs = Object.values(o.city); if (o.y0 == null) { o.y0 = cs[0].t; o.dryAt = o.y0 + (DAY + DRY.at) * HR; } cs.forEach(c => { c.eat ??= 1; }); return o; } if (o?.v !== 1 && o?.v !== 2) return null; const n = fresh(o.t, main), c = n.city[main]; if (typeof o.m === 'number') o.m = { g: o.m, f: o.m };
+  const load = (o, main = '수도') => { if (o?.v === 3) { o.form ??= {}; o.pay ??= 1; o.dry ??= null; o.court ??= {}; const cs = Object.values(o.city); if (o.y0 == null) { o.y0 = cs[0].t; o.dryAt = o.y0 + (DAY + DRY.at) * HR; } [...cs, ...Object.values(o.lost || {})].forEach(c => { c.eat ??= 1; c.gov ??= null; c.plan ??= 0; }); return o; } if (o?.v !== 1 && o?.v !== 2) return null; const n = fresh(o.t, main), c = n.city[main]; if (typeof o.m === 'number') o.m = { g: o.m, f: o.m };
     for (const k in o) if (k !== 'v') { if (LOCAL.includes(k)) c[k] = k === 'lv' || k === 'on' ? { ...c[k], ...o[k] } : o[k]; else n[k] = o[k]; } return n; };
   /** 한 도시를 보는 창. s.lv처럼 도시 것과 s.g처럼 나라 것을 같은 이름으로 읽고 씀 */
   const views = new WeakMap();
   const view = (R, name = R.main) => { let m = views.get(R); if (!m) views.set(R, m = {}); if (m[name]) return m[name]; const v = { root: R, name, get main() { return R.main === name; } };
-    for (const k of LOCAL) Object.defineProperty(v, k, { get: () => R.city[name][k], set: x => { R.city[name][k] = x; } }); for (const k of ['g', 'f', 'pack', 'trip', 'rank', 'drill', 'tech', 'form', 'lab', 'deal', 'pay', 'dry', 'w']) Object.defineProperty(v, k, { get: () => R[k], set: x => { R[k] = x; } }); return m[name] = v; };
+    for (const k of LOCAL) Object.defineProperty(v, k, { get: () => R.city[name][k], set: x => { R.city[name][k] = x; } }); for (const k of ['g', 'f', 'pack', 'trip', 'rank', 'drill', 'tech', 'form', 'lab', 'deal', 'pay', 'dry', 'court', 'w']) Object.defineProperty(v, k, { get: () => R[k], set: x => { R[k] = x; } }); return m[name] = v; };
   const all = R => Object.keys(R.city).map(n => view(R, n)), settle = (R, name, l, now) => { const o = R.lost?.[name]; if (o && !R.city[name]) { const d = now - o.t; o.t = now; if (o.work) { o.work.end += d; o.work.from += d; } o.fest = 0; R.city[name] = o; delete R.lost[name]; } R.city[name] ??= town(now, l); };
   /** 도시를 잃음. 키운 건물은 남아서 되찾으면 이어지고, 하던 공사와 쌓인 것은 사라짐 */
-  const lose = (R, name) => { const c = R.city[name]; if (!c) return; c.jobs = []; c.acc = { g: 0, f: 0 }; c.m = { g: 0, f: 0 }; c.on = zero(() => []); (R.lost ??= {})[name] = c; delete R.city[name]; if (views.get(R)) delete views.get(R)[name]; if (R.dry) { R.dry.c = R.dry.c.filter(n => n !== name); if (!R.dry.c.length) R.dry = null; } };
+  const lose = (R, name) => { const c = R.city[name]; if (!c) return; c.jobs = []; c.acc = { g: 0, f: 0 }; c.m = { g: 0, f: 0 }; c.on = zero(() => []); c.gov = null; (R.lost ??= {})[name] = c; delete R.city[name]; if (views.get(R)) delete views.get(R)[name]; if (R.dry) { R.dry.c = R.dry.c.filter(n => n !== name); if (!R.dry.c.length) R.dry = null; } };
   const prod = l => Math.round(120 * 1.35 ** (l - 1));            // 시간당 기본 생산
   const slots = l => l >= 7 ? 3 : l >= 4 ? 2 : l ? 1 : 0;
   const bondsIn = (ids, H, bonds) => { const ns = ids.map(i => H[i].n); return bonds.filter(b => b.who.filter(w => ns.includes(w)).length > 1); };
@@ -63,12 +68,24 @@ const CASTLE = (() => {
     const tech = (s, k) => s.tech[k] || 0;
     const heroUp = (s, b, h) => ((b === 'camp' ? s.drill?.t === h.t : B[b].t.includes(h.t)) ? .2 : .1) * PAY[s.pay].e;
     const bonus = (s, b, ids = s.on[b]) => ids.reduce((a, i) => a + heroUp(s, b, H[i]), 0) + (bondsIn(ids, H, bonds).length ? .1 : 0);
-    const popMax = (s, l = s.lv.home) => Math.round((150 + 150 * l) * (1 + bonus(s, 'home') + .1 * tech(s, 'heal')));
-    const moodTo = s => Math.max(0, Math.min(100, TAX[s.tax].m + EAT[s.eat].m + (harm(s) === 1 ? DRY.m : 0) + 3 * s.lv.shrine + 20 * bonus(s, 'shrine')));
+    /** 이 장수가 이 도시의 태수일 때 {k 종류, n 이름, v 크기, home 고향} */
+    const govOf = (s, id) => { const h = H[id], [k, n] = GOV.T[h.t], home = geo.home[h.n] === s.name; return { k, n, v: GOV.V[h.r] + (home ? GOV.HOME : 0), home }; };
+    const gov = (s, k) => { if (!s.gov) return 0; const g = govOf(s, s.gov); return g.k === k ? g.v : 0; };
+    /** 조정 자리의 크기. id: 맡겨 볼 장수 */
+    const courtOf = (s, k, id = s.court[k]) => { if (!id) return null; const h = H[id], K = COURT.K[k], fit = K.t === h.t, L = Object.keys(COURT.K).filter(j => j !== k && s.court[j] && s.court[j] !== id).map(j => s.court[j]), bond = L.some(i => bonds.some(b => b.who.includes(h.n) && b.who.includes(H[i].n))); return { v: COURT.V[h.r] + (fit ? COURT.FIT : 0) + (bond ? COURT.BOND : 0), fit, bond }; };
+    const court = (s, k) => courtOf(s, k)?.v || 0, seat = (s, k) => Object.keys(s.root.city).length >= COURT.K[k].at;
+    /** 임명. 하던 일은 그만둠. 같은 장수면 자리를 비움 */
+    const appoint = (s, id) => { if (s.main || s.trip?.id === id) return 'no'; const was = s.gov === id; leave(s, id); s.gov = was ? null : id; return was ? 'off' : 'on'; };
+    const enthrone = (s, k, id) => { if (!seat(s, k) || s.trip?.id === id) return 'no'; const was = s.court[k] === id; leave(s, id); if (was) return 'off'; s.court[k] = id; return 'on'; };
+    /** 방침대로 다음에 올릴 건물. 없으면 null */
+    const next = s => { const P = PLAN[s.plan]; if (!s.gov || !s.plan || s.jobs.length) return null; const x = spec(s), L = P.o ? [...P.o] : [...BASE].sort((a, b) => s.lv[a] - s.lv[b]); if (x && s.lv[x]) L.push(x); const keep = KEEP * limit(s.root);
+      return L.find(b => { if (why(s, b)) return false; const c = cost(s, b); return (!c.g || s.g - c.g >= keep) && (!c.f || s.f - c.f >= keep); }) || null; };
+    const popMax = (s, l = s.lv.home) => Math.round((150 + 150 * l) * (1 + bonus(s, 'home') + gov(s, 'pop') + .1 * tech(s, 'heal')));
+    const moodTo = s => Math.max(0, Math.min(100, TAX[s.tax].m + EAT[s.eat].m + (harm(s) === 1 ? DRY.m : 0) + 3 * s.lv.shrine + 20 * bonus(s, 'shrine') + Math.round(100 * court(s, 'cens'))));
     /** 가뭄 피해 0~1 */
     const harm = s => s.dry?.c.includes(s.name) ? s.dry.a == null ? 1 : DRY.a[s.dry.a].r : 0;
     /** 이 도시에 들어오는 금 가운데 급여로 나가는 몫. i: 급여 단계 */
-    const wage = (s, i = s.pay) => { let n = 0; for (const b of KEYS) for (const id of s.on[b]) n += WAGE.W[H[id].r]; return n / (n + WAGE.HALF) * PAY[i].k; };
+    const wage = (s, i = s.pay) => { let n = 0; for (const b of KEYS) for (const id of s.on[b]) n += WAGE.W[H[id].r]; if (s.gov) n += 2 * WAGE.W[H[s.gov].r]; if (s.main) for (const k in s.court) n += 2 * WAGE.W[H[s.court[k]].r]; return n / (n + WAGE.HALF) * PAY[i].k; };
     /** 전국으로 본 급여 몫 */
     const wageAll = (s, i) => { let a = 0, b = 0; for (const c of all(s.root)) { const g = base(c, 'market') * TAX[c.tax].g; a += g; b += g * wage(c, i); } return a ? b / a : 0; };
     const popTo = s => popMax(s) * (.5 + s.mood / 200);
@@ -77,13 +94,13 @@ const CASTLE = (() => {
     const worked = (s, k) => s.work?.k === k && s.work.end <= s.t;
     /* 장수·민심·세금을 뺀 생산. 전국 몇 시간치로 매기는 값의 기준 */
     const plain = (s, b, l = s.lv[b], x = 0) => prod(l) * (s.main ? 1 : SAT.prod) * (1 + x + .08 * tech(s, b === 'farm' ? 'crop' : 'coin') + s.pop / 4000) * (traitOf(s.name) === (b === 'farm' ? 'f' : 'g') ? RICH : 1) * (b === 'farm' && worked(s, 'farm') ? 2 : 1);
-    const base = (s, b, l) => plain(s, b, l, bonus(s, b)) * (.7 + s.mood / 200);
+    const base = (s, b, l) => plain(s, b, l, bonus(s, b) + gov(s, b === 'market' ? 'g' : 'f') + court(s, 'prem')) * (.7 + s.mood / 200);
     const hours = (s, k, h) => Math.min(TOP * limit(s.root), Math.round(all(s.root).reduce((a, c) => a + plain(c, k === 'g' ? 'market' : 'farm'), 0) * h / 10) * 10);
     /** 철에 따른 농장 생산. 값의 기준(hours)에는 넣지 않음 */
     const crop = s => SEASON[(Math.floor((s.t - s.root.y0) / (DAY * HR)) % 4 + 4) % 4].f;
     const rate = (s, b, l) => base(s, b, l) * (b === 'market' ? TAX[s.tax].g * (1 - wage(s)) : EAT[s.eat].f * crop(s) * (1 - DRY.cut * harm(s)));
-    const cap = (s, l = s.lv.store) => 480 + (l - 1) * 30 + 300 * bonus(s, 'store') + 30 * tech(s, 'keep'); // 쌓이는 시간(분)
-    const time = (s, b) => T[s.lv[b]] * (s.main ? 1 : SAT.time) / (1 + bonus(s, 'hall') + .08 * tech(s, 'build'));
+    const cap = (s, l = s.lv.store) => (480 + (l - 1) * 30 + 300 * bonus(s, 'store') + 30 * tech(s, 'keep')) * (1 + gov(s, 'cap')); // 쌓이는 시간(분)
+    const time = (s, b) => T[s.lv[b]] * (s.main ? 1 : SAT.time) / (1 + bonus(s, 'hall') + gov(s, 'build') + .08 * tech(s, 'build'));
     const cost = (s, b) => { const c = cost1(s, b), k = s.main ? 1 : SAT.cost; return { g: Math.round(c.g * k), f: Math.round(c.f * k) }; };
     const cost1 = (s, b) => { const l = s.lv[b], c = Math.round(100 * 2.1 ** (l - 1)); if (b === 'market') return { g: 0, f: c }; if (b === 'farm') return { g: c, f: 0 };
       if (B[b].c) return { g: Math.round(B[b].c[0] * 1.7 ** l), f: Math.round(B[b].c[1] * 1.7 ** l) }; const x = b === 'hall' ? Math.round(250 * 2.2 ** (l - 1)) : Math.round(40 * 2.1 ** (l - 1)); return { g: x, f: x }; };
@@ -99,7 +116,7 @@ const CASTLE = (() => {
         if (j === R.dry) { R.dry = null; done.push({ k: 'e' }); } else if (j.dry) { const c = cs[hash(Math.round(j.end / 1000)) * cs.length | 0].name; R.dry = { c: [c, ...(geo.next[c] || []).filter(n => R.city[n])], from: j.end, end: j.end + DRY.len * HR, a: null }; R.dryAt = j.end + (Math.floor((j.end - R.y0) / (DAY * HR)) % 4 ? 3 : 1) * DAY * HR; done.push({ k: 'r', c }); } else if (j === R.drill) { R.rank[j.t]++; R.drill = null; done.push({ k: 'd', t: j.t, r: R.rank[j.t] }); } else if (FORM[j.t]) { R.form[j.t] = 1; R.lab = null; done.push({ k: 'j', t: j.t }); } else { R.tech[j.t] = (R.tech[j.t] || 0) + 1; R.lab = null; done.push({ k: 't', t: j.t, lv: R.tech[j.t] }); } }
       return done; };
     const walk = (s, now, done) => {
-      for (; ;) { const j = s.jobs.filter(j => j.end <= now).sort((a, b) => a.end - b.end)[0]; if (!j) break; pile(s, j.end); s.jobs.splice(s.jobs.indexOf(j), 1); s.lv[j.b]++; if (j.b === 'hall' && s.main) s.pack++; done.push({ k: 'b', c: s.name, b: j.b, lv: s.lv[j.b] }); }
+      for (; ;) { const x = next(s); if (x) { build(s, x); done.push({ k: 'p', c: s.name, b: x }); } const j = s.jobs.filter(j => j.end <= now).sort((a, b) => a.end - b.end)[0]; if (!j) break; pile(s, j.end); s.jobs.splice(s.jobs.indexOf(j), 1); s.lv[j.b]++; if (j.b === 'hall' && s.main) s.pack++; done.push({ k: 'b', c: s.name, b: j.b, lv: s.lv[j.b] }); }
       pile(s, now);
       while (s.askAt <= now) { if (s.asks.length < 2) { const ks = Object.keys(ASK).filter(k => !s.asks.some(a => a.k === k)); s.asks.push({ k: ks[hash(Math.round(s.askAt / 1000)) * ks.length | 0], id: s.askAt }); } else { s.askAt = now + 90 * MIN; break; } s.askAt += 90 * MIN; } };
     const pay = (s, c) => { if (s.g < (c.g || 0) || s.f < (c.f || 0)) return false; s.g -= c.g || 0; s.f -= c.f || 0; return true; };
@@ -116,8 +133,8 @@ const CASTLE = (() => {
     /** k: 'g' 금 또는 'f' 군량. 하나씩 거두고 거둔 양을 돌려줌 */
     const takeAll = (R, k) => all(R).reduce((a, c) => a + take(c, k), 0);
     const take = (s, k) => { const a = s.acc[k], all = Math.floor(a), n = Math.min(all, room(s, k)); if (n) { s[k] += n; if (n === all) s.acc[k] = s.m[k] = 0; else { s.acc[k] = a - n; s.m[k] *= 1 - n / a; } } return n; }; // 한도에 걸린 몫은 창고에 그대로
-    const where = (s, id) => { if (s.trip?.id === id) return 'trip'; for (const c of all(s.root)) for (const b of KEYS) if (c.on[b].includes(id)) return b; };
-    const leave = (s, id) => all(s.root).forEach(c => { for (const b of KEYS) if (c.on[b].includes(id)) c.on[b] = c.on[b].filter(i => i !== id); });
+    const where = (s, id) => { if (s.trip?.id === id) return 'trip'; for (const c of all(s.root)) { if (c.gov === id) return 'gov'; for (const b of KEYS) if (c.on[b].includes(id)) return b; } if (Object.values(s.court).includes(id)) return 'court'; };
+    const leave = (s, id) => { for (const k in s.court) if (s.court[k] === id) delete s.court[k]; all(s.root).forEach(c => { if (c.gov === id) c.gov = null; for (const b of KEYS) if (c.on[b].includes(id)) c.on[b] = c.on[b].filter(i => i !== id); }); };
     /** 배치·해제. 자리가 없으면 맨 앞 장수와 바꿈 */
     const put = (s, b, id) => { const w = where(s, id); if (w === 'trip' || !slots(s.lv[b])) return 'no'; const mine = s.on[b].includes(id); leave(s, id); if (mine) return 'off'; if (s.on[b].length >= slots(s.lv[b])) s.on[b].shift(); s.on[b].push(id); return 'on'; };
     // 주막: 장수를 보내고, 돌아오면 셋 중 하나를 고름
@@ -129,7 +146,7 @@ const CASTLE = (() => {
     // 훈련소·태학
     const holds = (s, k) => all(s.root).some(c => traitOf(c.name) === k); // 그 특색의 도시를 가졌는지
     /** 이 도시에서 배울 수 있는 진형. 그 도시의 태학에서 배움 */
-    const formOf = s => { const k = formOfCity(s.name); if (!k) return null; const F = FORM[k], c = hours(s, 'g', F.h); return { k, ...F, c, have: !!s.form[k], min: F.m / (1 + pace(s, 'school')), no: s.lab ? { k: 'busy' } : F.t && s.rank[F.t] < 2 ? { k: 'rank' } : s.lv.school < F.lv ? { k: 'lv', at: F.lv } : poor(s, { g: c }) }; };
+    const formOf = s => { const k = formOfCity(s.name); if (!k) return null; const F = FORM[k], c = hours(s, 'g', F.h); return { k, ...F, c, have: !!s.form[k], min: F.m / (1 + pace(s, 'school') + court(s, 'sage')), no: s.lab ? { k: 'busy' } : F.t && s.rank[F.t] < 2 ? { k: 'rank' } : s.lv.school < F.lv ? { k: 'lv', at: F.lv } : poor(s, { g: c }) }; };
     const learn = s => { const d = formOf(s); if (!d || d.have || d.no || !pay(s, { g: d.c })) return false; s.lab = { t: d.k, from: s.t, end: s.t + d.min * MIN }; return true; };
     const workCost = s => ({ g: hours(s, 'g', WK.h), f: hours(s, 'f', WK.h) }), workNo = s => s.main || s.work ? { k: 'busy' } : s.lv.hall < SAT.at ? { k: 'lv', at: SAT.at } : poor(s, workCost(s));
     const raise = (s, k) => { if (!WORK[k] || workNo(s) || !pay(s, workCost(s))) return false; s.work = { k, from: s.t, end: s.t + WK.m * MIN }; return true; };
@@ -138,9 +155,9 @@ const CASTLE = (() => {
     /** 구휼: i번째 답을 고르는 값과 고르기 */
     const reliefCost = (s, i) => Math.min(TOP * limit(s.root), Math.round(s.dry.c.reduce((a, n) => a + plain(view(s.root, n), 'farm'), 0) * DRY.a[i].c * (s.dry.end - s.t) / (DRY.len * HR) / 10) * 10);
     const relief = (s, i) => { if (!s.dry || s.dry.a != null || !pay(s, { f: reliefCost(s, i) })) return false; s.dry.a = i; s.dry.c.forEach(n => gain(view(s.root, n), { m: DRY.a[i].up })); return true; };
-    const drillOf = (s, t) => { const r = RANK[s.rank[t] + 1]; if (!r) return null; return { ...r, r: s.rank[t] + 1, min: r.m / (1 + pace(s, 'camp') + .1 * tech(s, 'drill')), no: s.drill ? { k: 'busy' } : r.at > 1 && !holds(s, 't' + t) ? { k: 'land' } : top(s, 'camp') < r.at ? { k: 'lv', at: r.at } : poor(s, { f: r.c }) }; };
+    const drillOf = (s, t) => { const r = RANK[s.rank[t] + 1]; if (!r) return null; return { ...r, r: s.rank[t] + 1, min: r.m / (1 + pace(s, 'camp') + court(s, 'gen') + .1 * tech(s, 'drill')), no: s.drill ? { k: 'busy' } : r.at > 1 && !holds(s, 't' + t) ? { k: 'land' } : top(s, 'camp') < r.at ? { k: 'lv', at: r.at } : poor(s, { f: r.c }) }; };
     const drill = (s, t) => { const d = drillOf(s, t); if (!d || d.no || !pay(s, { f: d.c })) return false; s.drill = { t, from: s.t, end: s.t + d.min * MIN }; return true; };
-    const labOf = (s, k) => { const l = tech(s, k); if (l > 2) return null; return { c: TC[l][0], min: TC[l][1] / (1 + pace(s, 'school')), no: s.lab ? { k: 'busy' } : top(s, 'school') < l * 2 + 1 ? { k: 'lv', at: l * 2 + 1 } : poor(s, { g: TC[l][0] }) }; };
+    const labOf = (s, k) => { const l = tech(s, k); if (l > 2) return null; return { c: TC[l][0], min: TC[l][1] / (1 + pace(s, 'school') + court(s, 'sage')), no: s.lab ? { k: 'busy' } : top(s, 'school') < l * 2 + 1 ? { k: 'lv', at: l * 2 + 1 } : poor(s, { g: TC[l][0] }) }; };
     const study = (s, k) => { const d = labOf(s, k); if (!d || d.no || !pay(s, { g: d.c })) return false; s.lab = { t: k, from: s.t, end: s.t + d.min * MIN }; return true; };
     // 나루터: 군량 시세가 4시간마다 바뀜. 한 시세에 사고팔 수 있는 양이 정해져 있음
     const block = s => Math.floor(s.t / (4 * HR)), priceAt = k => Math.round((.6 + .8 * hash(k)) * 100) / 100, price = s => priceAt(block(s));
@@ -153,7 +170,7 @@ const CASTLE = (() => {
     // 주민 부탁
     const askGain = (s, k, i) => { const x = { ...ASK[k][i ? 'b' : 'a'][1] }; if (x.g) x.g = Math.round(prod(s.lv.market) * x.g); if (x.f) x.f = Math.round(prod(s.lv.farm) * x.f); return clip(s, x); };
     const answer = (s, id, i) => { const a = s.asks.find(a => a.id === id); if (!a) return null; const x = askGain(s, a.k, i); if (s.g + (x.g || 0) < 0 || s.f + (x.f || 0) < 0) return null; gain(s, x); s.asks.splice(s.asks.indexOf(a), 1); return x; };
-    return { sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, dealRoom, deal, festCost, party, askGain, answer };
+    return { gov, govOf, court, courtOf, seat, appoint, enthrone, next, sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, dealRoom, deal, festCost, party, askGain, answer };
   };
-  return { MAX, B, KEYS, CORE, FORM, WORK, PAY, EAT, DRY, SEASON, geo, traitOf, BASE, SPEC, SAT, view, all, settle, lose, TAX, TECH, RANK, TROOP, ASK, fresh, load, limit, room, prod, slots, bondsIn, make };
+  return { GOV, COURT, PLAN, MAX, B, KEYS, CORE, FORM, WORK, PAY, EAT, DRY, SEASON, geo, traitOf, BASE, SPEC, SAT, view, all, settle, lose, TAX, TECH, RANK, TROOP, ASK, fresh, load, limit, room, prod, slots, bondsIn, make };
 })();
