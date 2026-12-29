@@ -58,7 +58,7 @@ const TALK = (() => {
   function line(a) { const v = LV(st.mood); if (a.k === 'hero') return pick(T(HERO_SAY[NM[a.c]] ? HERO_SAY[NM[a.c]] : st.front && Math.random() < .3 ? '국경이 심상치 않군|경계를 늦추지 마라' : HERO_ALL[FOLKART.hero.arms(a.c) ? 0 : 1][v < 2 ? 0 : v < 3 ? 1 : 2])); const r = ROLE[a.role] || ROLE[a.k]; if (r) return pick(T(r[v])); const N = now().filter(k => a.k !== 'kid' || ['fest', 'dry', 'spring', 'summer', 'winter', 'rain', 'snow'].includes(k)); if (N.length && Math.random() < (st.fest || st.drought > 0 ? .55 : .4)) return pick(ok(T(NOW[N[Math.random() * N.length | 0]][v < 2 ? 'n' : 'y']))); return pick(ok(T((SAY[a.k] || SAY.man)[v]))); }
 
   // ── 말풍선 ── 머리 위에서 사람을 따라감. 한 번에 둘까지
-  const spot = a => { const [ox, oy] = TOWN.orig(TOWN.rot), p = TOWN.rotT(TOWN.rot, a.x, a.y); return [p[0] - p[1] + ox, ((p[0] + p[1]) >> 1) + oy - (TOWN.rise?.(a.x, a.y) || 0) - ({ kid: 11, dog: 8, hen: 6, ox: 12, hero: 20 }[a.k] || 15)]; };
+  const spot = a => { const [ox, oy] = TOWN.orig(TOWN.rot), p = TOWN.rotT(TOWN.rot, a.x, a.y); return [p[0] - p[1] + ox, ((p[0] + p[1]) >> 1) + oy - (TOWN.rise?.(a.x, a.y) || 0) - ({ kid: 11, dog: 8, hen: 6, ox: 12, hero: 16 }[a.k] || 15)]; };
   const put = u => { const [x, y] = spot(u.a); if (x === u.x && y === u.y) return; u.x = x; u.y = y; u.e.style.setProperty('--x', x); u.e.style.setProperty('--y', y); };
   const drop = u => { u.e.remove(); ups = ups.filter(o => o !== u); };
   /** 화면 안에 넉넉히 들어오는 사람인지 */

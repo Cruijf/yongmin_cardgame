@@ -8,7 +8,7 @@ const FOLK = (() => {
   const weary = () => Math.max(st.drought || 0, st.mood < 30 ? .5 : 0), pace = a => (1 - .4 * weary()) * (st.weather === 'rain' && a.k !== 'guard' ? 1.25 : st.weather === 'snow' ? .9 : 1);
 
   // ── 그림 ── folkart.js의 사람과 짐승. 신나서 뛰기(cheer)는 선 그림을 1도트 들어 올림
-  const FR = { walk: 4, carry: 4, work: 2, cheer: 2, stand: 1 }, NAT = { wei: 0, shu: 1, wu: 2, qun: 3 }, cache = {}, foot = k => k === 'ox' ? [4, 7, 9, 15] : k === 'hero' ? [6, 6, 13, 13] : [3, 3, 7, 7];
+  const FR = { walk: 4, carry: 4, work: 2, cheer: 2, stand: 1 }, NAT = { wei: 0, shu: 1, wu: 2, qun: 3 }, cache = {}, foot = k => k === 'ox' ? [4, 7, 9, 15] : k === 'hero' ? [4, 4, 9, 9] : [3, 3, 7, 7];
   const art = (k, act, f, c, r) => { if (act === 'cheer') act = 'stand'; f %= FR[act]; if (k === 'guard') c = NAT[st.nat] ?? 0; const id = [k, act, f, c, r].join(); return cache[id] ??= VOX.bake(FOLKART[k](act, f, c), r); };
 
   // ── 한 사람 찍기 ── 건물 깊이(TOWN.dep)와 비교해 가려진 점은 건너뜀
