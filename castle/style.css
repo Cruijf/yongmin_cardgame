@@ -130,3 +130,4 @@ button.res{grid-template-columns:20px auto 1fr;gap:0 4px}button.res i{width:20px
 @media(max-width:480px){header{gap:4px;padding:8px 6px}button.res{padding:3px 4px 4px;grid-template-columns:16px auto 1fr;gap:0 2px}button.res i{width:16px;height:16px}button.res b{font-size:16px;letter-spacing:-.04em}button.res small{font-size:12px;letter-spacing:-.05em}.res.sm{padding:0 5px;gap:3px}.res.sm i{width:18px;height:18px}.res.sm b{font-size:16px}}
 @media(max-width:380px){button.res b{font-size:15px}button.res small{font-size:11px}header{gap:3px;padding:8px 4px}#menu{width:40px}}
 .full .gt em{color:#fff!important;text-shadow:0 1px 0 #5a1610}
+#info:empty{display:none}

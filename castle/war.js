@@ -14,17 +14,18 @@ const WAR = (() => {
     동탁: { c: '#5a4a6a', city: '낙양 장안 안정', who: '동탁 화웅 이유 이각 곽사 초선 황보숭 주준' }, 여포: { c: '#c03a6a', city: '복양 소패 하비', who: '여포 고순 진궁' }, 맹획: { c: '#8a4ab0', city: '운남 건녕', who: '맹획 축융 올돌골 타사대왕' },
     공손찬: { c: '#8a8f98', s: 1, city: '북평 계', who: '공손찬' }, 마등: { c: '#8a8f98', s: 1, city: '무위 천수', who: '마등' }, 유표: { c: '#8a8f98', s: 1, city: '양양 신야 강릉 강하', who: '유표 황조' }, 원술: { c: '#8a8f98', s: 1, city: '수춘', who: '원술' }, 장수: { c: '#8a8f98', s: 1, city: '완', who: '장수 포신' } };
   for (const k in LORD) { LORD[k].city = LORD[k].city.split(' '); LORD[k].who = LORD[k].who?.split(' '); }
-  const START = { 유비: '유비 제갈량 관우 장비 조운 황충 미축 간옹 방통 위연 마초 강유', 조조: '조조 순욱 곽가 하후돈 하후연 장료 조인 허저 전위 조비 조홍 악진', 손권: '손권 주유 노숙 여몽 육손 감녕 태사자 황개 손책 정봉 한당 주태', 원소: LORD.원소.who.join(' ') };
+  // 시작 장수: 군주까지 네 명(여포는 셋). 나로 시작할 때와 적일 때가 같고, 나머지는 재야로 흩어짐
+  const START = { 유비: '유비 관우 장비 진도', 조조: '조조 곽가 하후돈 하후연', 손권: '손권 손견 주유 정보', 원소: '원소 안량 문추 전풍', 동탁: '동탁 화웅 초선 이유', 여포: '여포 고순 진궁', 맹획: '맹획 축융 올돌골 타사대왕' }, PLAY = ['유비', '조조', '손권', '원소'];
   const PRICE = { B: .5, A: 1, S: 2 }, ARMY = [[3, .5], [5, 1], [8, 2]]; // 등용은 전국 금, 출진은 장수 수에 따라 전국 군량 몇 시간치
   // 적의 차례: EVERY턴마다. 침공은 끝난 뒤 GAP턴을 쉬고 WARN턴 전에 예고하며 내 땅이 SAFE곳을 넘어야 시작. 연합은 ALLY[도시 수, 세력 수], 두 번 막으면 풀리고 REST턴 뒤 다시
-  const FOE = { EVERY: 3, WARN: 2, GAP: 5, SAFE: 5, ALLY: [[25, 3], [15, 2]], HOLD: 2, REST: 6, ARMY: 8, UNION: 12, START: 12, HERO: 10, GUEST: 4, YIELD: 6 };
+  const FOE = { EVERY: 3, WARN: 2, GAP: 5, SAFE: 5, ALLY: [[25, 3], [15, 2]], HOLD: 2, REST: 6, ARMY: 8, UNION: 12, HERO: 10, GUEST: 4, YIELD: 6 };
   const make = (heroes, bonds, castle, C) => {
     castle.geo.trait = TRAIT; castle.geo.water = WATER; castle.geo.next = NEXT;
     const by = Object.fromEntries(heroes.map(h => [h.n, h])), H = Object.fromEntries(heroes.map(h => [h.id, h])), names = Object.keys(CITY);
     /** 새 천하. at: 장수가 있는 도시, side: 장수를 거느린 세력(없으면 재야) */
     const fresh = me => { const own = {}, at = {}, side = {}, put = (n, c, l) => { const h = by[n]; if (!h || at[h.id]) return; at[h.id] = c; if (l) side[h.id] = l; };
-      for (const l in LORD) LORD[l].city.forEach(c => { own[c] = l; }); START[me].split(' ').forEach((n, i) => put(n, LORD[me].city[i % 4 > 1 ? i % 4 - 1 : 0], me)); // 수도 6명, 두 도시에 3명씩
-      for (const l in LORD) if (l !== me) { const w = LORD[l].who || heroes.filter(h => h.f === LORD[l].nat).map(h => h.n); [l, ...w.filter(n => n !== l).sort((a, b) => 'SAB'.indexOf(by[a]?.r) - 'SAB'.indexOf(by[b]?.r))].slice(0, FOE.START).forEach((n, i) => put(n, LORD[l].city[i % LORD[l].city.length], l)); }
+      for (const l in LORD) LORD[l].city.forEach(c => { own[c] = l; }); START[me].split(' ').forEach(n => put(n, LORD[me].city[0], me)); // 모두 수도에서 시작
+      for (const l in LORD) if (l !== me) (START[l]?.split(' ') || LORD[l].who).forEach((n, i) => put(n, LORD[l].city[i % LORD[l].city.length], l));
       const free = names.filter(c => !own[c] || LORD[own[c]].city[0] !== c); /* 재야는 수도가 아닌 도시에 흩어짐 */ heroes.filter(h => !at[h.id]).forEach((h, i) => { at[h.id] = free[i * 5 % free.length]; }); return { me, own, at, side, turn: 1, rest: {} }; };
     const cap = w => LORD[w.me].city[0], mine = (w, c) => w.own[c] === w.me, count = (w, l = w.me) => names.filter(c => w.own[c] === l).length, own = w => heroes.filter(h => w.side[h.id] === w.me);
     const inCity = (w, c, l = w.own[c]) => heroes.filter(h => w.at[h.id] === c && (l ? w.side[h.id] === l : !w.side[h.id])), wild = (w, c) => heroes.filter(h => w.at[h.id] === c && !w.side[h.id]);
@@ -89,5 +90,5 @@ const WAR = (() => {
       const back = NEXT[p.to].find(n => mine(w, n)) || cap(w); inCity(w, p.to).forEach(h => { leave(s, h.id); w.at[h.id] = back; w.rest[h.id] = w.turn + 1; }); w.own[p.to] = p.by[0]; castle.lose(s.root, p.to); A.filter(h => w.side[h.id] === p.by[0] && h.n !== p.by[0]).slice(0, 4).forEach(h => { w.at[h.id] = p.to; }); return r; };
     return { room, full, men, dismiss, foe, army, guard, after, due, defend, H, by, fresh, cap, mine, count, own, inCity, wild, linked, reach, tired, move, food, rankFor, march, pass, lose, win, over, bond, price, hire, meet, worth, found };
   };
-  return { CITY, ROAD, NEXT, LORD, START, TRAIT, ARMY, FOE, landOf, dry, make };
+  return { CITY, ROAD, NEXT, LORD, START, PLAY, TRAIT, ARMY, FOE, landOf, dry, make };
 })();
