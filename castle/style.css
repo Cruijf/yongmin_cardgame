@@ -82,7 +82,7 @@ main{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;bor
 #intro{position:fixed;inset:0;z-index:99;background:#080b1c}#intro .skb{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);z-index:9}#intro .lord i{width:auto}#intro .skb[hidden]{display:none}
 /* 주민의 말 */
 .lbs .tk{position:absolute;left:0;top:0;transform:translate(calc(var(--x)*var(--z)*1px - 50%),calc(var(--y)*var(--z)*1px - 100% - 7px));white-space:nowrap;font-size:14px;line-height:1.2;color:#2a1a10;background:#fff3d6;padding:4px 7px 3px;border-radius:2px;box-shadow:0 0 0 2px #2a1a10;pointer-events:none;z-index:3}
-.lbs .tk::after{content:"";position:absolute;left:50%;top:100%;margin-left:-3px;width:6px;height:4px;background:#fff3d6;box-shadow:-2px 0 #2a1a10,2px 0 #2a1a10,0 2px #2a1a10}
+.lbs .tk b{color:#a8381c;margin-right:5px}.lbs .tk::after{content:"";position:absolute;left:50%;top:100%;margin-left:-3px;width:6px;height:4px;background:#fff3d6;box-shadow:-2px 0 #2a1a10,2px 0 #2a1a10,0 2px #2a1a10}
 .far .tk{font-size:13px}@media(prefers-reduced-motion:no-preference){.tk{animation:tk .14s steps(3)}}@keyframes tk{from{opacity:0;margin-top:5px}}
 /* 날씨 */
 .sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sky canvas{will-change:transform}

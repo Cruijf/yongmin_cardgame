@@ -1,5 +1,5 @@
 // 도시 주민: 길을 걷고, 건물에 드나들고, 짐을 나르고, 광장에서 이야기함. 도시 그림과 같은 캔버스에서 움직인 자리만 1초에 10번 다시 찍음
-// FOLK.start(canvas, {pop, mood, lv, busy, trip, fest, hour, drill, nat, asks, season, weather, drought(0~1), calm}) 상태가 바뀔 때마다 다시 불러도 이어서 걸음 / stop() / pause(bool) / redraw() / spot(id) / free(id)
+// FOLK.start(canvas, {pop, mood, lv, busy, trip, fest, hour, drill, nat, asks, season, weather, drought(0~1), gens(이 도시의 장수 [{id, job(일하는 건물)}], 앞에서부터 여덟), calm}) 상태가 바뀔 때마다 다시 불러도 이어서 걸음 / stop() / pause(bool) / redraw() / spot(id) / free(id)
 const FOLK = (() => {
   const S = 16, FPS = 10, DT = 1 / FPS, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], DIR = [[0, 1], [-1, 0], [0, -1], [1, 0]]; // 방향 0=+y 1=-x 2=-y 3=+x
   let cv = null, cx = null, st = null, work = null, img = null, zb = null, list = [], extra = [], tm = 0, held = false, live = false, sig = '', touch = 0, tick = 0;
@@ -8,7 +8,7 @@ const FOLK = (() => {
   const weary = () => Math.max(st.drought || 0, st.mood < 30 ? .5 : 0), pace = a => (1 - .4 * weary()) * (st.weather === 'rain' && a.k !== 'guard' ? 1.25 : st.weather === 'snow' ? .9 : 1);
 
   // ── 그림 ── folkart.js의 사람과 짐승. 신나서 뛰기(cheer)는 선 그림을 1도트 들어 올림
-  const FR = { walk: 4, carry: 4, work: 2, cheer: 2, stand: 1 }, NAT = { wei: 0, shu: 1, wu: 2, qun: 3 }, cache = {}, foot = k => k === 'ox' ? [4, 7, 9, 15] : [3, 3, 7, 7];
+  const FR = { walk: 4, carry: 4, work: 2, cheer: 2, stand: 1 }, NAT = { wei: 0, shu: 1, wu: 2, qun: 3 }, cache = {}, foot = k => k === 'ox' ? [4, 7, 9, 15] : k === 'hero' ? [6, 6, 13, 13] : [3, 3, 7, 7];
   const art = (k, act, f, c, r) => { if (act === 'cheer') act = 'stand'; f %= FR[act]; if (k === 'guard') c = NAT[st.nat] ?? 0; const id = [k, act, f, c, r].join(); return cache[id] ??= VOX.bake(FOLKART[k](act, f, c), r); };
 
   // ── 한 사람 찍기 ── 건물 깊이(TOWN.dep)와 비교해 가려진 점은 건너뜀
@@ -63,6 +63,8 @@ const FOLK = (() => {
     ox(a) { if (a.lead) return [['follow', 20]]; a.row = ((a.row ?? 0) + 1) % 6; const y = 440 + a.row * 8, E = a.x < 270; return [['to', a.x, y], ['to', E ? 292 : 250, y], ['wait', rnd(1, 3), 'stand']]; },
     trade(a) { a.far = !a.far; if (a.far) { const q = go(a, 12, 31); return q ? [...q, ['to', 186, 504], ['to', 186, 900], ['wait', rnd(8, 20), 'stand']] : fail; } const F = [202, 504], q = enter(a, open('inn') && Math.random() < .4 ? 'inn' : 'market', rnd(6, 12), F); return q ? [['to', 202, a.y], ['to', ...F], ...q] : fail; }, // 먼 길에서 소를 끌고 오가는 상인
     guard(a) { a.leg = (a.leg || 0) + 1; const P = [[11, 20], [11, 12], [20, 12], [12, 11], [12, 14]][a.leg % 5], q = go(a, ...P); return q ? [...q, ['wait', rnd(2, 4), 'stand', 0, pick([0, 3])]] : fail; },
+    // 장수: 맡은 건물을 살피고, 서로 이야기하고, 군영 앞에서 무예를 갈고, 거리를 둘러봄
+    hero(a) { const r = Math.random(); if (r < .3) { const c = chat(a); if (c) return c; } if (r < .5 && a.job && open(a.job)) { const q = enter(a, a.job, rnd(3, 6)); if (q) return q; } if (r < .65 && open('camp') && FOLKART.hero.arms(a.c) && !night()) { const d = door('camp').d, q = go(a, ...d); if (q) return [...q, ['wait', rnd(4, 7), 'work', .6]]; } const q = go(a, ...pick([...STROLL, [11, 14], [15, 12], [12, 10], [11, 16]])); return q ? [...q, ['wait', rnd(3, 7), 'stand', 0, pick([0, 3])]] : fail; },
     shop(a) { return [['wait', rnd(4, 9), 'stand', 0, a.face], ['wait', 2, 'work', .5, a.face]]; } };
   const dance = a => { const n = a.n % 10, t = n / 10 * 6.283, p = [192 + Math.cos(t) * 17, 194 + Math.sin(t) * 17], q = go(a, Math.floor(p[0] / S), Math.floor(p[1] / S)); return q ? [...q, ['to', ...p], ['wait', rnd(14, 26), 'cheer', .3, Math.abs(p[0] - 192) > Math.abs(p[1] - 194) ? (p[0] > 192 ? 1 : 3) : (p[1] > 194 ? 2 : 0)]] : null; };
 
@@ -78,12 +80,13 @@ const FOLK = (() => {
 
   // ── 누가 있나 ── 인구에 따라 12~26명, 밤에는 절반 아래로. 앞에서부터 채움
   const CAST = [['man', 'walk'], ['porter', 'port'], ['farmer', 'farm'], ['woman', 'walk'], ['guard', 'guard'], ['kid', 'kid'], ['kid', 'kid'], ['elder', 'walk'], ['farmer', 'farm'], ['man', 'walk'], ['merchant', 'walk'], ['porter', 'port'], ['woman', 'walk'], ['man', 'walk'], ['farmer', 'farm'], ['woman', 'walk'], ['kid', 'kid'], ['porter', 'port'], ['merchant', 'trade'], ['ox', 'ox'], ['merchant', 'walk'], ['woman', 'walk'], ['farmer', 'farm'], ['man', 'walk'], ['porter', 'port'], ['woman', 'walk']];
-  const night = () => st.hour >= 20 || st.hour < 5, SP = { man: 9, woman: 8.5, kid: 17, elder: 5.5, porter: 8, farmer: 7, guard: 8, merchant: 7.5, dog: 13, hen: 6, ox: 4 }, wake = [[11, 11], [12, 12], [11, 15], [16, 12], [18, 11], [8, 11], [12, 18], [11, 22], [14, 17], [19, 12]];
+  const night = () => st.hour >= 20 || st.hour < 5, SP = { man: 9, woman: 8.5, kid: 17, elder: 5.5, porter: 8, farmer: 7, guard: 8, merchant: 7.5, dog: 13, hen: 6, ox: 4, hero: 8.5 }, wake = [[11, 11], [12, 12], [11, 15], [16, 12], [18, 11], [8, 11], [12, 18], [11, 22], [14, 17], [19, 12]];
   const born = ([k, role], n) => { const p = wake[n % wake.length], a = { k, role, n, c: n * 7 % 3, x: p[0] * S + 8, y: p[1] * S + 8, h: 0, act: 'stand', f: 0, j: Math.round(rnd(-1, 1)), v: SP[k] * rnd(.9, 1.1), q: [], key: null }; if (k === 'kid') { a.trail = []; const L = list.find(o => o.k === 'kid' && !o.lead); if (L && n === 6) a.lead = L; } if (role === 'trade') a.trail = []; if (k === 'ox') a.lead = list.find(o => o.role === 'trade'); return a; };
   const post = (k, x, y, h, o) => ({ k, role: 'post', n: 0, c: 0, x, y, h, act: 'stand', f: 0, j: 0, v: 8, q: [['stay']], key: null, ...o });
   function cast() {
     const wet = st.weather === 'rain', want = Math.round(Math.max(12, Math.min(26, 12 + ((st.pop || 100) - 100) / 90)) * (wet ? .75 : 1 - .25 * (st.drought || 0))), day = CAST.slice(0, want), on = new Map(list.map(a => [a.n, a])), keep = [];
     day.forEach((c, n) => { if (wet && c[1] === 'kid') return; if (night() && !(c[1] === 'guard' || c[1] === 'walk' && n % 3 !== 1 || st.fest && c[1] === 'walk')) return; if (!on.has(n)) { const a = born(c, n); list.push(a); on.set(n, a); } keep.push(on.get(n)); });
+    (st.gens || []).slice(0, night() ? 4 : 8).forEach((g, i) => { const n = 'h' + g.id; let a = on.get(n); if (!a) { a = born(['hero', 'hero'], i * 3 + 1); a.n = n; a.c = g.id; } a.job = g.job; keep.push(a); });
     list.forEach(a => { if (!keep.includes(a)) leave(a); }); list = keep;
     if (!night()) for (const [c, n, x, y] of wet ? [] : [[['dog', 'dog'], 50, 200, 200], [['hen', 'hen'], 51, 156, 416], [['hen', 'hen'], 52, 160, 420], [['ox', 'ox'], 53, 250, 440]]) if (n < 53 || want > 11 && !(st.drought > .5)) { let a = on.get(n); if (!a) { a = born(c, n); a.x = x; a.y = y; a.lead = null; } list.push(a); }
     if (night() && want > 7) { const n = 40; list.push(on.get(n) || born(['guard', 'guard'], n)); }
@@ -105,7 +108,7 @@ const FOLK = (() => {
 
   return {
     start(c, s) {
-      const was = st, sg = JSON.stringify([s.pop / 90 | 0, s.hour, s.lv, s.busy, !!s.trip, !!s.fest, !!s.drill, s.nat, s.asks?.map(a => a?.id ?? a), s.calm, s.weather, s.drought, s.mood < 30]); if (live && c === cv && sg === sig) return; sig = sg; if (c !== cv) { cv = c; cx = c.getContext('2d'); work = null; } st = { ...s, calm: s.calm ?? matchMedia('(prefers-reduced-motion: reduce)').matches };
+      const was = st, sg = JSON.stringify([s.pop / 90 | 0, s.hour, s.lv, s.busy, !!s.trip, !!s.fest, !!s.drill, s.nat, s.asks?.map(a => a?.id ?? a), s.calm, s.weather, s.drought, s.mood < 30, s.gens]); if (live && c === cv && sg === sig) return; sig = sg; if (c !== cv) { cv = c; cx = c.getContext('2d'); work = null; } st = { ...s, calm: s.calm ?? matchMedia('(prefers-reduced-motion: reduce)').matches };
       if (!work) { img = new ImageData(TOWN.IW, TOWN.IH); work = new Uint32Array(img.data.buffer); zb = new Int16Array(TOWN.IW * TOWN.IH); }
       const first = !list.length; cast(); if (was && !!was.trip !== !!st.trip) trip(!!st.trip); for (const id of askers.keys()) if (st.asks && !st.asks.some(a => (a?.id ?? a) === id)) askers.delete(id);
       if (first) for (let i = 0; i < 400; i++) list.forEach(step); // 처음부터 흩어져 있게 40초를 미리 돌림

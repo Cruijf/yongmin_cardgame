@@ -35,6 +35,9 @@ const TALK = (() => {
     big: { n: '사람만 많고 정은 없네|시끄러워 죽겠네', y: '언제 이렇게 커졌지|길이 북적북적해|큰 도시가 다 됐네' },
     small: { n: '다들 어디로 갔나|텅 비었네', y: '조용해서 좋아|이웃이 다 아는 얼굴이야|아담한 게 좋지' } };
   const ROLE = { hammer: ['삯도 없이 두드린다|못이 휘었네', '손에 물집이 잡혔어|나무가 모자라', '뚝딱뚝딱|자, 하나 더!|반듯하게, 반듯하게', '튼튼하게 짓자!|내 솜씨 좀 보게|신나게 두드려!', '백 년은 갈 거야!|명작이 나오겠어!'], drill: ['배고파서 못 찌르겠다', '하나, 둘… 어휴', '하나! 둘!|찔러!|발 맞춰!', '하나! 둘! 셋!|더 빠르게!|기합 좋다!', '우와아!|덤벼라!|하나! 둘! 만세!'], dog: ['끄응', '킁킁', '멍!', '멍멍!', '왈왈! 멍!'], hen: ['꼬…', '꼬꼬', '꼬꼬댁', '꼬꼬댁!', '꼬꼬댁꼬꼬!'], ox: ['음머…', '음머', '음머', '음머!', '음머어!'] };
+  // 장수: 이름난 이는 제 말투로, 나머지는 무장·문관과 민심에 따라
+  const HERO_ALL = [['백성이 굶는데 칼이 무슨 소용인가|병사들 눈빛이 어둡군', '오늘도 이상 없군|몸이 근질근질하군|칼이나 갈아 둘까', '좋은 성이로다!|이 성은 내가 지킨다|병사들 사기가 높군!'], ['민심이 걱정이오|곳간을 다시 살펴야겠소', '책 읽기 좋은 날이오|장부는 다 맞춰 두었소|한 수 생각났소', '백성이 웃으니 되었소|태평한 거리로다|글 읽는 소리가 들리는구려']];
+  const HERO_SAY = { 유비: '백성이 먼저요|두 아우는 어디 있나', 관우: '의리는 산과 같다|수염이 바람에 날리는군', 장비: '술 어디 있어?|내가 바로 장비다!', 조운: '제가 지키겠습니다|맡겨 주십시오', 제갈량: '내일은 바람이 불겠군요|모두 헤아려 두었습니다', 황충: '늙었다고? 활을 가져와라!', 마초: '말을 달리고 싶군', 조조: '재주만 있다면 누구든 좋다|천하가 눈앞이다', 하후돈: '한쪽 눈이면 충분하다', 허저: '배고프다|주공은 어디 계신가', 전위: '주공 곁은 내가 지킨다', 장료: '팔백이면 넉넉하다', 사마의: '서두를 것 없지|때를 기다릴 뿐', 곽가: '술 한 잔이면 계책이 나오지', 손권: '강동은 굳건하다', 손책: '한판 붙어 볼까?', 주유: '거문고 소리가 틀렸군|바람만 불어 준다면', 감녕: '방울 소리 들었나?', 손상향: '활쏘기 겨뤄 볼래?', 여포: '나를 막을 자 누구냐|적토마는 어디 있나', 동탁: '술과 고기를 가져와라!', 초선: '달이 숨어 버렸네요', 원소: '우리 집안을 모르는가', 맹획: '이번엔 안 잡힌다!', 축융: '내 칼은 빗나가지 않아', 장각: '누런 하늘이 온다', 화웅: '누가 나와 겨루겠나' };
   // 광장에서 마주 선 두 사람: 묻고 답하기
   const DUO = ['옆집도 떠났대/우리도 갈까?|쌀 좀 꿔 줘/나도 없어|언제 나아질까/글쎄…|소문 들었어?/쉿, 조용히', '요즘 어때?/말도 마|얼굴이 왜 그래?/잠을 설쳤어|장사 되나?/영 아니야|날씨 참/내 맘 같네', '밥 먹었어?/방금 먹었지|어디 가?/그냥 걷는 중|장기 한 판?/한 수 물러 줘|아이는 잘 크고?/벌써 이만해|그 얘기 들었어?/무슨 얘기?', '좋은 일 있어?/매일이 좋지!|이사 온대!/또? 북적북적하네|아들이 장가간다네/잔치다, 잔치!|한 잔 할까?/내가 살게!|요즘 살 만하지?/말해 뭐 해!', '이런 태평이 있나/오래오래 가야지|노래 한 곡 하게/못 할 것도 없지!|또 웃네?/웃음이 안 멈춰|어디서 왔소?/소문 듣고 왔지요|한 상 차렸네/벌써 세 상째야!'].map(s => T(s).map(p => p.split('/')));
   // 부탁의 첫마디 [민심 낮음, 보통, 높음]. 뜻은 castle.js의 ASK와 같게
@@ -52,20 +55,20 @@ const TALK = (() => {
   // 날씨·때와 어긋나는 말은 거름
   const fits = x => { const h = st.hour, dark = h >= 20 || h < 5, wet = st.weather === 'rain' || st.weather === 'snow', w = st.season === 'winter', d = st.drought > 0; return !((dark || wet) && /빨래|볕|날이 좋|하늘이 높|구름|매미|그늘|좋은 날/.test(x) || st.season && st.season !== 'spring' && /꽃이 피/.test(x) || (w || d) && /싹|이삭|대풍|산더미|잡초|땅이 웃/.test(x) || d && /개울에|촉촉|곳간이 모자/.test(x) || dark && /저녁은|안녕히/.test(x)); }, ok = a => { const f = a.filter(fits); return f.length ? f : a; };
   const now = () => { const h = st.hour, a = []; if (st.fest) a.push('fest', 'fest', 'fest'); if (st.drought > 0) { const k = st.drought > .5 ? 'dry' : 'dry5'; a.push(k, k, k); } else if (st.weather === 'rain' || st.weather === 'snow') a.push(st.weather, st.weather); if (NOW[st.season]) a.push(st.season); if (st.tax === 2) a.push('tax2', 'tax2'); if (st.tax === 0) a.push('tax0'); if (st.eat === 0) a.push('eat0', 'eat0'); if (st.eat === 2) a.push('eat2'); if (st.busy?.length) a.push('work'); if (st.trip) a.push('trip'); if (st.drill) a.push('drill'); if (st.front) a.push('front'); if (h >= 20 || h < 5) a.push('night', 'night'); if (st.pop > 900) a.push('big'); if (st.pop < 200) a.push('small'); return a; };
-  function line(a) { const v = LV(st.mood), r = ROLE[a.role] || ROLE[a.k]; if (r) return pick(T(r[v])); const N = now().filter(k => a.k !== 'kid' || ['fest', 'dry', 'spring', 'summer', 'winter', 'rain', 'snow'].includes(k)); if (N.length && Math.random() < (st.fest || st.drought > 0 ? .55 : .4)) return pick(ok(T(NOW[N[Math.random() * N.length | 0]][v < 2 ? 'n' : 'y']))); return pick(ok(T((SAY[a.k] || SAY.man)[v]))); }
+  function line(a) { const v = LV(st.mood); if (a.k === 'hero') return pick(T(HERO_SAY[H[a.c]?.n] && Math.random() < .6 ? HERO_SAY[H[a.c].n] : st.front && Math.random() < .3 ? '국경이 심상치 않군|경계를 늦추지 마라' : HERO_ALL[FOLKART.hero.arms(a.c) ? 0 : 1][v < 2 ? 0 : v < 3 ? 1 : 2])); const r = ROLE[a.role] || ROLE[a.k]; if (r) return pick(T(r[v])); const N = now().filter(k => a.k !== 'kid' || ['fest', 'dry', 'spring', 'summer', 'winter', 'rain', 'snow'].includes(k)); if (N.length && Math.random() < (st.fest || st.drought > 0 ? .55 : .4)) return pick(ok(T(NOW[N[Math.random() * N.length | 0]][v < 2 ? 'n' : 'y']))); return pick(ok(T((SAY[a.k] || SAY.man)[v]))); }
 
   // ── 말풍선 ── 머리 위에서 사람을 따라감. 한 번에 둘까지
-  const spot = a => { const [ox, oy] = TOWN.orig(TOWN.rot), p = TOWN.rotT(TOWN.rot, a.x, a.y); return [p[0] - p[1] + ox, ((p[0] + p[1]) >> 1) + oy - (TOWN.rise?.(a.x, a.y) || 0) - ({ kid: 11, dog: 8, hen: 6, ox: 12 }[a.k] || 15)]; };
+  const spot = a => { const [ox, oy] = TOWN.orig(TOWN.rot), p = TOWN.rotT(TOWN.rot, a.x, a.y); return [p[0] - p[1] + ox, ((p[0] + p[1]) >> 1) + oy - (TOWN.rise?.(a.x, a.y) || 0) - ({ kid: 11, dog: 8, hen: 6, ox: 12, hero: 20 }[a.k] || 15)]; };
   const put = u => { const [x, y] = spot(u.a); if (x === u.x && y === u.y) return; u.x = x; u.y = y; u.e.style.setProperty('--x', x); u.e.style.setProperty('--y', y); };
   const drop = u => { u.e.remove(); ups = ups.filter(o => o !== u); };
   /** 화면 안에 넉넉히 들어오는 사람인지 */
   const inside = a => { const o = el.getBoundingClientRect(), v = el.parentElement.getBoundingClientRect(), z = +el.style.getPropertyValue('--z') || 1, [x, y] = spot(a), X = o.left + x * z, Y = o.top + y * z; return X > v.left + 70 && X < v.right - 70 && Y > v.top + 90 && Y < v.bottom - 40; };
   const far = a => { const [x, y] = spot(a); return ups.every(u => Math.abs(u.x - x) > 90 || Math.abs(u.y - y) > 34); };
-  function say(a, s) { ups.filter(u => u.a === a).forEach(drop); if (ups.length > 1) drop(ups[0]); const e = document.createElement('span'); e.className = 'tk'; e.setAttribute('aria-hidden', 'true'); e.textContent = s; const u = { a, e, t: performance.now() + 1700 + s.length * 110 }; put(u); el.append(e); ups.push(u); }
+  function say(a, s) { ups.filter(u => u.a === a).forEach(drop); if (ups.length > 1) drop(ups[0]); const e = document.createElement('span'); e.className = 'tk'; e.setAttribute('aria-hidden', 'true'); e.textContent = s; if (a.k === 'hero' && H[a.c]) { const b = document.createElement('b'); b.textContent = H[a.c].n; e.prepend(b); } const u = { a, e, t: performance.now() + 1700 + s.length * 110 }; put(u); el.append(e); ups.push(u); }
   const talkers = () => FOLK.list.filter(a => !a.hide && !a.gone && !['dog', 'hen', 'ox'].includes(a.k) && a.x > 8 && a.y > 8 && a.y < 505 && inside(a) && far(a));
   function auto() {
     if (wait) { const [a, s] = wait; wait = null; if (!a.hide && a.q[0]?.[0] === 'talk') { ups.slice().forEach(drop); say(a, s); return 4200; } }
-    const L = talkers(); if (!L.length) return 1500; const duo = L.filter(a => a.q[0]?.[0] === 'talk' && a.met);
+    const L = talkers(); if (!L.length) return 1500; const duo = L.filter(a => a.k !== 'hero' && a.q[0]?.[0] === 'talk' && a.met);
     for (const a of duo) { const b = duo.find(b => b !== a && b.q[0][1] === a.q[0][1]); if (b && Math.random() < .7) { const d = DUO[LV(st.mood)], p = pick(d); ups.slice().forEach(drop); say(a, p[0]); wait = [b, p[1]]; return 1500; } }
     const a = L[Math.random() * L.length | 0]; say(a, line(a)); return 2400 + Math.random() * 2600; }
   function beat() { if (!st || held || document.hidden) return; const t = performance.now(); for (const u of ups.slice()) if (t > u.t || u.a.hide || u.a.gone) drop(u); else { if (!u.e.isConnected) el.append(u.e); put(u); } if (t > next && el.offsetParent) next = t + auto(); }
@@ -75,8 +78,8 @@ const TALK = (() => {
     start(e, s) { el = e; if (st && (LV(st.mood) !== LV(s.mood) || !st.fest !== !s.fest || st.drought !== s.drought || st.weather !== s.weather)) { clear(); next = performance.now() + 600; } st = s; run(); }, // 민심 단계가 바뀌면 곧바로 새 말
     stop() { clear(); st = null; clearInterval(tm); tm = 0; next = 0; },
     pause(b) { held = !!b; if (held) clear(); run(); },
-    /** 그림의 (x, y)에 있는 주민이 말함. 없으면 false. r: 손가락 여유 */
-    tap(x, y, r = 14) { if (!st || held) return false; let b = null, q = r; for (const a of FOLK.list) { if (a.hide || a.gone) continue; const [X, Y] = spot(a), d = Math.hypot(x - X, y - Y - 8); if (d < q) { q = d; b = a; } } if (!b) return false; say(b, line(b)); next = performance.now() + 3500; return true; },
+    /** 그림의 (x, y)에 있는 주민이 말함. 없으면 false, 장수면 말 대신 그 장수의 id. r: 손가락 여유 */
+    tap(x, y, r = 14) { if (!st || held) return false; let b = null, q = r; for (const a of FOLK.list) { if (a.hide || a.gone) continue; const [X, Y] = spot(a), d = Math.hypot(x - X, y - Y - 8); if (d < q) { q = d; b = a; } } if (!b) return false; if (b.k === 'hero') return b.c; say(b, line(b)); next = performance.now() + 3500; return true; },
     ask(k, m, id = 0) { const a = ASK[k]; if (!a) return ''; const L = T(a[m < 50 ? 0 : m < 70 ? 1 : 2]); return L[Math.round(id / 1000) % L.length]; },
     all: () => [...Object.values(SAY).flat(), ...Object.values(NOW).flatMap(o => [o.n, o.y]), ...Object.values(ROLE).flat(), ...Object.values(ASK).flat()].flatMap(T).concat(DUO.flat(2)), LV, line(a, s) { const o = st; st = s; const x = line(a); st = o; return x; }, get ups() { return ups.map(u => [u.a.k, u.e.textContent]); } };
 })();
