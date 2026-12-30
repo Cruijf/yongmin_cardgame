@@ -144,7 +144,7 @@ const WAR = (() => {
       if (ok) { if (f.ally && !f.plan && p.by.some(l => f.ally.who.includes(l)) && ++f.ally.held >= FOE.HOLD) { const weak = f.ally.who.filter(l => count(w, l) <= FOE.YIELD).sort((a, z) => count(w, a) - count(w, z))[0]; f.ally = null; f.allyAt = w.turn + FOE.REST; r.split = true;
         if (weak) { r.yield = weak; names.filter(c => w.own[c] === weak).forEach(c => { w.own[c] = w.me; castle.settle(s.root, c, worth(weak, c), s.t); }); men(w, weak).forEach(h => delete w.side[h.id]); mend(w); } } return r; }
       const back = NEXT[p.to].find(n => mine(w, n)) || cap(w); inCity(w, p.to).forEach(h => { leave(s, h.id); w.at[h.id] = back; w.rest[h.id] = w.turn + 1; }); w.own[p.to] = p.by[0]; castle.lose(s.root, p.to); if (f.hurt[p.by[0]]) f.hurt[p.by[0]]--; A.filter(h => w.side[h.id] === p.by[0] && h.n !== p.by[0]).slice(0, 4).forEach(h => { w.at[h.id] = p.to; }); return r; };
-    return { kept, boss, chief, foes, kill, join, repel, plans, away, title, room, full, men, dismiss, foe, army, guard, sure, after, due, defend, H, by, fresh, cap, mine, count, own, inCity, wild, linked, reach, tired, move, food, rankFor, march, pass, lose, win, over, bond, price, hire, meet, worth, found };
+    return { might, kept, boss, chief, foes, kill, join, repel, plans, away, title, room, full, men, dismiss, foe, army, guard, sure, after, due, defend, H, by, fresh, cap, mine, count, own, inCity, wild, linked, reach, tired, move, food, rankFor, march, pass, lose, win, over, bond, price, hire, meet, worth, found };
   };
   return { CITY, ROAD, NEXT, LORD, START, PLAY, HOME, LIVE, TRAIT, ARMY, FOE, FEUD, landOf, dry, make };
 })();
