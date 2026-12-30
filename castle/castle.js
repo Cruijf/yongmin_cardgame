@@ -127,12 +127,14 @@ const CASTLE = (() => {
     const wage = (s, i = s.pay) => { let n = 0; for (const b of KEYS) for (const id of s.on[b]) n += WAGE.W[H[id].r]; if (s.gov) n += 2 * WAGE.W[H[s.gov].r]; if (s.main) for (const k in s.court) n += 2 * WAGE.W[H[s.court[k]].r]; return n / (n + WAGE.HALF) * PAY[i].k; };
     /** 전국으로 본 급여 몫 */
     const wageAll = (s, i) => { let a = 0, b = 0; for (const c of all(s.root)) { const g = base(c, 'market') * TAX[c.tax].g; a += g; b += g * wage(c, i); } return a ? b / a : 0; };
+    /** 인구가 올려 주는 금·군량 생산 비율: 100명마다 2.5% */
+    const popUp = s => s.pop / 4000;
     const popTo = s => popMax(s) * (.5 + s.mood / 200);
     /* 같은 건물이 여러 도시에 있으면 가장 높은 레벨이 기준이고, 나머지는 레벨마다 조금씩 도움 */
     const top = (s, b) => Math.max(...all(s.root).map(c => c.lv[b])), sum = (s, b) => all(s.root).reduce((a, c) => a + c.lv[b], 0) - top(s, b), mans = (s, b) => all(s.root).reduce((a, c) => a + (c.lv[b] ? bonus(c, b) : 0), 0), pace = (s, b) => .05 * (top(s, b) - 1) + .03 * sum(s, b) + mans(s, b), cap0 = s => view(s.root);
     const worked = (s, k) => s.work?.k === k && s.work.end <= s.t;
     /* 장수·민심·세금을 뺀 생산. 전국 몇 시간치로 매기는 값의 기준 */
-    const plain = (s, b, l = s.lv[b], x = 0) => prod(l) * (s.main ? 1 : SAT.prod) * (1 + x + .08 * tech(s, b === 'farm' ? 'crop' : 'coin') + s.pop / 4000) * (traitOf(s.name) === (b === 'farm' ? 'f' : 'g') ? RICH : 1) * (b === 'farm' && worked(s, 'farm') ? 2 : 1);
+    const plain = (s, b, l = s.lv[b], x = 0) => prod(l) * (s.main ? 1 : SAT.prod) * (1 + x + .08 * tech(s, b === 'farm' ? 'crop' : 'coin') + popUp(s)) * (traitOf(s.name) === (b === 'farm' ? 'f' : 'g') ? RICH : 1) * (b === 'farm' && worked(s, 'farm') ? 2 : 1);
     const base = (s, b, l) => plain(s, b, l, bonus(s, b) + gov(s, b === 'market' ? 'g' : 'f') + court(s, 'prem') + sight(s, b === 'market' ? 'g' : 'f')) * (.7 + s.mood / 200);
     const hours = (s, k, h) => Math.min(TOP * limit(s.root), Math.round(all(s.root).reduce((a, c) => a + plain(c, k === 'g' ? 'market' : 'farm'), 0) * h / 10) * 10);
     /** 철에 따른 농장 생산. 값의 기준(hours)에는 넣지 않음 */
@@ -210,7 +212,7 @@ const CASTLE = (() => {
     // 주민 부탁
     const askGain = (s, k, i) => { const x = { ...ASK[k][i ? 'b' : 'a'][1] }; if (x.g) x.g = Math.round(prod(s.lv.market) * x.g); if (x.f) x.f = Math.round(prod(s.lv.farm) * x.f); return clip(s, x); };
     const answer = (s, id, i) => { const a = s.asks.find(a => a.id === id); if (!a) return null; const x = askGain(s, a.k, i); if (s.g + (x.g || 0) < 0 || s.f + (x.f || 0) < 0) return null; gain(s, x); s.asks.splice(s.asks.indexOf(a), 1); return x; };
-    return { sight, sightCost, sightNo, found, routes, routeOf, tradeMax, tradeGold, mates, tradeCost, tradeNo, link, cut, repGain, reply, gov, govOf, court, courtOf, seat, appoint, enthrone, next, sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, dealRoom, deal, festCost, party, askGain, answer };
+    return { sight, sightCost, sightNo, found, routes, routeOf, tradeMax, tradeGold, mates, tradeCost, tradeNo, link, cut, repGain, reply, gov, govOf, court, courtOf, seat, appoint, enthrone, next, sky, wage, wageAll, harm, reliefCost, relief, hours, worked, workCost, workNo, raise, pay, holds, formOf, learn, top, sum, pace, spec, fit, at, takeAll, leave, heroUp, bonus, popMax, moodTo, popTo, popUp, rate, cap, time, cost, step, why, open, build, take, where, put, tripGain, send, back, drillOf, drill, labOf, study, block, priceAt, price, dealMax, dealLeft, dealRoom, deal, festCost, party, askGain, answer };
   };
   return { REP, TRADE, SIGHT, GOV, COURT, PLAN, MAX, B, KEYS, CORE, FORM, WORK, PAY, EAT, DRY, SEASON, geo, traitOf, BASE, SPEC, SAT, view, all, settle, lose, TAX, TECH, RANK, TROOP, ASK, fresh, load, limit, room, prod, slots, bondsIn, make };
 })();
