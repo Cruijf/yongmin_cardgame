@@ -46,3 +46,7 @@ test('재야 지도자의 스킬: 빈 땅의 지도자마다 끝까지 싸울 �
     assert.equal(s.phase, 'over'); }
   assert.equal(Object.keys(used).length, 14);
 });
+test('마을을 걷는 장수: 장수마다 자기만의 대사가 있음', () => {
+  const t = R('castle/talk.js'), a = t.indexOf('HERO_SAY = ') + 11, say = new Function('return ' + t.slice(a, t.indexOf('};', a) + 1))(); assert.deepEqual(C.HEROES.filter(h => !say[h.n]).map(h => h.n), []);
+  const all = Object.values(say).flatMap(s => s.split('|')); assert.equal(new Set(all).size, all.length);
+});
