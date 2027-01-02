@@ -51,20 +51,20 @@ const WAR = (() => {
     const linked = (w, a) => { const s = new Set([a]), q = [a]; while (q.length) for (const n of NEXT[q.pop()]) if (mine(w, n) && !s.has(n)) { s.add(n); q.push(n); } s.delete(a); return [...s]; };
     const reach = w => names.filter(c => !mine(w, c) && NEXT[c].some(n => mine(w, n))), tired = (w, id) => (w.rest[id] || 0) > w.turn;
     const leave = (s, id) => C.leave(s, id); // 도시를 떠나면 마을 일도 그만둠
-    const move = (s, ids, to) => { const w = s.w; ids = ids.filter(i => !tired(w, i) && s.trip?.id !== i); ids.forEach(i => { leave(s, i); w.at[i] = to; if (!C.worked(castle.view(s.root, to), 'post')) w.rest[i] = w.turn + 1; }); return ids.length; };
+    const move = (s, ids, to) => { const w = s.w; ids = ids.filter(i => !tired(w, i) && C.where(s, i) !== 'trip'); ids.forEach(i => { leave(s, i); w.at[i] = to; if (!C.worked(castle.view(s.root, to), 'post')) w.rest[i] = w.turn + 1; }); return ids.length; };
     const food = (s, n = 1, from) => s.free ? 0 : Math.round(C.hours(s, 'f', ARMY.find(a => n <= a[0])[1]) * (from && C.worked(castle.view(s.root, from), 'base') ? .5 : 1) * (1 - (from ? C.gov(castle.view(s.root, from), 'march') : 0)) * (1 - C.court(s, 'gen')) * (1 - C.sight(s, 'w'))), rankFor = (w, l) => { const n = count(w); return Math.min(2, FOE.RANK.filter(k => n >= k).length + (n >= FOE.BIG && (w.foe?.hurt?.[l] || 0) >= FOE.HURT ? 1 : 0)); };
     const march = (s, n, from) => { const ok = C.pay(s, { f: food(s, n, from) }); if (ok) s.free = 0; return ok; };
     const pass = s => { s.w.turn++; }; // 한 턴 쉬기: 출진할 장수가 없어 막히는 일을 막음
     /** 거느릴 수 있는 장수: 10 + 도시 수 */
     const room = (w, l = w.me) => FOE.HERO + count(w, l), full = w => own(w).length >= room(w), men = (w, l) => heroes.filter(h => w.side[h.id] === l);
-    const dismiss = (s, id) => { const w = s.w; if (H[id].n === w.me || s.trip?.id === id) return false; leave(s, id); delete w.side[id]; return true; };
+    const dismiss = (s, id) => { const w = s.w; if (H[id].n === w.me || C.where(s, id) === 'trip') return false; leave(s, id); delete w.side[id]; return true; };
     const lose = (s, ids) => { ids.forEach(i => { s.w.rest[i] = s.w.turn + 2; }); s.w.turn++; };
     // ── 역사 이벤트(tale.js)가 바꾸는 것 ──
     /** 제갈량은 유비가 삼고초려로만 얻음. 다른 적은 KEEP턴까지 등용하지 못함(내가 유비면 마속, 서서, 방통도). l: 등용하려는 적(없으면 나) */
     const kept = (w, h, l) => ['마속', '서서', '방통'].includes(h.n) && w.me === '유비' && !!l && w.turn < FOE.KEEP || h.n === '제갈량' && (l ? l !== '유비' && w.turn < FOE.KEEP : w.me === '유비' && !w.tale?.done.hut);
     /** 출진할 때 만나는 수비 장수. w.half {l 세력, c 도시, at 턴까지}면 절반 */
     const foes = (w, c) => { const L = inCity(w, c), x = w.half; return x && w.own[c] === x.l && (!x.c || x.c === c) && (!x.at || w.turn <= x.at) ? L.slice(0, Math.ceil(L.length / 2)) : L; };
-    const strip = (s, id) => { const w = s.w; leave(s, id); if (s.trip?.id === id) s.trip = null; foe(w).wars.forEach(x => { x.ids = x.ids.filter(i => i !== id); }); };
+    const strip = (s, id) => { const w = s.w; leave(s, id); castle.all(s.root).forEach(c => { if (c.trip?.id === id) c.trip = null; }); foe(w).wars.forEach(x => { x.ids = x.ids.filter(i => i !== id); }); };
     /** 소멸: 이 판에서 사라짐 */
     const kill = (s, id) => { strip(s, id); delete s.w.side[id]; delete s.w.at[id]; delete s.w.rest[id]; }, join = (s, id, c = cap(s.w), l = s.w.me) => { strip(s, id); s.w.side[id] = l; s.w.at[id] = c; delete s.w.rest[id]; };
     /** 예고된 침공을 싸움 없이 물리침 */

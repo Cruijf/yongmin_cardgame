@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const { HEROES, BONDS, CASTLE, WAR } = new Function(['data', 'castle', 'war'].map(f => fs.readFileSync(new URL(`../castle/${f}.js`, import.meta.url), 'utf8')).join('\n') + ';return{HEROES,BONDS,CASTLE,WAR}')();
+const C = CASTLE.make(Object.fromEntries(HEROES.map(h => [h.id, h])), BONDS), V = WAR.make(HEROES, BONDS, CASTLE, C), T0 = 1e12, HR = 36e5;
+const mk = () => { const R = CASTLE.fresh(T0); R.w = V.fresh('유비'); V.found(R, T0); const at = n => CASTLE.view(R, n); return { R, at, main: at(R.main), ids: V.own(R.w).map(h => h.id) }; };
+test('탐색은 도시마다 따로: 다른 도시에는 나타나지 않고, 주막이 없으면 보낼 수 없음', () => { const { R, at, main, ids } = mk(), b = at('재동'); main.lv.inn = 1;
+  assert.ok(C.send(main, ids[0], 4)); assert.equal(b.trip, null); assert.equal(C.send(b, ids[1], 4), false); b.lv.inn = 1; assert.ok(C.send(b, ids[1], 8)); assert.equal(C.where(b, ids[0]), 'trip'); assert.equal(C.put(main, 'market', ids[1]), 'no'); assert.equal(C.appoint(b, ids[0]), 'no');
+  C.step(R, T0 + 5 * HR); assert.ok(main.trip.end <= main.t && b.trip.end > b.t); assert.ok(C.back(main, 0)); assert.equal(main.trip, null); assert.ok(b.trip); CASTLE.lose(R, '재동'); assert.equal(C.where(main, ids[1]), undefined); });
+test('옛 저장의 탐색은 보낸 장수가 있는 도시로 옮겨 감', () => { const { R, ids } = mk(); Object.values(R.city).forEach(c => delete c.trip); R.city.재동.lv.inn = 2; R.w.at[ids[0]] = '재동'; R.trip = { id: ids[0], h: 4, from: T0, end: T0 + 4 * HR }; const o = CASTLE.load(JSON.parse(JSON.stringify(R))); assert.equal(o.city.재동.trip.id, ids[0]); assert.equal(o.city[o.main].trip, null); assert.ok(!('trip' in o)); });
